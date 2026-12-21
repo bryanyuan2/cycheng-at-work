@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudFrontReadsPublicPrefixesOnly",
+      "Effect": "Allow",
+      "Principal": { "Service": "cloudfront.amazonaws.com" },
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::${BUCKET}/thumb/*",
+        "arn:aws:s3:::${BUCKET}/medium/*",
+        "arn:aws:s3:::${BUCKET}/large/*",
+        "arn:aws:s3:::${BUCKET}/downloads/*"
+      ],
+      "Condition": { "StringEquals": { "AWS:SourceArn": "${DISTRIBUTION_ARN}" } }
+    }
+  ]
+}
