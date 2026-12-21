@@ -1,0 +1,31 @@
+{
+  "name": "gallery",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "locales"
+  ],
+  "scripts": {
+    "upload": "npm run start -w @gallery/cli -- upload",
+    "sync": "npm run start -w @gallery/cli -- sync",
+    "sync-downloads": "npm run start -w @gallery/cli -- sync-downloads",
+    "admin": "npm run start -w @gallery/admin",
+    "dev": "npm run dev -w @gallery/site",
+    "build": "npm run build -w @gallery/site",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check:locales": "node locales/check-keys.mjs",
+    "check:ac": "node scripts/check-ac-coverage.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-i18next": "^6.1.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
