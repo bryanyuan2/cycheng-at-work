@@ -4,7 +4,7 @@
 
 **需求**
 
-- `data/index.json`：年份、標籤、相機、鏡頭的清單及數量，以及建置時由 data/config.json 併入的常用標籤設定（featuredTags、featuredLimit），讓網站不必另外讀取設定檔。
+- `data/index.json`：年份、照片 id 對年份的對照（photoYears）、標籤、相機、鏡頭的清單及數量（由 shared 的 `buildIndex()` 計算，隱藏照片不計入），以及建置時由 data/config.json 併入的常用標籤設定（featuredTags、featuredLimit），讓網站不必另外讀取設定檔。
 - `data/photos-YYYY.json`：依年份分檔，檔內依拍攝時間排序。
 - 所有讀寫經過 zod 驗證。
 - 輸出時鍵順序與陣列順序固定，讓 git diff 乾淨。

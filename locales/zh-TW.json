@@ -165,8 +165,7 @@
     },
     "photo": {
       "delete": "刪除相片",
-      "confirmDelete": "確定要刪除這張相片嗎？它會從相簿中移除，並標記為忽略，不會再被重新上傳。",
-      "alsoDeleteS3": "同時刪除 S3 上的檔案"
+      "confirmDelete": "確定要刪除這張相片嗎？它會從相簿中移除，並標記為忽略，不會再被重新上傳。"
     },
     "validation": {
       "schemaInvalid": "資料格式不正確，未寫入。",

@@ -13,13 +13,13 @@
 ## 開發守則（constitution）
 
 1. TypeScript strict。三個應用（cli、admin、site）共用 `shared` 的型別與 zod schema，資料格式以 schema 為準，不各自定義。
-2. 每條 AC 至少對應一個自動化測試；測試通過才算完成，不以「看起來可以」收尾。
-3. 所有使用者可見字串放在 `locales/zh-TW.json` 與 `locales/en.json`，元件內不得寫死文字；新增字串時兩個檔在同一個變更內都要加，key 必須一致。
+2. 驗證方式分三類（見 `docs/tasks/README.md`）：auto 的 AC 至少對應一個自動化測試，測試通過才算完成；manual（實機、真實 GitHub 等）與 real-aws 的 AC 不寫假測試，只寫能自動化的部分（例如設定檢查），其餘列入 w5-verify 的人工核對表。
+3. 所有使用者可見字串放在 `locales/zh-TW.json` 與 `locales/en.json`，元件內不得寫死文字；新增字串時兩個檔在同一個變更內都要加；key 去除複數後綴（`_one`、`_other`）後必須一致。每個任務只能在任務檔指定的 key 前綴下新增。
 4. 憑證、AWS 金鑰、本機絕對路徑不得進入 repo。`.cache/`、`data/.backup/`、`.env` 一律在 `.gitignore`。
 5. 所有 JSON 寫入使用原子寫入（先寫暫存檔再改名），輸出時鍵順序與陣列順序固定，讓 git diff 乾淨。
 6. 原檔一律原樣上傳、不修改；`originals/` 永遠私有。公開的只有 `thumb/`、`medium/`、`large/` 與 `downloads/`。
 7. 編輯工具（admin）的本機 API 只綁 127.0.0.1，並檢查 Host、Origin 與啟動 token。
-8. 開發與測試不使用真實 AWS：S3 與 CloudFront 一律用 mock；真實 bucket 只在 M5 的測試批與全量上傳使用。
+8. 開發與測試不使用真實 AWS：S3 與 CloudFront 一律用 mock；M1 到 M4 的驗收以 mock 與設定檢查為準；真實 bucket 只在 M5（w5-verify）的測試批、真實環境驗證與全量上傳使用。
 9. 一個任務只改它任務檔列出的目錄。需要改到共用契約（`shared`）時，先停下來回報，不要自行擴張範圍。
 10. 新增或修改 UI 時，同時確認英文版面不破版。
 

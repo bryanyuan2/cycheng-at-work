@@ -12,10 +12,14 @@
 - `docs/spec/fr-07-admin.md`
 - `docs/spec/fr-13-l10n.md`（admin 字串）
 - `docs/spec/fr-12-ui.md`
+- `docs/spec/fr-08-2-original-download.md`（下載開關與 GPS 提醒）
+- `docs/spec/data-model.md`
 
 ## 可修改的目錄
 
 - `packages/admin/ui/`
+- `packages/admin/` 根層設定：vite 設定、入口頁，以及 `npm run admin` 啟動腳本（同時啟動 API 與介面並開啟瀏覽器）；不含 `server/`、`core/`
+- `locales/`（只在 `admin.` 前綴下新增）
 
 ## 不可修改
 
@@ -32,7 +36,9 @@
 
 以下 AC 全部有對應的自動化測試且通過：
 
-- AC-7.2、AC-7.4（介面）、AC-7.10（快捷鍵）
+- AC-7.4（介面）、AC-7.10（快捷鍵）
+- AC-12.4（編輯面板不破版）、AC-12.5（鍵盤加入標籤）
+- manual：AC-7.2（捲動 50 fps，列入 w5-verify，這裡只做虛擬捲動的自動化檢查）
 - AC-8.29、AC-8.33（含 GPS 提醒與批次確認）
 - AC-13.11
 

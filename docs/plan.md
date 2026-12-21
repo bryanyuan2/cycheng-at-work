@@ -15,6 +15,8 @@
 │   ├── config.json
 │   ├── aliases.json
 │   └── .sync-state.json
+├── tests/fixtures/  測試用小圖（不含真實個人照片）
+├── e2e/             Playwright 端對端測試
 ├── locales/         zh-TW.json、en.json（工作區套件）
 ├── packages/
 │   ├── shared/      型別、zod schema、JSON 讀寫、標籤正規化、md5
@@ -37,7 +39,7 @@ shared ──┬─> cli ───────────────┐
 - `shared` 先完成並凍結契約，其餘才可平行。
 - `cli`、`ui + locales`、`admin core` 三者目錄互不重疊，可同時進行（wave 2）。
 - `site` 與 `admin ui` 依賴 `ui`，同時進行（wave 3）。
-- `sync` 依賴 `cli` 與資料契約，最容易出錯，單獨做（wave 4）。
+- `sync` 依賴 `cli` 與資料契約，最容易出錯，用強模型並以測試先行（wave 4）；照片頁在 wave 3 先預留插槽元件，`sync` 與部署留言地圖兩個任務各填各的目錄，因此可並行。
 
 ## 3. 測試策略
 
@@ -74,5 +76,5 @@ shared ──┬─> cli ───────────────┐
 
 - 開發階段不碰真實 AWS，費用為零。
 - 任務檔只帶單一 FR 與資料契約，避免每個 agent 重讀整份規格。
-- 強模型只用在：`shared`、`admin core`、`sync` 與最後審查；其餘用較便宜的模型。細節見 `docs/tasks/README.md`。
+- 強模型只用在：`shared`、`cli`、`admin core`、`sync` 與最後審查；其餘用較便宜的模型。細節見 `docs/tasks/README.md`。
 - 每個 wave 結束才做一次審查，不讓 agent 互相審查來回。

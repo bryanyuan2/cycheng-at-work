@@ -29,6 +29,8 @@
 - npm workspaces：`packages/shared`、`cli`、`ui`、`admin`、`site` 與 `locales`
 - 共用的 `tsconfig` 與 ESLint 設定（含 `no-literal-string` 規則）
 - CI：型別檢查、lint、測試、語言檔 key 一致性檢查腳本（zh-TW 與 en 的 key 不一致即失敗）
+- 根目錄 `package.json` 預留指令：`upload`、`sync`、`sync-downloads`、`admin`、`dev`、`build`，先指向各套件的空入口，之後由對應任務填入實作，不需再改根目錄設定
+- 語言檔 key 一致性腳本須去除複數後綴（`_one`、`_other`）後再比對
 - 在 `CLAUDE.md` 的「指令」段落補上實際指令
 
 ## 完成條件

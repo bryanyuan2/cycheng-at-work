@@ -12,6 +12,8 @@
 - `docs/spec/data-model.md`
 - `docs/spec/fr-07-admin.md`
 - `docs/spec/fr-14-license.md`（授權編輯）
+- `docs/spec/fr-03-dedup-ledger.md`（刪除只標記 `ignored`，寫入歷史紀錄）
+- `docs/spec/fr-08-2-original-download.md`（下載開關與 GPS 判斷）
 
 ## 可修改的目錄
 
@@ -35,8 +37,8 @@
 
 以下 AC 全部有對應的自動化測試且通過：
 
-- AC-7.1、AC-7.3、AC-7.4（資料層）、AC-7.5、AC-7.6、AC-7.7、AC-7.8、AC-7.9、AC-7.10（差異預覽資料）、AC-7.11、AC-7.12
-- AC-14.3、AC-14.4
+- AC-7.1、AC-7.3、AC-7.4（資料層）、AC-7.5、AC-7.6、AC-7.7（只負責備份保留份數）、AC-7.8、AC-7.9、AC-7.10（差異預覽資料）、AC-7.11、AC-7.12
+- AC-14.3（資料層；顯示在 w3-site）、AC-14.4
 
 - [ ] `npm run lint` 與型別檢查通過
 - [ ] 沒有超出「可修改的目錄」的變更
