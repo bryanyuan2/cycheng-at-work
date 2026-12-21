@@ -1,20 +1,20 @@
-# FR-3 去重與歷史紀錄（P0）
+# FR-3 Deduplication and ledger (P0)
 
-> 優先級：P0　里程碑：M1　依賴：FR-5　主要目錄：cli、shared
+> Priority: P0 · Milestone: M1 · Depends on: FR-5 · Main directories: cli, shared
 
-**需求**
+**Requirements**
 
-- 以原檔 MD5 作為照片 id。
-- 維護 `data/ledger.jsonl`（只附加、不改寫舊行）。每筆含 md5、檔名、大小、S3 路徑、狀態、時間、版本。狀態為 done、failed、ignored，同一 MD5 以最後一筆為準。
-- 歷史紀錄是「完成記號」：所有上傳與 JSON 寫入成功後才附加。
-- 上傳原檔時，將 MD5 寫入 S3 物件自訂中繼資料（x-amz-meta-md5）。
-- 歷史紀錄只存檔名或相對路徑，不存本機絕對路徑。
-- 以「相對路徑、大小、修改時間」對應 MD5 的快取，避免重複讀取大量檔案（P2）。
-- 由 S3 中繼資料重建索引與歷史紀錄的工具（P2）。
+- The MD5 of the original is the photo id.
+- Maintain `data/ledger.jsonl` (append-only; old lines are never rewritten). Each entry has md5, file name, size, S3 path, status, time and version. Status is done, failed or ignored; for one MD5 the last entry wins.
+- The ledger is the "done marker": an entry is appended only after every upload and JSON write has succeeded.
+- When uploading an original, write its MD5 to the S3 object's custom metadata (x-amz-meta-md5).
+- The ledger stores only file names or relative paths, never absolute local paths.
+- A cache from "relative path, size, modification time" to MD5, to avoid rereading many files (P2).
+- A tool that rebuilds the index and ledger from S3 metadata (P2).
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-3.1：內容相同但檔名不同的檔案，被判定為已處理並略過。
-- AC-3.2：在編輯工具中刪除（狀態 ignored）的照片，再次放入上傳資料夾時不會被重新上傳。
-- AC-3.3：歷史紀錄中不含任何本機絕對路徑。
-- AC-3.4：模擬在 S3 上傳完成、尚未寫入歷史紀錄時中斷，重跑後能正確補完，且 S3 不出現重複物件。
+- AC-3.1: A file with the same content but a different name is recognized as already processed and skipped.
+- AC-3.2: A photo deleted in the admin tool (status ignored) is not uploaded again when put back into the upload folder.
+- AC-3.3: The ledger contains no absolute local path.
+- AC-3.4: Simulating an interruption after the S3 upload finished but before the ledger was written, a rerun completes correctly and S3 has no duplicate objects.

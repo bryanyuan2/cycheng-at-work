@@ -1,32 +1,32 @@
-# FR-7 離線編輯工具（P0）
+# FR-7 Offline admin tool (P0)
 
-> 優先級：P0　里程碑：M2　依賴：FR-5、FR-14　主要目錄：admin（API 與介面）、shared
+> Priority: P0 · Milestone: M2 · Depends on: FR-5, FR-14 · Main directories: admin (API and UI), shared
 
-**需求**
+**Requirements**
 
-- 指令 `npm run admin` 同時啟動本機 API（僅綁定 127.0.0.1）與 React 介面並自動開啟瀏覽器。
-- 本機 API 需防範瀏覽器內其他網頁對 localhost 發出的請求：每次啟動產生隨機 token，所有請求必須帶 token，並檢查 Host 與 Origin 標頭，不符一律拒絕；token 只由工具自己的頁面取得。
-- 縮圖牆使用虛擬捲動。縮圖優先讀取本機 `.cache/thumbs/`，無快取時才使用 CDN，使工具可在離線時運作。
-- 選取：單擊、Ctrl/Cmd 加選、Shift 範圍選取、拖曳框選、選取目前篩選結果全部。
-- 篩選：年份、標籤、無標籤、已隱藏。
-- 單張編輯：標題、描述、拍攝時間（來源記為 manual，改動後照片移到新年份的檔案）、標籤（輸入時自動補全）、是否公開、是否開放原圖下載、授權、地點修正；EXIF 為唯讀。
-- 批次編輯：加入標籤、移除標籤、取代標籤、批次隱藏或公開、批次設定是否開放原圖下載、批次設定授權、批次修正地點。批次面板需列出選取照片中出現的所有標籤與數量（例如 12/30）。
-- 標籤管理：全域重新命名、合併、刪除、別名對照。
-- 編輯體驗：Undo 與 Redo、未儲存提示、儲存前差異預覽、鍵盤快捷鍵（T 標籤、左右切換、Ctrl+S、Ctrl+Z）。
-- 刪除照片時，於歷史紀錄標記為 ignored，不在編輯工具中操作 S3，S3 檔案的刪除一律由同步指令執行並需站主確認（FR-15）。
-- 可編輯欄位與唯讀欄位分離，重新擷取 EXIF 不會覆蓋人工編輯的內容。
+- `npm run admin` starts the local API (bound to 127.0.0.1 only) and the React UI together and opens the browser.
+- The local API must guard against requests that other pages in the browser send to localhost: each start generates a random token, every request must carry it, and the Host and Origin headers are checked; anything that does not match is refused. Only the tool's own page can obtain the token.
+- The thumbnail wall uses virtual scrolling. Thumbnails are read from the local `.cache/thumbs/` first, and from the CDN only when not cached, so the tool works offline.
+- Selection: click, Ctrl/Cmd to add, Shift for a range, drag to box-select, select all current filter results.
+- Filters: year, tag, no tags, hidden.
+- Single edit: title, description, date taken (source recorded as manual; a changed photo moves to its new year's file), tags (with autocomplete), public or hidden, original download on or off, license, place correction. EXIF is read-only.
+- Batch edit: add tags, remove tags, replace tags, hide or show, set original download, set license, correct place. The batch panel lists every tag in the selected photos with counts (for example 12/30).
+- Tag management: global rename, merge, delete, alias table.
+- Editing experience: Undo and Redo, unsaved changes warning, diff preview before saving, keyboard shortcuts (T for tags, left and right to switch, Ctrl+S, Ctrl+Z).
+- Deleting a photo marks it ignored in the ledger. The admin tool never touches S3; S3 files are deleted only by the sync command, after the owner confirms (FR-15).
+- Editable and read-only fields are kept apart, so re-extracting EXIF never overwrites manual edits.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-7.1：服務僅綁定 127.0.0.1，同網段其他機器無法連線。
-- AC-7.2：載入 5000 張照片時，DOM 中的縮圖節點不超過 200 個，且在桌面 Chrome 連續捲動時維持至少 50 fps（以 DevTools Performance 量測）。
-- AC-7.3：選取 30 張並批次加入標籤後儲存，這 30 筆含該標籤，且 git diff 只包含這 30 筆。
-- AC-7.4：批次面板的標籤數量顯示正確，點擊可對整批加入或移除該標籤。
-- AC-7.5：任何批次操作皆可 Undo，並可 Redo，還原後資料與操作前完全一致。
-- AC-7.6：標籤重新命名或合併後，所有照片同步更新，不遺留舊標籤。
-- AC-7.7：儲存採原子寫入（先寫暫存檔再改名），儲存前自動備份到 `data/.backup/`，保留最近 N 份；儲存過程中強制結束程式不會產生損毀的 JSON。
-- AC-7.8：中斷網路狀態下可啟動工具並完成編輯與儲存。
-- AC-7.9：在工具中刪除照片後，該 MD5 的歷史紀錄狀態為 ignored，且不會出現在相簿 JSON。
-- AC-7.10：儲存前的差異預覽列出所有被修改的欄位，與實際寫入的 git diff 一致；Ctrl+S 儲存、Ctrl+Z 復原、T 加標籤、左右鍵切換照片都可使用。
-- AC-7.11：輸入別名標籤（例如別名清單中的 trip）並儲存，寫入的是標準標籤；標籤管理的重新命名、合併、刪除與別名對照各至少驗證一次。
-- AC-7.12：從瀏覽器中的其他網頁（非工具自己的頁面）對本機 API 發出請求，因缺少 token 或 Origin 不符而被拒絕。
+- AC-7.1: The service binds only to 127.0.0.1; other machines on the same network cannot connect.
+- AC-7.2: With 5000 photos loaded, the DOM holds at most 200 thumbnail nodes, and continuous scrolling in desktop Chrome stays at 50 fps or more (measured with DevTools Performance).
+- AC-7.3: After selecting 30 photos, adding a tag in a batch and saving, those 30 records have the tag and git diff contains only those 30 records.
+- AC-7.4: The batch panel shows tag counts correctly, and clicking a tag adds it to or removes it from the whole batch.
+- AC-7.5: Every batch operation can be undone and redone; after undo, the data is exactly as before the operation.
+- AC-7.6: After renaming or merging a tag, every photo is updated and no old tag remains.
+- AC-7.7: Saving is atomic (write a temp file, then rename); before saving, a backup goes to `data/.backup/`, keeping the latest N copies; killing the program while saving never leaves a corrupt JSON file.
+- AC-7.8: With the network disconnected, the tool starts and editing and saving work.
+- AC-7.9: After deleting a photo in the tool, the ledger status of its MD5 is ignored and it no longer appears in the gallery JSON.
+- AC-7.10: The diff preview before saving lists every changed field and matches the git diff of what is actually written; Ctrl+S saves, Ctrl+Z undoes, T adds a tag, and left and right switch photos.
+- AC-7.11: Entering an alias tag (for example trip from the alias list) and saving writes the canonical tag; rename, merge, delete and alias mapping in tag management are each verified at least once.
+- AC-7.12: A request to the local API from another page in the browser (not the tool's own page) is refused for lacking the token or for a mismatched Origin.

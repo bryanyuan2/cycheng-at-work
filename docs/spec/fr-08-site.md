@@ -1,35 +1,35 @@
-# FR-8 公開相簿網站（P0）
+# FR-8 Public gallery site (P0)
 
-> 優先級：P0　里程碑：M3（地圖與分享預覽於 M4）　依賴：FR-5、FR-6、FR-12、FR-13、FR-14　主要目錄：site
+> Priority: P0 · Milestone: M3 (map and share previews in M4) · Depends on: FR-5, FR-6, FR-12, FR-13, FR-14 · Main directory: site
 
-**需求**
+**Requirements**
 
-- 縮圖牆，延遲載入並依寬高預留版面；排列順序依 FR-8.1 的排序選項，不另設月份分組標題與時間軸。
-- 複合篩選：標籤直接放在標籤列（P0）；年份、相機、鏡頭放在標籤列右側的「篩選」面板（P1），位置見 FR-8.1。篩選狀態同步至網址參數。
-- 單張照片頁：顯示大圖、前後切換、一行 EXIF 摘要（日期、相機、鏡頭；缺漏欄位自動略過）。
-- 地圖視圖（Leaflet 加 OpenStreetMap）（P1）。
-- 響應式版面，支援手機。
-- 標記為隱藏的照片不出現在網站產出內。
-- 以 React Router 管理路由：首頁 `/`、單張照片 `/photo/<id>`、地圖頁與找不到頁面。網址只含照片 id、不含年份；index.json 提供 id 對年份的對照，直接開啟連結時先查對照，再只載入該年份的 JSON。
-- 每張公開照片都有可分享的永久連結：從縮圖牆點開照片時進入單張照片頁，網址隨之改變；直接開啟連結同樣顯示該單張照片頁；提供複製連結按鈕（裝置支援時使用 Web Share API）。
-- 在 GitHub Pages 上直接開啟或重新整理子路徑必須可用（以 404.html 轉址處理），並正確設定網站的 base path。
-- 社群與通訊軟體的分享預覽（Open Graph 標題與縮圖）：建置時為每張公開照片預先產生靜態頁（P1）。
+- Thumbnail wall with lazy loading and space reserved from width and height. Order follows the sort options of FR-8.1; there are no month group headings and no timeline.
+- Combined filters: tags sit directly in the tag bar (P0); year, camera and lens are in the "Filter" panel to the right of the tag bar (P1); placement in FR-8.1. Filter state is synced to URL parameters.
+- Single photo page: large image, previous and next, a one-line EXIF summary (date, camera, lens; missing fields are skipped).
+- Map view (Leaflet plus OpenStreetMap) (P1).
+- Responsive layout, phone support.
+- Photos marked hidden are not in the site output.
+- Routing with React Router: home `/`, single photo `/photo/<id>`, a map page and a not-found page. URLs contain only the photo id, not the year; index.json maps ids to years, so opening a link first looks up the year, then loads only that year's JSON.
+- Every public photo has a shareable permanent link: opening a photo from the wall goes to its single photo page and the URL changes accordingly; opening the link directly shows the same page; a copy link button is provided (the Web Share API when the device supports it).
+- Opening or reloading a sub-path directly on GitHub Pages must work (handled with a 404.html redirect), with the site's base path set correctly.
+- Share previews for social and messaging apps (Open Graph title and image): a static page per public photo generated at build time (P1).
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-8.1：首次載入只需取得 index.json（已含建置時併入的常用標籤設定）與依排序方向的第一個年份 JSON；捲到底時自動載入下一個年份。啟用標籤篩選或「最近新增」排序時，載入全部年份（逐年平行載入並顯示進度）。標籤旁的數量取自 index.json（全年份）。
-- AC-8.2：5000 張資料下，在桌面 Chrome 連續 20 次篩選，畫面更新時間的 p95 低於 200 毫秒（以 Performance API 量測）。
-- AC-8.3：含篩選條件的網址可分享，重新整理後狀態可完全還原。
-- AC-8.4：單張照片頁的 EXIF 摘要格式正確，缺欄位時不顯示空白或 undefined。
-- AC-8.5：建置產出（dist）中不包含任何隱藏照片的資料，也不包含歷史紀錄、備份與編輯工具。
-- AC-8.6：在 iOS Safari、Android Chrome 與桌面主流瀏覽器都能完成：開啟縮圖牆、套用標籤篩選、從縮圖牆開啟單張照片頁、直接開啟單張照片連結、切換語言與主題，且主控台無錯誤。
-- AC-8.7：從縮圖牆點開照片，網址變為 `/photo/<id>`；上一張、下一張與瀏覽器返回鍵行為正確，返回後保留原本的篩選條件與捲動位置。
-- AC-8.8：把單張照片連結貼到新分頁或另一台裝置開啟，直接顯示該照片與 EXIF 摘要，且只載入 index.json 與該年份的 JSON。
-- AC-8.9：在單張照片頁按重新整理，頁面正常顯示，不出現 GitHub Pages 的 404。
-- AC-8.10：不存在的 id 或隱藏照片的連結，顯示友善的找不到頁面，並提供回到首頁的連結。
-- AC-8.11：複製連結按鈕複製的是完整可用的網址（含網站的 base path）。
-- AC-8.34：修改一張照片的拍攝時間導致年份改變後，原本的單張照片連結仍可開啟同一張照片。
-- AC-8.12（P1）：把照片連結貼到常見通訊軟體，會顯示該照片的縮圖與標題預覽。
-- AC-8.30（P1）：地圖視圖只顯示有 GPS 的照片；點擊標記可開啟該張照片，沒有 GPS 的照片不出現在地圖上。
-- AC-8.31（P1）：選擇「最近新增」排序後，照片依 uploadedAt 由新到舊排列；沒有 uploadedAt 的照片排在最後。
-- AC-8.32（P1）：「篩選」面板可依年份、相機、鏡頭篩選，並與標籤篩選組合；條件寫入網址，重新整理後還原。
+- AC-8.1: The first load fetches only index.json (which already includes the featured tag settings merged at build time) and the first year JSON in the sort direction; scrolling to the end loads the next year. With a tag filter or the "recently added" sort, all years are loaded (in parallel per year, with progress shown). Counts next to tags come from index.json (all years).
+- AC-8.2: With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95 screen update time is under 200 ms (measured with the Performance API).
+- AC-8.3: A URL with filter conditions can be shared, and the state is fully restored after a reload.
+- AC-8.4: The EXIF summary on the single photo page is formatted correctly; missing fields never show as blanks or undefined.
+- AC-8.5: The build output (dist) contains no data of hidden photos, and no ledger, backups or admin tool.
+- AC-8.6: On iOS Safari, Android Chrome and the main desktop browsers, all of these work with no console errors: open the thumbnail wall, apply a tag filter, open a single photo page from the wall, open a single photo link directly, switch language and theme.
+- AC-8.7: Opening a photo from the wall changes the URL to `/photo/<id>`; previous, next and the browser back button behave correctly, and going back keeps the earlier filters and scroll position.
+- AC-8.8: Pasting a single photo link into a new tab or another device shows that photo and its EXIF summary directly, loading only index.json and that year's JSON.
+- AC-8.9: Reloading a single photo page shows the page normally, with no GitHub Pages 404.
+- AC-8.10: A link with an unknown id or to a hidden photo shows a friendly not-found page with a link back home.
+- AC-8.11: The copy link button copies a complete working URL (including the site's base path).
+- AC-8.34: After changing a photo's date taken so that its year changes, the old single photo link still opens the same photo.
+- AC-8.12 (P1): Pasting a photo link into common messaging apps shows a preview with the photo's image and title.
+- AC-8.30 (P1): The map view shows only photos with GPS; clicking a marker opens that photo; photos without GPS are not on the map.
+- AC-8.31 (P1): With the "recently added" sort, photos are ordered by uploadedAt, newest first; photos without uploadedAt come last.
+- AC-8.32 (P1): The "Filter" panel filters by year, camera and lens, combined with tag filters; conditions are written to the URL and restored after a reload.

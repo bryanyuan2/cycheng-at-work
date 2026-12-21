@@ -1,5 +1,5 @@
 // Prints, in one go, everything a task-runner needs to start one task:
-// its ACs (verification type, status, shared owners), the task file, and the files it lists under 需讀的檔案.
+// its ACs (verification type, status, shared owners), the task file, and the files it lists under "Files to read".
 // CLAUDE.md is skipped (already loaded); the shared API reference is linked, not inlined.
 // Usage: node scripts/task-context.mjs <task, e.g. w2-cli> [--no-files]
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -25,7 +25,7 @@ for (const m of read("docs/tasks/ac-status.md").matchAll(/^\| (AC-\d+\.\d+) \| .
 // Full AC text from the spec.
 const acText = new Map();
 for (const name of readdirSync(join(root, "docs/spec")).filter((n) => /^fr-.*\.md$/.test(n))) {
-  for (const m of read(`docs/spec/${name}`).matchAll(/^- (AC-\d+\.\d+)(?:（[^）]*）)?[：:](.*)$/gm)) acText.set(m[1], m[2].trim());
+  for (const m of read(`docs/spec/${name}`).matchAll(/^- (AC-\d+\.\d+)(?: \([^)]*\))?:(.*)$/gm)) acText.set(m[1], m[2].trim());
 }
 
 let out = `# Context for ${task}\n\n`;
@@ -41,7 +41,7 @@ out += "When another task also owns an AC, do only this task's half (see the tas
 
 out += `\n---\n\n# docs/tasks/${task}.md\n\n${taskFile}`;
 if (!process.argv.includes("--no-files")) {
-  const listed = (taskFile.split("## 需讀的檔案")[1]?.split(/\n## /)[0] ?? "").matchAll(/`([^`]+\.md)`/g);
+  const listed = (taskFile.split("## Files to read")[1]?.split(/\n## /)[0] ?? "").matchAll(/`([^`]+\.md)`/g);
   for (const [, p] of listed) {
     if (p === "CLAUDE.md" || p === `docs/tasks/${task}.md` || !existsSync(join(root, p))) continue;
     out += `\n---\n\n# ${p}\n\n${read(p)}`;

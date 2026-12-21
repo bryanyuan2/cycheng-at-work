@@ -1,22 +1,22 @@
-# FR-1 上傳指令（P0）
+# FR-1 Upload command (P0)
 
-> 優先級：P0　里程碑：M1　依賴：FR-2、FR-3、FR-4、FR-5、FR-6　主要目錄：cli
+> Priority: P0 · Milestone: M1 · Depends on: FR-2, FR-3, FR-4, FR-5, FR-6 · Main directory: cli
 
-**需求**
+**Requirements**
 
-- 指令 `npm run upload -- <資料夾>`，遞迴掃描資料夾內的檔案。
-- 處理流程：計算 MD5、查歷史紀錄去重、讀取 EXIF、產生縮圖、上傳 S3、寫入相簿 JSON、最後寫入歷史紀錄。
-- 支援參數：`--dry-run`（只列出預計動作，不寫入任何東西）；`--retry-failed`（重跑狀態為 failed 的項目）；`--force`（即使歷史紀錄為 done 仍重新處理指定檔案，沿用既有的 S3 路徑，不產生新的重複物件）；`--regen-thumbs`（只重新產生並上傳縮圖，可搭配 `--ids <id,...>` 指定照片，未指定時處理資料夾內全部）；`--refresh-meta`（只重新讀取 EXIF 並更新唯讀欄位，不覆蓋人工編輯的欄位）。
-- 結束時輸出摘要：新增、重複略過、不支援格式略過、失敗的數量。
-- 可選參數 `--tags` 於上傳時預先指定（P1），寫入新上傳照片的標籤欄位，標籤依別名對照表轉成標準名稱。
-- 新上傳的照片寫入 `uploadedAt`（上傳時間，ISO）；同時把 thumb 尺寸複製一份到本機 `.cache/thumbs/<id>.webp`，供離線編輯工具使用（FR-7 AC-7.8）；上傳後以 `buildIndex()` 重算 `data/index.json`。
+- Command `npm run upload -- <folder>` scans the folder's files recursively.
+- Flow: compute MD5, deduplicate against the ledger, read EXIF, generate resized images, upload to S3, write the gallery JSON, and write the ledger last.
+- Options: `--dry-run` (only list the planned actions, write nothing); `--retry-failed` (rerun items whose status is failed); `--force` (reprocess the given files even when the ledger says done, reusing the existing S3 path and creating no duplicate objects); `--regen-thumbs` (only regenerate and upload resized images; `--ids <id,...>` picks photos, otherwise every photo in the folder); `--refresh-meta` (only reread EXIF and update read-only fields, never overwriting manually edited fields).
+- At the end, print a summary: added, skipped as duplicates, skipped as unsupported, failed.
+- Optional `--tags` sets tags at upload time (P1). They are written to the new photos' tags, converted to canonical names through the alias table.
+- New photos get `uploadedAt` (upload time, ISO). The thumb size is also copied to the local `.cache/thumbs/<id>.webp` for the offline admin tool (FR-7 AC-7.8). After upload, `data/index.json` is recomputed with `buildIndex()`.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-1.1：對 50 張測試照片執行後，S3 具有原檔與各尺寸檔，相簿 JSON 有 50 筆，歷史紀錄有 50 筆狀態為 done。
-- AC-1.2：同一資料夾再執行一次，新增 0 張、重複略過 50 張，不呼叫 S3 上傳、不重新縮圖。
-- AC-1.3：`--dry-run` 不產生任何 S3 寫入，也不修改任何本機資料檔，並列出預計新增與略過的清單。
-- AC-1.4：上傳過程中強制結束程式後重新執行，能完成剩餘照片，最終結果與一次跑完相同，S3 無重複物件。
-- AC-1.5：單張處理失敗不中止整批，失敗項目記為 failed，可用 `--retry-failed` 重跑。
-- AC-1.6：不支援的格式（含影片與 GIF）被列入「不支援格式略過」並顯示警告，不計入失敗。
-- AC-1.7：以 --force、--regen-thumbs --ids、--refresh-meta 各執行一次：--force 不產生新的重複 S3 物件；--regen-thumbs 只重傳指定照片的縮圖；--refresh-meta 更新 EXIF 唯讀欄位，但不改變已人工編輯的標題、標籤與授權。
+- AC-1.1: After a run over 50 test photos, S3 has the originals and every size, the gallery JSON has 50 records, and the ledger has 50 entries with status done.
+- AC-1.2: Running the same folder again adds 0 photos and skips 50 as duplicates, with no S3 upload call and no resizing.
+- AC-1.3: `--dry-run` makes no S3 writes and changes no local data file, and lists what would be added and skipped.
+- AC-1.4: Killing the program mid-upload and running it again completes the remaining photos; the final result equals one uninterrupted run, with no duplicate objects in S3.
+- AC-1.5: A single failed photo does not stop the batch; it is recorded as failed and can be rerun with `--retry-failed`.
+- AC-1.6: Unsupported formats (including video and GIF) are listed under "skipped as unsupported" with a warning and are not counted as failures.
+- AC-1.7: Running --force, --regen-thumbs --ids and --refresh-meta once each: --force creates no new duplicate S3 objects; --regen-thumbs re-uploads resized images only for the given photos; --refresh-meta updates the read-only EXIF fields but does not change manually edited titles, tags and licenses.

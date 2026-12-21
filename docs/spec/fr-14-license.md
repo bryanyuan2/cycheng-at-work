@@ -1,31 +1,31 @@
-# FR-14 照片授權（創用 CC）（P0）
+# FR-14 Photo licenses (Creative Commons) (P0)
 
-> 優先級：P0　里程碑：M1（資料）、M2（編輯）、M3（顯示）　依賴：FR-5　主要目錄：shared、cli、admin、site
+> Priority: P0 · Milestone: M1 (data), M2 (editing), M3 (display) · Depends on: FR-5 · Main directories: shared, cli, admin, site
 
-每張相片都標示創用 CC（Creative Commons）授權，系統預設為 CC BY-NC-SA 4.0（姓名標示-非商業性-相同方式分享 4.0 國際），也可以針對單張相片修正。授權欄位影響資料格式，日後補成本高，因此列為 P0。
+Every photo carries a Creative Commons license. The system default is CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike 4.0 International), and each photo can be changed individually. The license field affects the data format and is expensive to add later, so it is P0.
 
-**需求**
+**Requirements**
 
-- 每張照片有 `license` 欄位，值為下列之一：`by`、`by-sa`、`by-nc`、`by-nc-sa`（預設）、`by-nd`、`by-nc-nd`、`cc0`、`arr`（保留所有權利）。
-- 預設授權由 `data/config.json` 的 `defaultLicense` 決定，預設 `by-nc-sa`。上傳新照片時，將當時的預設值寫入該照片的 `license` 欄位；之後修改 `defaultLicense`，只影響新上傳的照片，不改動既有照片。
-- 首次全量上傳的約 5000 張照片，全部自動取得預設授權，不需逐張設定。
-- 離線編輯工具可單張或批次設定授權（包含「選取目前篩選結果全部」），批次設定可復原。依授權篩選照片為 P1。
-- 單張照片頁的資訊面板顯示授權：簡稱（例如 CC BY-NC-SA 4.0）、完整名稱，並連到創用 CC 官方授權條款頁，條款頁語言隨網站語言（繁體中文用 `deed.zh-hant`，英文用 `deed.en`）。`cc0` 連到公眾領域貢獻宣告頁；`arr` 只顯示文字，沒有連結。
-- 「姓名標示」需要作者資訊：由 `data/config.json` 的 `creatorName` 與選填的 `creatorUrl` 提供，授權區顯示作者名稱，有連結時可點擊。
-- 頁面使用機器可讀標記：授權連結加上 `rel="license"`，單張照片頁的結構化資料（JSON-LD ImageObject）包含 `license`、`creator` 與 `creditText`。
-- 縮圖牆的縮圖上不顯示授權。下載原圖的按鈕旁顯示授權簡稱；下載副本保留原檔 EXIF，不改寫版權欄位。
-- 授權的名稱與標籤依 FR-13 抽到語言檔，授權簡稱（例如 CC BY-NC-SA 4.0）不翻譯。
-- 站主需自行確認照片的著作權屬於自己，不含他人作品或需另外取得同意的內容；系統不做判斷。
+- Each photo has a `license` field with one of: `by`, `by-sa`, `by-nc`, `by-nc-sa` (default), `by-nd`, `by-nc-nd`, `cc0`, `arr` (all rights reserved).
+- The default license is `defaultLicense` in `data/config.json`, default `by-nc-sa`. A newly uploaded photo gets the default at that time in its `license` field; a later change to `defaultLicense` affects only new uploads, never existing photos.
+- All of the roughly 5000 photos in the first full upload get the default license automatically, with no per-photo setup.
+- The offline admin tool sets the license per photo or in batches (including "select all current filter results"); batch changes can be undone. Filtering photos by license is P1.
+- The info panel of the single photo page shows the license: short name (for example CC BY-NC-SA 4.0), full name, and a link to the official Creative Commons license deed, in the site's language (`deed.zh-hant` for Traditional Chinese, `deed.en` for English). `cc0` links to the public domain dedication page; `arr` shows text only, with no link.
+- Attribution needs author info: `creatorName` and the optional `creatorUrl` in `data/config.json`. The license area shows the author name, clickable when a link is set.
+- Pages carry machine-readable markup: license links have `rel="license"`, and the single photo page's structured data (JSON-LD ImageObject) includes `license`, `creator` and `creditText`.
+- Thumbnails on the wall show no license. The download original button shows the license short name next to it; download copies keep the original's EXIF, with copyright fields unchanged.
+- License names and labels go to the locale files per FR-13; license short names (for example CC BY-NC-SA 4.0) are not translated.
+- The owner must confirm that the photos' copyright is their own and that they contain no others' work or content needing separate consent; the system makes no judgment.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-14.1：新上傳的照片 `license` 為 `defaultLicense`（預設 `by-nc-sa`）；修改 `defaultLicense` 後再上傳，新照片使用新值，既有照片不變。
-- AC-14.2：首次全量上傳後，所有照片都有 `license` 欄位；缺欄位或值不在列舉範圍時，JSON 驗證拒絕寫入。
-- AC-14.3：在編輯工具把單張照片改為 `by` 並儲存，該張顯示 CC BY 4.0，其他照片不變。
-- AC-14.4：批次選取 30 張設為 `cc0` 並儲存，git diff 只包含這 30 筆，且可 Undo。
-- AC-14.5：單張照片頁顯示授權簡稱、完整名稱與作者；連結導向正確的創用 CC 條款頁，且語言隨網站語言。
-- AC-14.6：授權連結帶 `rel="license"`；JSON-LD 的 `license` 與 `creator` 和畫面顯示一致。
-- AC-14.7：`arr` 的照片只顯示「保留所有權利」，沒有連結。
-- AC-14.8：授權的名稱字串在中文與英文下都正確顯示，簡稱不被翻譯。
-- AC-14.9：未設定 `creatorName` 時，授權區略過作者行，不顯示空白或 undefined；編輯工具提醒站主設定作者名稱。
-- AC-14.10（P1）：依授權篩選照片時，只顯示符合所選授權的照片，結果數量正確。
+- AC-14.1: A newly uploaded photo's `license` is `defaultLicense` (default `by-nc-sa`); after changing `defaultLicense` and uploading again, new photos use the new value and existing photos are unchanged.
+- AC-14.2: After the first full upload, every photo has a `license` field; a missing field or a value outside the enumeration is refused by JSON validation.
+- AC-14.3: After changing one photo to `by` in the admin tool and saving, that photo shows CC BY 4.0 and other photos are unchanged.
+- AC-14.4: After batch-selecting 30 photos, setting them to `cc0` and saving, git diff contains only those 30 records, and the change can be undone.
+- AC-14.5: The single photo page shows the license short name, full name and author; the link goes to the right Creative Commons deed, in the site's language.
+- AC-14.6: The license link has `rel="license"`; `license` and `creator` in the JSON-LD match what the page shows.
+- AC-14.7: An `arr` photo shows only "All rights reserved", with no link.
+- AC-14.8: License name strings show correctly in Chinese and English, and short names are not translated.
+- AC-14.9: Without `creatorName`, the license area skips the author line, never showing a blank or undefined; the admin tool reminds the owner to set an author name.
+- AC-14.10 (P1): Filtering by license shows only photos with the chosen license, with the right result count.

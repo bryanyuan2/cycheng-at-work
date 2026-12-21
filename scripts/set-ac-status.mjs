@@ -1,4 +1,4 @@
-// Updates the 狀態 column of docs/tasks/ac-status.md without hand-editing the table.
+// Updates the Status column of docs/tasks/ac-status.md without hand-editing the table.
 //   --wave N            every auto AC whose owner tasks are all in waves <= N and that a test
 //                       names at the start of its title (`it("AC-x.y: …")`) becomes auto-pass
 //   --set AC-x.y=status explicit change (todo, auto-pass, manual-pass, waived); repeatable
@@ -50,7 +50,7 @@ const text = readFileSync(file, "utf8").replace(
   (line, head, id, kind, owners, status, tail) => {
     let next = explicit.get(id);
     if (!next && maxWave !== undefined && kind === "auto" && status === "todo") {
-      const waves = owners.split("、").map((t) => Number(t.trim().match(/^w(\d)/)?.[1] ?? 99));
+      const waves = owners.split(/[、,]\s*/).map((t) => Number(t.trim().match(/^w(\d)/)?.[1] ?? 99));
       if (Math.max(...waves) <= maxWave && named.has(id)) next = "auto-pass";
     }
     if (!next || next === status) return line;

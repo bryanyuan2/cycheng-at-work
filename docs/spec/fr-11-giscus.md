@@ -1,31 +1,31 @@
-# FR-11 按讚與評論（P1）
+# FR-11 Likes and comments (P1)
 
-> 優先級：P1　里程碑：M4　依賴：FR-8　主要目錄：site
+> Priority: P1 · Milestone: M4 · Depends on: FR-8 · Main directory: site
 
-**需求**
+**Requirements**
 
-- 在單張照片的詳細檢視嵌入 Giscus，留言與按讚（反應）都存放在 GitHub Discussions；留言區顯示在單張照片頁。
-- 每張照片對應一則獨立的討論，以照片 md5 id 作為對應鍵（Giscus 的 specific mapping）；討論在第一次有人留言或按讚時才建立。
-- 訪客瀏覽不需登入；按讚與留言需以 GitHub 帳號登入。
-- 留言區介面為繁體中文，並跟隨網站的亮色與暗色主題。
-- 留言元件延遲載入，進入單張照片檢視後才載入，不影響縮圖牆效能。
-- 標記為隱藏的照片與找不到頁面不載入留言元件。
-- 站主以 GitHub 既有功能管理內容：刪除留言、鎖定討論、封鎖使用者，並透過 GitHub 通知收到新留言。
+- Embed Giscus in the single photo detail view. Comments and likes (reactions) live in GitHub Discussions; the comment area is shown on the single photo page.
+- Each photo has its own discussion, keyed by the photo's md5 id (Giscus specific mapping). A discussion is created only when someone first comments or reacts.
+- Visitors browse without signing in; likes and comments need a GitHub sign-in.
+- The comment area UI is in Traditional Chinese and follows the site's light and dark themes.
+- The comment component loads lazily, only after entering the single photo view, so it does not affect thumbnail wall performance.
+- Hidden photos and the not-found page do not load the comment component.
+- The owner manages content with GitHub's own features: delete comments, lock discussions, block users, and receive new comments through GitHub notifications.
 
-**前置條件與限制**
+**Prerequisites and limits**
 
-- 討論與網站放在同一個公開 repo，需啟用該 repo 的 Discussions，並安裝 Giscus GitHub App。
-- 沒有 GitHub 帳號的訪客只能閱讀，無法互動。
-- 留言與按讚資料存放於 GitHub，需納入備份清單（可定期以 GitHub API 匯出）。
-- 縮圖牆無法批次顯示各照片的按讚數與留言數，列為後續版本。
+- Discussions live in the same public repo as the site; that repo needs Discussions enabled and the Giscus GitHub App installed.
+- Visitors without a GitHub account can only read, not interact.
+- Comment and like data lives on GitHub and must be on the backup list (export regularly through the GitHub API).
+- The thumbnail wall cannot show like and comment counts per photo in bulk; this is left for a later version.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-11.1：開啟一張照片，留言區載入 Giscus；以 GitHub 帳號登入後可留言並按讚。
-- AC-11.2：同一張照片從縮圖牆點開與從直接連結開啟，顯示相同的討論；不同照片的討論互不混在一起。
-- AC-11.3：尚未有人互動的照片不會預先在 GitHub 建立討論；第一次留言或按讚後才出現對應的討論。
-- AC-11.4：未登入的訪客可閱讀既有留言，嘗試留言或按讚時會被引導登入。
-- AC-11.5：隱藏照片與找不到頁面不載入 Giscus 指令碼。
-- AC-11.6：切換亮暗主題時留言區主題同步變更，介面語言為繁體中文。
-- AC-11.7：進入單張照片檢視之前不載入 Giscus 指令碼，縮圖牆的載入時間不受影響。
-- AC-11.8：在 GitHub 刪除留言或鎖定討論後，重新載入照片頁後，被刪除的留言不再顯示，被鎖定的討論為唯讀、無法新增留言。
+- AC-11.1: Opening a photo loads Giscus in the comment area; after signing in with GitHub, one can comment and react.
+- AC-11.2: The same photo opened from the wall and from a direct link shows the same discussion; discussions of different photos never mix.
+- AC-11.3: Photos nobody has interacted with get no discussion on GitHub in advance; the matching discussion appears only after the first comment or reaction.
+- AC-11.4: Visitors who are not signed in can read existing comments and are directed to sign in when they try to comment or react.
+- AC-11.5: Hidden photos and the not-found page do not load the Giscus script.
+- AC-11.6: Switching between light and dark themes changes the comment area theme too, and its UI language is Traditional Chinese.
+- AC-11.7: The Giscus script is not loaded before entering the single photo view, and the thumbnail wall's load time is unaffected.
+- AC-11.8: After deleting a comment or locking a discussion on GitHub and reloading the photo page, the deleted comment is gone and the locked discussion is read-only, with no new comments possible.

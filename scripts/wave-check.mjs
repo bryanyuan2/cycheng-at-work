@@ -1,5 +1,5 @@
 // Deterministic pre-review checks for one task branch, so the reviewer only does judgment work.
-// Runs: verify (in the task worktree), scope check against the task file's 可修改的目錄,
+// Runs: verify (in the task worktree), scope check against the task file's "Editable directories",
 // secret / absolute-path grep on added lines, and the PR's CI status.
 // Usage: node scripts/wave-check.mjs <task, e.g. w2-cli> [--wave N] [--skip-verify]
 import { spawnSync } from "node:child_process";
@@ -27,7 +27,7 @@ const report = (title, ok, body = "") => {
 };
 
 // 1. Scope: changed paths must sit under the task file's allowed directories.
-const section = taskFile.split("## 可修改的目錄")[1]?.split(/\n## /)[0] ?? "";
+const section = taskFile.split("## Editable directories")[1]?.split(/\n## /)[0] ?? "";
 const allowed = [...section.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 allowed.push(`docs/tasks/${task}.md`, "package-lock.json");
 const base = sh("git", ["merge-base", "origin/main", branch], root).out || "main";
@@ -36,7 +36,7 @@ const outside = changed.filter((p) => !allowed.some((a) => (a.endsWith("/") ? p.
 report(
   `scope (${changed.length} files changed)`,
   outside.length === 0,
-  outside.length ? `outside 可修改的目錄 (needs judgment):\n${outside.map((p) => `  - ${p}`).join("\n")}` : "",
+  outside.length ? `outside Editable directories (needs judgment):\n${outside.map((p) => `  - ${p}`).join("\n")}` : "",
 );
 
 // 2. Secrets and absolute local paths in added lines.

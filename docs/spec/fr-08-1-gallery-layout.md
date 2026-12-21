@@ -1,39 +1,39 @@
-# FR-8.1 縮圖牆頁面版型（P0）
+# FR-8.1 Thumbnail wall page layout (P0)
 
-> 優先級：P0　里程碑：M3　依賴：FR-8、FR-12　主要目錄：site、ui
+> Priority: P0 · Milestone: M3 · Depends on: FR-8, FR-12 · Main directories: site, ui
 
-版面參考 [Tailkits UI 的 Gallery 2（Masonry 瀑布流）](https://tailkits.com/ui/v2/gallery/2/)，Gallery 2 屬 Tailkits 的免費項目，依其授權頁說明為 MIT 授權，可直接取用並修改程式碼；需保留授權聲明，並在 repo 的第三方授權檔註明來源。Tailkits 的付費項目不得放進公開 repo，因此本專案只使用免費項目。
+The layout follows [Tailkits UI Gallery 2 (masonry)](https://tailkits.com/ui/v2/gallery/2/). Gallery 2 is one of Tailkits' free items and, according to its license page, MIT licensed, so its code can be used and changed directly; the license notice must be kept and the source credited in the repo's third-party license file. Paid Tailkits items must not go into a public repo, so this project uses free items only.
 
-**版面（由上到下）**
+**Layout (top to bottom)**
 
-1. 頁首：網站名稱、主要導覽、亮暗主題切換。
-2. 標籤列：位於頁首與相片區之間，放常用標籤作為快速篩選；排序選單位於同一列最右側，即相片區的右上方。
-3. 相片區：標籤列下方直接顯示相片，不另設標題區、說明區或行動呼籲區塊。
+1. Header: site name, main navigation, light and dark theme toggle.
+2. Tag bar: between the header and the photo area, holding featured tags as quick filters; the sort menu sits at the far right of the same row, above the right edge of the photo area.
+3. Photo area: photos start directly below the tag bar, with no title, description or call-to-action block.
 
-**需求**
+**Requirements**
 
-- 相片區採瀑布流排版，保留每張照片原本的寬高比，不裁切、不變形。欄數隨寬度調整：手機 2 欄、平板 3 欄、桌面 4 欄以上。
-- 排列順序必須與排序結果一致：依序由左至右，每張放入目前最矮的一欄，而不是整欄由上往下填滿，避免改變排序後閱讀順序錯亂。
-- 每張相片為圓角縮圖，滑鼠移上去（觸控裝置則常態顯示）時呈現標題與拍攝日期；點擊後進入單張照片檢視。
-- 標籤列第一個選項為「全部」，其後為常用標籤，每個標籤旁顯示相片數量；標籤清單與數量取自 index.json。
-- 標籤可複選；同時選取多個標籤時，只顯示同時具有這些標籤的照片。
-- 常用標籤預設依使用數量由多到少排列，預設最多顯示 8 個（可由 featuredLimit 調整）；站主可在網站設定檔（data/config.json）的 featuredTags 欄位指定要顯示的標籤與順序，有設定時優先，未設定才依使用數量。其餘標籤放入「更多」選單（P1）。
-- 手機寬度下，標籤列可左右捲動、不換行，頁面本身不出現橫向捲軸，排序選單仍固定在同一列右側。
-- 排序選項：拍攝時間由新到舊（預設）、拍攝時間由舊到新；最近新增（依 uploadedAt 上傳時間，P1）。
-- 標籤選取與排序方式都同步到網址參數，可分享，重新整理後還原。
-- 縮圖延遲載入並依寬高預留版面；篩選或排序後畫面更新時間低於 200 毫秒（量測方式見 AC-8.2）。
-- 沒有符合條件的照片時，顯示空狀態，內含目前條件與「清除篩選」按鈕。
-- 標籤晶片與排序選單使用 ui 套件元件（FR-12），以 Tailwind CSS 實作。
+- The photo area uses a masonry layout that keeps each photo's original aspect ratio, with no cropping or distortion. Columns follow the width: 2 on phones, 3 on tablets, 4 or more on desktop.
+- Placement must follow the sort order: left to right, each photo going into the currently shortest column, instead of filling one column top to bottom, so the reading order stays right after the sort changes.
+- Each photo is a rounded thumbnail; on hover (always on touch devices) it shows the title and date taken; clicking it opens the single photo view.
+- The first tag bar item is "All", followed by featured tags, each with its photo count; the tag list and counts come from index.json.
+- Tags can be multi-selected; with several tags selected, only photos having all of them are shown.
+- Featured tags are ordered by usage, most used first, showing at most 8 by default (adjustable with featuredLimit). The owner can set the tags to show and their order in the featuredTags field of the site settings file (data/config.json); when set, it takes precedence, otherwise usage counts decide. Other tags go into a "More" menu (P1).
+- At phone width the tag bar scrolls horizontally without wrapping, the page itself has no horizontal scrollbar, and the sort menu stays at the right of the same row.
+- Sort options: date taken, newest first (default); date taken, oldest first; recently added (by uploadedAt, P1).
+- Tag selection and sort are synced to URL parameters, shareable and restored after a reload.
+- Thumbnails load lazily with space reserved from width and height; the screen update after filtering or sorting takes under 200 ms (measured as in AC-8.2).
+- When no photo matches, an empty state shows the current conditions and a "Clear filters" button.
+- Tag chips and the sort menu are ui package components (FR-12), built with Tailwind CSS.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-8.13：頁首、標籤列、相片區由上到下依序排列，相片區上方沒有其他標題或說明區塊。
-- AC-8.14：排序選單位於標籤列同一列的最右側；手機寬度下仍在同一列右側，不被標籤擠出畫面。
-- AC-8.15：選取一個標籤，相片區只顯示具有該標籤的照片，（全部年份載入完成後）結果數量與標籤旁顯示的數量一致；再選取第二個標籤，結果為同時具有兩個標籤的照片。
-- AC-8.16：點擊「全部」會清除所有標籤篩選。
-- AC-8.17：切換排序後，前 8 張照片依選定順序由左至右、由上到下排列，與資料中的順序一致。
-- AC-8.18：瀑布流中的照片保持原始寬高比，無裁切、無變形。
-- AC-8.19：手機（約 375px 寬）、平板與桌面寬度分別顯示 2、3、4 欄，且頁面無橫向捲軸。
-- AC-8.20：標籤與排序狀態寫入網址；開啟該網址或重新整理後，畫面狀態一致。
-- AC-8.21：沒有符合條件時顯示空狀態與清除篩選按鈕，點擊後恢復完整相片。
-- AC-8.22：標籤列與排序選單可用鍵盤操作，選取狀態有清楚的視覺區別，不只靠顏色。
+- AC-8.13: Header, tag bar and photo area are stacked top to bottom, with no other title or description block above the photo area.
+- AC-8.14: The sort menu is at the far right of the tag bar's row; at phone width it stays at the right of the same row and is not pushed off screen by tags.
+- AC-8.15: Selecting one tag shows only photos with that tag, and (once all years are loaded) the result count matches the count shown next to the tag; selecting a second tag shows photos that have both tags.
+- AC-8.16: Clicking "All" clears every tag filter.
+- AC-8.17: After changing the sort, the first 8 photos are placed left to right, top to bottom in the chosen order, matching the order in the data.
+- AC-8.18: Photos in the masonry keep their original aspect ratio, with no cropping or distortion.
+- AC-8.19: Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, and the page has no horizontal scrollbar.
+- AC-8.20: Tag and sort state are written to the URL; opening that URL or reloading shows the same state.
+- AC-8.21: When nothing matches, an empty state with a clear filters button is shown; clicking it brings back all photos.
+- AC-8.22: The tag bar and sort menu work with the keyboard, and the selected state is clearly distinguishable without relying on color alone.

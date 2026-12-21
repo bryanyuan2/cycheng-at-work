@@ -17,15 +17,15 @@ if (existsSync(out)) {
 const rows = [];
 for (const f of readdirSync(specDir).filter((n) => /^fr-.*\.md$/.test(n)).sort()) {
   const t = readFileSync(`${specDir}/${f}`, "utf8");
-  for (const m of t.matchAll(/^- (AC-\d+\.\d+)(?:（[^）]*）)?[：:](.*)$/gm)) {
-    rows.push({ id: m[1], txt: m[2].trim().replace(/\|/g, "\\|").replace(/`/g, "").slice(0, 44) });
+  for (const m of t.matchAll(/^- (AC-\d+\.\d+)(?: \([^)]*\))?:(.*)$/gm)) {
+    rows.push({ id: m[1], txt: m[2].trim().replace(/\|/g, "\\|").replace(/`/g, "").slice(0, 80) });
   }
 }
 
 const parse = (line) => {
   const o = new Set();
   for (const m of line.matchAll(/AC-(\d+)\.(\d+)/g)) o.add(`AC-${m[1]}.${m[2]}`);
-  for (const m of line.matchAll(/AC-(\d+)\.(\d+)\s*到\s*(?:AC-)?(?:(\d+)\.)?(\d+)/g)) {
+  for (const m of line.matchAll(/AC-(\d+)\.(\d+)\s+to\s+(?:AC-)?(?:(\d+)\.)?(\d+)/g)) {
     for (let i = +m[2]; i <= +m[4]; i++) o.add(`AC-${m[1]}.${i}`);
   }
   const first = line.match(/AC-(\d+)\./);
@@ -36,9 +36,9 @@ const parse = (line) => {
 const own = new Map();
 for (const f of readdirSync(taskDir).filter((n) => /^w\d.*\.md$/.test(n)).sort()) {
   const t = readFileSync(`${taskDir}/${f}`, "utf8");
-  const a = t.indexOf("## 完成條件");
+  const a = t.indexOf("## Done criteria");
   if (a < 0) continue;
-  const e = t.indexOf("## 不在範圍內");
+  const e = t.indexOf("## Out of scope");
   for (const l of t.slice(a, e > a ? e : undefined).split("\n")) {
     for (const id of parse(l)) own.set(id, [...new Set([...(own.get(id) ?? []), f.replace(".md", "")])]);
   }
@@ -47,20 +47,20 @@ for (const f of readdirSync(taskDir).filter((n) => /^w\d.*\.md$/.test(n)).sort()
 const num = (id) => id.slice(3).split(".").map(Number);
 rows.sort((x, y) => { const a = num(x.id), b = num(y.id); return a[0] - b[0] || a[1] - b[1]; });
 
-let md = `# AC 追蹤表
+let md = `# AC tracking table
 
-由 wave-reviewer 在每個 wave 結束後更新「狀態」欄；任務檔或規格變動時執行 \`node scripts/gen-ac-status.mjs\` 重新產生（狀態會保留）。
+The Status column is updated after each wave (\`node scripts/set-ac-status.mjs --wave N\`). When task files or the spec change, regenerate with \`node scripts/gen-ac-status.mjs\` (statuses are kept).
 
-驗證方式：auto 為自動化測試；manual 為實機或真實 GitHub，由站主驗證；real-aws 為真實 AWS，由站主驗證。負責任務有多個時，代表 mock 與真實驗證分層，或資料層與介面各負責一半（見 \`docs/tasks/README.md\` 規則 8）。
+Verification: auto is an automated test; manual means real devices or real GitHub, verified by the owner; real-aws means real AWS, verified by the owner. Several owner tasks mean either mock and real verification in layers, or a data layer half and a UI half (see rule 8 in \`docs/tasks/README.md\`).
 
-狀態值：todo、auto-pass、manual-pass、waived。
+Status values: todo, auto-pass, manual-pass, waived.
 
-| AC | 摘要 | 驗證方式 | 負責任務 | 狀態 |
+| AC | Summary | Verification | Owner tasks | Status |
 |---|---|---|---|---|
 `;
 for (const r of rows) {
   const m = real.has(r.id) ? "real-aws" : manual.has(r.id) ? "manual" : "auto";
-  md += `| ${r.id} | ${r.txt} | ${m} | ${(own.get(r.id) ?? ["（無）"]).join("、")} | ${prev.get(r.id) ?? "todo"} |\n`;
+  md += `| ${r.id} | ${r.txt} | ${m} | ${(own.get(r.id) ?? ["(none)"]).join(", ")} | ${prev.get(r.id) ?? "todo"} |\n`;
 }
 writeFileSync(out, md);
 console.log(`${rows.length} rows written to ${out}`);

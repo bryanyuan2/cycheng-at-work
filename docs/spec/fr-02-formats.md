@@ -1,27 +1,27 @@
-# FR-2 檔案格式處理（P0）
+# FR-2 File format handling (P0)
 
-> 優先級：P0　里程碑：M1　依賴：FR-5　主要目錄：cli
+> Priority: P0 · Milestone: M1 · Depends on: FR-5 · Main directory: cli
 
-**原則**：原檔一律原樣上傳，不做任何修改；展示用縮圖一律轉為 WebP。
+**Principle**: originals are always uploaded unchanged; display images are always converted to WebP.
 
-| 類型 | 縮圖產生方式 |
+| Type | How resized images are made |
 | --- | --- |
-| JPEG、PNG、WebP、TIFF | sharp 直接處理 |
-| HEIC、HEIF | 先以 heic-convert 或系統工具解碼，再交給 sharp |
-| RAW（CR2、CR3、NEF、ARW、RAF、ORF、RW2、DNG） | 以 exiftool 取出內嵌 JPEG 預覽再縮放 |
-| 影片 | 不支援（含 GIF），警告並跳過 |
+| JPEG, PNG, WebP, TIFF | sharp directly |
+| HEIC, HEIF | Decode with heic-convert or a system tool first, then sharp |
+| RAW (CR2, CR3, NEF, ARW, RAF, ORF, RW2, DNG) | Extract the embedded JPEG preview with exiftool, then resize |
+| Video | Not supported (including GIF); warn and skip |
 
-**需求**
+**Requirements**
 
-- 預設產生三種尺寸：thumb（320px）、medium（1024px）、large（2048px），長邊為準。原圖長邊小於目標尺寸時，仍照常產生該尺寸的檔案，但不放大，維持原圖的像素尺寸。
-- 縮圖套用 EXIF 方向、轉為 sRGB，且不保留任何中繼資料。
-- RAW 與 JPEG 同檔名成對時，視為同一張照片，縮圖以 JPEG 為準，另一檔記錄為 companion。
+- Three sizes by default: thumb (320 px), medium (1024 px), large (2048 px), on the long edge. When the original's long edge is smaller than a target, the file for that size is still produced, but not upscaled: it keeps the original's pixel size.
+- Resized images apply the EXIF orientation, are converted to sRGB, and keep no metadata.
+- A RAW and a JPEG with the same file name are one photo; resized images come from the JPEG, and the other file is recorded as companion.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-2.1：每種支援格式至少一個測試檔，皆能產生三種尺寸，方向正確；原圖小於目標尺寸時三個檔案仍都產生，且像素尺寸不大於原圖。
-- AC-2.2：iPhone（Display P3）拍攝的 HEIC，縮圖與以標準 sRGB 轉換產生的參考圖相比，平均色差 ΔE 不大於 5。
-- AC-2.3：RAW 若無可用預覽圖，該張標記為 failed，不產生空圖或損壞圖。
-- AC-2.4：RAW 加 JPEG 成對檔案在相簿中只出現一次，且兩個原檔皆已上傳。
-- AC-2.5：以 exiftool 檢查三種尺寸縮圖，皆不含 GPS 及其他 EXIF 欄位。
-- AC-2.6：S3 上原檔的 Content-Type 正確，重新下載後 MD5 與本機原檔相同。
+- AC-2.1: Each supported format has at least one test file, and each produces all three sizes with the right orientation; when the original is smaller than a target, all three files are still produced, and none is larger in pixels than the original.
+- AC-2.2: For a HEIC shot on iPhone (Display P3), the resized image differs from a reference made by a standard sRGB conversion by an average ΔE of at most 5.
+- AC-2.3: A RAW with no usable preview is marked failed; no empty or broken image is produced.
+- AC-2.4: A RAW plus JPEG pair appears only once in the gallery, and both originals are uploaded.
+- AC-2.5: Checked with exiftool, the resized images of all three sizes contain no GPS and no other EXIF fields.
+- AC-2.6: Originals in S3 have the right Content-Type, and a re-downloaded original has the same MD5 as the local file.

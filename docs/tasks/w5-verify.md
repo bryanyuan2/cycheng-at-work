@@ -1,64 +1,66 @@
-# W5 驗證與全量上傳
+# W5 verification and full upload
 
-> Wave：5　建議模型：強（審查）加你親自執行
+> Wave: 5 · Suggested model: strong (review) plus your own runs
 
-## 目標
+## Goal
 
-用真實 AWS 做 50 張測試批、全量上傳與整體上線檢查。這一步由你執行，agent 只負責審查與整理紀錄。
+Run the 50-photo test batch, the full upload and the overall launch checks against real AWS. You run this step; the agent only reviews and organizes the records.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/spec/fr-10-initial-upload.md`
 - `docs/spec/definition-of-done.md`
 - `docs/spec/milestones.md`
 
-## 可修改的目錄
+## Editable directories
 
-- `docs/`（驗證紀錄）
+- `docs/` (verification records)
 
-## 不可修改
+## Do not modify
 
-- 程式碼
+- Code
 
-## 要交付的內容
+## Deliverables
 
-- 50 張測試批的執行紀錄
-- 5000 張全量上傳的摘要檢查
-- 從本機備份還原原檔到 S3 並比對 MD5 的演練紀錄
-- Definition of Done C 的逐項核對表
+- Run record of the 50-photo test batch
+- Summary check of the 5000-photo full upload
+- Record of the drill restoring originals from the local backup to S3 and comparing MD5s
+- Item-by-item checklist for Definition of Done C
 
-## 完成條件
+## Done criteria
 
-以下清單由你親自執行，agent 只整理紀錄。每項都要附結果（指令輸出或截圖）。
+You run the list below yourself; the agent only organizes the records. Every item needs its result (command output or screenshot).
 
-**real-aws（需要真實 AWS）**
+**real-aws (needs real AWS)**
 
-- AC-6.1：匿名請求 `originals/` 回應 403
-- AC-6.2：縮圖匿名可存取，標頭有 immutable
-- AC-6.3：AWS Budgets 警示建立並完成通知測試
-- AC-6.5：`downloads/` 只含 downloadable 的照片，撤銷後 5 分鐘內失效
-- AC-6.6：不經 CloudFront 直連 S3 回應 403
-- AC-6.7：部署後的網站無 CORS 錯誤，下載直接觸發
-- AC-8.25、8.26、8.27：下載檔 MD5、檔名、403 或 404、30 張同步與撤銷
-- AC-10.1 到 AC-10.3：全量上傳
+- AC-6.1: anonymous requests to `originals/` get 403
+- AC-6.2: resized images are anonymously accessible, with immutable in the headers
+- AC-6.3: AWS Budgets alert created and notification tested
+- AC-6.5: `downloads/` holds only downloadable photos; revoked ones stop working within 5 minutes
+- AC-6.6: direct S3 access, bypassing CloudFront, gets 403
+- AC-6.7: no CORS errors on the deployed site; downloads start directly
+- AC-8.25, 8.26, 8.27: downloaded file MD5 and name, 403 or 404, syncing and revoking 30 photos
+- AC-10.1 to AC-10.3: full upload
 
-**manual（實機與真實 GitHub）**
+**manual (real devices and real GitHub)**
 
-- AC-7.2（捲動 50 fps）、AC-8.6（iOS Safari、Android Chrome）、AC-8.12（通訊軟體預覽）
-- AC-9.1（10 分鐘內部署）、AC-9.2（建置失敗不覆蓋線上版本）
-- AC-11.1、AC-11.8（真實 GitHub 登入與留言）
-- 英文版面肉眼檢查、色彩肉眼比對
+- AC-7.2 (scrolling at 50 fps), AC-8.6 (iOS Safari, Android Chrome), AC-8.12 (messaging app previews)
+- AC-9.1 (deployed within 10 minutes), AC-9.2 (a failed build does not overwrite the live version)
+- AC-11.1, AC-11.8 (real GitHub sign-in and comments)
+- Visual check of the English layout, visual color comparison
 
-**整體**
+**Overall**
 
-- 50 張真實測試批的執行紀錄
-- 從本機備份還原原檔到 S3 並比對 MD5 的演練紀錄
-- Definition of Done C 全部項目
-- `main` 的分支保護仍啟用：必要檢查 `ci`、合併前分支須為最新、禁止直接推送與強制推送（截圖）
+- Run record of the real 50-photo test batch
+- Record of the drill restoring originals from the local backup to S3 and comparing MD5s
+- Every item of Definition of Done C
+- Branch protection on `main` still on: required check `ci`, branch must be up to date before merging, no direct pushes or force pushes (screenshot)
 
-- [ ] 沒有超出「可修改的目錄」的變更
+## Out of scope
 
-## 不在範圍內
+- New feature development
 
-- 新功能開發
+## Checklist
+
+- [ ] No changes outside "Editable directories"

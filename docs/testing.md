@@ -1,28 +1,28 @@
-# 測試寫法
+# Writing tests
 
-給 task-runner 的固定寫法，照著寫就好，不必自己摸索。工具選擇以 `docs/plan.md` 第 3 節為準。
+Fixed patterns for task-runner: follow them instead of working things out yourself. Tool choices follow section 3 of `docs/plan.md`.
 
-## 命名與位置
+## Naming and location
 
-- 測試放在 `packages/<pkg>/test/`，檔名 `*.test.ts(x)`；Playwright 放 `e2e/*.spec.ts`。
-- 每條 auto AC 至少一個測試，名稱以 AC 編號開頭（CLAUDE.md 規則 11）：
+- Tests go in `packages/<pkg>/test/`, named `*.test.ts(x)`; Playwright tests go in `e2e/*.spec.ts`.
+- Every auto AC has at least one test whose name starts with the AC id (CLAUDE.md rule 11):
 
   ```ts
   it("AC-3.1: skips a file whose MD5 is already done, whatever its name", async () => { … });
   ```
 
-- 一個 `it` 只驗一條 AC 的行為；不要寫「檔案存在」之類只驗存在的測試。
-- 完成前跑 `npm run verify -- --wave N`，不要只跑自己的測試檔。
+- One `it` checks the behavior of one AC; do not write tests that only check that something exists, such as "the file exists".
+- Before finishing, run `npm run verify -- --wave N`, not just your own test files.
 
-## 使用 shared
+## Using shared
 
-- 只從 `@gallery/shared`（瀏覽器安全）與 `@gallery/shared/node`（檔案 I/O、ledger、MD5）匯入。可用的函式與資料形狀看 `packages/shared/API.md`，不要讀 shared 的原始碼。
-- 寫 JSON 一律用 `writeJsonFile(path, value, doc)`，讀用 `readJsonFile(path, doc)`；`doc` 是 `photosDocumentFor(year)`、`configDocument`、`aliasesDocument`、`indexDocument`、`syncStateDocument` 之一。
-- 驗證錯誤是 `SchemaValidationError`，用 `expect(…).rejects.toThrow(SchemaValidationError)`。
+- Import only from `@gallery/shared` (browser-safe) and `@gallery/shared/node` (file I/O, ledger, MD5). The available functions and data shapes are in `packages/shared/API.md`; do not read the shared source.
+- Always write JSON with `writeJsonFile(path, value, doc)` and read it with `readJsonFile(path, doc)`; `doc` is one of `photosDocumentFor(year)`, `configDocument`, `aliasesDocument`, `indexDocument`, `syncStateDocument`.
+- Validation errors are `SchemaValidationError`; use `expect(…).rejects.toThrow(SchemaValidationError)`.
 
-## 暫存目錄
+## Temp directories
 
-每個測試一個暫存目錄，測完刪掉；不要寫進 repo 的 `data/`。
+One temp directory per test, deleted afterwards; never write to the repo's `data/`.
 
 ```ts
 import { mkdtempSync, rmSync } from "node:fs";
@@ -35,17 +35,17 @@ beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "cli-upload-")); });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 ```
 
-## 測試資料
+## Test data
 
-- 不使用真實照片，也不在程式或測試中寫入本機絕對路徑（例如家目錄下的照片資料夾）。
-- 照片紀錄：在自己套件的 `test/fixtures.ts` 寫一個 `makePhoto(overrides)`，回傳完整、能通過 `photoSchema` 的 `Photo`，再用 overrides 改需要的欄位。寫法參考 `packages/shared/test/fixtures.ts`（不要跨套件匯入它）。
-- 大量資料：用固定種子的亂數（同檔的 `prng(seed)` 寫法），結果每次一樣。
-- 測試圖片：放 `tests/fixtures/`，每張盡量小（數 KB 到數十 KB），涵蓋 `docs/plan.md` 第 3 節列的格式。能在測試中用 sharp 即時產生的（純色 JPEG、PNG、WebP、帶指定方向的圖），就不要放檔案。
-- 時間：要測「現在」的函式，讓它接受 `now` 參數，或用 `vi.useFakeTimers()` 與 `vi.setSystemTime(…)`。
+- Never use real photos, and never put absolute local paths (for example a photo folder under the home directory) in code or tests.
+- Photo records: write a `makePhoto(overrides)` in your package's `test/fixtures.ts` that returns a complete `Photo` passing `photoSchema`, and change the fields you need with overrides. See `packages/shared/test/fixtures.ts` for the pattern (do not import it across packages).
+- Large data: use seeded random numbers (the `prng(seed)` pattern in the same file), so the result is the same every time.
+- Test images: put them in `tests/fixtures/`, each as small as possible (a few KB to a few tens of KB), covering the formats listed in section 3 of `docs/plan.md`. Anything sharp can generate inside the test (solid-color JPEG, PNG, WebP, images with a given orientation) should not be a file.
+- Time: a function that depends on "now" takes a `now` parameter, or use `vi.useFakeTimers()` and `vi.setSystemTime(…)`.
 
-## S3 與 CloudFront mock
+## S3 and CloudFront mocks
 
-用 `aws-sdk-client-mock`。不得出現真實的 bucket 名稱、金鑰或 endpoint。
+Use `aws-sdk-client-mock`. No real bucket names, keys or endpoints may appear.
 
 ```ts
 import { mockClient } from "aws-sdk-client-mock";
@@ -63,22 +63,22 @@ it("AC-1.2: a second run uploads nothing", async () => {
 });
 ```
 
-- 要驗「S3 不出現重複物件」或「沿用既有路徑」時，用一個記憶體中的假 bucket：`Map<key, bytes>`，讓 `PutObjectCommand`、`HeadObjectCommand`、`ListObjectsV2Command` 讀寫這個 Map（`s3.on(Cmd).callsFake(input => …)`），最後斷言 Map 的內容。
-- S3 client 由呼叫端傳入（依賴注入），不要在模組頂層 `new S3Client()`，測試才能換掉。
-- CloudFront 同理：`mockClient(CloudFrontClient)`，斷言 `CreateInvalidationCommand` 的呼叫與路徑。
+- To check "no duplicate objects in S3" or "the existing path is reused", use an in-memory fake bucket, a `Map<key, bytes>`: make `PutObjectCommand`, `HeadObjectCommand` and `ListObjectsV2Command` read and write that Map (`s3.on(Cmd).callsFake(input => …)`), and assert on the Map's contents at the end.
+- The S3 client is passed in by the caller (dependency injection); never `new S3Client()` at module top level, so tests can replace it.
+- CloudFront works the same way: `mockClient(CloudFrontClient)`, asserting the calls and paths of `CreateInvalidationCommand`.
 
-## 中斷與失敗
+## Interruptions and failures
 
-- 「第 N 次呼叫失敗」：`s3.on(PutObjectCommand).resolvesOnce({}).rejectsOnce(new Error("boom")).resolves({})`。
-- 「上傳完成、尚未寫入紀錄時中斷」：把流程拆成可注入的步驟，在寫紀錄的步驟丟出錯誤，再重跑一次，斷言最終狀態與一次跑完相同。
-- 真的要測行程被強制結束（例如原子寫入）：用子行程加 `SIGKILL`，寫法見 `packages/shared/test/json-io.test.ts` 的 AC-7.7 與 `test/helpers/write-loop.ts`。
+- "The Nth call fails": `s3.on(PutObjectCommand).resolvesOnce({}).rejectsOnce(new Error("boom")).resolves({})`.
+- "Interrupted after the upload finished but before the record was written": split the flow into injectable steps, throw in the step that writes the record, run again, and assert that the final state equals one uninterrupted run.
+- When you really need to test a killed process (for example atomic writes), use a child process plus `SIGKILL`; see AC-7.7 in `packages/shared/test/json-io.test.ts` and `test/helpers/write-loop.ts`.
 
-## 元件與頁面
+## Components and pages
 
-- Vitest 加 Testing Library；DOM 環境由 `w2-ui-locales` 設定，其他套件沿用。
-- 用 role 與 label 查元素（`getByRole("button", { name: … })`），不要用 CSS class。
-- 文字來自語言檔：同一個測試分別以 `zh-TW` 與 `en` 渲染，確認都有字、沒有露出 key（CLAUDE.md 規則 10）。不要在測試裡寫死 UI 文字以外的翻譯內容。
+- Vitest plus Testing Library; the DOM environment is set up by `w2-ui-locales`, and the other packages reuse it.
+- Query elements by role and label (`getByRole("button", { name: … })`), never by CSS class.
+- Text comes from the locale files: render the same test in `zh-TW` and in `en` and check that both have text and no key leaks through (CLAUDE.md rule 10). Do not hard-code translated content in tests beyond UI text.
 
-## 不寫測試的 AC
+## ACs without tests
 
-`manual` 與 `real-aws` 的 AC 不寫假測試，只把能自動化的設定檢查寫成測試（例如 `.gitignore` 內容、bucket policy 範本中有 Deny 規則），其餘留給 `w5-verify`。
+`manual` and `real-aws` ACs get no fake tests. Only the configuration checks that can be automated become tests (for example the contents of `.gitignore`, or a Deny rule in the bucket policy template); the rest is left to `w5-verify`.

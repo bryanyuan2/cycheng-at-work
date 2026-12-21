@@ -16,12 +16,12 @@ for (const f of readdirSync(specDir).filter((n) => /^fr-.*\.md$/.test(n))) {
 function acsInLine(line) {
   const out = new Set();
   for (const m of line.matchAll(/AC-(\d+)\.(\d+)/g)) out.add(`AC-${m[1]}.${m[2]}`);
-  for (const m of line.matchAll(/AC-(\d+)\.(\d+)\s*到\s*(?:AC-)?(?:(\d+)\.)?(\d+)/g)) {
+  for (const m of line.matchAll(/AC-(\d+)\.(\d+)\s+to\s+(?:AC-)?(?:(\d+)\.)?(\d+)/g)) {
     for (let i = Number(m[2]); i <= Number(m[4]); i++) out.add(`AC-${m[1]}.${i}`);
   }
   const first = line.match(/AC-(\d+)\./);
   if (first) {
-    // bare "8.2、8.3" style numbers that share the chapter of the first AC on the line
+    // bare "8.2, 8.3" style numbers that share the chapter of the first AC on the line
     for (const m of line.matchAll(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g)) {
       if (m[1] === first[1]) out.add(`AC-${m[1]}.${m[2]}`);
     }
@@ -33,9 +33,9 @@ const owners = new Map();
 const phantom = [];
 for (const f of readdirSync(taskDir).filter((n) => /^w\d.*\.md$/.test(n))) {
   const text = readFileSync(join(taskDir, f), "utf8");
-  const start = text.indexOf("## 完成條件");
+  const start = text.indexOf("## Done criteria");
   if (start < 0) continue;
-  const end = text.indexOf("## 不在範圍內");
+  const end = text.indexOf("## Out of scope");
   const body = text.slice(start, end > start ? end : undefined);
   for (const line of body.split("\n")) {
     for (const ac of acsInLine(line)) {
@@ -78,7 +78,7 @@ if (waveArg > -1) {
   const noTest = [];
   for (const m of status.matchAll(/^\| (AC-\d+\.\d+) \| .* \| (auto|manual|real-aws) \| (.*) \| \S+ \|$/gm)) {
     if (m[2] !== "auto") continue;
-    const waves = m[3].split("、").map((t) => Number(t.match(/^w(\d)/)?.[1] ?? 99));
+    const waves = m[3].split(/,\s*/).map((t) => Number(t.match(/^w(\d)/)?.[1] ?? 99));
     if (Math.max(...waves) <= maxWave && !mentioned.has(m[1])) noTest.push(m[1]);
   }
   console.log(`test files: ${testFiles.length}, auto ACs due by wave ${maxWave} without a test: ${noTest.length ? noTest.join(", ") : "none"}`);

@@ -1,57 +1,59 @@
-# W3 site：公開網站
+# W3 site: public site
 
-> Wave：3　建議模型：中
+> Wave: 3 · Suggested model: medium
 
-## 目標
+## Goal
 
-實作公開網站：縮圖牆、標籤列、排序、單張照片頁、授權顯示、路由與 GitHub Pages 的 404 轉址。
+Implement the public site: thumbnail wall, tag bar, sorting, single photo page, license display, routing and the GitHub Pages 404 redirect.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/spec/data-model.md`
 - `docs/spec/fr-08-site.md`
 - `docs/spec/fr-08-1-gallery-layout.md`
-- `docs/spec/fr-14-license.md`（顯示部分）
-- `docs/spec/fr-12-ui.md` 與 `ui` 套件的元件
-- `docs/spec/fr-06-s3-cdn.md`（縮圖網址與快取）
+- `docs/spec/fr-14-license.md` (display)
+- `docs/spec/fr-12-ui.md` and the components of the `ui` package
+- `docs/spec/fr-06-s3-cdn.md` (resized image URLs and caching)
 
-## 可修改的目錄
+## Editable directories
 
 - `packages/site/`
-- `locales/`（只在 `nav.`、`gallery.`、`photo.`、`license.`、`site.` 前綴下新增）
+- `locales/` (additions only under the `nav.`, `gallery.`, `photo.`, `license.` and `site.` prefixes)
 
-## 不可修改
+## Do not modify
 
-- `packages/shared/`、`packages/ui/`（需要新元件時回報）
+- `packages/shared/`, `packages/ui/` (report when a new component is needed)
 
-## 要交付的內容
+## Deliverables
 
-- 頁首、標籤列、瀑布流（最短欄位演算法）、排序選單
-- 篩選狀態與網址參數同步
-- 單張照片頁 `/photo/<id>`（先查 `photoYears` 再載入該年 JSON）、找不到頁面
-- 授權顯示、`rel="license"`、JSON-LD
-- 404.html 轉址與 base path
-- 頁首語言切換元件（偵測機制由 W2 提供）
-- 建置前的資料過濾（`dist` 不含隱藏照片資料，AC-8.5），與以 `buildIndex()` 驗證 `index.json`
-- 排序選單的「最近新增」與「篩選」面板（年份、相機、鏡頭、授權）
-- 單張照片頁預留兩個空的插槽元件：`packages/site/src/features/download/DownloadSlot.tsx` 與 `packages/site/src/features/comments/CommentsSlot.tsx`，供 W4 各自填入
+- Header, tag bar, masonry (shortest-column algorithm), sort menu
+- Filter state synced with URL parameters
+- Single photo page `/photo/<id>` (look up `photoYears` first, then load that year's JSON), not-found page
+- License display, `rel="license"`, JSON-LD
+- 404.html redirect and base path
+- Language switch in the header (the detection mechanism comes from W2)
+- Data filtering before the build (`dist` has no hidden photo data, AC-8.5), and `index.json` validated with `buildIndex()`
+- "Recently added" in the sort menu, and the "Filter" panel (year, camera, lens, license)
+- Two empty slot components reserved on the single photo page, `packages/site/src/features/download/DownloadSlot.tsx` and `packages/site/src/features/comments/CommentsSlot.tsx`, for W4 to fill in separately
 
-## 完成條件
+## Done criteria
 
-以下 AC 全部有對應的自動化測試且通過：
+Every AC below has a matching automated test that passes:
 
-- AC-8.1、8.2、8.3、8.4、8.5、8.7、8.8、8.9、8.10、8.11、8.34
-- AC-8.13 到 AC-8.22
-- AC-8.31、8.32
-- AC-14.5 到 AC-14.10
-- AC-12.1、12.2、12.4（縮圖牆）、12.5（開啟照片與返回）、12.6
-- AC-13.9、13.10
-- manual：AC-8.6（iOS Safari、Android Chrome 實機，列入 w5-verify）
+- AC-8.1, 8.2, 8.3, 8.4, 8.5, 8.7, 8.8, 8.9, 8.10, 8.11, 8.34
+- AC-8.13 to AC-8.22
+- AC-8.31, 8.32
+- AC-14.5 to AC-14.10
+- AC-12.1, 12.2, 12.4 (thumbnail wall), 12.5 (opening a photo and going back), 12.6
+- AC-13.9, 13.10
+- manual: AC-8.6 (real iOS Safari and Android Chrome devices, listed in w5-verify)
 
-- [ ] `npm run lint` 與型別檢查通過
-- [ ] 沒有超出「可修改的目錄」的變更
+## Out of scope
 
-## 不在範圍內
+- Map, share previews (W4), comments (W4), download button (W4)
 
-- 地圖、分享預覽（W4）、留言（W4）、下載按鈕（W4）
+## Checklist
+
+- [ ] `npm run lint` and the type check pass
+- [ ] No changes outside "Editable directories"

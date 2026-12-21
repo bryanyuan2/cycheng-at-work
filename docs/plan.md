@@ -1,80 +1,80 @@
-# 開發計畫
+# Development plan
 
-本文件說明「怎麼做」，規格說明「做什麼」。規格見 `docs/spec/README.md`。
+This document explains "how"; the spec explains "what". The spec is in `docs/spec/README.md`.
 
-## 1. Repo 結構
+## 1. Repo layout
 
 ```
 /
 ├── CLAUDE.md
-├── docs/            spec、plan、tasks
-├── data/            相簿資料（JSON，隨 git 公開）
-│   ├── index.json   建置時產生的彙總檔
+├── docs/            spec, plan, tasks
+├── data/            gallery data (JSON, public through git)
+│   ├── index.json   summary file generated at build time
 │   ├── photos-YYYY.json
 │   ├── ledger.jsonl
 │   ├── config.json
 │   ├── aliases.json
 │   └── .sync-state.json
-├── tests/fixtures/  測試用小圖（不含真實個人照片）
-├── e2e/             Playwright 端對端測試
-├── locales/         zh-TW.json、en.json（工作區套件）
+├── tests/fixtures/  small test images (no real personal photos)
+├── e2e/             Playwright end-to-end tests
+├── locales/         zh-TW.json, en.json (workspace package)
 ├── packages/
-│   ├── shared/      型別、zod schema、JSON 讀寫、標籤正規化、md5
-│   ├── cli/         upload、sync 指令
-│   ├── ui/          Tailwind token 與 React 元件
-│   ├── admin/       本機編輯工具（Fastify API 加 React 介面）
-│   └── site/        公開網站
+│   ├── shared/      types, zod schemas, JSON read and write, tag normalization, md5
+│   ├── cli/         upload and sync commands
+│   ├── ui/          Tailwind tokens and React components
+│   ├── admin/       local admin tool (Fastify API plus React UI)
+│   └── site/        public site
 └── .github/workflows/
 ```
 
-## 2. 依賴與並行順序
+## 2. Dependencies and parallel order
 
 ```
 shared ──┬─> cli ───────────────┐
          ├─> admin(core) ─> admin(ui)
          └─> site <── ui <── locales
-                          └─> sync(cli) 需要 cli、admin 的資料契約
+                          └─> sync(cli) needs the data contracts of cli and admin
 ```
 
-- `shared` 先完成並凍結契約，其餘才可平行。
-- `cli`、`ui + locales`、`admin core` 三者目錄互不重疊，可同時進行（wave 2）。
-- `site` 與 `admin ui` 依賴 `ui`，同時進行（wave 3）。
-- `sync` 依賴 `cli` 與資料契約，最容易出錯，用強模型並以測試先行（wave 4）；照片頁在 wave 3 先預留插槽元件，`sync` 與部署留言地圖兩個任務各填各的目錄，因此可並行。
+- `shared` is finished first and its contract frozen; only then can the rest run in parallel.
+- `cli`, `ui + locales` and `admin core` have no overlapping directories and can run at the same time (wave 2).
+- `site` and `admin ui` depend on `ui` and run at the same time (wave 3).
+- `sync` depends on `cli` and the data contract and is the easiest to get wrong, so it uses a strong model and tests first (wave 4). The photo page reserves slot components in wave 3, so `sync` and the deploy, comments and map task each fill their own directories and can run in parallel.
 
-## 3. 測試策略
+## 3. Test strategy
 
-| 層級 | 工具 | 用在哪裡 |
+| Level | Tool | Where |
 |---|---|---|
-| 單元測試 | Vitest | shared（schema、原子寫入、排序、標籤）、cli（EXIF 解析、去重、年份邊界）、admin（Undo、Redo、批次） |
-| S3 mock | `aws-sdk-client-mock` | cli 與 sync 的上傳、複製、刪除、列舉 |
-| 元件與頁面 | Vitest 加 Testing Library | ui 元件、site 篩選與排序邏輯 |
-| 端對端 | Playwright | site 的路由、404 轉址、語言切換；admin 的批次編輯與儲存 |
-| 靜態檢查 | tsc、ESLint | 型別、`no-literal-string`、語言檔 key 一致性（自訂腳本） |
+| Unit tests | Vitest | shared (schemas, atomic writes, sorting, tags), cli (EXIF parsing, deduplication, year boundaries), admin (Undo, Redo, batches) |
+| S3 mock | `aws-sdk-client-mock` | upload, copy, delete and list in cli and sync |
+| Components and pages | Vitest plus Testing Library | ui components, site filter and sort logic |
+| End to end | Playwright | site routing, 404 redirect, language switch; admin batch edit and save |
+| Static checks | tsc, ESLint | types, `no-literal-string`, locale key consistency (custom script) |
 
-測試資料：`tests/fixtures/` 放約 10 張小型測試圖，涵蓋 JPEG、PNG、WebP、TIFF、HEIC、RAW、無 EXIF、損毀 EXIF、帶時區偏移、帶 GPS、原圖小於 2048px。fixture 圖片不放真實個人照片，避免進入公開 repo。
+Test data: `tests/fixtures/` holds about 10 small test images covering JPEG, PNG, WebP, TIFF, HEIC, RAW, no EXIF, corrupt EXIF, a time zone offset, GPS, and an original smaller than 2048 px. Fixtures never use real personal photos, so none end up in the public repo.
 
-## 4. 主要技術決定
+## 4. Main technical decisions
 
-| 項目 | 決定 | 備註 |
+| Item | Decision | Notes |
 |---|---|---|
-| 建置 | Vite | site 與 admin 各自一個 Vite 專案 |
-| 狀態管理 | Zustand | admin 的選取、批次操作與 Undo、Redo 堆疊 |
-| 路由 | React Router | `/`、`/photo/<id>`、`/map`、404；GitHub Pages 以 404.html 轉址 |
-| 瀑布流 | 自行實作最短欄位演算法 | 不使用 CSS columns，才能維持由左至右的排序 |
-| 虛擬捲動 | admin 使用 | 5000 張縮圖 |
-| i18n | i18next 加 react-i18next | 語言檔放 `locales/`，CI 檢查 key 一致 |
-| 縮圖 | sharp，HEIC 另用解碼工具，RAW 用 exiftool 取內嵌預覽 | HEIC 解碼工具待 W2 時選定 |
-| 同步 | 狀態快照比對 | 見 `fr-15-sync.md` |
+| Build | Vite | One Vite project each for site and admin |
+| State | Zustand | admin selection, batch operations and the Undo and Redo stacks |
+| Routing | React Router | `/`, `/photo/<id>`, `/map`, 404; GitHub Pages redirects through 404.html |
+| Masonry | Own shortest-column algorithm | Not CSS columns, so left-to-right sort order is kept |
+| Virtual scrolling | Used in admin | 5000 thumbnails |
+| i18n | i18next plus react-i18next | Locale files in `locales/`; CI checks key consistency |
+| Resizing | sharp; a separate decoder for HEIC; exiftool for the embedded RAW preview | The HEIC decoder is chosen in W2 |
+| Sync | State snapshot comparison | See `fr-15-sync.md` |
 
-## 5. 待在實作時決定的技術細節
+## 5. Technical details decided during implementation
 
-- HEIC 解碼：`heic-convert` 或系統工具，依本機實測的色彩與速度選擇。
-- 分享預覽（P1）：建置時為每張公開照片預先產生靜態頁，需先驗證建置時間可接受。
-- 元件庫（未決 #11）：需在 W2 的 `ui` 任務開始前決定。
+- HEIC decoding: `heic-convert` or a system tool, chosen by local tests of color and speed.
+- Share previews (P1): a static page per public photo generated at build time; build time must be checked first.
+- Component library (open question #11): must be decided before the W2 `ui` task starts.
 
-## 6. 成本控制
+## 6. Cost control
 
-- 開發階段不碰真實 AWS，費用為零。
-- 任務檔只帶單一 FR 與資料契約，避免每個 agent 重讀整份規格。
-- 強模型只用在：`shared`、`cli`、`admin core`、`sync` 與最後審查；其餘用較便宜的模型。細節見 `docs/tasks/README.md`。
-- 每個 wave 結束才做一次審查，不讓 agent 互相審查來回。
+- Development never touches real AWS, so it costs nothing.
+- A task file carries only its own FRs and the data contract, so no agent rereads the whole spec.
+- Strong models are used only for `shared`, `cli`, `admin core`, `sync` and the final review; the rest use cheaper models. Details in `docs/tasks/README.md`.
+- Review happens once at the end of each wave; agents do not review each other back and forth.

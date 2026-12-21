@@ -1,48 +1,50 @@
-# W4 sync：增量同步與原圖下載副本
+# W4 sync: incremental sync and original download copies
 
-> Wave：4　建議模型：強
+> Wave: 4 · Suggested model: strong
 
-## 目標
+## Goal
 
-實作 `npm run sync` 與下載副本的複製、移除。這是最容易出錯的部分，請以測試先行。
+Implement `npm run sync` and the copying and removal of download copies. This is the easiest part to get wrong, so write the tests first.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/spec/data-model.md`
 - `docs/spec/fr-15-sync.md`
 - `docs/spec/fr-08-2-original-download.md`
-- `docs/spec/fr-06-s3-cdn.md`（downloads 路徑與快取）
+- `docs/spec/fr-06-s3-cdn.md` (downloads path and caching)
 
-## 可修改的目錄
+## Editable directories
 
 - `packages/cli/sync/`
-- `packages/site/src/features/download/`（含 `DownloadSlot.tsx`）
-- 根目錄 `package.json` 中 `sync`、`sync-downloads` 兩個 script 的指向
-- `locales/`（只在 `download.` 前綴下新增）
+- `packages/site/src/features/download/` (including `DownloadSlot.tsx`)
+- The targets of the `sync` and `sync-downloads` scripts in the root `package.json`
+- `locales/` (additions only under the `download.` prefix)
 
-## 不可修改
+## Do not modify
 
 - `packages/shared/`
 
-## 要交付的內容
+## Deliverables
 
-- `sync` 與 `sync-downloads`，含 `--dry-run`
-- 狀態快照比對、期望狀態判斷、刪除前確認
-- `downloads/` 的複製與移除，`Content-Disposition` 與 5 分鐘快取
-- 單張照片頁的「下載原圖」按鈕、格式與檔案大小顯示
+- `sync` and `sync-downloads`, with `--dry-run`
+- State snapshot comparison, desired state decisions, confirmation before deletion
+- Copying and removing in `downloads/`, with `Content-Disposition` and the 5-minute cache
+- The "Download original" button on the single photo page, with format and file size
 
-## 完成條件
+## Done criteria
 
-以下 AC 全部有對應的自動化測試且通過：
+Every AC below has a matching automated test that passes:
 
-- AC-15.1 到 AC-15.12
-- AC-8.23、8.24、8.28
-- AC-8.25、8.26、8.27、6.5、6.7（以 mock 與設定檢查驗證：S3 metadata、Content-Disposition、快取與 CORS 設定；真實驗證在 w5-verify）
+- AC-15.1 to AC-15.12
+- AC-8.23, 8.24, 8.28
+- AC-8.25, 8.26, 8.27, 6.5, 6.7 (verified with mocks and configuration checks: S3 metadata, Content-Disposition, cache and CORS settings; real verification in w5-verify)
 
-- [ ] `npm run lint` 與型別檢查通過
-- [ ] 沒有超出「可修改的目錄」的變更
+## Out of scope
 
-## 不在範圍內
+- Real CloudFront verification (W5)
 
-- 真實 CloudFront 驗證（W5）
+## Checklist
+
+- [ ] `npm run lint` and the type check pass
+- [ ] No changes outside "Editable directories"
