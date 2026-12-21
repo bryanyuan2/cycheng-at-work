@@ -1,6 +1,6 @@
 ---
 name: wave-review
-description: Review a finished SDD wave of this repo (for example "/wave-review 2"). Runs wave-check per task branch, /code-review high per task PR, then one wave-reviewer; both results go into docs/reviews/wN.md. Use only when the owner asks to review a wave.
+description: Review a finished SDD wave of this repo (for example "/wave-review 2"). Runs wave-check per task branch, collects the /code-review findings recorded at PR time, then one wave-reviewer; both results go into docs/reviews/wN.md. Use only when the owner asks to review a wave.
 disable-model-invocation: true
 ---
 
@@ -8,9 +8,9 @@ disable-model-invocation: true
 
 ## Steps
 
-1. List the wave's task branches from `docs/tasks/README.md` (`task/<task>`). Each must have an open PR.
+1. List the wave's task branches from `docs/tasks/README.md` (`task/<task>`). Each must have an open PR. If a PR is already merged, stop and tell the owner: the review comes before merging.
 2. For each task, run `node scripts/wave-check.mjs <task> --wave N` yourself and keep only its last line per task (PASS/FAIL). If CI is pending, tell the owner and stop; do not poll.
-3. For each task PR, run the `/code-review` skill yourself (sub-agents cannot invoke skills): `/code-review high <PR#>`, without `--comment` or `--fix`. It finds correctness bugs in the TypeScript and React code and checks the CLAUDE.md rules. Keep its findings for step 4; fix nothing yet.
+3. Collect the code review findings: `/wave-run` already ran `/code-review high` on each branch before its PR was opened and recorded the result in the PR body's "Code review" section (`gh pr view <PR#> --json body`). Run `/code-review high <PR#>` yourself (sub-agents cannot invoke skills), without `--comment` or `--fix`, only for a PR that has no such section or that got commits after it was written. Keep the findings for step 4; fix nothing yet.
 4. Start one `wave-reviewer`. Model: opus for W1, W2 (when it includes `w2-cli` or `w2-admin-core`) and W4 (`w4-sync`); sonnet otherwise (see the Review model column in `docs/tasks/README.md`). Prompt:
 
    > Review wave N: branches task/<a>, task/<b>. First run `node scripts/wave-check.mjs <task> --wave N` for each task, then do only judgment review. The `/code-review high` findings per PR are below; do not repeat them, but put them in the report under "Code review (correctness)" per branch, and count a confirmed correctness bug as Must fix. <paste findings>. Write the full report to `docs/reviews/wN.md` and return at most 300 words.
