@@ -20,6 +20,10 @@
 | `scripts/check-ac-coverage.mjs` | 檢查每條 AC 都有任務負責；加 `--wave N` 時，另檢查到第 N 個 wave 為止的 auto AC 都有測試提到其編號 |
 | `scripts/gen-ac-status.mjs` | 重新產生 AC 追蹤表（保留狀態欄） |
 | `scripts/wave-worktree.sh <task>` | 為一個任務建立獨立 worktree 與分支 |
+| `npm run verify -- [--wave N]`（`scripts/verify.mjs`） | 一次跑完 CI 的全部檢查（型別、lint、全部測試、語言檔、AC 歸屬），只輸出精簡表格，失敗時才印出錯誤 |
+| `node scripts/wave-check.mjs <task> [--wave N]` | 審查前的機械檢查：範圍（對照「可修改的目錄」）、金鑰與絕對路徑、PR 的 CI 狀態，並在任務 worktree 跑 verify |
+| `.claude/settings.json` 與 `.claude/hooks/lint-edited.mjs` | 每次 Edit 或 Write 後只 lint 被改的檔案，有錯才回報 |
+| `/wave-run N`、`/wave-review N`、`/wave-close N`（`.claude/skills/`） | 把下面「每個 wave 的流程」包成三個指令 |
 
 子 agent 的模型等級不寫死在定義檔裡：依 `docs/tasks/README.md` 的「建議模型」欄（強、中、低），啟動時由你對應實際模型。
 
@@ -34,7 +38,16 @@
 - 「合併前分支必須是最新」讓每個 PR 在合併前都以最新的 `main` 重跑一次全部測試，因此同一 wave 多個分支依序合併時，合併後的結果也一定被測過。
 - W0 自己的 PR 在分支保護設定前合併，仍須等它的 CI 全綠才能合併。
 
+## 節省 token 的做法
+
+- **每個 wave 開一個新的 Claude Code session。** 前一個 wave 的對話不帶進來；需要的狀態都在 repo（任務檔、`ac-status.md`、`docs/reviews/`）。
+- 機械檢查交給腳本（`verify`、`wave-check`），審查 agent 只做判斷。
+- 子 agent 的完整結果寫進檔案（任務檔末尾、`docs/reviews/wN.md`），回傳給主 session 的摘要不超過 300 字。
+- 審查模型依 `docs/tasks/README.md` 的「審查模型」欄，簡單的 wave 用中級模型。
+
 ## 每個 wave 的流程
+
+以下步驟對應三個指令：步驟 1 到 3 是 `/wave-run N`，步驟 4 到 5 是 `/wave-review N`，步驟 6 到 7 是 `/wave-close N`。
 
 1. 對 wave 內每個任務執行 `scripts/wave-worktree.sh <task>`，在該 worktree 內啟動 `task-runner`，提示範本：
 
@@ -44,11 +57,11 @@
 3. 每個任務完成後，推送分支並開 PR：`git push -u origin task/<task>`，`gh pr create --base main --head task/<task>`。等 CI 全綠；CI 失敗時回到該 worktree 修正，不開新分支。
 4. 全部 PR 的 CI 都綠燈後，在主 repo 啟動 `wave-reviewer`，提示範本：
 
-   > 審查 wave N：分支 task/<a>、task/<b>。依 `docs/tasks/<…>.md` 逐項檢查。
+   > 審查 wave N：分支 task/<a>、task/<b>。先對每個任務跑 `node scripts/wave-check.mjs <task> --wave N`，只做判斷性的審查。完整報告寫到 `docs/reviews/wN.md`，回傳不超過 300 字。
 
 5. 你閱讀報告，處理「必須修正」（修正推到同一個 PR，CI 會重跑）。通過後在 GitHub 逐一合併 PR（使用 merge commit）。後一個 PR 落後 `main` 時，先把 `main` 併進該任務分支、解決 `locales/*.json` 的文字衝突並推送，等 CI 重跑全綠再合併。
 6. 全部合併後，本機 `git switch main && git pull`，移除該 wave 的 worktree。
-7. 依審查報告更新 `docs/tasks/ac-status.md` 的狀態欄，以一個小 PR（分支 `docs/wN-status`）合併，再開下一個 wave。
+7. 依審查報告更新 `docs/tasks/ac-status.md` 的狀態欄，連同 `docs/reviews/wN.md` 以一個小 PR（分支 `docs/wN-status`）合併，再開新 session 跑下一個 wave。
 
 ## 建議的起跑順序
 

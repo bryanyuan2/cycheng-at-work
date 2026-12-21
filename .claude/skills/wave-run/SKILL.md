@@ -1,0 +1,47 @@
+---
+name: wave-run
+description: Start one SDD wave of this repo (for example "/wave-run 2"). Creates a worktree per task, runs a task-runner per task, then pushes each branch and opens its PR. Use only when the owner asks to run or start a wave.
+disable-model-invocation: true
+---
+
+# /wave-run N
+
+Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: start a new session for every wave, so earlier waves' context is not carried along.
+
+## Before starting
+
+1. `git switch main && git pull --ff-only`. The working tree must be clean.
+2. Read only the wave's row in `docs/tasks/README.md` (tasks, 可平行, 建議模型) and `docs/tasks/HANDOFF.md` 「開始前」step 4. If an open question blocks this wave, stop and ask the owner.
+3. Do not read the task files or spec yourself; the task-runners do that.
+
+## Steps
+
+1. For each task: `scripts/wave-worktree.sh <task>`. Run `npm ci` in each new worktree (in the background is fine).
+2. Start one `task-runner` per task, at most 3 in parallel, in its worktree. Model: 強 = opus, 中 = sonnet, 低 = haiku, per the 建議模型 column. Prompt:
+
+   > 執行 `docs/tasks/<task>.md`。工作目錄：<worktree path>。只改該檔列出的目錄。完成後在本機 commit，不要推送。
+
+3. When a runner finishes, read only its short report. If it says verify FAIL or a contract problem, stop and tell the owner; do not fix it yourself.
+4. Push and open the PR:
+   - `git -C <worktree> push -u origin task/<task>`
+   - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (Traditional Chinese):
+
+     ```
+     ## 摘要
+     <task 目標一句話>
+
+     ## AC
+     <runner 報告中的 AC 對照，或「見 docs/tasks/<task>.md 完成條件」>
+
+     ## 驗證
+     - [x] npm run verify -- --wave N 本機全綠
+     - [ ] CI `ci` 全綠
+
+     🤖 Generated with [Claude Code](https://claude.com/claude-code)
+     ```
+5. Do not wait on CI by polling. Tell the owner the PR links and that the next step is `/wave-review N` once CI is green.
+
+## Never
+
+- Merge a PR, push to `main`, or change repo settings.
+- Edit files in a task worktree yourself (that is the runner's job), or change `packages/shared` outside W1.

@@ -41,6 +41,8 @@
 - `npm run typecheck`：`tsc --noEmit`
 - `npm run check:locales`：zh-TW 與 en 語言檔 key 一致性檢查
 - `npm run check:ac`：AC 歸屬檢查（審查單一 wave 時用 `node scripts/check-ac-coverage.mjs --wave N`）
+- `npm run verify -- [--wave N]`：一次跑完上面全部檢查，只輸出精簡表格（完成任務前用這個）
+- `node scripts/wave-check.mjs <task> [--wave N]`：審查前的機械檢查（範圍、金鑰與路徑、CI、verify）
 - `npm run upload`、`npm run sync`、`npm run sync-downloads`：cli 入口（W2 起實作）
 - `npm run admin`：編輯工具（W2 起實作）
 - `npm run dev`、`npm run build`：site（W3 起實作）

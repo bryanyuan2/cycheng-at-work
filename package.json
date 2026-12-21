@@ -17,7 +17,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "check:locales": "node locales/check-keys.mjs",
-    "check:ac": "node scripts/check-ac-coverage.mjs"
+    "check:ac": "node scripts/check-ac-coverage.mjs",
+    "verify": "node scripts/verify.mjs",
+    "wave-check": "node scripts/wave-check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

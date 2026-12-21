@@ -1,0 +1,23 @@
+---
+name: wave-review
+description: Review a finished SDD wave of this repo (for example "/wave-review 2"). Runs wave-check per task branch, then one wave-reviewer that writes docs/reviews/wN.md. Use only when the owner asks to review a wave.
+disable-model-invocation: true
+---
+
+# /wave-review N
+
+## Steps
+
+1. List the wave's task branches from `docs/tasks/README.md` (`task/<task>`). Each must have an open PR.
+2. For each task, run `node scripts/wave-check.mjs <task> --wave N` yourself and keep only its last line per task (PASS/FAIL). If CI is pending, tell the owner and stop; do not poll.
+3. Start one `wave-reviewer`. Model: opus for W1, W2 (when it includes `w2-cli` or `w2-admin-core`) and W4 (`w4-sync`); sonnet otherwise (see the 審查模型 column in `docs/tasks/README.md`). Prompt:
+
+   > 審查 wave N：分支 task/<a>、task/<b>。先對每個任務跑 `node scripts/wave-check.mjs <task> --wave N`，只做判斷性的審查。完整報告寫到 `docs/reviews/wN.md`，回傳不超過 300 字。
+
+4. Relay to the owner: the 必須修正 items, the merge recommendation per branch, and the report path. Do not paste the whole report.
+5. Ask the owner how to handle each 必須修正 item. Fixes go to the same PR branch (via a task-runner in that worktree, or by you only if the owner says so); CI reruns on push.
+
+## Never
+
+- Merge a PR. The owner merges on GitHub after CI is green.
+- Apply the proposed `ac-status.md` changes here; that is `/wave-close`.
