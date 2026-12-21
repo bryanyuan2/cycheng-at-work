@@ -16,11 +16,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-1.6 | Unsupported formats (including video and GIF) are listed under "skipped as unsup | auto | w2-cli | todo |
 | AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli | todo |
 | AC-2.1 | Each supported format has at least one test file, and each produces all three si | auto | w2-cli | todo |
-| AC-2.2 | For a HEIC shot on iPhone (Display P3), the resized image differs from a referen | auto | w2-cli | todo |
-| AC-2.3 | A RAW with no usable preview is marked failed; no empty or broken image is produ | auto | w2-cli | todo |
-| AC-2.4 | A RAW plus JPEG pair appears only once in the gallery, and both originals are up | auto | w2-cli | todo |
+| AC-2.2 | For the committed synthetic fixture tests/fixtures/heic-display-p3.heic (Display | auto | w2-cli | todo |
 | AC-2.5 | Checked with exiftool, the resized images of all three sizes contain no GPS and  | auto | w2-cli | todo |
 | AC-2.6 | Originals in S3 have the right Content-Type, and a re-downloaded original has th | auto | w2-cli | todo |
+| AC-2.7 | A RAW file (any extension in the RAW row above) is listed under "skipped as unsu | auto | w2-cli | todo |
 | AC-3.1 | A file with the same content but a different name is recognized as already proce | auto | w2-cli | todo |
 | AC-3.2 | A photo deleted in the admin tool (status ignored) is not uploaded again when pu | auto | w2-cli | todo |
 | AC-3.3 | The ledger contains no absolute local path. | auto | w2-cli | todo |
@@ -129,7 +128,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | todo |
 | AC-14.2 | After the first full upload, every photo has a license field; a missing field or | auto | w1-shared | auto-pass |
 | AC-14.3 | After changing one photo to by in the admin tool and saving, that photo shows CC | auto | w2-admin-core | todo |
-| AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, git diff contai | auto | w2-admin-core | todo |
+| AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, the photo array | auto | w2-admin-core | todo |
 | AC-14.5 | The single photo page shows the license short name, full name and author; the li | auto | w3-site | todo |
 | AC-14.6 | The license link has rel="license"; license and creator in the JSON-LD match wha | auto | w3-site | todo |
 | AC-14.7 | An arr photo shows only "All rights reserved", with no link. | auto | w3-site | todo |

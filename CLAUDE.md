@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A self-hosted photo gallery that replaces Flickr. About 5000 photos, with 30 to 50 new ones a month. Originals and resized images live in AWS S3 (behind CloudFront). The static site is React, deployed to GitHub Pages. There is no database: all data is JSON in this repo.
+A self-hosted photo gallery that replaces Flickr. About 2000 photos, with 30 to 50 new ones a month. Originals and resized images live in AWS S3 (behind CloudFront). The static site is React, deployed to GitHub Pages. There is no database: all data is JSON in this repo.
 
 ## Where the spec and plan are
 

@@ -4,7 +4,7 @@
 
 **Requirements**
 
-- The local originals are the only data source: about 5000 photos uploaded in batches with the FR-1 upload command, with no dependence on any Flickr data.
+- The local originals are the only data source: about 2000 photos uploaded in batches with the FR-1 upload command, with no dependence on any Flickr data.
 - Tags are organized after upload in the offline admin tool (batch by batch with the "no tags" filter).
 - Bulk uploads reuse the batching and resume mechanisms of FR-1 and FR-3.
 - At the end, print a summary: added, skipped as duplicates, skipped as unsupported, failed.

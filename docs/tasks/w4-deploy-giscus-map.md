@@ -12,6 +12,7 @@ Implement automatic GitHub Pages deployment, Giscus, the map view and (if shown 
 - `docs/spec/fr-09-build-deploy.md`
 - `docs/spec/fr-11-giscus.md`
 - `docs/spec/fr-08-site.md` (map and share previews)
+- `docs/spec/fr-13-l10n.md`
 
 ## Editable directories
 

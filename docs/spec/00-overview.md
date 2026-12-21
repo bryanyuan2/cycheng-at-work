@@ -11,7 +11,7 @@
 
 ## 1. Background and goals
 
-About 5000 photos are kept on a paid Flickr plan today, with about 30 to 50 new photos a month. To save the yearly fee, we want a self-hosted setup: originals and resized display images in AWS S3, the gallery as a static site on GitHub Pages, no database, and all gallery data managed as local JSON.
+About 2000 photos are kept on a paid Flickr plan today, with about 30 to 50 new photos a month. To save the yearly fee, we want a self-hosted setup: originals and resized display images in AWS S3, the gallery as a static site on GitHub Pages, no database, and all gallery data managed as local JSON.
 
 **Goals**
 

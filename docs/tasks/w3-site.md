@@ -14,6 +14,7 @@ Implement the public site: thumbnail wall, tag bar, sorting, single photo page, 
 - `docs/spec/fr-08-1-gallery-layout.md`
 - `docs/spec/fr-14-license.md` (display)
 - `docs/spec/fr-12-ui.md` and the components of the `ui` package
+- `docs/spec/fr-13-l10n.md`
 - `docs/spec/fr-06-s3-cdn.md` (resized image URLs and caching)
 
 ## Editable directories
