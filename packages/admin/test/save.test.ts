@@ -43,8 +43,9 @@ async function openStore(): Promise<EditorStore> {
 
 async function save(store: EditorStore, keepBackups?: number) {
   const s = store.getState();
-  const result = await saveData(dir, toSaveRequest(s.data as EditorData, s.revision), { keepBackups });
-  s.markSaved(result.data.revision);
+  const sent = s.data as EditorData;
+  const result = await saveData(dir, toSaveRequest(sent, s.revision), { keepBackups });
+  s.markSaved(result.data.revision, sent);
   return result;
 }
 
@@ -203,6 +204,29 @@ describe("saves after a delete", () => {
     await expect(save(store)).resolves.toBeDefined();
     expect(recordsOf(snapshot(dir)).get(first?.id as string)?.title).toBe("after delete");
     expect(recordsOf(snapshot(dir)).has(second?.id as string)).toBe(false);
+  });
+
+  it("AC-7.9: edits and deletes made while a save is in flight stay unsaved and can be saved next", async () => {
+    const store = await openStore();
+    const [a, b, c] = photoList(store.getState().data as EditorData);
+    store.getState().apply(deletePhotos([a?.id as string]));
+    const s = store.getState();
+    const sent = s.data as EditorData;
+    const pending = saveData(dir, toSaveRequest(sent, s.revision));
+    // While the request is in flight:
+    store.getState().apply(deletePhotos([b?.id as string]));
+    store.getState().apply(setTitle([c?.id as string], "in flight"));
+    const result = await pending;
+    store.getState().markSaved(result.data.revision, sent);
+
+    const state = store.getState();
+    expect(state.isDirty()).toBe(true);
+    expect(state.data?.deleted).toEqual([b?.id]);
+    expect(state.data?.photos[c?.id as string]?.title).toBe("in flight");
+    await save(store);
+    const records = recordsOf(snapshot(dir));
+    expect(records.has(b?.id as string)).toBe(false);
+    expect(records.get(c?.id as string)?.title).toBe("in flight");
   });
 });
 

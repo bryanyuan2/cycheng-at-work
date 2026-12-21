@@ -482,8 +482,7 @@ describe("upload: review fixes", () => {
     const oldFile = join(dataDir, photosFileName(2024));
     expect(existsSync(oldFile)).toBe(true);
     expect(readPhotos(dataDir).filter((p) => p.id === id).map((p) => p.year)).toEqual([2024, 2025]);
-    // The stale file was written earlier than the new one.
-    utimesSync(oldFile, new Date(2020, 0, 1), new Date(2020, 0, 1));
+    expect(existsSync(join(cacheDir, "pending-move.json"))).toBe(true);
 
     // A dry run reports the new copy and writes nothing.
     const snapshot = snapshotDir(dataDir);
@@ -498,6 +497,23 @@ describe("upload: review fixes", () => {
     expect(records[0]?.takenAt.startsWith("2025-06-01")).toBe(true);
     const index = await readJsonFile(join(dataDir, "index.json"), indexDocument);
     expect(JSON.stringify(index)).not.toContain("2024");
+    expect(existsSync(join(cacheDir, "pending-move.json"))).toBe(false);
+  });
+
+  it("AC-3.4: a record in two year files with no interrupted move to complete stops the run and changes nothing", async () => {
+    writeFile(folder, "a.png", await solidImage(8, "png"), new Date(2024, 5, 1, 12, 0, 0));
+    await run();
+    const [photo] = readPhotos(dataDir);
+    if (!photo) throw new Error("no record");
+    // For example both files committed after a crash and checked out on another machine.
+    const copy: Photo = { ...photo, takenAt: "2019-03-01T10:00:00", year: 2019, dateSource: "manual" };
+    await writeJsonFile(join(dataDir, photosFileName(2019)), [copy], photosDocumentFor(2019));
+    const before = snapshotDir(dataDir);
+    s3.resetHistory();
+
+    await expect(run()).rejects.toThrow(/more than one year file.*photos-2019\.json, photos-2024\.json/);
+    expect(snapshotDir(dataDir)).toEqual(before);
+    expect(s3.calls()).toHaveLength(0);
   });
 
   it("AC-6.10: a reused S3 path spelled with another extension keeps that extension, so reruns do not fail", async () => {
@@ -522,6 +538,26 @@ describe("upload: review fixes", () => {
     const again = await run();
     expect(again.failed).toHaveLength(0);
     expect(again.duplicates.map((i) => i.id)).toEqual([id]);
+  });
+});
+
+describe("upload: existing record keys", () => {
+  it("AC-6.10: a record left by an interrupted run keeps its key and extension when the file is renamed", async () => {
+    writeFile(folder, "a.jpeg", await solidImage(9), new Date(2024, 0, 10, 12, 0, 0));
+    const crashingLedger: UploadDeps["steps"] = {
+      appendLedger: () => Promise.reject(new Error("simulated crash before the ledger write")),
+    };
+    await expect(run({}, { steps: crashingLedger })).rejects.toThrow("simulated crash");
+    const id = md5Of("a.jpeg");
+    const key = readPhotos(dataDir)[0]?.original.key;
+    expect(key).toBe(`originals/2024/01/${id}.jpeg`);
+
+    renameSync(join(folder, "a.jpeg"), join(folder, "a.jpg"));
+    const result = await run();
+    expect(result.failed).toHaveLength(0);
+    expect(readPhotos(dataDir)[0]?.original).toMatchObject({ key, ext: "jpeg" });
+    expect(readLedger(dataDir).map((e) => e.key)).toEqual([key]);
+    expect(keysWith("originals/")).toEqual([key]);
   });
 });
 
