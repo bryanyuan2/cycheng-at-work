@@ -18,6 +18,7 @@ Implement the admin tool's local API, data loading and saving, batch operations,
 ## Editable directories
 
 - `packages/admin/server/` (API), `packages/admin/core/` (data layer and store)
+- `packages/admin/test/` (tests of server and core), `packages/admin/package.json` (dependencies of server and core only, for example Fastify and zustand; not the `start` or `admin` scripts), `packages/admin/tsconfig*.json`
 
 ## Do not modify
 
@@ -26,7 +27,7 @@ Implement the admin tool's local API, data loading and saving, batch operations,
 
 ## Deliverables
 
-- Fastify API bound to 127.0.0.1 only, checking Host, Origin and a token generated on each start
+- Fastify API bound to 127.0.0.1 only, checking Host, Origin and a token generated on each start; `server/` exports `createServer()` as the entry point that W3's start script calls
 - Loading `data/`, diff preview data before saving, atomic writes and `data/.backup/`
 - Single and batch edits: tags, date taken, hidden, download switch, license, place correction
 - Undo and Redo stacks

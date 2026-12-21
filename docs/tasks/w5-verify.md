@@ -24,7 +24,7 @@ Run the 50-photo test batch, the full upload and the overall launch checks again
 ## Deliverables
 
 - Run record of the 50-photo test batch
-- Summary check of the 5000-photo full upload
+- Summary check of the full upload (about 2000 photos)
 - Record of the drill restoring originals from the local backup to S3 and comparing MD5s
 - Item-by-item checklist for Definition of Done C
 

@@ -8,7 +8,7 @@ Every photo carries a Creative Commons license. The system default is CC BY-NC-S
 
 - Each photo has a `license` field with one of: `by`, `by-sa`, `by-nc`, `by-nc-sa` (default), `by-nd`, `by-nc-nd`, `cc0`, `arr` (all rights reserved).
 - The default license is `defaultLicense` in `data/config.json`, default `by-nc-sa`. A newly uploaded photo gets the default at that time in its `license` field; a later change to `defaultLicense` affects only new uploads, never existing photos.
-- All of the roughly 5000 photos in the first full upload get the default license automatically, with no per-photo setup.
+- All of the roughly 2000 photos in the first full upload get the default license automatically, with no per-photo setup.
 - The offline admin tool sets the license per photo or in batches (including "select all current filter results"); batch changes can be undone. Filtering photos by license is P1.
 - The info panel of the single photo page shows the license: short name (for example CC BY-NC-SA 4.0), full name, and a link to the official Creative Commons license deed, in the site's language (`deed.zh-hant` for Traditional Chinese, `deed.en` for English). `cc0` links to the public domain dedication page; `arr` shows text only, with no link.
 - Attribution needs author info: `creatorName` and the optional `creatorUrl` in `data/config.json`. The license area shows the author name, clickable when a link is set.
@@ -22,7 +22,7 @@ Every photo carries a Creative Commons license. The system default is CC BY-NC-S
 - AC-14.1: A newly uploaded photo's `license` is `defaultLicense` (default `by-nc-sa`); after changing `defaultLicense` and uploading again, new photos use the new value and existing photos are unchanged.
 - AC-14.2: After the first full upload, every photo has a `license` field; a missing field or a value outside the enumeration is refused by JSON validation.
 - AC-14.3: After changing one photo to `by` in the admin tool and saving, that photo shows CC BY 4.0 and other photos are unchanged.
-- AC-14.4: After batch-selecting 30 photos, setting them to `cc0` and saving, git diff contains only those 30 records, and the change can be undone.
+- AC-14.4: After batch-selecting 30 photos, setting them to `cc0` and saving, the photo arrays of the `photos-YYYY.json` files, parsed before and after save, differ in exactly those 30 ids, the bytes of every other record are unchanged, `index.json` changes only in derived counts, and the change can be undone.
 - AC-14.5: The single photo page shows the license short name, full name and author; the link goes to the right Creative Commons deed, in the site's language.
 - AC-14.6: The license link has `rel="license"`; `license` and `creator` in the JSON-LD match what the page shows.
 - AC-14.7: An `arr` photo shows only "All rights reserved", with no link.
