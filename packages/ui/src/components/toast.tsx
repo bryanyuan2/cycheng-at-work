@@ -27,7 +27,7 @@ export function Toast({ open, onOpenChange, title, description, variant = "defau
       open={open}
       onOpenChange={onOpenChange}
       className={cn(
-        "rounded-md border p-4 shadow-md",
+        "relative rounded-md border p-4 pr-8 shadow-md",
         variant === "destructive"
           ? "border-destructive bg-destructive text-destructive-foreground"
           : "border-border bg-card text-card-foreground",

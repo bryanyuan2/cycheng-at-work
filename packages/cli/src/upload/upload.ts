@@ -11,9 +11,9 @@ import {
 } from "@gallery/shared";
 import type { LedgerEntry, LedgerStatus, Photo } from "@gallery/shared";
 import { latestByMd5, md5Bytes } from "@gallery/shared/node";
-import { appendLedger, loadData, writeIndex, writeYear } from "./data.ts";
+import { appendLedger, clearPendingMove, loadData, readPendingMove, writeIndex, writePendingMove, writeYear } from "./data.ts";
 import type { DataSnapshot } from "./data.ts";
-import { classifyFile, isSupported, mimeOf, unsupportedReason } from "./formats.ts";
+import { classifyFile, hasMime, isSupported, mimeOf, unsupportedReason } from "./formats.ts";
 import { readImageExif, renderDerivatives } from "./image.ts";
 import type { ImageKind, ProcessedImage } from "./image.ts";
 import { buildMeta } from "./metadata.ts";
@@ -165,13 +165,47 @@ async function uploadDerivatives(store: PhotoStore, id: string, image: Processed
   for (const d of image.derivatives) await store.putDerivative(d.size, id, d.data);
 }
 
-/** Stores a record and rewrites its year file (and the old one when the year changed). */
+/**
+ * Stores a record and rewrites its year file (and the old one when the year changed).
+ * A year change touches two files, so it is first written to a pending-move journal in the
+ * cache; a crash between the two writes is completed from that journal by the next run.
+ */
 async function saveRecord(run: Run, photo: Photo, previousYear: number | undefined): Promise<void> {
-  const { dataDir } = run.options;
+  const { dataDir, cacheDir } = run.options;
+  const moved = previousYear !== undefined && previousYear !== photo.year;
+  if (moved) await writePendingMove(cacheDir, { photo, fromYear: previousYear });
   run.data.photos.set(photo.id, photo);
   await run.steps.writeYear(dataDir, run.data.photos, photo.year);
-  if (previousYear !== undefined && previousYear !== photo.year) {
+  if (moved) {
     await run.steps.writeYear(dataDir, run.data.photos, previousYear);
+    await clearPendingMove(cacheDir);
+  }
+}
+
+/**
+ * Finishes a year change interrupted by a crash, then refuses to run while any record is
+ * still in two year files: which copy is right cannot be told, and rewriting either file
+ * would silently drop the other.
+ */
+async function repairMoves(run: Run, dryRun: boolean): Promise<void> {
+  const { data, options } = run;
+  const move = await readPendingMove(options.cacheDir);
+  if (move) {
+    const years = data.duplicates.get(move.photo.id);
+    // Only while the half-done move is still on disk: a later edit (admin tool) wins over the journal.
+    if (years) {
+      run.log(`warning: completing an interrupted move of ${move.photo.id} to ${String(move.photo.year)}`);
+      data.photos.set(move.photo.id, move.photo);
+      data.duplicates.delete(move.photo.id);
+      if (!dryRun) {
+        for (const year of new Set([move.photo.year, move.fromYear, ...years])) await run.steps.writeYear(options.dataDir, data.photos, year);
+      }
+    }
+    if (!dryRun) await clearPendingMove(options.cacheDir);
+  }
+  if (data.duplicates.size > 0) {
+    const list = [...data.duplicates].map(([id, years]) => `${id} (${years.map((y) => `photos-${String(y)}.json`).join(", ")})`);
+    throw new Error(`records found in more than one year file; keep one copy of each and rerun: ${list.join("; ")}`);
   }
 }
 
@@ -201,12 +235,25 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
   // Path reuse order (FR-6): the record's original.key, the ledger key, an existing S3 object,
   // and only then a new path from the date taken. A path never changes once uploaded.
   let key = existing?.original.key ?? latest?.key;
+  // The extension stored in the record must match the key's (shared schema). An existing record's
+  // key and extension are authoritative and never change. A key reused by MD5 from the ledger or
+  // S3 can be spelled differently from this file (.jpeg vs .jpg, .heif vs .heic): the same bytes,
+  // so the key's extension is kept.
+  let ext = existing?.original.ext ?? c.ext;
   let photo: Photo;
   try {
-    key ??= (await store.existingOriginalKeys()).get(c.md5) ?? originalKey(c.md5, c.ext, meta.takenAt);
+    if (!existing) {
+      key ??= (await store.existingOriginalKeys()).get(c.md5) ?? originalKey(c.md5, c.ext, meta.takenAt);
+      const keyExt = extensionOf(key);
+      if (keyExt !== c.ext) {
+        if (hasMime(keyExt)) ext = keyExt;
+        else key = originalKey(c.md5, c.ext, meta.takenAt);
+      }
+    }
+    if (key === undefined) throw new Error("no original key");
     const image = await renderDerivatives(c.bytes, c.kind);
     await uploadDerivatives(store, c.md5, image);
-    await store.putOriginal(key, c.bytes, mimeOf(c.ext), c.md5);
+    await store.putOriginal(key, c.bytes, existing?.original.mime ?? mimeOf(ext), c.md5);
     await cacheThumb(run, c.md5, image);
     const fresh: Photo = withGeo(
       {
@@ -217,7 +264,7 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
         width: image.width,
         height: image.height,
         exif: meta.exif,
-        original: { name: basename(c.file), ext: c.ext, mime: mimeOf(c.ext), bytes: c.size, key },
+        original: { name: basename(c.file), ext, mime: mimeOf(ext), bytes: c.size, key },
         source: image.source,
         sizes: sizesOf(image),
         title: "",
@@ -236,6 +283,9 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
     const message = errorText(error);
     run.log(`failed: ${c.file}: ${message}`);
     result.failed.push({ file: c.file, id: c.md5, reason: message });
+    // A photo that is already uploaded (--force, or --retry-failed after an earlier done entry)
+    // keeps its done state: a failed entry would make latestByMd5 treat it as never uploaded.
+    if (existing || latest?.status === "done") return;
     const failedKey = key ?? originalKey(c.md5, c.ext, meta.takenAt);
     await run.steps.appendLedger(run.options.dataDir, [ledgerEntry(run, c.md5, c.file, c.size, failedKey, "failed", message)]);
     return;
@@ -306,6 +356,7 @@ export async function runUpload(options: UploadOptions, deps: UploadDeps = {}): 
     log: deps.log ?? (() => undefined),
     result,
   };
+  await repairMoves(run, dryRun);
   const latest = latestByMd5(data.ledger);
   const ids = options.ids ? new Set(options.ids) : undefined;
   const seen = new Set<string>();

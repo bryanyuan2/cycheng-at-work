@@ -2,6 +2,9 @@
  * Design tokens for site and admin. Change a value here and both apps follow.
  * Colors are plain hex so the contrast test can read them.
  */
+
+/* Apps reach this package through node_modules, which Tailwind skips: scan its sources. */
+@source "../";
 :root {
   --background: #ffffff;
   --foreground: #18181b;

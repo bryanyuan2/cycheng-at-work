@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { readStorage, writeStorage } from "../lib/storage.ts";
 
 export type ThemeChoice = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
@@ -20,7 +21,7 @@ function systemTheme(): ResolvedTheme {
 }
 
 function storedChoice(): ThemeChoice {
-  const v = window.localStorage.getItem(THEME_STORAGE_KEY);
+  const v = readStorage(THEME_STORAGE_KEY);
   return v === "light" || v === "dark" ? v : "system";
 }
 
@@ -47,8 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: ThemeChoice) => {
     setThemeState(next);
-    if (next === "system") window.localStorage.removeItem(THEME_STORAGE_KEY);
-    else window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    writeStorage(THEME_STORAGE_KEY, next === "system" ? null : next);
   }, []);
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme }), [theme, resolvedTheme, setTheme]);

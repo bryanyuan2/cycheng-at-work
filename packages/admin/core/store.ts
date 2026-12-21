@@ -20,8 +20,13 @@ export interface EditorState {
   apply: (edit: Edit) => boolean;
   undo: () => void;
   redo: () => void;
-  /** After a successful save: the current data becomes the saved baseline; history is kept. */
-  markSaved: (revision: string) => void;
+  /**
+   * After a successful save of `sent` (the data the request was built from): `sent` becomes the
+   * saved baseline, so edits made while the request was in flight stay unsaved. History is kept
+   * so edits can be undone and saved again, except when the save deleted photos: those are gone
+   * from disk, so they leave the deleted list and no step before the save can bring them back.
+   */
+  markSaved: (revision: string, sent: EditorData) => void;
   isDirty: () => boolean;
 }
 
@@ -63,8 +68,16 @@ export function createEditorStore(options: EditorStoreOptions = {}): EditorStore
       if (!data || !next) return;
       set({ data: next, past: [...past, data], future: rest });
     },
-    markSaved: (revision) => {
-      set({ saved: get().data, revision });
+    markSaved: (revision, sent) => {
+      const { data } = get();
+      if (sent.deleted.length === 0) {
+        set({ saved: sent, revision });
+        return;
+      }
+      const saved: EditorData = { ...sent, deleted: [] };
+      const onDisk = new Set(sent.deleted);
+      const current = !data || data === sent ? saved : { ...data, deleted: data.deleted.filter((id) => !onDisk.has(id)) };
+      set({ saved, data: current, revision, past: [], future: [] });
     },
     isDirty: () => get().data !== get().saved,
   }));
