@@ -29,7 +29,8 @@
 | `node scripts/set-ac-status.mjs --wave N` | Marks the auto ACs due by that wave as auto-pass based on the tests; `--set AC-x.y=<status>` adjusts one |
 | `node scripts/locale-key.mjs add <key> --zh … --en …` | Adds a key to both locale files (atomic writes); the `merge` subcommand is the git merge driver for `locales/*.json` |
 | `permissions.deny` in `.claude/settings.json` | Blocks reading `package-lock.json`, `node_modules/`, `dist/`, `coverage/`, `.cache/`, `data/.backup/` |
-| `/wave-run N`, `/wave-review N`, `/wave-close N` (`.claude/skills/`) | The "Per-wave flow" below as three commands |
+| `node scripts/wave-analyze.mjs N` | Mechanical pre-wave checks: sections, files to read, ACs in the spec, overlapping editable directories or locale prefixes; warns on unread spec files and undecided open questions |
+| `/wave-analyze N`, `/wave-run N`, `/wave-review N`, `/wave-close N` (`.claude/skills/`) | The "Per-wave flow" below as four commands |
 
 Sub-agent model tiers are not hard-coded in their definitions: follow the "Suggested model" column (strong, medium, low) of `docs/tasks/README.md` and map it to an actual model when starting them.
 
@@ -54,8 +55,9 @@ Everything reaches `main` through a PR, which merges only when CI is green; neve
 
 ## Per-wave flow
 
-The steps map to three commands: steps 1 to 3 are `/wave-run N`, steps 4 to 5 are `/wave-review N`, steps 6 to 7 are `/wave-close N`.
+The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 are `/wave-run N`, steps 4 to 5 are `/wave-review N`, steps 6 to 7 are `/wave-close N`.
 
+0. Before the wave starts, check its task files against the spec and plan: `node scripts/wave-analyze.mjs N`, then one read-only judgment pass that writes `docs/reviews/wN-analyze.md` (gaps, conflicts, untestable ACs, missing shared contract, blockers). Resolve its Blockers and Must fix items in a small `docs/wN-analyze` PR before running the wave.
 1. For each task in the wave, run `scripts/wave-worktree.sh <task>` and start `task-runner` in that worktree with this prompt:
 
    > Run `docs/tasks/<task>.md`. Change only the directories it lists. When done, report the ACs against their tests.

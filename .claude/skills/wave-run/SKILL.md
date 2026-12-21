@@ -11,8 +11,9 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
 ## Before starting
 
 1. `git switch main && git pull --ff-only`. The working tree must be clean.
-2. Read only the wave's row in `docs/tasks/README.md` (Tasks, Parallel, Suggested model) and step 4 of "Before you start" in `docs/tasks/HANDOFF.md`. If an open question blocks this wave, stop and ask the owner.
-3. Do not read the task files or spec yourself; the task-runners do that.
+2. Run `node scripts/wave-analyze.mjs N`; on FAIL, stop. If `docs/reviews/wN-analyze.md` does not exist on `main`, tell the owner that `/wave-analyze N` has not run and ask whether to run it first.
+3. Read only the wave's row in `docs/tasks/README.md` (Tasks, Parallel, Suggested model) and step 4 of "Before you start" in `docs/tasks/HANDOFF.md`. If an open question blocks this wave, stop and ask the owner.
+4. Do not read the task files or spec yourself; the task-runners do that.
 
 ## Steps
 
