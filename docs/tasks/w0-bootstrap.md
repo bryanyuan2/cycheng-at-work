@@ -59,4 +59,4 @@
 ## 測試結果
 
 - `npm run typecheck`、`npm run lint`、`npm run check:locales`、`node scripts/check-ac-coverage.mjs` 通過
-- `npm test`：2 個測試檔、11 個測試全數通過（AC-9.3、AC-13.1、AC-13.4、AC-13.13）
+- `npm test`：2 個測試檔、21 個測試全數通過（AC-9.3、AC-13.1、AC-13.4、AC-13.13）；含 wave 0 審查後的修正：lint 改為 `jsx-only` 並涵蓋屬性字串、複數與非複數混用、locales 失敗案例、無測試即失敗

@@ -8,6 +8,6 @@ export default tseslint.config(
     files: ["packages/*/src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     plugins: { i18next },
-    rules: { "i18next/no-literal-string": ["error", { mode: "jsx-text-only", "jsx-components": { exclude: [] } }] },
+    rules: { "i18next/no-literal-string": ["error", { mode: "jsx-only", "jsx-components": { exclude: [] } }] },
   },
 );
