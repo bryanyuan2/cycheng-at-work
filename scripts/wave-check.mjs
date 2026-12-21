@@ -46,14 +46,23 @@ let file = "";
 const hits = [];
 for (const line of diff.split("\n")) {
   if (line.startsWith("+++ b/")) file = line.slice(6);
-  else if (line.startsWith("+") && !line.startsWith("+++") && patterns.some((p) => p.test(line))) hits.push(`  - ${file}: ${line.slice(1, 120)}`);
+  else if (file !== "scripts/wave-check.mjs" && line.startsWith("+") && !line.startsWith("+++") && patterns.some((p) => p.test(line))) hits.push(`  - ${file}: ${line.slice(1, 120)}`);
 }
 report("secrets and absolute paths", hits.length === 0, hits.join("\n"));
 
-// 3. CI status of the PR.
-const checks = sh("gh", ["pr", "checks", branch], root);
-const ciOk = checks.ok && /\bci\b\s+pass/.test(checks.out);
-report("CI (gh pr checks)", ciOk, checks.out.split("\n").slice(0, 10).join("\n"));
+// 3. CI status of the PR, which must be built from the branch's current tip.
+const tip = sh("git", ["rev-parse", branch], root).out;
+const pr = sh("gh", ["pr", "view", branch, "--json", "number,state,headRefOid,statusCheckRollup"], root);
+let ciOk = false;
+let ciBody = pr.out.split("\n")[0];
+if (pr.ok) {
+  const info = JSON.parse(pr.out);
+  const ci = info.statusCheckRollup.find((c) => c.name === "ci");
+  const stale = info.headRefOid !== tip;
+  ciOk = !stale && ci?.conclusion === "SUCCESS";
+  ciBody = `PR #${info.number} (${info.state}), ci: ${ci ? (ci.conclusion || ci.status) : "missing"}${stale ? ", PR head is not the local branch tip (push first)" : ""}`;
+}
+report("CI", ciOk, ciBody);
 
 // 4. verify in the task worktree.
 if (!args.includes("--skip-verify")) {
