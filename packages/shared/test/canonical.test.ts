@@ -80,7 +80,7 @@ describe("canonical serialization", () => {
 
   it("keeps featuredTags order in config and sorts alias lists", () => {
     const cfg = serializeDocument({ featuredTags: ["sea", "cat"] }, configDocument);
-    expect(JSON.parse(cfg).featuredTags).toEqual(["sea", "cat"]);
+    expect((JSON.parse(cfg) as { featuredTags: unknown }).featuredTags).toEqual(["sea", "cat"]);
     const aliases = serializeDocument({ 台北: ["臺北", "taipei"] }, aliasesDocument);
     expect(JSON.parse(aliases)).toEqual({ 台北: ["taipei", "臺北"] });
   });

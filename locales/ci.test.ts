@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { ESLint } from "eslint";
+import tseslint from "typescript-eslint";
 
 const root = join(import.meta.dirname, "..");
 const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-const rootPkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const rootPkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { scripts: Record<string, string>; workspaces: string[] };
 const vitestConfig = readFileSync(join(root, "vitest.config.ts"), "utf8");
 
 describe("CI workflow", () => {
@@ -25,7 +26,7 @@ describe("CI workflow", () => {
 
   it("AC-9.3: npm test runs vitest and the config covers every workspace", () => {
     expect(rootPkg.scripts.test).toMatch(/^vitest run/);
-    for (const w of rootPkg.workspaces as string[]) expect(vitestConfig).toContain(`"${w}"`);
+    for (const w of rootPkg.workspaces) expect(vitestConfig).toContain(`"${w}"`);
   });
 
   // Runs the real vitest.config.ts against a throwaway repo with one test per workspace.
@@ -81,7 +82,8 @@ describe("CI workflow", () => {
 
 describe("lint rules", () => {
   const flagged = async (src: string) => {
-    const eslint = new ESLint({ cwd: root });
+    // The snippet is linted in memory, so type-aware parsing (which needs a file on disk) is turned off.
+    const eslint = new ESLint({ cwd: root, overrideConfig: { files: ["**/*.tsx"], ...tseslint.configs.disableTypeChecked } });
     const [r] = await eslint.lintText(src, { filePath: join(root, "packages/ui/src/PhotoCard.tsx") });
     return r?.messages.filter((m) => m.ruleId === "i18next/no-literal-string").length ?? 0;
   };
