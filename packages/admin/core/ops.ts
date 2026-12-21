@@ -1,0 +1,295 @@
+// Pure edit operations on EditorData. Each returns a new state, or the same object when nothing changed.
+// Browser-safe: used by the UI store and by tests.
+
+import {
+  aliasesSchema,
+  deriveYear,
+  isTakenAt,
+  LICENSES,
+  normalizeTag,
+  normalizeTags,
+  resolveTag,
+  stableStringify,
+} from "@gallery/shared";
+import type { Aliases, LatLng, License, Photo } from "@gallery/shared";
+import type { EditorData } from "./editor-data.ts";
+import { EditError } from "./errors.ts";
+
+/** One undoable step: a pure function from state to state. */
+export type Edit = (data: EditorData) => EditorData;
+
+function samePhoto(a: Photo, b: Photo): boolean {
+  return a === b || stableStringify(a) === stableStringify(b);
+}
+
+/** Applies `fn` to the given photos; photos it leaves equal keep their identity. */
+function updatePhotos(data: EditorData, ids: readonly string[], fn: (p: Photo) => Photo): EditorData {
+  let photos: Record<string, Photo> | undefined;
+  for (const id of new Set(ids)) {
+    const p = data.photos[id];
+    if (!p) throw new EditError("unknown-photo", `unknown photo ${id}`);
+    const next = fn(p);
+    if (!samePhoto(p, next)) {
+      photos ??= { ...data.photos };
+      photos[id] = next;
+    }
+  }
+  return photos ? { ...data, photos } : data;
+}
+
+function updateAllPhotos(data: EditorData, fn: (p: Photo) => Photo): EditorData {
+  return updatePhotos(data, Object.keys(data.photos), fn);
+}
+
+/** Normalizes user input to canonical tags (aliases resolved); blank input is an error. */
+function resolveInputTags(tags: readonly string[], aliases: Aliases): string[] {
+  return tags.map((t) => {
+    const resolved = resolveTag(t, aliases);
+    if (resolved === "") throw new EditError("empty-tag", "tag is blank");
+    return resolved;
+  });
+}
+
+function withTags(p: Photo, tags: readonly string[], aliases: Aliases): Photo {
+  return { ...p, tags: normalizeTags(tags, aliases) };
+}
+
+function withoutKey(aliases: Aliases, key: string): Aliases {
+  return Object.fromEntries(Object.entries(aliases).filter(([k]) => k !== key));
+}
+
+function checkAliases(aliases: Aliases): Aliases {
+  const parsed = aliasesSchema.safeParse(aliases);
+  if (!parsed.success) throw new EditError("invalid-aliases", parsed.error.message);
+  return parsed.data;
+}
+
+// ---- Tags on selected photos -------------------------------------------------------------
+
+export const addTags =
+  (ids: readonly string[], tags: readonly string[]): Edit =>
+  (data) => {
+    const add = resolveInputTags(tags, data.aliases);
+    return updatePhotos(data, ids, (p) => withTags(p, [...p.tags, ...add], data.aliases));
+  };
+
+export const removeTags =
+  (ids: readonly string[], tags: readonly string[]): Edit =>
+  (data) => {
+    const drop = new Set(resolveInputTags(tags, data.aliases));
+    return updatePhotos(data, ids, (p) => withTags(p, p.tags.filter((t) => !drop.has(t)), data.aliases));
+  };
+
+/** Replaces the whole tag list of every selected photo. An empty list clears the tags. */
+export const replaceTags =
+  (ids: readonly string[], tags: readonly string[]): Edit =>
+  (data) => {
+    const next = resolveInputTags(tags, data.aliases);
+    return updatePhotos(data, ids, (p) => withTags(p, next, data.aliases));
+  };
+
+export interface TagCount {
+  tag: string;
+  /** Selected photos that carry the tag. */
+  count: number;
+  /** Number of selected photos, for display as count/total (for example 12/30). */
+  total: number;
+}
+
+/** Every tag in the selection with its count; most used first, then by name. */
+export function batchTagCounts(data: EditorData, ids: readonly string[]): TagCount[] {
+  const unique = [...new Set(ids)];
+  const counts = new Map<string, number>();
+  for (const id of unique) {
+    for (const t of data.photos[id]?.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count, total: unique.length }))
+    .sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
+}
+
+/** Batch panel click: removes the tag from the whole selection when every photo has it, otherwise adds it to all. */
+export const toggleBatchTag =
+  (ids: readonly string[], tag: string): Edit =>
+  (data) => {
+    const [resolved] = resolveInputTags([tag], data.aliases);
+    const all = ids.length > 0 && ids.every((id) => data.photos[id]?.tags.includes(resolved as string));
+    return all ? removeTags(ids, [tag])(data) : addTags(ids, [tag])(data);
+  };
+
+// ---- Other fields ----------------------------------------------------------------------
+
+export const setTitle =
+  (ids: readonly string[], title: string): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => ({ ...p, title }));
+
+export const setDescription =
+  (ids: readonly string[], description: string): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => ({ ...p, description }));
+
+export const setHidden =
+  (ids: readonly string[], hidden: boolean): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => ({ ...p, hidden }));
+
+/** Original download switch. Use `countWithGps` first to warn about public GPS data (FR-8.2). */
+export const setDownloadable =
+  (ids: readonly string[], downloadable: boolean): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => ({ ...p, downloadable }));
+
+export const setLicense =
+  (ids: readonly string[], license: License): Edit =>
+  (data) => {
+    if (!(LICENSES as readonly string[]).includes(license)) throw new EditError("invalid-license", `unknown license ${license}`);
+    return updatePhotos(data, ids, (p) => ({ ...p, license }));
+  };
+
+/** Manual date taken: the source becomes `manual` and the year follows the new local date, which moves the photo to that year's file on save. */
+export const setTakenAt =
+  (ids: readonly string[], takenAt: string): Edit =>
+  (data) => {
+    if (!isTakenAt(takenAt)) throw new EditError("invalid-taken-at", `invalid takenAt ${takenAt}`);
+    const year = deriveYear(takenAt);
+    return updatePhotos(data, ids, (p) => ({ ...p, takenAt, year, dateSource: "manual" }));
+  };
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/** Place correction written to geoOverride (rounded to 3 decimals); `null` removes the correction. EXIF geo is never touched. */
+export const setGeoOverride =
+  (ids: readonly string[], geo: LatLng | null): Edit =>
+  (data) => {
+    if (geo === null) {
+      return updatePhotos(data, ids, (p) => {
+        const rest = { ...p };
+        delete rest.geoOverride;
+        return rest;
+      });
+    }
+    const lat = round3(geo.lat);
+    const lng = round3(geo.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      throw new EditError("invalid-geo", "coordinates out of range");
+    }
+    return updatePhotos(data, ids, (p) => ({ ...p, geoOverride: { lat, lng } }));
+  };
+
+/** Removes the photos from the gallery. On save their ledger status becomes `ignored`; S3 is never touched here. */
+export const deletePhotos =
+  (ids: readonly string[]): Edit =>
+  (data) => {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return data;
+    const photos = { ...data.photos };
+    for (const id of unique) {
+      if (!photos[id]) throw new EditError("unknown-photo", `unknown photo ${id}`);
+      delete photos[id];
+    }
+    const deleted = [...new Set([...data.deleted, ...unique])].sort();
+    return { ...data, photos, deleted };
+  };
+
+/** How many of the photos have GPS (EXIF geo or a corrected place); the UI asks for confirmation before making them downloadable. */
+export function countWithGps(data: EditorData, ids: readonly string[]): number {
+  let n = 0;
+  for (const id of new Set(ids)) {
+    const p = data.photos[id];
+    if (p && (p.geo !== undefined || p.geoOverride !== undefined)) n++;
+  }
+  return n;
+}
+
+// ---- Tag management ----------------------------------------------------------------------
+
+/** Every tag in use with its number of photos (hidden included); most used first, then by name. */
+export function allTagCounts(data: EditorData): { tag: string; count: number }[] {
+  return batchTagCounts(data, Object.keys(data.photos)).map(({ tag, count }) => ({ tag, count }));
+}
+
+/**
+ * Global rename. When the new name already exists this is a merge. The old tag's aliases move to the new name,
+ * so afterwards no photo and no alias key carries the old tag.
+ */
+export const renameTag =
+  (from: string, to: string): Edit =>
+  (data) =>
+    mergeTags([from], to)(data);
+
+/** Merges every source tag into the target tag across all photos and the alias table. */
+export const mergeTags =
+  (sources: readonly string[], target: string): Edit =>
+  (data) => {
+    const [to] = resolveInputTags([target], data.aliases) as [string];
+    const from = new Set(sources.map((s) => {
+      const n = normalizeTag(s);
+      if (n === "") throw new EditError("empty-tag", "tag is blank");
+      return n;
+    }));
+    from.delete(to);
+    if (from.size === 0) return data;
+
+    const aliases: Record<string, string[]> = {};
+    const moved: string[] = [];
+    for (const [key, list] of Object.entries(data.aliases)) {
+      if (from.has(key)) moved.push(...list);
+      else aliases[key] = [...list];
+    }
+    if (moved.length > 0) aliases[to] = [...new Set([...(aliases[to] ?? []), ...moved])].sort();
+    const nextAliases = checkAliases(aliases);
+
+    const next = updateAllPhotos(data, (p) =>
+      p.tags.some((t) => from.has(t)) ? withTags(p, p.tags.map((t) => (from.has(t) ? to : t)), nextAliases) : p,
+    );
+    return moved.length > 0 ? { ...next, aliases: nextAliases } : next;
+  };
+
+/** Removes the tag from every photo and drops its alias entry. */
+export const deleteTag =
+  (tag: string): Edit =>
+  (data) => {
+    const t = normalizeTag(tag);
+    if (t === "") throw new EditError("empty-tag", "tag is blank");
+    const next = updateAllPhotos(data, (p) => (p.tags.includes(t) ? { ...p, tags: p.tags.filter((x) => x !== t) } : p));
+    if (!(t in data.aliases)) return next;
+    return { ...next, aliases: withoutKey(data.aliases, t) };
+  };
+
+/**
+ * Sets the alias list of a canonical tag (an empty list removes the entry). Photos that carry one of the
+ * aliases as a tag get the canonical tag instead, the same mapping that upload and save apply.
+ */
+export const setAliases =
+  (canonical: string, aliasList: readonly string[]): Edit =>
+  (data) => {
+    const key = normalizeTag(canonical);
+    if (key === "") throw new EditError("empty-tag", "tag is blank");
+    const list = [...new Set(aliasList.map(normalizeTag).filter((a) => a !== ""))].sort();
+    const rest = withoutKey(data.aliases, key);
+    const nextAliases = checkAliases(list.length > 0 ? { ...rest, [key]: list } : rest);
+    const next = updateAllPhotos(data, (p) => withTags(p, p.tags, nextAliases));
+    return { ...next, aliases: nextAliases };
+  };
+
+/** Adds one alias to a canonical tag. */
+export const addAlias =
+  (alias: string, canonical: string): Edit =>
+  (data) =>
+    setAliases(canonical, [...(data.aliases[normalizeTag(canonical)] ?? []), alias])(data);
+
+/** Removes one alias wherever it is listed. Photo tags are not changed. */
+export const removeAlias =
+  (alias: string): Edit =>
+  (data) => {
+    const a = normalizeTag(alias);
+    let changed = false;
+    const aliases: Record<string, string[]> = {};
+    for (const [key, list] of Object.entries(data.aliases)) {
+      const kept = list.filter((x) => x !== a);
+      if (kept.length !== list.length) changed = true;
+      if (kept.length > 0) aliases[key] = kept;
+    }
+    return changed ? { ...data, aliases } : data;
+  };
