@@ -7,6 +7,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const hook = join(repo, ".githooks/pre-push");
+// Git exports GIT_DIR and other GIT_* variables to hooks; drop them so the git commands
+// below act on the temp repo, not on the repo that is pushing.
+const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "git-hooks-"));
@@ -33,9 +36,11 @@ describe("pre-push hook", () => {
   it("is enabled by the prepare script through core.hooksPath", () => {
     const pkg = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as { scripts: Record<string, string> };
     expect(pkg.scripts.prepare).toBe("node scripts/install-hooks.mjs");
-    expect(spawnSync("git", ["init", "-q"], { cwd: dir }).status).toBe(0);
-    expect(spawnSync(process.execPath, [join(repo, "scripts/install-hooks.mjs")], { cwd: dir }).status).toBe(0);
-    const r = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: dir, encoding: "utf8" });
+    expect(spawnSync("git", ["init", "-q"], { cwd: dir, env: cleanEnv }).status).toBe(0);
+    expect(
+      spawnSync(process.execPath, [join(repo, "scripts/install-hooks.mjs")], { cwd: dir, env: cleanEnv }).status,
+    ).toBe(0);
+    const r = spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: dir, encoding: "utf8", env: cleanEnv });
     expect(r.stdout.trim()).toBe(".githooks");
   });
 });
