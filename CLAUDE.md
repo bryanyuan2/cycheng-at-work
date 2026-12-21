@@ -22,6 +22,7 @@
 8. 開發與測試不使用真實 AWS：S3 與 CloudFront 一律用 mock；M1 到 M4 的驗收以 mock 與設定檢查為準；真實 bucket 只在 M5（w5-verify）的測試批、真實環境驗證與全量上傳使用。
 9. 一個任務只改它任務檔列出的目錄。需要改到共用契約（`shared`）時，先停下來回報，不要自行擴張範圍。
 10. 新增或修改 UI 時，同時確認英文版面不破版。
+11. 測試命名：每條 auto AC 至少有一個測試，測試名稱以 AC 編號開頭，例如 `it("AC-3.2: skips files whose MD5 is already done", …)`。測試檔命名為 `*.test.ts(x)`（單元與元件）或 `*.spec.ts`（Playwright，放 `e2e/`）。審查時以 `node scripts/check-ac-coverage.mjs --wave N` 檢查。
 
 ## 慣例
 
