@@ -184,5 +184,22 @@
       "save": "Ctrl/Cmd + S: save",
       "undo": "Ctrl/Cmd + Z: undo"
     }
+  },
+  "ui": {
+    "showcase": {
+      "title": "Component showcase",
+      "lang": "Language",
+      "themeNote": "Switch between light and dark to check that text stays readable.",
+      "openDialog": "Open dialog",
+      "openPanel": "Open side panel",
+      "showToast": "Show toast",
+      "dialogTitle": "Dialog title",
+      "dialogBody": "Dialog content.",
+      "panelTitle": "Batch edit",
+      "toastTitle": "Saved",
+      "checkbox": "Select this photo",
+      "sample": "Sample photo",
+      "inputPlaceholder": "Enter a tag"
+    }
   }
 }
