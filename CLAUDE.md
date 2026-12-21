@@ -37,7 +37,7 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 
 - `npm ci`: install dependencies; its `prepare` step also enables the versioned git hooks in `.githooks/` (`core.hooksPath`)
 - `npm test`: Vitest runs every unit and component test in `packages/*` and `locales` at once
-- `npm run lint`: ESLint (including `no-literal-string`)
+- `npm run lint`: ESLint (`typescript-eslint` strict-type-checked, `react-hooks`, `no-literal-string`)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency
 - `npm run check:ac`: AC ownership check (for one wave: `node scripts/check-ac-coverage.mjs --wave N`)

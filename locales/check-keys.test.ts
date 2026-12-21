@@ -3,7 +3,6 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-// @ts-expect-error plain ESM script without types
 import { compareLocales } from "./check-keys.mjs";
 
 const here = import.meta.dirname;
