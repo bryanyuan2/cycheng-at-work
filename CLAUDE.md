@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+自架相簿系統（取代 Flickr）。約 5000 張相片，每月新增 30～50 張。原檔與多尺寸圖放 AWS S3（前面接 CloudFront），靜態網站用 React 部署到 GitHub Pages，沒有資料庫，資料全部是 repo 內的 JSON。
+
+## 規格與計畫在哪裡
+
+- 規格：`docs/spec/README.md`（每個 FR 一個檔，含需求與驗收標準 AC）
+- 開發計畫：`docs/plan.md`
+- 任務清單與執行規則：`docs/tasks/README.md`
+
+開始任何工作前，只讀你的任務檔指定的 FR 檔、`docs/spec/data-model.md` 與本檔，不要通讀整份規格。
+
+## 開發守則（constitution）
+
+1. TypeScript strict。三個應用（cli、admin、site）共用 `shared` 的型別與 zod schema，資料格式以 schema 為準，不各自定義。
+2. 每條 AC 至少對應一個自動化測試；測試通過才算完成，不以「看起來可以」收尾。
+3. 所有使用者可見字串放在 `locales/zh-TW.json` 與 `locales/en.json`，元件內不得寫死文字；新增字串時兩個檔在同一個變更內都要加，key 必須一致。
+4. 憑證、AWS 金鑰、本機絕對路徑不得進入 repo。`.cache/`、`data/.backup/`、`.env` 一律在 `.gitignore`。
+5. 所有 JSON 寫入使用原子寫入（先寫暫存檔再改名），輸出時鍵順序與陣列順序固定，讓 git diff 乾淨。
+6. 原檔一律原樣上傳、不修改；`originals/` 永遠私有。公開的只有 `thumb/`、`medium/`、`large/` 與 `downloads/`。
+7. 編輯工具（admin）的本機 API 只綁 127.0.0.1，並檢查 Host、Origin 與啟動 token。
+8. 開發與測試不使用真實 AWS：S3 與 CloudFront 一律用 mock；真實 bucket 只在 M5 的測試批與全量上傳使用。
+9. 一個任務只改它任務檔列出的目錄。需要改到共用契約（`shared`）時，先停下來回報，不要自行擴張範圍。
+10. 新增或修改 UI 時，同時確認英文版面不破版。
+
+## 慣例
+
+- 規格與說明文件一律使用繁體中文；程式碼識別字、程式碼註解、commit 訊息一律使用英文。
+- 套件管理使用 npm workspaces。
+- 完成一個任務時，在任務檔最後勾選完成條件並列出測試結果，不另寫長篇總結。
+
+## 指令
+
+套件骨架建立後（任務 W0）在此補上 `npm run upload`、`npm run admin`、`npm run sync`、`npm test`、`npm run lint` 等實際指令。

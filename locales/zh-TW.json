@@ -1,0 +1,184 @@
+{
+  "app": {
+    "name": "相簿"
+  },
+  "nav": {
+    "label": "主要導覽",
+    "gallery": "相片",
+    "map": "地圖"
+  },
+  "theme": {
+    "toggle": "切換主題",
+    "light": "亮色",
+    "dark": "暗色",
+    "system": "跟隨系統"
+  },
+  "language": {
+    "label": "語言",
+    "zh-TW": "繁體中文",
+    "en": "English"
+  },
+  "common": {
+    "save": "儲存",
+    "cancel": "取消",
+    "confirm": "確認",
+    "close": "關閉",
+    "delete": "刪除",
+    "retry": "重試",
+    "loading": "載入中…",
+    "backToHome": "回到首頁",
+    "clear": "清除",
+    "apply": "套用",
+    "edit": "編輯",
+    "undo": "還原",
+    "redo": "重做",
+    "search": "搜尋"
+  },
+  "gallery": {
+    "filter": {
+      "label": "依標籤篩選",
+      "all": "全部",
+      "more": "更多",
+      "clear": "清除篩選"
+    },
+    "sort": {
+      "label": "排序方式",
+      "newest": "拍攝時間：由新到舊",
+      "oldest": "拍攝時間：由舊到新",
+      "recentlyAdded": "最近新增"
+    },
+    "result_other": "共 {{count}} 張相片",
+    "empty": {
+      "title": "沒有符合的相片",
+      "description": "目前的篩選條件沒有對應的相片，試著移除幾個標籤。",
+      "clear": "清除篩選"
+    },
+    "photoAlt": "{{title}}，拍攝於 {{date}}",
+    "untitled": "未命名"
+  },
+  "photo": {
+    "prev": "上一張",
+    "next": "下一張",
+    "close": "關閉相片",
+    "copyLink": "複製連結",
+    "linkCopied": "連結已複製",
+    "share": "分享",
+    "takenAt": "拍攝時間",
+    "camera": "相機",
+    "lens": "鏡頭",
+    "location": "地點",
+    "tags": "標籤",
+    "comments": {
+      "title": "留言",
+      "loginHint": "使用 GitHub 帳號登入後即可按讚與留言。"
+    },
+    "notFound": {
+      "title": "找不到這張相片",
+      "description": "連結可能有誤，或這張相片已不公開。",
+      "back": "回到相片牆"
+    },
+    "license": {
+      "label": "授權",
+      "creator": "作者：{{name}}",
+      "allRightsReserved": "保留所有權利",
+      "by": "姓名標示 4.0 國際",
+      "by-sa": "姓名標示-相同方式分享 4.0 國際",
+      "by-nc": "姓名標示-非商業性 4.0 國際",
+      "by-nc-sa": "姓名標示-非商業性-相同方式分享 4.0 國際",
+      "by-nd": "姓名標示-禁止改作 4.0 國際",
+      "by-nc-nd": "姓名標示-非商業性-禁止改作 4.0 國際",
+      "cc0": "CC0 1.0 公眾領域貢獻宣告",
+      "arr": "保留所有權利",
+      "viewTerms": "查看授權條款"
+    }
+  },
+  "map": {
+    "title": "相片地圖",
+    "empty": "目前沒有帶有位置資訊的相片。"
+  },
+  "error": {
+    "generic": "發生錯誤，請稍後再試。",
+    "loadFailed": "資料載入失敗。",
+    "network": "網路連線異常，請檢查連線後重試。"
+  },
+  "admin": {
+    "title": "相片管理",
+    "filter": {
+      "untagged": "無標籤",
+      "hidden": "已隱藏",
+      "year": "年份",
+      "tag": "標籤",
+      "place": "地點"
+    },
+    "selection": {
+      "count_other": "已選取 {{count}} 張",
+      "selectAllInFilter": "選取目前篩選結果全部（{{count}} 張）",
+      "clear": "取消選取"
+    },
+    "edit": {
+      "title": "標題",
+      "description": "描述",
+      "tags": "標籤",
+      "tagsPlaceholder": "輸入標籤後按 Enter",
+      "visibility": "公開狀態",
+      "hidden": "不公開",
+      "public": "公開",
+      "geoOverride": "修正地點",
+      "readonlyExif": "拍攝資訊（唯讀）",
+      "license": "授權"
+    },
+    "batch": {
+      "title": "批次編輯",
+      "addTags": "加入標籤",
+      "removeTags": "移除標籤",
+      "replaceTag": "取代標籤",
+      "setVisibility": "設定公開狀態",
+      "setLocation": "修正地點",
+      "tagCoverage": "{{tag}}（{{have}}/{{total}}）",
+      "addToAll": "全部加上",
+      "removeFromAll": "全部移除",
+      "mixed": "部分相片有此標籤",
+      "setLicense": "設定授權"
+    },
+    "tags": {
+      "manage": "標籤管理",
+      "usage_other": "使用於 {{count}} 張",
+      "rename": "重新命名",
+      "merge": "合併",
+      "mergeInto": "合併到",
+      "delete": "刪除標籤",
+      "aliases": "別名",
+      "confirmDelete_other": "刪除「{{tag}}」後，會從 {{count}} 張相片移除此標籤。"
+    },
+    "save": {
+      "unsaved_other": "有 {{count}} 張相片尚未儲存",
+      "save": "儲存",
+      "preview": "預覽變更",
+      "saved": "已儲存",
+      "failed": "儲存失敗：{{reason}}",
+      "backupCreated": "已建立備份",
+      "leaveConfirm": "還有未儲存的變更，確定要離開嗎？"
+    },
+    "history": {
+      "undo": "還原",
+      "redo": "重做"
+    },
+    "photo": {
+      "delete": "刪除相片",
+      "confirmDelete": "確定要刪除這張相片嗎？它會從相簿中移除，並標記為忽略，不會再被重新上傳。",
+      "alsoDeleteS3": "同時刪除 S3 上的檔案"
+    },
+    "validation": {
+      "schemaInvalid": "資料格式不正確，未寫入。",
+      "required": "此欄位必填",
+      "creatorMissing": "尚未設定作者名稱，姓名標示授權無法顯示作者。"
+    },
+    "shortcuts": {
+      "title": "鍵盤快速鍵",
+      "tag": "T：編輯標籤",
+      "navigate": "← →：切換相片",
+      "save": "Ctrl／Cmd + S：儲存",
+      "undo": "Ctrl／Cmd + Z：還原"
+    }
+  }
+}

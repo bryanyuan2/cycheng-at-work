@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache/
+data/.backup/
+.env
+.env.*
+*.pem
+.DS_Store
+coverage/
+.vite/

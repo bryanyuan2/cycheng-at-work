@@ -1,0 +1,189 @@
+{
+  "app": {
+    "name": "Gallery"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "gallery": "Photos",
+    "map": "Map"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Follow system"
+  },
+  "language": {
+    "label": "Language",
+    "zh-TW": "繁體中文",
+    "en": "English"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "delete": "Delete",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "backToHome": "Back to home",
+    "clear": "Clear",
+    "apply": "Apply",
+    "edit": "Edit",
+    "undo": "Undo",
+    "redo": "Redo",
+    "search": "Search"
+  },
+  "gallery": {
+    "filter": {
+      "label": "Filter by tag",
+      "all": "All",
+      "more": "More",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "label": "Sort by",
+      "newest": "Date taken: newest first",
+      "oldest": "Date taken: oldest first",
+      "recentlyAdded": "Recently added"
+    },
+    "result_one": "{{count}} photo",
+    "result_other": "{{count}} photos",
+    "empty": {
+      "title": "No matching photos",
+      "description": "No photos match the current filters. Try removing a few tags.",
+      "clear": "Clear filters"
+    },
+    "photoAlt": "{{title}}, taken on {{date}}",
+    "untitled": "Untitled"
+  },
+  "photo": {
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "close": "Close photo",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "share": "Share",
+    "takenAt": "Date taken",
+    "camera": "Camera",
+    "lens": "Lens",
+    "location": "Location",
+    "tags": "Tags",
+    "comments": {
+      "title": "Comments",
+      "loginHint": "Sign in with GitHub to like and comment."
+    },
+    "notFound": {
+      "title": "Photo not found",
+      "description": "The link may be incorrect, or this photo is no longer public.",
+      "back": "Back to the gallery"
+    },
+    "license": {
+      "label": "License",
+      "creator": "By {{name}}",
+      "allRightsReserved": "All rights reserved",
+      "by": "Attribution 4.0 International",
+      "by-sa": "Attribution-ShareAlike 4.0 International",
+      "by-nc": "Attribution-NonCommercial 4.0 International",
+      "by-nc-sa": "Attribution-NonCommercial-ShareAlike 4.0 International",
+      "by-nd": "Attribution-NoDerivatives 4.0 International",
+      "by-nc-nd": "Attribution-NonCommercial-NoDerivatives 4.0 International",
+      "cc0": "CC0 1.0 Public Domain Dedication",
+      "arr": "All rights reserved",
+      "viewTerms": "View license terms"
+    }
+  },
+  "map": {
+    "title": "Photo map",
+    "empty": "No photos with location data yet."
+  },
+  "error": {
+    "generic": "Something went wrong. Please try again later.",
+    "loadFailed": "Couldn't load the data.",
+    "network": "Network error. Check your connection and try again."
+  },
+  "admin": {
+    "title": "Photo manager",
+    "filter": {
+      "untagged": "Untagged",
+      "hidden": "Hidden",
+      "year": "Year",
+      "tag": "Tag",
+      "place": "Place"
+    },
+    "selection": {
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "selectAllInFilter": "Select all in current filter ({{count}})",
+      "clear": "Clear selection"
+    },
+    "edit": {
+      "title": "Title",
+      "description": "Description",
+      "tags": "Tags",
+      "tagsPlaceholder": "Type a tag and press Enter",
+      "visibility": "Visibility",
+      "hidden": "Hidden",
+      "public": "Public",
+      "geoOverride": "Correct location",
+      "readonlyExif": "Camera info (read-only)",
+      "license": "License"
+    },
+    "batch": {
+      "title": "Batch edit",
+      "addTags": "Add tags",
+      "removeTags": "Remove tags",
+      "replaceTag": "Replace tag",
+      "setVisibility": "Set visibility",
+      "setLocation": "Correct location",
+      "tagCoverage": "{{tag}} ({{have}}/{{total}})",
+      "addToAll": "Add to all",
+      "removeFromAll": "Remove from all",
+      "mixed": "Some photos have this tag",
+      "setLicense": "Set license"
+    },
+    "tags": {
+      "manage": "Manage tags",
+      "usage_one": "Used on {{count}} photo",
+      "usage_other": "Used on {{count}} photos",
+      "rename": "Rename",
+      "merge": "Merge",
+      "mergeInto": "Merge into",
+      "delete": "Delete tag",
+      "aliases": "Aliases",
+      "confirmDelete_one": "Deleting \"{{tag}}\" removes it from {{count}} photo.",
+      "confirmDelete_other": "Deleting \"{{tag}}\" removes it from {{count}} photos."
+    },
+    "save": {
+      "unsaved_one": "{{count}} photo has unsaved changes",
+      "unsaved_other": "{{count}} photos have unsaved changes",
+      "save": "Save",
+      "preview": "Review changes",
+      "saved": "Saved",
+      "failed": "Couldn't save: {{reason}}",
+      "backupCreated": "Backup created",
+      "leaveConfirm": "You have unsaved changes. Leave anyway?"
+    },
+    "history": {
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "photo": {
+      "delete": "Delete photo",
+      "confirmDelete": "Delete this photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again.",
+      "alsoDeleteS3": "Also delete the files on S3"
+    },
+    "validation": {
+      "schemaInvalid": "The data format is invalid, so nothing was written.",
+      "required": "This field is required",
+      "creatorMissing": "No creator name is set, so attribution licenses can't show an author."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "tag": "T: edit tags",
+      "navigate": "← →: switch photos",
+      "save": "Ctrl/Cmd + S: save",
+      "undo": "Ctrl/Cmd + Z: undo"
+    }
+  }
+}
