@@ -17,7 +17,9 @@
 ## 可修改的目錄
 
 - `packages/cli/sync/`
-- `packages/site/` 中的下載按鈕元件（僅此項）
+- `packages/site/src/features/download/`（含 `DownloadSlot.tsx`）
+- 根目錄 `package.json` 中 `sync`、`sync-downloads` 兩個 script 的指向
+- `locales/`（只在 `download.` 前綴下新增）
 
 ## 不可修改
 
@@ -34,9 +36,9 @@
 
 以下 AC 全部有對應的自動化測試且通過：
 
-- AC-15.1 到 AC-15.10
-- AC-8.23 到 AC-8.28
-- AC-6.5、AC-6.7
+- AC-15.1 到 AC-15.12
+- AC-8.23、8.24、8.28
+- AC-8.25、8.26、8.27、6.5、6.7（以 mock 與設定檢查驗證：S3 metadata、Content-Disposition、快取與 CORS 設定；真實驗證在 w5-verify）
 
 - [ ] `npm run lint` 與型別檢查通過
 - [ ] 沒有超出「可修改的目錄」的變更

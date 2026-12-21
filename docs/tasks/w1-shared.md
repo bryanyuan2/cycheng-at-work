@@ -13,7 +13,8 @@
 - `docs/spec/fr-05-data-model.md`
 - `docs/spec/fr-03-dedup-ledger.md`（歷史紀錄結構）
 - `docs/spec/fr-14-license.md`（license 欄位與 config）
-- `docs/spec/fr-15-sync.md`（快照結構）
+- `docs/spec/fr-04-exif.md`（年份推導與時區規則）
+- `docs/spec/fr-15-sync.md`（快照比對規則；快照結構以 `data-model.md` 為準）
 
 ## 可修改的目錄
 
@@ -30,6 +31,7 @@
 - 固定鍵順序與陣列順序的序列化
 - 標籤正規化與別名轉換
 - MD5 工具與年份推導（當地時間年份）
+- `buildIndex()`：由照片資料計算 `index.json`（隱藏照片不計入，含 `photoYears`），供 cli、admin、site 建置共用
 - 每個 schema 的型別匯出，供其他套件使用
 
 ## 完成條件
@@ -40,10 +42,9 @@
 - AC-5.2（未修改的照片重新儲存後 diff 為空）
 - AC-5.3（不符 schema 的資料被拒絕）
 - AC-5.4（混合有無時區偏移的排序）
-- AC-3.4 中屬於資料結構的部分
 - AC-14.2（缺 license 或值不在列舉內時被拒絕）
 - AC-4.4（year 取當地時間年份）
-- AC-7.7 的原子寫入部分（強制結束不產生損毀 JSON）
+- AC-7.7 的原子寫入部分（強制結束不產生損毀 JSON；備份保留份數由 w2-admin-core 負責）
 
 - [ ] `npm run lint` 與型別檢查通過
 - [ ] 沒有超出「可修改的目錄」的變更

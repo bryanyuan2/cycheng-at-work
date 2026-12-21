@@ -1,6 +1,6 @@
 # FR-8.2 原圖下載（P1）
 
-> 優先級：P1　里程碑：M4　依賴：FR-6、FR-15　主要目錄：site、cli
+> 優先級：P1　里程碑：M4　依賴：FR-6　主要目錄：site、cli、admin（下載開關與 GPS 提醒）
 
 原圖只能下載，不能在網站上預覽。
 
@@ -10,7 +10,7 @@
 - 單張照片頁對開放下載的照片顯示「下載原圖」按鈕，並標示格式與檔案大小（例如 JPG，7.2 MB）。
 - 點擊後以下載方式取得原始檔（回應標頭 `Content-Disposition: attachment`），檔名取自照片資料的 original.name（中文檔名依 RFC 5987 編碼），位元組內容與原檔相同；Content-Disposition 由 CloudFront 的回應標頭政策或複製時寫入的 S3 物件 metadata 提供。
 - 是否開放下載由每張照片的 `downloadable` 欄位決定，預設為不開放；站主可在離線編輯工具單張或批次設定，包含「選取目前篩選結果全部」。
-- 原檔本體仍留在私有的 `originals/`。開放下載的照片，由同步指令 `npm run sync-downloads` 依 `downloadable` 欄位複製一份到公開的 `downloads/`，經 CloudFront 提供下載；取消開放時，同一指令移除公開副本（刪除前需站主確認）。同步為獨立步驟，離線編輯與儲存不需要連網；同步範圍依 git diff 決定，只處理有變動的照片（見 FR-15）。
+- 原檔本體仍留在私有的 `originals/`。開放下載的照片，由同步指令 `npm run sync-downloads` 依 `downloadable` 欄位複製一份到公開的 `downloads/`，經 CloudFront 提供下載；取消開放時，同一指令移除公開副本（刪除前需站主確認）。同步為獨立步驟，離線編輯與儲存不需要連網；同步範圍以狀態快照決定，只處理與快照不同的照片（同步規則見 FR-15）。
 - 隱藏的照片不提供下載。
 - 公開副本保留原檔的全部 EXIF，包含 GPS；在編輯工具設定含 GPS 的照片為可下載時，需顯示提醒；批次設定時顯示其中含 GPS 的張數，並需站主確認。
 - 下載流量以 AWS Budgets 監控；RAW 與 JPEG 成對的照片，預設提供 JPEG 或主檔下載，RAW 另設第二個下載按鈕（P2）。

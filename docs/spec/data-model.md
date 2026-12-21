@@ -10,7 +10,8 @@
 | dateSource | exif、file、manual | 否 | 時間來源 |
 | width、height | integer | 否 | 旋轉後尺寸 |
 | exif | object（camera、lens） | 否 | 精簡 EXIF |
-| geo | object（lat、lng） | 是（geoOverride） | 座標已降精度 |
+| geo | object（lat、lng） | 否 | EXIF 取得的座標，已降精度 |
+| geoOverride | object（lat、lng） | 是 | 站主修正的地點，顯示時優先於 geo；未修正時省略 |
 | original | object（name、ext、mime、bytes、key） | 否 | 原檔資訊；name 為原始檔名 |
 | companion | object | 否 | RAW 加 JPEG 成對時的另一個檔案 |
 | source | direct、heic-convert、raw-preview | 否 | 縮圖來源 |
@@ -29,7 +30,7 @@
 | md5 | 原檔 MD5 |
 | file | 檔名（不含絕對路徑） |
 | bytes | 檔案大小 |
-| key | S3 原檔路徑 |
+| key | S3 原檔路徑（為照片資料 original.key 的副本；以照片資料的 original.key 為準） |
 | status | done、failed、ignored |
 | at | ISO 時間 |
 | v | 格式版本 |
@@ -54,9 +55,12 @@
 - data/index.json 為彙總檔：years（年份與數量）、photoYears（照片 id 對年份的對照）、tags、cameras、lenses（名稱與數量）、featuredTags、featuredLimit；隱藏的照片不計入任何數量。
 - sizes：thumb、medium、large 的實際輸出像素（寬、高），原圖較小時為原圖尺寸。
 - companion：RAW 與 JPEG 成對時的另一個檔案，內含檔名、副檔名、位元組數與 S3 路徑；與主檔共用同一個照片 id。
-- title 未填時為空字串；顯示與替代文字（alt）改用拍攝日期，文字走 locales 的 photo.untitled。
+- title 未填時為空字串；顯示與替代文字（alt）改用拍攝日期，文字走 locales 的 gallery.untitled。
 - data/aliases.json 的型別為 object：鍵為標準標籤，值為別名字串陣列。
 - 地點修正寫入 geoOverride（lat、lng），顯示時 geoOverride 優先，EXIF 取得的 geo 保持不變。
+- original.key 為 S3 原檔路徑的唯一權威來源，於首次上傳時寫入並固定不變；歷史紀錄的 key 只是副本。
+- data/index.json 由 shared 的 `buildIndex()` 計算：upload 與編輯工具儲存時重算並寫入；網站建置前再驗證一次。隱藏照片不計入 photoYears 與任何數量；公開建置的輸出不含隱藏照片資料。
+- data/.sync-state.json（隨 git 提交）：`{ v, photos: { <id>: { downloadable, hidden, ignored } } }`，記錄上次成功同步後每張照片的狀態；已刪除（ignored）的照片保留其 id，直到 S3 刪除完成。格式由 shared 的 zod schema 驗證。
 
 | 檔案 | 欄位 | 型別 | 說明 |
 | --- | --- | --- | --- |

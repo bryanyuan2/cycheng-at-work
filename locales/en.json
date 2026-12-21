@@ -170,8 +170,7 @@
     },
     "photo": {
       "delete": "Delete photo",
-      "confirmDelete": "Delete this photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again.",
-      "alsoDeleteS3": "Also delete the files on S3"
+      "confirmDelete": "Delete this photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again."
     },
     "validation": {
       "schemaInvalid": "The data format is invalid, so nothing was written.",

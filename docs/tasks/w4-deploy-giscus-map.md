@@ -16,7 +16,9 @@
 ## 可修改的目錄
 
 - `.github/workflows/`
-- `packages/site/` 的留言、地圖與預覽相關檔案
+- `packages/site/src/features/comments/`（含 `CommentsSlot.tsx`）、`packages/site/src/features/map/`、`packages/site/src/features/share-preview/`
+- 分享預覽所需的 Vite 建置設定（僅此項）
+- `locales/`（只在 `comments.`、`map.`、`share.` 前綴下新增）
 
 ## 不可修改
 
@@ -33,9 +35,9 @@
 
 以下 AC 全部有對應的自動化測試且通過：
 
-- AC-9.1、AC-9.2
-- AC-11.1 到 AC-11.8
-- AC-8.12、AC-8.30、AC-8.31、AC-8.32
+- AC-11.2 到 AC-11.7、AC-13.8
+- AC-8.30
+- 設定檢查：workflow 內容、Giscus 設定；真實執行的項目（AC-9.1、9.2、11.1、11.8、8.12）列入 w5-verify 人工核對表
 
 - [ ] `npm run lint` 與型別檢查通過
 - [ ] 沒有超出「可修改的目錄」的變更

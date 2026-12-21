@@ -11,4 +11,4 @@
 | 19 | AWS Budgets 費用警示門檻 | 每月金額由站主決定 | FR-6 |  |
 | 20 | 作者名稱與連結 | 姓名標示需要顯示作者名稱（creatorName）與選填的連結（creatorUrl），由站主提供 | FR-14 |  |
 
-以下事項沿用預設，確認後再寫入對應章節：預設授權為 by-nc-sa，須在首次上傳前確認（FR-14）；featuredTags 與別名的初始清單由站主稍後提供（FR-8.1、第 6 節）；S3 儲存類別在 Standard-IA 與 Glacier Instant Retrieval 之間選擇（FR-6）；CloudFront 是否使用自訂網域，目前預設不使用（FR-6）。其中 #11 元件庫需在 M3 開始前決定。
+以下事項沿用預設，確認後再寫入對應章節：預設授權為 by-nc-sa，須在首次上傳前確認（FR-14）；featuredTags 與別名的初始清單由站主稍後提供（FR-8.1）；S3 儲存類別在 Standard-IA 與 Glacier Instant Retrieval 之間選擇（FR-6）；CloudFront 是否使用自訂網域，目前預設不使用（FR-6）。其中 #11 元件庫需在 W2 的 ui 任務開始前決定。

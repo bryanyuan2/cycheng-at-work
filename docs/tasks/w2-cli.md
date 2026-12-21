@@ -31,6 +31,7 @@
 
 - `upload` 指令與全部參數（`--dry-run`、`--retry-failed`、`--force`、`--regen-thumbs --ids`、`--refresh-meta`、`--tags`）
 - 格式處理：JPEG、PNG、WebP、TIFF、HEIC、RAW（內嵌預覽）；影片與 GIF 警告並跳過
+- 寫入 `uploadedAt`，複製 thumb 到 `.cache/thumbs/<id>.webp`，上傳後以 `buildIndex()` 重算 `index.json`
 - 三種尺寸縮圖（原圖較小時不放大）、轉 sRGB、去除中繼資料
 - EXIF 擷取、GPS 降精度、`dateSource`
 - S3 上傳（originals 私有）與歷史紀錄最後寫入
@@ -42,9 +43,10 @@
 
 - AC-1.1 到 AC-1.7
 - AC-2.1 到 AC-2.6
-- AC-3.1 到 AC-3.4
-- AC-4.1 到 AC-4.8
-- AC-6.1 到 AC-6.4、AC-6.6（以 mock 或設定檢查驗證 policy 與路徑）、AC-6.8、AC-6.9
+- AC-3.1 到 AC-3.4（含中斷後重跑）
+- AC-4.1 到 AC-4.3、AC-4.5 到 AC-4.8（AC-4.4 由 w1-shared 負責）
+- AC-6.1、6.2、6.6（以 mock 或設定檢查驗證 policy 與標頭設定；真實驗證在 w5-verify）
+- AC-6.4、AC-6.8、AC-6.9、AC-6.10
 - AC-14.1
 
 - [ ] `npm run lint` 與型別檢查通過
