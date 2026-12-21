@@ -51,12 +51,7 @@ const nonNegativeInt = z.number().int().nonnegative();
 
 const roundedTo3 = (v: number) => Math.round(v * 1000) / 1000 === v;
 
-export const latLngSchema = z.strictObject({
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
-});
-
-/** EXIF coordinates, already rounded to 3 decimal places (FR-4 AC-4.6). */
+/** Coordinates rounded to 3 decimal places (about 100 m; FR-4 AC-4.6, NFR). Used for geo and geoOverride. */
 export const geoSchema = z.strictObject({
   lat: z.number().min(-90).max(90).refine(roundedTo3, "must be rounded to 3 decimal places"),
   lng: z.number().min(-180).max(180).refine(roundedTo3, "must be rounded to 3 decimal places"),
@@ -79,7 +74,7 @@ export const photoSchema = z
     height: positiveInt,
     exif: z.strictObject({ camera: z.string().min(1).optional(), lens: z.string().min(1).optional() }),
     geo: geoSchema.optional(),
-    geoOverride: latLngSchema.optional(),
+    geoOverride: geoSchema.optional(),
     original: z.strictObject({
       name: fileNameSchema,
       ext: extSchema,
@@ -89,6 +84,8 @@ export const photoSchema = z
     }),
     companion: z
       .strictObject({
+        /** MD5 of the companion file itself, so a renamed copy is still recognized (FR-3). */
+        md5: md5Schema,
         name: fileNameSchema,
         ext: extSchema,
         bytes: nonNegativeInt,
@@ -118,6 +115,9 @@ export const photoSchema = z
     checkKey(p.original.key, p.original.ext, ["original", "key"]);
     if (p.companion) {
       checkKey(p.companion.key, p.companion.ext, ["companion", "key"]);
+      if (p.companion.md5 === p.id) {
+        ctx.addIssue({ code: "custom", path: ["companion", "md5"], message: "must differ from the photo id" });
+      }
       if (p.companion.ext === p.original.ext) {
         ctx.addIssue({ code: "custom", path: ["companion", "ext"], message: "must differ from original.ext" });
       }
@@ -151,21 +151,20 @@ export function photosFileSchemaFor(year: number) {
 export const LEDGER_VERSION = 1;
 export const LEDGER_STATUSES = ["done", "failed", "ignored"] as const;
 
-export const ledgerEntrySchema = z
-  .strictObject({
-    md5: md5Schema,
-    file: relativePathSchema,
-    bytes: nonNegativeInt,
-    key: originalKeySchema,
-    status: z.enum(LEDGER_STATUSES),
-    at: isoInstantSchema,
-    v: z.literal(LEDGER_VERSION),
-    error: z.string().optional(),
-  })
-  .superRefine((e, ctx) => {
-    const m = ORIGINAL_KEY_RE.exec(e.key);
-    if (m && m[3] !== e.md5) ctx.addIssue({ code: "custom", path: ["key"], message: `must end with /${e.md5}.<ext>` });
-  });
+/**
+ * One ledger line. `key` is the S3 original the file belongs to; for a RAW+JPEG companion the
+ * key holds the photo id, so it may differ from the entry's own md5.
+ */
+export const ledgerEntrySchema = z.strictObject({
+  md5: md5Schema,
+  file: relativePathSchema,
+  bytes: nonNegativeInt,
+  key: originalKeySchema,
+  status: z.enum(LEDGER_STATUSES),
+  at: isoInstantSchema,
+  v: z.literal(LEDGER_VERSION),
+  error: z.string().optional(),
+});
 
 // ---------- config.json ----------
 
@@ -243,7 +242,7 @@ export const syncStateSchema = z.strictObject({
 export type DateSource = (typeof DATE_SOURCES)[number];
 export type PhotoSource = (typeof PHOTO_SOURCES)[number];
 export type LedgerStatus = (typeof LEDGER_STATUSES)[number];
-export type LatLng = z.infer<typeof latLngSchema>;
+export type LatLng = z.infer<typeof geoSchema>;
 export type Dimensions = z.infer<typeof dimensionsSchema>;
 export type Photo = z.infer<typeof photoSchema>;
 export type LedgerEntry = z.infer<typeof ledgerEntrySchema>;

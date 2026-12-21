@@ -5,6 +5,9 @@ import type { z } from "zod";
 export interface ValidationIssue {
   /** Dotted path into the value, e.g. "[3].license" or "featuredLimit"; "(root)" for the whole value. */
   path: string;
+  /** zod issue code (e.g. "invalid_type", "invalid_value", "too_small", "custom"), for localized messages. */
+  code: string;
+  /** English message; UI should map `code` to a locale string instead of showing this. */
   message: string;
 }
 
@@ -39,6 +42,6 @@ export function parseWith<S extends z.ZodType>(schema: S, value: unknown, source
   if (result.success) return result.data;
   throw new SchemaValidationError(
     source,
-    result.error.issues.map((i) => ({ path: formatPath(i.path), message: i.message })),
+    result.error.issues.map((i) => ({ path: formatPath(i.path), code: i.code, message: i.message })),
   );
 }

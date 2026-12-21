@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   SchemaValidationError,
-  appendLedgerEntries,
   buildIndex,
   derivativeKey,
   downloadKey,
@@ -13,17 +12,13 @@ import {
   galleryIndexSchema,
   isIsoInstant,
   isTakenAt,
-  latestByMd5,
-  md5Bytes,
-  md5File,
   normalizeTag,
   normalizeTags,
   originalKey,
-  parseLedger,
-  readLedgerFile,
   resolveTag,
   type LedgerEntry,
-} from "../src/index.ts";
+} from "@gallery/shared";
+import { appendLedgerEntries, latestByMd5, md5Bytes, md5File, parseLedger, readLedgerFile } from "@gallery/shared/node";
 import { makePhoto } from "./fixtures.ts";
 
 let dir: string;
@@ -102,13 +97,25 @@ describe("ledger", () => {
     expect(latestByMd5(entries).get(id)?.status).toBe("done");
   });
 
-  it("skips a torn final line and starts the next append on a new line", async () => {
+  it("skips a torn final line on read and drops it before the next append", async () => {
     const file = join(dir, "ledger.jsonl");
     await appendLedgerEntries(file, [entry("done", "2026-01-01T00:00:00Z")]);
     writeFileSync(file, `${readFileSync(file, "utf8")}{"at":"2026`, { flag: "w" });
     expect((await readLedgerFile(file)).droppedPartialLine).toBe(true);
     await appendLedgerEntries(file, [entry("ignored", "2026-01-03T00:00:00Z")]);
-    expect(() => parseLedger(readFileSync(file, "utf8"))).toThrow(/line 2/);
+    const after = await readLedgerFile(file);
+    expect(after.droppedPartialLine).toBe(false);
+    expect(after.entries.map((e) => e.status)).toEqual(["done", "ignored"]);
+    expect(readFileSync(file, "utf8")).not.toContain('{"at":"2026\n');
+  });
+
+  it("drops a torn line when it is the only content of the file", async () => {
+    const file = join(dir, "ledger.jsonl");
+    writeFileSync(file, '{"at":"20');
+    await appendLedgerEntries(file, [entry("done", "2026-01-01T00:00:00Z")]);
+    const after = await readLedgerFile(file);
+    expect(after).toMatchObject({ droppedPartialLine: false });
+    expect(after.entries).toHaveLength(1);
   });
 
   it("rejects invalid entries with the line number", () => {
@@ -162,6 +169,18 @@ describe("buildIndex", () => {
     expect(() => buildIndex([a, a])).toThrow(/Duplicate/);
   });
 
+  it("throws SchemaValidationError with the field path for an invalid config", () => {
+    const err = (() => {
+      try {
+        buildIndex([], { featuredLimit: -1 });
+      } catch (e) {
+        return e;
+      }
+    })();
+    expect(err).toBeInstanceOf(SchemaValidationError);
+    expect((err as SchemaValidationError).issues).toContainEqual(expect.objectContaining({ path: "featuredLimit", code: "too_small" }));
+  });
+
   it("falls back to the most used tags when featuredTags is empty", () => {
     const tags = [
       { name: "a", count: 3 },
@@ -170,5 +189,14 @@ describe("buildIndex", () => {
     ];
     expect(effectiveFeaturedTags({ featuredTags: [], featuredLimit: 2, tags })).toEqual(["a", "b"]);
     expect(effectiveFeaturedTags({ featuredTags: ["c", "a", "b"], featuredLimit: 2, tags })).toEqual(["c", "a"]);
+  });
+
+  it("skips featured tags that no visible photo uses", () => {
+    const tags = [
+      { name: "a", count: 3 },
+      { name: "b", count: 0 },
+    ];
+    expect(effectiveFeaturedTags({ featuredTags: ["gone", "b", "a"], featuredLimit: 2, tags })).toEqual(["a"]);
+    expect(effectiveFeaturedTags({ featuredTags: [], featuredLimit: 5, tags })).toEqual(["a"]);
   });
 });

@@ -104,7 +104,7 @@ export function syntheticPhotos(count: number, seed = 1): Photo[] {
       photo.geo = { lat: Math.round((21 + rand() * 25) * 1000) / 1000, lng: Math.round((120 + rand() * 20) * 1000) / 1000 };
     }
     if (isRawPair) {
-      photo.companion = { name: `DSCF${String(i).padStart(4, "0")}.RAF`, ext: "raf", bytes: 50_000_000, key: originalKey(id, "raf", takenAt) };
+      photo.companion = { md5: md5Bytes(`synthetic-raw-${seed}-${i}`), name: `DSCF${String(i).padStart(4, "0")}.RAF`, ext: "raf", bytes: 50_000_000, key: originalKey(id, "raf", takenAt) };
     }
     photos.push(photo);
   }

@@ -1,6 +1,6 @@
 // data/ledger.jsonl: append-only, one JSON object per line, last entry per MD5 wins.
 
-import { open, readFile } from "node:fs/promises";
+import { open, readFile, type FileHandle } from "node:fs/promises";
 import { ledgerEntrySchema, type LedgerEntry } from "./schemas.ts";
 import { stableStringifyLine } from "./canonical.ts";
 import { parseWith } from "./validate.ts";
@@ -59,18 +59,34 @@ export async function readLedgerFile(path: string): Promise<ParsedLedger> {
   }
 }
 
-/** Validates and appends entries, fsyncing before returning. Never rewrites earlier lines. */
+/** Byte offset just after the last "\n" in the file, or 0 when there is none. */
+async function endOfLastCompleteLine(fh: FileHandle, size: number): Promise<number> {
+  const chunk = Buffer.alloc(64 * 1024);
+  let end = size;
+  while (end > 0) {
+    const start = Math.max(0, end - chunk.length);
+    const { bytesRead } = await fh.read(chunk, 0, end - start, start);
+    const i = chunk.subarray(0, bytesRead).lastIndexOf(0x0a);
+    if (i >= 0) return start + i + 1;
+    end = start;
+  }
+  return 0;
+}
+
+/**
+ * Validates and appends entries, fsyncing before returning. Earlier complete lines are never
+ * rewritten; a torn final line (an append cut off by a crash) is truncated away first, since
+ * an incomplete completion mark never counted.
+ */
 export async function appendLedgerEntries(path: string, entries: readonly LedgerEntry[]): Promise<void> {
   if (entries.length === 0) return;
-  let text = entries.map((e) => serializeLedgerEntry(e, path)).join("");
+  const text = entries.map((e) => serializeLedgerEntry(e, path)).join("");
   const fh = await open(path, "a+");
   try {
     const { size } = await fh.stat();
     if (size > 0) {
-      const lastByte = Buffer.alloc(1);
-      await fh.read(lastByte, 0, 1, size - 1);
-      // Terminate a torn previous line so the new entries start on their own line.
-      if (lastByte[0] !== 0x0a) text = `\n${text}`;
+      const keep = await endOfLastCompleteLine(fh, size);
+      if (keep < size) await fh.truncate(keep);
     }
     await fh.appendFile(text, "utf8");
     await fh.sync();

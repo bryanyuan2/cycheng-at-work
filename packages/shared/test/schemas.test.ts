@@ -11,16 +11,15 @@ import {
   deriveYear,
   galleryIndexSchema,
   ledgerEntrySchema,
-  md5Bytes,
   originalKey,
   photoSchema,
-  photosDocument,
   photosDocumentFor,
-  serializeDocument,
   syncStateSchema,
-  writeJsonFile,
   type Photo,
-} from "../src/index.ts";
+  type ValidationIssue,
+} from "@gallery/shared";
+import { md5Bytes, serializeDocument, writeJsonFile } from "@gallery/shared/node";
+import { photosDocument } from "../src/canonical.ts";
 import { makePhoto } from "./fixtures.ts";
 
 let dir: string;
@@ -28,6 +27,16 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "shared-schema-"));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+function issueList(value: unknown): ValidationIssue[] {
+  try {
+    serializeDocument(value, photosDocument, "photos-2024.json");
+  } catch (e) {
+    if (e instanceof SchemaValidationError) return [...e.issues];
+    throw e;
+  }
+  return [];
+}
 
 function issuesOf(value: unknown): string[] {
   try {
@@ -56,22 +65,29 @@ describe("photo schema", () => {
     expect(readFileSync(file, "utf8")).toBe("[]\n");
   });
 
-  it.each<[string, (p: Photo) => unknown]>([
-    ["id that is not an MD5", (p) => ({ ...p, id: "abc" })],
-    ["takenAt that is not ISO", (p) => ({ ...p, takenAt: "2024:05:01 10:20:30" })],
-    ["impossible calendar date", (p) => ({ ...p, takenAt: "2024-02-30T10:00:00" })],
-    ["unknown dateSource", (p) => ({ ...p, dateSource: "guess" })],
-    ["unknown top-level field", (p) => ({ ...p, country: "TW" })],
-    ["null instead of omitted exif field", (p) => ({ ...p, exif: { camera: null } })],
-    ["geo not rounded to 3 decimals", (p) => ({ ...p, geo: { lat: 25.03312, lng: 121.5 } })],
-    ["original.key for another id", (p) => ({ ...p, original: { ...p.original, key: originalKey(md5Bytes("x"), "jpg", p.takenAt) } })],
-    ["original name with a directory", (p) => ({ ...p, original: { ...p.original, name: "/photos/DSCF0001.JPG" } })],
-    ["tags that are not normalized", (p) => ({ ...p, tags: ["Taipei "] })],
-    ["duplicate tags", (p) => ({ ...p, tags: ["cat", "cat"] })],
-    ["missing hidden", (p) => ({ ...p, hidden: undefined })],
-    ["uploadedAt without offset", (p) => ({ ...p, uploadedAt: "2026-01-02T03:04:05" })],
-  ])("AC-5.3: rejects %s", (_name, mutate) => {
-    expect(issuesOf([mutate(makePhoto())]).length).toBeGreaterThan(0);
+  it.each<[string, (p: Photo) => unknown, string, string]>([
+    ["id that is not an MD5", (p) => ({ ...p, id: "abc" }), "[0].id", "invalid_format"],
+    ["takenAt that is not ISO", (p) => ({ ...p, takenAt: "2024:05:01 10:20:30" }), "[0].takenAt", "custom"],
+    ["impossible calendar date", (p) => ({ ...p, takenAt: "2024-02-30T10:00:00" }), "[0].takenAt", "custom"],
+    ["unknown dateSource", (p) => ({ ...p, dateSource: "guess" }), "[0].dateSource", "invalid_value"],
+    ["unknown top-level field", (p) => ({ ...p, country: "TW" }), "[0]", "unrecognized_keys"],
+    ["null instead of omitted exif field", (p) => ({ ...p, exif: { camera: null } }), "[0].exif.camera", "invalid_type"],
+    ["geo not rounded to 3 decimals", (p) => ({ ...p, geo: { lat: 25.03312, lng: 121.5 } }), "[0].geo.lat", "custom"],
+    ["geoOverride not rounded to 3 decimals", (p) => ({ ...p, geoOverride: { lat: 25.034, lng: 121.5644722 } }), "[0].geoOverride.lng", "custom"],
+    ["original.key for another id", (p) => ({ ...p, original: { ...p.original, key: originalKey(md5Bytes("x"), "jpg", p.takenAt) } }), "[0].original.key", "custom"],
+    ["original name with a directory", (p) => ({ ...p, original: { ...p.original, name: "/photos/DSCF0001.JPG" } }), "[0].original.name", "custom"],
+    ["tags that are not normalized", (p) => ({ ...p, tags: ["Taipei "] }), "[0].tags[0]", "custom"],
+    ["duplicate tags", (p) => ({ ...p, tags: ["cat", "cat"] }), "[0].tags", "custom"],
+    ["missing hidden", (p) => ({ ...p, hidden: undefined }), "[0].hidden", "invalid_type"],
+    ["uploadedAt without offset", (p) => ({ ...p, uploadedAt: "2026-01-02T03:04:05" }), "[0].uploadedAt", "custom"],
+    [
+      "companion without its own md5",
+      (p) => ({ ...p, companion: { name: "DSCF0001.RAF", ext: "raf", bytes: 1, key: originalKey(p.id, "raf", p.takenAt) } }),
+      "[0].companion.md5",
+      "invalid_type",
+    ],
+  ])("AC-5.3: rejects %s", (_name, mutate, path, code) => {
+    expect(issueList([mutate(makePhoto())])).toContainEqual(expect.objectContaining({ path, code }));
   });
 
   it("AC-5.3: rejects duplicate ids and mixed years in one photos file", () => {
@@ -111,13 +127,19 @@ describe("photo schema", () => {
     expect(issuesOf([{ ...p, year: 2025 }]).join("\n")).toContain("year");
   });
 
+  it("rejects a companion whose md5 equals the photo id", () => {
+    const base = makePhoto();
+    const companion = { md5: base.id, name: "DSCF0001.RAF", ext: "raf", bytes: 1, key: originalKey(base.id, "raf", base.takenAt) };
+    expect(issueList([{ ...base, companion }])).toContainEqual(expect.objectContaining({ path: "[0].companion.md5" }));
+  });
+
   it("accepts optional geo, geoOverride and companion, and omitted exif fields", () => {
     const base = makePhoto();
     const p = makePhoto({
       exif: {},
       geo: { lat: 25.033, lng: 121.565 },
-      geoOverride: { lat: 25.0339651, lng: 121.5644722 },
-      companion: { name: "DSCF0001.RAF", ext: "raf", bytes: 1, key: originalKey(base.id, "raf", base.takenAt) },
+      geoOverride: { lat: 25.034, lng: 121.564 },
+      companion: { md5: md5Bytes("raw"), name: "DSCF0001.RAF", ext: "raf", bytes: 1, key: originalKey(base.id, "raf", base.takenAt) },
     });
     expect(photoSchema.safeParse(p).success).toBe(true);
   });
@@ -130,6 +152,16 @@ describe("ledger entry schema", () => {
   it("accepts a valid entry with an optional error", () => {
     expect(ledgerEntrySchema.safeParse(entry).success).toBe(true);
     expect(ledgerEntrySchema.safeParse({ ...entry, status: "failed", error: "timeout" }).success).toBe(true);
+  });
+
+  it("accepts a RAW companion entry whose md5 differs from the photo id in its key", () => {
+    const rawMd5 = md5Bytes("raw-companion");
+    expect(ledgerEntrySchema.safeParse({ ...entry, md5: rawMd5, file: "DSCF0001.RAF", key: originalKey(id, "raf", "2024-05-01T00:00:00") }).success).toBe(true);
+  });
+
+  it("still rejects a key that does not have the originals/YYYY/MM/<md5>.<ext> shape", () => {
+    expect(ledgerEntrySchema.safeParse({ ...entry, key: "originals/2024/05/abc.jpg" }).success).toBe(false);
+    expect(ledgerEntrySchema.safeParse({ ...entry, key: `thumb/${id}.webp` }).success).toBe(false);
   });
 
   it.each(["/photos/DSCF0001.JPG", "C:\\photos\\a.jpg", "~/a.jpg", "../a.jpg", "a\\b.jpg"])("rejects absolute or escaping path %s", (file) => {

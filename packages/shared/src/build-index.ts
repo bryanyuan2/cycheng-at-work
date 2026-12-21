@@ -3,6 +3,7 @@
 import type { Config, ConfigInput, GalleryIndex, NameCount, Photo } from "./schemas.ts";
 import { configSchema } from "./schemas.ts";
 import { compareStrings } from "./tags.ts";
+import { parseWith } from "./validate.ts";
 
 function toCounts(counts: Map<string, number>): NameCount[] {
   return [...counts]
@@ -18,10 +19,10 @@ function bump(map: Map<string, number>, key: string | undefined): void {
  * Builds index.json from all photo records. Hidden photos are excluded from photoYears and
  * every count. Order is canonical: years descending; tags, cameras and lenses by count
  * descending then name; featuredTags/featuredLimit copied from config as-is.
- * Throws when two records share an id.
+ * Throws SchemaValidationError for an invalid config, and Error when two records share an id.
  */
 export function buildIndex(photos: readonly Photo[], config: Config | ConfigInput = {}): GalleryIndex {
-  const cfg = configSchema.parse(config);
+  const cfg = parseWith(configSchema, config, "config");
   const seen = new Set<string>();
   const years = new Map<number, number>();
   const photoYears: Record<string, number> = {};
@@ -56,9 +57,10 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
 
 /**
  * Tags to show in the tag bar: config.featuredTags in their order when set, otherwise the
- * most used tags; at most featuredLimit either way.
+ * most used tags; at most featuredLimit either way. Tags with no visible photo are skipped.
  */
 export function effectiveFeaturedTags(index: Pick<GalleryIndex, "featuredTags" | "featuredLimit" | "tags">): string[] {
+  const used = new Set(index.tags.filter((t) => t.count > 0).map((t) => t.name));
   const source = index.featuredTags.length > 0 ? index.featuredTags : index.tags.map((t) => t.name);
-  return source.slice(0, index.featuredLimit);
+  return source.filter((t) => used.has(t)).slice(0, index.featuredLimit);
 }

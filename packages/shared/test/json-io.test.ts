@@ -3,15 +3,14 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { configDocument, photosDocumentFor } from "@gallery/shared";
 import {
-  configDocument,
   defaultBackupDir,
   parseDocument,
-  photosDocumentFor,
   readJsonFile,
   writeFileAtomic,
   writeJsonFile,
-} from "../src/index.ts";
+} from "@gallery/shared/node";
 
 let dir: string;
 beforeEach(() => {

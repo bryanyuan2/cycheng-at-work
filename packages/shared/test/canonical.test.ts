@@ -7,17 +7,14 @@ import {
   compareTakenAt,
   configDocument,
   groupPhotosByYear,
-  localTimeKey,
-  md5Bytes,
   originalKey,
-  parseDocument,
-  photosDocument,
-  serializeDocument,
   sortPhotos,
   stableStringify,
-  writeJsonFile,
   type Photo,
-} from "../src/index.ts";
+} from "@gallery/shared";
+import { md5Bytes, parseDocument, serializeDocument, writeJsonFile } from "@gallery/shared/node";
+import { photosDocument } from "../src/canonical.ts";
+import { localTimeKey } from "../src/time.ts";
 import { makePhoto, syntheticPhotos } from "./fixtures.ts";
 
 let dir: string;
