@@ -1,0 +1,20 @@
+#!/bin/sh
+# Runs the same checks as CI (type check, lint, all tests, locale keys, AC ownership)
+# before a push. Skip once with `git push --no-verify`.
+# Enabled by `npm ci` / `npm install` through the "prepare" script (core.hooksPath).
+
+z40=0000000000000000000000000000000000000000
+pushing=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Branch deletions push nothing to check.
+  [ "$local_sha" != "$z40" ] && pushing=1
+done
+[ "$pushing" = 0 ] && exit 0
+
+echo "pre-push: npm run verify (skip with git push --no-verify)"
+npm run --silent verify
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo "pre-push: verify failed; push aborted." >&2
+fi
+exit "$status"

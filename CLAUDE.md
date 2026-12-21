@@ -35,13 +35,13 @@ Before any work, read only the FR files your task file lists, `docs/spec/data-mo
 
 Merging to `main` requires a PR with a green CI (job name `ci`).
 
-- `npm ci`: install dependencies
+- `npm ci`: install dependencies; its `prepare` step also enables the versioned git hooks in `.githooks/` (`core.hooksPath`)
 - `npm test`: Vitest runs every unit and component test in `packages/*` and `locales` at once
 - `npm run lint`: ESLint (including `no-literal-string`)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency
 - `npm run check:ac`: AC ownership check (for one wave: `node scripts/check-ac-coverage.mjs --wave N`)
-- `npm run verify -- [--wave N]`: runs all of the checks above and prints only a compact table (use this before finishing a task)
+- `npm run verify -- [--wave N]`: runs all of the checks above and prints only a compact table (use this before finishing a task). The pre-push hook runs it before every push; `git push --no-verify` skips it once
 - `node scripts/wave-analyze.mjs N`: pre-wave consistency checks of the wave's task files (run by `/wave-analyze N` before `/wave-run N`)
 - `node scripts/wave-check.mjs <task> [--wave N]`: mechanical pre-review checks (scope, keys and paths, CI, verify)
 - `node scripts/task-context.mjs <task>`: at the start of a task, prints its ACs, task file and spec files in one go; for the shared API read `packages/shared/API.md`, for test patterns read `docs/testing.md`
