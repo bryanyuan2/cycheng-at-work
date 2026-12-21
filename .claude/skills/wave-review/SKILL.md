@@ -15,7 +15,8 @@ disable-model-invocation: true
    > 審查 wave N：分支 task/<a>、task/<b>。先對每個任務跑 `node scripts/wave-check.mjs <task> --wave N`，只做判斷性的審查。完整報告寫到 `docs/reviews/wN.md`，回傳不超過 300 字。
 
 4. Relay to the owner: the 必須修正 items, the merge recommendation per branch, and the report path. Do not paste the whole report.
-5. Ask the owner how to handle each 必須修正 item. Fixes go to the same PR branch (via a task-runner in that worktree, or by you only if the owner says so); CI reruns on push.
+5. If two PRs of the wave conflict in `locales/*.json`, merge `main` into the later branch locally; the `locale-json` merge driver (set by `scripts/wave-worktree.sh`) merges added keys and only stops on a key changed on both sides.
+6. Ask the owner how to handle each 必須修正 item. Fixes go to the same PR branch (via a task-runner in that worktree, or by you only if the owner says so); CI reruns on push.
 
 ## Never
 

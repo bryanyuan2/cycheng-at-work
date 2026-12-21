@@ -7,15 +7,16 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 You implement one task from `docs/tasks/`, nothing else.
 
 Setup
-1. Read `CLAUDE.md`, `docs/spec/data-model.md`, and the task file you were given.
-2. Read only the spec files that the task file lists under "需讀的檔案". Do not read the whole spec.
+1. Run `node scripts/task-context.mjs <task>` once. It prints your ACs (verification type, status, shared owners, full text), the task file, `data-model.md` and every spec file the task lists. Do not open those files again, and do not read `docs/tasks/ac-status.md` or other spec files.
+2. For the shared contract read `packages/shared/API.md`. Do not read `packages/shared/src`.
+3. For how to write tests (temp dirs, fixtures, S3 and CloudFront mocks, crash tests) read `docs/testing.md`.
 
 Rules
 - Edit only the directories listed under "可修改的目錄". Never edit "不可修改" paths.
 - If the shared contract (`packages/shared`) must change, stop and report. Do not change it yourself.
 - Name each test starting with its AC id, for example `it("AC-3.2: ...")` (CLAUDE.md rule 11). Write tests first for each AC listed under "完成條件". Only `auto` ACs need tests (see `docs/tasks/ac-status.md`). For `manual` and `real-aws` ACs, write only the parts that can be checked automatically (for example configuration checks) and list the rest in your report.
 - Use mocks for S3 and CloudFront. Never use real AWS credentials.
-- Add UI strings to both `locales/zh-TW.json` and `locales/en.json` in the same change, only under the key prefixes your task file allows.
+- Add UI strings only with `node scripts/locale-key.mjs add <key> --zh … --en …` (plurals: `--en-one`/`--en-other`), only under the key prefixes your task file allows. Do not open the locale files to add keys.
 - Code identifiers, code comments and commit messages are in English. Spec and docs are in Traditional Chinese.
 - Do not add dependencies or tools that the task file or `docs/plan.md` does not name. If you need one, stop and ask.
 

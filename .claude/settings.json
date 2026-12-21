@@ -1,4 +1,16 @@
 {
+  "permissions": {
+    "deny": [
+      "Read(./package-lock.json)",
+      "Read(./**/package-lock.json)",
+      "Read(./node_modules/**)",
+      "Read(./**/node_modules/**)",
+      "Read(./**/dist/**)",
+      "Read(./**/coverage/**)",
+      "Read(./.cache/**)",
+      "Read(./data/.backup/**)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {
