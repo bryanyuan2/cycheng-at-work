@@ -51,7 +51,7 @@ shared ──┬─> cli ───────────────┐
 | End to end | Playwright | site routing, 404 redirect, language switch; admin batch edit and save |
 | Static checks | tsc, ESLint | types, `no-literal-string`, locale key consistency (custom script) |
 
-Test data: `tests/fixtures/` holds about 10 small test images covering JPEG, PNG, WebP, TIFF, HEIC, RAW, no EXIF, corrupt EXIF, a time zone offset, GPS, and an original smaller than 2048 px. Fixtures never use real personal photos, so none end up in the public repo.
+Test data: `tests/fixtures/` holds about 10 small test images covering JPEG, PNG, WebP, TIFF, HEIC, a RAW file (to check it is skipped; RAW support is P2), no EXIF, corrupt EXIF, a time zone offset, GPS, and an original smaller than 2048 px. Fixtures never use real personal photos, so none end up in the public repo.
 
 ## 4. Main technical decisions
 
@@ -63,14 +63,13 @@ Test data: `tests/fixtures/` holds about 10 small test images covering JPEG, PNG
 | Masonry | Own shortest-column algorithm | Not CSS columns, so left-to-right sort order is kept |
 | Virtual scrolling | Used in admin | 5000 thumbnails |
 | i18n | i18next plus react-i18next | Locale files in `locales/`; CI checks key consistency |
-| Resizing | sharp; a separate decoder for HEIC; exiftool for the embedded RAW preview | The HEIC decoder is chosen in W2 |
+| Resizing | sharp; `heic-convert` for HEIC | Owner decision before W2: `heic-convert` (pure JS, no system tool, testable in CI). RAW (exiftool embedded preview) is P2 |
+| Component library | shadcn/ui (Radix plus Tailwind) in the ui package | Open question #11, decided before W2 |
 | Sync | State snapshot comparison | See `fr-15-sync.md` |
 
 ## 5. Technical details decided during implementation
 
-- HEIC decoding: `heic-convert` or a system tool, chosen by local tests of color and speed.
 - Share previews (P1): a static page per public photo generated at build time; build time must be checked first.
-- Component library (open question #11): must be decided before the W2 `ui` task starts.
 
 ## 6. Cost control
 

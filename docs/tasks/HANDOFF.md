@@ -6,8 +6,7 @@
 2. Set the remote: `git remote add origin <url>` (a public repo; GitHub Pages and Giscus both need it).
 3. Read first: `CLAUDE.md`, `docs/plan.md`, `docs/tasks/README.md`.
 4. Make sure the open questions (`docs/spec/open-questions.md`) that block the current wave are resolved:
-   - Before `w2-ui-locales` in W2: component library (#11).
-   - Before `w2-cli` in W2: HEIC decoding (see `docs/plan.md`).
+   - Before W2: component library (#11, decided: shadcn/ui) and HEIC decoding (decided: `heic-convert`; RAW is P2). Nothing open blocks W2.
    - Before W5: default license, `creatorName`, `creatorUrl`, S3 storage class.
 
 ## Tools

@@ -18,7 +18,7 @@ Implement the admin tool's React UI on top of the local API built in W2.
 ## Editable directories
 
 - `packages/admin/ui/`
-- Root-level configuration of `packages/admin/`: vite configuration, entry page, and the `npm run admin` start script (starts the API and UI together and opens the browser); not `server/` or `core/`
+- Root-level configuration of `packages/admin/`: vite configuration, entry page, and the `npm run admin` start script (starts the API and UI together through `createServer()` and opens the browser); not `server/`, `core/`, `test/` of server and core, or the server and core dependencies in `package.json` (added by w2-admin-core)
 - `locales/` (additions only under the `admin.` prefix)
 
 ## Do not modify

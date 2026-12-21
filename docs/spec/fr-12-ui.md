@@ -5,6 +5,7 @@
 **Requirements**
 
 - The public site (site) and the admin tool (admin) both build their UI with Tailwind CSS.
+- Component library: shadcn/ui (owner decision, open question #11). Its component source is copied into the ui package and built on Radix primitives, which provide keyboard operation and dialog focus management; styling uses the ui package's design tokens.
 - A shared ui package holds the Tailwind design tokens (color, type, spacing, radius) and reusable React components for admin and site.
 - Components include at least: button, input, tag chip, dropdown, dialog, checkbox, toast, thumbnail card, side panel and photo page frame.
 - Light and dark themes, following the system setting by default and kept in sync with the comment area (Giscus) theme.

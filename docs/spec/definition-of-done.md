@@ -23,7 +23,7 @@ A piece of work is done only when all three levels below are met: single feature
 **C. Overall launch (the condition for cancelling Flickr)**
 
 - Every P0 acceptance criterion passes; P1 items are done or explicitly scheduled for a later version.
-- The 50-photo test batch and the 5000-photo full upload have each been run once, with recorded results.
+- The 50-photo test batch and the full upload (about 2000 photos) have each been run once, with recorded results.
 - Local originals have a separate backup; 50 photos sampled on the new site have dates taken and places that match the originals' EXIF.
 - Originals are kept in at least two copies (S3 and the owner's local backup).
 - AWS Budgets alerts are enabled and their notification tested; no credentials in the repo or its history.

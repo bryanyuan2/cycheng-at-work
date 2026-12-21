@@ -20,7 +20,7 @@
 
 - AC-7.1: The service binds only to 127.0.0.1; other machines on the same network cannot connect.
 - AC-7.2: With 5000 photos loaded, the DOM holds at most 200 thumbnail nodes, and continuous scrolling in desktop Chrome stays at 50 fps or more (measured with DevTools Performance).
-- AC-7.3: After selecting 30 photos, adding a tag in a batch and saving, those 30 records have the tag and git diff contains only those 30 records.
+- AC-7.3: After selecting 30 photos, adding a tag in a batch and saving, those 30 records have the tag; parsed before and after save, the photo arrays of the `photos-YYYY.json` files differ in exactly those 30 ids, the bytes of every other record are unchanged, and `index.json` changes only in derived counts.
 - AC-7.4: The batch panel shows tag counts correctly, and clicking a tag adds it to or removes it from the whole batch.
 - AC-7.5: Every batch operation can be undone and redone; after undo, the data is exactly as before the operation.
 - AC-7.6: After renaming or merging a tag, every photo is updated and no old tag remains.

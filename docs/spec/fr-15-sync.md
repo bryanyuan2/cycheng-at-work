@@ -4,7 +4,7 @@
 
 > Scope note: "ignored deletes from S3" is P0; "syncing download copies" (AC-15.2, 15.3, 15.9, 15.10) is P1 together with FR-8.2, and these ACs move with FR-8.2 if it is postponed.
 
-Syncing edits to S3 processes only the photos that differ from the "state snapshot of the last successful sync", never redoing all 5000 photos.
+Syncing edits to S3 processes only the photos that differ from the "state snapshot of the last successful sync", never redoing every photo.
 
 **Requirements**
 

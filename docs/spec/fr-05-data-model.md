@@ -11,7 +11,7 @@
 
 **Acceptance criteria**
 
-- AC-5.1: With 5000 records, data/index.json and data/photos-\*.json together are at most 1 MB gzip-compressed (ledger and config not counted).
+- AC-5.1: With 5000 records, data/index.json and data/photos-\*.json together are at most 1 MB gzip-compressed (ledger and config not counted). Judged on typical synthetic data. A pessimistic data set (a 12-character Chinese title per photo, a 60-character Chinese description on 40%, 5 tags per photo from a pool of 300) measured about 1.06 MB; the owner accepted this without a mitigation, because the real library is about 2000 photos (about 0.47 MB for the same pessimistic data) and 5000 is only a safety margin.
 - AC-5.2: A photo that was not changed produces an empty git diff after saving again.
 - AC-5.3: Data that does not match the schema is refused with a clear error message.
 - AC-5.4: With data that mixes values with and without time zone offsets, the sort order still matches the order of the local time strings, smallest first.
