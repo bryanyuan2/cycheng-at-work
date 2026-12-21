@@ -46,9 +46,19 @@
 - AC-4.4（year 取當地時間年份）
 - AC-7.7 的原子寫入部分（強制結束不產生損毀 JSON；備份保留份數由 w2-admin-core 負責）
 
-- [ ] `npm run lint` 與型別檢查通過
-- [ ] 沒有超出「可修改的目錄」的變更
+- [x] `npm run lint` 與型別檢查通過
+- [x] 沒有超出「可修改的目錄」的變更（另有根目錄 `package-lock.json` 因新增 zod 依賴而更新）
 
 ## 不在範圍內
 
 - 任何 S3、EXIF、UI 相關程式
+
+## 測試結果
+
+- `npm run typecheck`、`npm run lint`、`npm run check:locales`、`node scripts/check-ac-coverage.mjs --wave 1` 通過（wave 1 無缺測試的 auto AC）
+- `npm test`：8 個測試檔、94 個測試全數通過；shared 為 6 個測試檔、73 個測試
+  - AC-5.1：5000 筆合成資料，index.json 加 22 個 photos-*.json gzip 後約 0.51 MB（538,664 bytes）；悲觀資料（每張 12 字中文標題、40% 有 60 字中文描述、每張 5 個標籤取自 300 個）約 1.06 MB（1,110,384 bytes），只記錄不判定，由站主決定
+  - AC-5.2、AC-5.4：`test/canonical.test.ts`
+  - AC-5.3、AC-14.2、AC-4.4：`test/schemas.test.ts`（AC-5.3 每個案例檢查錯誤路徑與 code）
+  - AC-7.7（原子寫入部分）：`test/json-io.test.ts`，子行程寫入中以 SIGKILL 強制結束 20 次，檔案每次皆為完整且通過 schema 的 JSON
+  - 入口：`test/entry-points.test.ts` 檢查 `@gallery/shared` 的匯入圖不含 node 內建模組，並固定兩個入口的匯出清單
