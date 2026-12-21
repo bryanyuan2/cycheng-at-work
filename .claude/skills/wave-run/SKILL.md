@@ -24,18 +24,18 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
 3. When a runner finishes, read only its short report. If it says verify FAIL or a contract problem, stop and tell the owner; do not fix it yourself.
 4. Push and open the PR:
    - `git -C <worktree> push -u origin task/<task>`
-   - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (Traditional Chinese):
+   - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (English, per CLAUDE.md 慣例):
 
      ```
-     ## 摘要
-     <task 目標一句話>
+     ## Summary
+     <one sentence: the task's goal>
 
-     ## AC
-     <runner 報告中的 AC 對照，或「見 docs/tasks/<task>.md 完成條件」>
+     ## ACs
+     <AC to test mapping from the runner's report, or "See 完成條件 in docs/tasks/<task>.md">
 
-     ## 驗證
-     - [x] npm run verify -- --wave N 本機全綠
-     - [ ] CI `ci` 全綠
+     ## Verification
+     - [x] `npm run verify -- --wave N` passes locally
+     - [ ] CI `ci` is green
 
      🤖 Generated with [Claude Code](https://claude.com/claude-code)
      ```
