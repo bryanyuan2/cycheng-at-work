@@ -48,10 +48,15 @@
 - AC-13.13 的 CI 部分
 - AC-9.3（CI 觸發條件與步驟的設定檢查；以測試驗證 `npm test` 涵蓋每個 workspace，且任一 workspace 有失敗的測試時以非零結束。設定檢查可用文字比對，不另加 YAML 套件）
 
-- [ ] `npm run lint` 與型別檢查通過
-- [ ] 沒有超出「可修改的目錄」的變更
+- [x] `npm run lint` 與型別檢查通過
+- [x] 沒有超出「可修改的目錄」的變更
 
 ## 不在範圍內
 
 - 自動部署到 GitHub Pages（W4）
 - 任何功能邏輯
+
+## 測試結果
+
+- `npm run typecheck`、`npm run lint`、`npm run check:locales`、`node scripts/check-ac-coverage.mjs` 通過
+- `npm test`：2 個測試檔、11 個測試全數通過（AC-9.3、AC-13.1、AC-13.4、AC-13.13）

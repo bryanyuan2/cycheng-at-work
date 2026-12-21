@@ -33,4 +33,14 @@
 
 ## 指令
 
-套件骨架建立後（任務 W0）在此補上 `npm run upload`、`npm run admin`、`npm run sync`、`npm test`、`npm run lint` 等實際指令。
+合併到 `main` 須經 PR 且 CI（job 名稱 `ci`）全綠。
+
+- `npm ci`：安裝相依套件
+- `npm test`：Vitest 一次跑完 `packages/*` 與 `locales` 的全部單元與元件測試
+- `npm run lint`：ESLint（含 `no-literal-string`）
+- `npm run typecheck`：`tsc --noEmit`
+- `npm run check:locales`：zh-TW 與 en 語言檔 key 一致性檢查
+- `npm run check:ac`：AC 歸屬檢查（審查單一 wave 時用 `node scripts/check-ac-coverage.mjs --wave N`）
+- `npm run upload`、`npm run sync`、`npm run sync-downloads`：cli 入口（W2 起實作）
+- `npm run admin`：編輯工具（W2 起實作）
+- `npm run dev`、`npm run build`：site（W3 起實作）
