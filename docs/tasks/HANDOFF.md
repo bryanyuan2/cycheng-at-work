@@ -2,7 +2,7 @@
 
 ## 開始前
 
-1. 在自己的電腦上開啟 repo，用 Claude Code 在 repo 根目錄工作（git 操作都在本機做）。
+1. 在自己的電腦上開啟 repo，用 Claude Code 在 repo 根目錄工作（分支、worktree 與 commit 在本機做；合併到 `main` 一律經 GitHub PR，見「CI 關卡」）。需要已登入的 `gh`。
 2. 設定遠端：`git remote add origin <url>`（公開 repo，GitHub Pages 與 Giscus 都需要）。
 3. 先讀：`CLAUDE.md`、`docs/plan.md`、`docs/tasks/README.md`。
 4. 確認未決事項（`docs/spec/open-questions.md`）中擋住當前 wave 的項目已有結論：
@@ -16,12 +16,23 @@
 |---|---|
 | `.claude/agents/task-runner.md` | 執行單一任務檔的子 agent |
 | `.claude/agents/wave-reviewer.md` | 每個 wave 結束時唯讀審查的子 agent |
-| `docs/tasks/ac-status.md` | 139 條 AC 的負責任務、驗證方式與狀態 |
+| `docs/tasks/ac-status.md` | 全部 AC 的負責任務、驗證方式與狀態 |
 | `scripts/check-ac-coverage.mjs` | 檢查每條 AC 都有任務負責；加 `--wave N` 時，另檢查到第 N 個 wave 為止的 auto AC 都有測試提到其編號 |
 | `scripts/gen-ac-status.mjs` | 重新產生 AC 追蹤表（保留狀態欄） |
 | `scripts/wave-worktree.sh <task>` | 為一個任務建立獨立 worktree 與分支 |
 
 子 agent 的模型等級不寫死在定義檔裡：依 `docs/tasks/README.md` 的「建議模型」欄（強、中、低），啟動時由你對應實際模型。
+
+## CI 關卡
+
+合併到 `main` 一律經過 PR，CI 全綠才能合併，不在本機直接 `git merge` 進 `main`。
+
+- CI（W0 建立，`.github/workflows/ci.yml`，job 名稱 `ci`）在每個 PR 與每次推送到 `main` 時執行：型別檢查、lint、**所有 workspace 的全部單元與元件測試**、語言檔 key 一致性、`node scripts/check-ac-coverage.mjs`。任一失敗，job 即失敗（AC-9.3）。
+- W0 合併後，由你在 GitHub 的 repo 設定 `main` 的分支保護（Settings → Branches 或 Rules）：
+  - 必要的狀態檢查：`ci`，並勾選「合併前分支必須是最新」（require branches to be up to date）。
+  - 禁止直接推送到 `main`、禁止強制推送。
+- 「合併前分支必須是最新」讓每個 PR 在合併前都以最新的 `main` 重跑一次全部測試，因此同一 wave 多個分支依序合併時，合併後的結果也一定被測過。
+- W0 自己的 PR 在分支保護設定前合併，仍須等它的 CI 全綠才能合併。
 
 ## 每個 wave 的流程
 
@@ -30,16 +41,18 @@
    > 執行 `docs/tasks/<task>.md`。只改該檔列出的目錄。完成後回報 AC 與測試的對照。
 
 2. 同一 wave 最多 3 個任務並行（規則 1）。
-3. 全部綠燈後，在主 repo 啟動 `wave-reviewer`，提示範本：
+3. 每個任務完成後，推送分支並開 PR：`git push -u origin task/<task>`，`gh pr create --base main --head task/<task>`。等 CI 全綠；CI 失敗時回到該 worktree 修正，不開新分支。
+4. 全部 PR 的 CI 都綠燈後，在主 repo 啟動 `wave-reviewer`，提示範本：
 
    > 審查 wave N：分支 task/<a>、task/<b>。依 `docs/tasks/<…>.md` 逐項檢查。
 
-4. 你閱讀報告，處理「必須修正」；通過後逐一 `git merge --no-ff task/<task>`，解決 `locales/*.json` 的文字衝突，然後移除 worktree。
-5. 更新 `docs/tasks/ac-status.md` 的狀態欄，commit，再開下一個 wave。
+5. 你閱讀報告，處理「必須修正」（修正推到同一個 PR，CI 會重跑）。通過後在 GitHub 逐一合併 PR（使用 merge commit）。後一個 PR 落後 `main` 時，先把 `main` 併進該任務分支、解決 `locales/*.json` 的文字衝突並推送，等 CI 重跑全綠再合併。
+6. 全部合併後，本機 `git switch main && git pull`，移除該 wave 的 worktree。
+7. 依審查報告更新 `docs/tasks/ac-status.md` 的狀態欄，以一個小 PR（分支 `docs/wN-status`）合併，再開下一個 wave。
 
 ## 建議的起跑順序
 
-1. 先只跑 W0 與 W1，確認流程順暢、`shared` 契約你審查過、凍結。
+1. 先只跑 W0 與 W1，確認流程順暢、CI 關卡與分支保護已生效、`shared` 契約你審查過、凍結。
 2. 再放開 W2 的三個並行任務。
 3. W3、W4 依序進行；W4 的 `w4-sync` 建議你親自看測試。
 4. W5 全部由你執行。

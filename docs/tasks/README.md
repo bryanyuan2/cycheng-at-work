@@ -17,9 +17,9 @@
 
 1. 同一時間最多 3 個任務並行，每個任務使用獨立的 git worktree 與分支，目錄範圍互不重疊。
 2. 任務只讀自己列出的 FR 檔、`docs/spec/data-model.md`、`CLAUDE.md` 與 `docs/plan.md`。
-3. 完成條件是「列出的 auto AC 全部有對應測試且通過」。測試綠燈就結束，不做額外整體檢查。manual 與 real-aws 的 AC 由 `w5-verify` 的人工核對表負責，任務中只寫能自動化的部分（設定檢查），不寫假測試。
+3. 完成條件是「列出的 auto AC 全部有對應測試且通過」，且任務分支的 PR 上 CI 全綠（CI 會跑所有 workspace 的全部單元與元件測試，不只本任務的測試）。manual 與 real-aws 的 AC 由 `w5-verify` 的人工核對表負責，任務中只寫能自動化的部分（設定檢查），不寫假測試。
 4. 需要改 `shared` 的契約時，停下並回報，由人決定；不要在別的任務裡偷偷改。
-5. 每個 wave 結束時做一次審查：對照 AC 清單確認、檢查有沒有超出範圍的變更，再合併。
+5. 每個 wave 結束時做一次審查：對照 AC 清單確認、檢查有沒有超出範圍的變更，再合併。合併到 `main` 一律經 GitHub PR，CI 全綠且分支已包含最新 `main` 才能合併，不在本機直接合併進 `main`（流程見 `HANDOFF.md` 的「CI 關卡」）。
 6. 真實 AWS 只在 `w5-verify` 使用；W1 到 W4 一律用 mock，其 AC 以 mock 與設定檢查通過為準。
 7. 需要你親自驗證的事不交給 agent：iOS 與 Android 實機瀏覽、色彩肉眼比對、全量上傳實際執行、AWS Budgets 通知測試、真實 GitHub Actions 與 GitHub 登入的流程。完整清單見 `w5-verify.md`。
 8. 每條 AC 在每一種驗證方式下只指定一個負責任務。拆成「資料層」與「介面」兩半的 AC（AC-7.4、7.10），兩個任務各自只負責自己標明的那一半。

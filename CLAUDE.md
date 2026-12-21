@@ -23,6 +23,7 @@
 9. 一個任務只改它任務檔列出的目錄。需要改到共用契約（`shared`）時，先停下來回報，不要自行擴張範圍。
 10. 新增或修改 UI 時，同時確認英文版面不破版。
 11. 測試命名：每條 auto AC 至少有一個測試，測試名稱以 AC 編號開頭，例如 `it("AC-3.2: skips files whose MD5 is already done", …)`。測試檔命名為 `*.test.ts(x)`（單元與元件）或 `*.spec.ts`（Playwright，放 `e2e/`）。審查時以 `node scripts/check-ac-coverage.mjs --wave N` 檢查。
+12. CI 是合併關卡：合併到 `main` 一律經 PR，CI（型別檢查、lint、所有 workspace 的全部單元與元件測試、語言檔 key 一致性、AC 歸屬檢查）全綠才能合併；不在本機直接合併進 `main`，也不直接推送到 `main`。
 
 ## 慣例
 

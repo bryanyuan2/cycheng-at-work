@@ -95,6 +95,7 @@
 | AC-8.34 | 修改一張照片的拍攝時間導致年份改變後，原本的單張照片連結仍可開啟同一張照片。 | auto | w3-site | todo |
 | AC-9.1 | 推送後網站自動更新，於 10 分鐘內完成。 | manual | w4-deploy-giscus-map、w5-verify | todo |
 | AC-9.2 | 建置或資料驗證失敗時，不覆蓋線上版本。 | manual | w4-deploy-giscus-map、w5-verify | todo |
+| AC-9.3 | CI 在 pull_request 與推送到 main 時執行，步驟包含型別檢查、lin | auto | w0-bootstrap | todo |
 | AC-10.1 | 上傳完成後，相簿中的照片筆數等於本機資料夾中支援格式的檔案數；不支援的檔案與失敗項目皆列 | real-aws | w5-verify | todo |
 | AC-10.2 | 上傳可分批執行，中斷後重跑可接續完成，重複執行不產生重複資料。 | real-aws | w5-verify | todo |
 | AC-10.3 | 上傳完成後，在離線編輯工具以「無標籤」篩選，可看到所有待整理的照片。 | real-aws | w5-verify | todo |
