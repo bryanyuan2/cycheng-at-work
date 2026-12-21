@@ -42,6 +42,7 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 - `npm run check:locales`: zh-TW and en locale key consistency
 - `npm run check:ac`: AC ownership check (for one wave: `node scripts/check-ac-coverage.mjs --wave N`)
 - `npm run verify -- [--wave N]`: runs all of the checks above and prints only a compact table (use this before finishing a task)
+- `node scripts/wave-analyze.mjs N`: pre-wave consistency checks of the wave's task files (run by `/wave-analyze N` before `/wave-run N`)
 - `node scripts/wave-check.mjs <task> [--wave N]`: mechanical pre-review checks (scope, keys and paths, CI, verify)
 - `node scripts/task-context.mjs <task>`: at the start of a task, prints its ACs, task file and spec files in one go; for the shared API read `packages/shared/API.md`, for test patterns read `docs/testing.md`
 - `node scripts/locale-key.mjs add <key> --zh … --en …`: adds a key to both locale files
