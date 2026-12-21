@@ -8,30 +8,30 @@ Status values: todo, auto-pass, manual-pass, waived.
 
 | AC | Summary | Verification | Owner tasks | Status |
 |---|---|---|---|---|
-| AC-1.1 | After a run over 50 test photos, S3 has the originals and every size, the galler | auto | w2-cli | todo |
-| AC-1.2 | Running the same folder again adds 0 photos and skips 50 as duplicates, with no  | auto | w2-cli | todo |
-| AC-1.3 | --dry-run makes no S3 writes and changes no local data file, and lists what woul | auto | w2-cli | todo |
-| AC-1.4 | Killing the program mid-upload and running it again completes the remaining phot | auto | w2-cli | todo |
-| AC-1.5 | A single failed photo does not stop the batch; it is recorded as failed and can  | auto | w2-cli | todo |
-| AC-1.6 | Unsupported formats (including video and GIF) are listed under "skipped as unsup | auto | w2-cli | todo |
-| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli | todo |
-| AC-2.1 | Each supported format has at least one test file, and each produces all three si | auto | w2-cli | todo |
-| AC-2.2 | For the committed synthetic fixture tests/fixtures/heic-display-p3.heic (Display | auto | w2-cli | todo |
-| AC-2.5 | Checked with exiftool, the resized images of all three sizes contain no GPS and  | auto | w2-cli | todo |
-| AC-2.6 | Originals in S3 have the right Content-Type, and a re-downloaded original has th | auto | w2-cli | todo |
-| AC-2.7 | A RAW file (any extension in the RAW row above) is listed under "skipped as unsu | auto | w2-cli | todo |
-| AC-3.1 | A file with the same content but a different name is recognized as already proce | auto | w2-cli | todo |
-| AC-3.2 | A photo deleted in the admin tool (status ignored) is not uploaded again when pu | auto | w2-cli | todo |
-| AC-3.3 | The ledger contains no absolute local path. | auto | w2-cli | todo |
-| AC-3.4 | Simulating an interruption after the S3 upload finished but before the ledger wa | auto | w2-cli | todo |
-| AC-4.1 | The output EXIF object contains only the fields above; missing fields are omitte | auto | w2-cli | todo |
-| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli | todo |
-| AC-4.3 | A photo with a time zone offset keeps the full offset; one without stores local  | auto | w2-cli | todo |
-| AC-4.4 | year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 | auto | w1-shared, w2-cli | todo |
-| AC-4.5 | width and height are the actual size after rotation in the resizing pipeline. | auto | w2-cli | todo |
-| AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli | todo |
-| AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli | todo |
-| AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli | todo |
+| AC-1.1 | After a run over 50 test photos, S3 has the originals and every size, the galler | auto | w2-cli | auto-pass |
+| AC-1.2 | Running the same folder again adds 0 photos and skips 50 as duplicates, with no  | auto | w2-cli | auto-pass |
+| AC-1.3 | --dry-run makes no S3 writes and changes no local data file, and lists what woul | auto | w2-cli | auto-pass |
+| AC-1.4 | Killing the program mid-upload and running it again completes the remaining phot | auto | w2-cli | auto-pass |
+| AC-1.5 | A single failed photo does not stop the batch; it is recorded as failed and can  | auto | w2-cli | auto-pass |
+| AC-1.6 | Unsupported formats (including video and GIF) are listed under "skipped as unsup | auto | w2-cli | auto-pass |
+| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli | auto-pass |
+| AC-2.1 | Each supported format has at least one test file, and each produces all three si | auto | w2-cli | auto-pass |
+| AC-2.2 | For the committed synthetic fixture tests/fixtures/heic-display-p3.heic (Display | auto | w2-cli | auto-pass |
+| AC-2.5 | Checked with exiftool, the resized images of all three sizes contain no GPS and  | auto | w2-cli | auto-pass |
+| AC-2.6 | Originals in S3 have the right Content-Type, and a re-downloaded original has th | auto | w2-cli | auto-pass |
+| AC-2.7 | A RAW file (any extension in the RAW row above) is listed under "skipped as unsu | auto | w2-cli | auto-pass |
+| AC-3.1 | A file with the same content but a different name is recognized as already proce | auto | w2-cli | auto-pass |
+| AC-3.2 | A photo deleted in the admin tool (status ignored) is not uploaded again when pu | auto | w2-cli | auto-pass |
+| AC-3.3 | The ledger contains no absolute local path. | auto | w2-cli | auto-pass |
+| AC-3.4 | Simulating an interruption after the S3 upload finished but before the ledger wa | auto | w2-cli | auto-pass |
+| AC-4.1 | The output EXIF object contains only the fields above; missing fields are omitte | auto | w2-cli | auto-pass |
+| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli | auto-pass |
+| AC-4.3 | A photo with a time zone offset keeps the full offset; one without stores local  | auto | w2-cli | auto-pass |
+| AC-4.4 | year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 | auto | w1-shared, w2-cli | auto-pass |
+| AC-4.5 | width and height are the actual size after rotation in the resizing pipeline. | auto | w2-cli | auto-pass |
+| AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli | auto-pass |
+| AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli | auto-pass |
+| AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli | auto-pass |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
@@ -39,25 +39,25 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
-| AC-6.4 | No AWS key can be found in the repo or its commit history. | auto | w2-cli | todo |
+| AC-6.4 | No AWS key can be found in the repo or its commit history. | auto | w2-cli | auto-pass |
 | AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w5-verify | todo |
 | AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | todo |
 | AC-6.7 | Browsing the thumbnail wall and a single photo page on the deployed site shows n | real-aws | w5-verify | todo |
-| AC-6.8 | .gitignore lists .cache/, data/.backup/, .env and credential files; git ls-files | auto | w2-cli | todo |
-| AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli | todo |
-| AC-6.10 | Simulating an interruption after the S3 upload succeeded but before the photo re | auto | w2-cli | todo |
-| AC-7.1 | The service binds only to 127.0.0.1; other machines on the same network cannot c | auto | w2-admin-core | todo |
+| AC-6.8 | .gitignore lists .cache/, data/.backup/, .env and credential files; git ls-files | auto | w2-cli | auto-pass |
+| AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli | auto-pass |
+| AC-6.10 | Simulating an interruption after the S3 upload succeeded but before the photo re | auto | w2-cli | auto-pass |
+| AC-7.1 | The service binds only to 127.0.0.1; other machines on the same network cannot c | auto | w2-admin-core | auto-pass |
 | AC-7.2 | With 5000 photos loaded, the DOM holds at most 200 thumbnail nodes, and continuo | manual | w3-admin-ui, w5-verify | todo |
-| AC-7.3 | After selecting 30 photos, adding a tag in a batch and saving, those 30 records  | auto | w2-admin-core | todo |
+| AC-7.3 | After selecting 30 photos, adding a tag in a batch and saving, those 30 records  | auto | w2-admin-core | auto-pass |
 | AC-7.4 | The batch panel shows tag counts correctly, and clicking a tag adds it to or rem | auto | w2-admin-core, w3-admin-ui | todo |
-| AC-7.5 | Every batch operation can be undone and redone; after undo, the data is exactly  | auto | w2-admin-core | todo |
-| AC-7.6 | After renaming or merging a tag, every photo is updated and no old tag remains. | auto | w2-admin-core | todo |
-| AC-7.7 | Saving is atomic (write a temp file, then rename); before saving, a backup goes  | auto | w1-shared, w2-admin-core | todo |
-| AC-7.8 | With the network disconnected, the tool starts and editing and saving work. | auto | w2-admin-core | todo |
-| AC-7.9 | After deleting a photo in the tool, the ledger status of its MD5 is ignored and  | auto | w2-admin-core | todo |
+| AC-7.5 | Every batch operation can be undone and redone; after undo, the data is exactly  | auto | w2-admin-core | auto-pass |
+| AC-7.6 | After renaming or merging a tag, every photo is updated and no old tag remains. | auto | w2-admin-core | auto-pass |
+| AC-7.7 | Saving is atomic (write a temp file, then rename); before saving, a backup goes  | auto | w1-shared, w2-admin-core | auto-pass |
+| AC-7.8 | With the network disconnected, the tool starts and editing and saving work. | auto | w2-admin-core | auto-pass |
+| AC-7.9 | After deleting a photo in the tool, the ledger status of its MD5 is ignored and  | auto | w2-admin-core | auto-pass |
 | AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui | todo |
-| AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core | todo |
-| AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core | todo |
+| AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core | auto-pass |
+| AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core | auto-pass |
 | AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | todo |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | todo |
 | AC-8.3 | A URL with filter conditions can be shared, and the state is fully restored afte | auto | w3-site | todo |
@@ -108,27 +108,27 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site | todo |
 | AC-12.2 | Changing one design token (for example the primary color) changes both apps. | auto | w3-site | todo |
-| AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales | todo |
+| AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales | auto-pass |
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site | todo |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site | todo |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped. | auto | w3-site | todo |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
-| AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | todo |
-| AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | todo |
+| AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
+| AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | auto-pass |
 | AC-13.4 | With plural suffixes (_one, _other) removed, the key sets of both locale files a | auto | w0-bootstrap | auto-pass |
-| AC-13.5 | When an English translation is deliberately removed, the screen shows the Tradit | auto | w2-ui-locales | todo |
-| AC-13.6 | Dates and numbers follow the language (for example Traditional Chinese 2025/11/1 | auto | w2-ui-locales | todo |
-| AC-13.7 | Strings with counts handle English singular and plural correctly (1 photo, 2 pho | auto | w2-ui-locales | todo |
+| AC-13.5 | When an English translation is deliberately removed, the screen shows the Tradit | auto | w2-ui-locales | auto-pass |
+| AC-13.6 | Dates and numbers follow the language (for example Traditional Chinese 2025/11/1 | auto | w2-ui-locales | auto-pass |
+| AC-13.7 | Strings with counts handle English singular and plural correctly (1 photo, 2 pho | auto | w2-ui-locales | auto-pass |
 | AC-13.8 | After switching the site language, the Giscus comment area UI stays in Tradition | auto | w4-deploy-giscus-map | todo |
 | AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site | todo |
 | AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | todo |
 | AC-13.11 | The main admin flows (filter, batch add tags, save, error messages) work fully i | auto | w3-admin-ui | todo |
-| AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | todo |
+| AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | auto-pass |
 | AC-13.13 | Any change that adds or changes UI and adds user-visible strings must include th | auto | w0-bootstrap | auto-pass |
-| AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | todo |
+| AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | auto-pass |
 | AC-14.2 | After the first full upload, every photo has a license field; a missing field or | auto | w1-shared | auto-pass |
-| AC-14.3 | After changing one photo to by in the admin tool and saving, that photo shows CC | auto | w2-admin-core | todo |
-| AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, the photo array | auto | w2-admin-core | todo |
+| AC-14.3 | After changing one photo to by in the admin tool and saving, that photo shows CC | auto | w2-admin-core | auto-pass |
+| AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, the photo array | auto | w2-admin-core | auto-pass |
 | AC-14.5 | The single photo page shows the license short name, full name and author; the li | auto | w3-site | todo |
 | AC-14.6 | The license link has rel="license"; license and creator in the JSON-LD match wha | auto | w3-site | todo |
 | AC-14.7 | An arr photo shows only "All rights reserved", with no link. | auto | w3-site | todo |
