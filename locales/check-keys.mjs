@@ -31,14 +31,13 @@ export function compareLocales(zh, en) {
   for (const k of zhKeys) {
     if (k.endsWith("_one")) problems.push(`zh-TW must not have _one: ${k}`);
   }
-  for (const b of zhBase) {
-    if (zhSet.has(`${b}_other`) === false && [...zhSet].some((k) => k.startsWith(`${b}_`) && PLURAL.test(k)))
-      problems.push(`zh-TW plural missing _other: ${b}`);
-  }
-  for (const b of enBase) {
-    const hasOne = enSet.has(`${b}_one`);
-    const hasOther = enSet.has(`${b}_other`);
-    if (hasOne !== hasOther) problems.push(`en plural needs both _one and _other: ${b}`);
+  // A key is plural when either file uses a plural suffix for it; both files must then follow the plural rules.
+  const plural = new Set([...zhKeys, ...enKeys].filter((k) => PLURAL.test(k)).map(base));
+  for (const b of [...plural].sort()) {
+    if (!zhSet.has(`${b}_other`)) problems.push(`zh-TW plural missing _other: ${b}`);
+    if (!enSet.has(`${b}_one`) || !enSet.has(`${b}_other`)) problems.push(`en plural needs both _one and _other: ${b}`);
+    if (zhSet.has(b)) problems.push(`zh-TW mixes plural and plain key: ${b}`);
+    if (enSet.has(b)) problems.push(`en mixes plural and plain key: ${b}`);
   }
   return problems;
 }

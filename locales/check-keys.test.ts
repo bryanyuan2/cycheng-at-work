@@ -30,6 +30,15 @@ describe("locale key check", () => {
     expect(compareLocales({ n_one: "x" }, { n_one: "y", n_other: "z" }).length).toBeGreaterThan(0);
   });
 
+  it("AC-13.4: fails when one file treats a key as plural and the other does not", () => {
+    expect(compareLocales({ n_other: "x" }, { n: "y" })).toEqual(
+      expect.arrayContaining(["en plural needs both _one and _other: n", "en mixes plural and plain key: n"]),
+    );
+    expect(compareLocales({ n: "x" }, { n_one: "a", n_other: "y" })).toEqual(
+      expect.arrayContaining(["zh-TW plural missing _other: n", "zh-TW mixes plural and plain key: n"]),
+    );
+  });
+
   it("AC-13.4: CLI exits non-zero on deliberately inconsistent files", () => {
     const dir = mkdtempSync(join(tmpdir(), "locales-"));
     writeFileSync(join(dir, "zh-TW.json"), JSON.stringify({ a: "1", b: "2" }));
