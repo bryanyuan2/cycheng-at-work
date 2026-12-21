@@ -33,10 +33,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli | todo |
 | AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli | todo |
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli | todo |
-| AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | todo |
-| AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | todo |
-| AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | todo |
-| AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | todo |
+| AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
+| AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
+| AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
+| AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
 | AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
@@ -127,7 +127,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | todo |
 | AC-13.13 | Any change that adds or changes UI and adds user-visible strings must include th | auto | w0-bootstrap | auto-pass |
 | AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | todo |
-| AC-14.2 | After the first full upload, every photo has a license field; a missing field or | auto | w1-shared | todo |
+| AC-14.2 | After the first full upload, every photo has a license field; a missing field or | auto | w1-shared | auto-pass |
 | AC-14.3 | After changing one photo to by in the admin tool and saving, that photo shows CC | auto | w2-admin-core | todo |
 | AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, git diff contai | auto | w2-admin-core | todo |
 | AC-14.5 | The single photo page shows the license short name, full name and author; the li | auto | w3-site | todo |
