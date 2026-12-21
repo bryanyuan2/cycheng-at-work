@@ -95,7 +95,7 @@
 | AC-8.34 | 修改一張照片的拍攝時間導致年份改變後，原本的單張照片連結仍可開啟同一張照片。 | auto | w3-site | todo |
 | AC-9.1 | 推送後網站自動更新，於 10 分鐘內完成。 | manual | w4-deploy-giscus-map、w5-verify | todo |
 | AC-9.2 | 建置或資料驗證失敗時，不覆蓋線上版本。 | manual | w4-deploy-giscus-map、w5-verify | todo |
-| AC-9.3 | CI 在 pull_request 與推送到 main 時執行，步驟包含型別檢查、lin | auto | w0-bootstrap | todo |
+| AC-9.3 | CI 在 pull_request 與推送到 main 時執行，步驟包含型別檢查、lin | auto | w0-bootstrap | auto-pass |
 | AC-10.1 | 上傳完成後，相簿中的照片筆數等於本機資料夾中支援格式的檔案數；不支援的檔案與失敗項目皆列 | real-aws | w5-verify | todo |
 | AC-10.2 | 上傳可分批執行，中斷後重跑可接續完成，重複執行不產生重複資料。 | real-aws | w5-verify | todo |
 | AC-10.3 | 上傳完成後，在離線編輯工具以「無標籤」篩選，可看到所有待整理的照片。 | real-aws | w5-verify | todo |
@@ -113,10 +113,10 @@
 | AC-12.4 | 在手機（約 375px 寬）、平板與桌面寬度下，縮圖牆與編輯面板版面不破版，也不出現橫向 | auto | w3-admin-ui、w3-site | todo |
 | AC-12.5 | 只用鍵盤即可完成：開啟照片、切換上一張與下一張、返回縮圖牆、為選取的照片加入標籤。 | auto | w3-admin-ui、w3-site | todo |
 | AC-12.6 | site 正式建置的 CSS 體積 gzip 後不超過 50 KB。 | auto | w3-site | todo |
-| AC-13.1 | 原始碼中的元件不含寫死的使用者可見字串；以 lint 規則（例如 eslint-plug | auto | w0-bootstrap | todo |
+| AC-13.1 | 原始碼中的元件不含寫死的使用者可見字串；以 lint 規則（例如 eslint-plug | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | 首次造訪時，瀏覽器語言為英文則顯示英文，其餘顯示繁體中文；使用者切換後重新開啟網站，沿用 | auto | w2-ui-locales | todo |
 | AC-13.3 | 切換語言後，所有介面文字立即更新，無須重新整理；<html lang>、網頁標題與 ar | auto | w2-ui-locales | todo |
-| AC-13.4 | 去除複數後綴（_one、_other）後，兩種語言檔的 key 集合完全一致；zh-TW | auto | w0-bootstrap | todo |
+| AC-13.4 | 去除複數後綴（_one、_other）後，兩種語言檔的 key 集合完全一致；zh-TW | auto | w0-bootstrap | auto-pass |
 | AC-13.5 | 刻意移除某個英文翻譯時，畫面顯示繁體中文原文，不出現 key 名稱。 | auto | w2-ui-locales | todo |
 | AC-13.6 | 日期與數字依語言顯示（例如繁體中文 2025/11/12，英文 Nov 12, 2025 | auto | w2-ui-locales | todo |
 | AC-13.7 | 含數量的字串在英文下正確處理單複數（1 photo、2 photos、0 photos） | auto | w2-ui-locales | todo |
@@ -125,7 +125,7 @@
 | AC-13.10 | 站主輸入的標題、描述、標籤，在兩種語言下都原樣顯示。 | auto | w3-site | todo |
 | AC-13.11 | admin 的主要流程（篩選、批次加標籤、儲存、錯誤訊息）在兩種語言下都可完整操作。 | auto | w3-admin-ui | todo |
 | AC-13.12 | 只修改 locales 內的 JSON 檔、不動任何元件程式碼，即可變更畫面上的文字。 | auto | w2-ui-locales | todo |
-| AC-13.13 | 任何新增或修改 UI 的變更，若加入使用者可見字串，變更中必須同時包含 zh-TW.js | auto | w0-bootstrap | todo |
+| AC-13.13 | 任何新增或修改 UI 的變更，若加入使用者可見字串，變更中必須同時包含 zh-TW.js | auto | w0-bootstrap | auto-pass |
 | AC-14.1 | 新上傳的照片 license 為 defaultLicense（預設 by-nc-sa） | auto | w2-cli | todo |
 | AC-14.2 | 首次全量上傳後，所有照片都有 license 欄位；缺欄位或值不在列舉範圍時，JSON  | auto | w1-shared | todo |
 | AC-14.3 | 在編輯工具把單張照片改為 by 並儲存，該張顯示 CC BY 4.0，其他照片不變。 | auto | w2-admin-core | todo |
