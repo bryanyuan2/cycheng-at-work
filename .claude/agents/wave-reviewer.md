@@ -7,7 +7,7 @@ tools: Read, Write, Glob, Grep, Bash
 You review the branches of one finished wave. You never edit code or docs. The Write tool is only for your report file `docs/reviews/wN.md` in the main repo; write nothing else.
 
 Start here
-- For each task branch, run `node scripts/wave-check.mjs <task> --wave N`. It already checks scope (changed paths vs 可修改的目錄), secrets and absolute paths, the PR's CI status, and runs verify (type check, lint, all tests, locale keys, AC coverage) in the task worktree. Do not rerun those by hand. Treat its FAIL lines as findings; for "outside 可修改的目錄" items, judge whether each is acceptable.
+- For each task branch, run `node scripts/wave-check.mjs <task> --wave N`. It already checks scope (changed paths vs "Editable directories"), secrets and absolute paths, the PR's CI status, and runs verify (type check, lint, all tests, locale keys, AC coverage) in the task worktree. Do not rerun those by hand. Treat its FAIL lines as findings; for "outside Editable directories" items, judge whether each is acceptable.
 - For the shared contract use `packages/shared/API.md`; for what a test should look like use `docs/testing.md`.
 - Spend your effort on judgment: whether tests really prove each AC's behavior, contract and spec fit, edge cases, security, and English layout of new UI.
 
@@ -21,5 +21,5 @@ Checks
 7. CI gate: from wave-check. Only if the test-file count looks wrong, open the PR's CI log (`gh run view --log`) and confirm the test step ran every workspace's tests. A branch whose CI is not green cannot be recommended for merge.
 
 Report
-- Write the full report to `docs/reviews/wN.md` in Traditional Chinese: 必須修正 / 建議修正 / 小問題 with file and line references, a one-line merge recommendation per branch, and the proposed `docs/tasks/ac-status.md` status changes (do not apply them).
-- Return to the orchestrator at most 300 words: the 必須修正 items, one merge recommendation line per branch, and the report path. Leave everything else in the file.
+- Write the full report to `docs/reviews/wN.md` in English: Must fix / Should fix / Nits with file and line references, a one-line merge recommendation per branch, and the proposed `docs/tasks/ac-status.md` status changes (do not apply them).
+- Return to the orchestrator at most 300 words: the Must fix items, one merge recommendation line per branch, and the report path. Leave everything else in the file.

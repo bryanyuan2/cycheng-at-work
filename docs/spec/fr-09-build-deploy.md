@@ -1,15 +1,15 @@
-# FR-9 建置與部署（P1）
+# FR-9 Build and deploy (P1)
 
-> 優先級：P1　里程碑：M4（CI 檢查於 M2）　依賴：FR-13　主要目錄：根目錄 CI 設定
+> Priority: P1 · Milestone: M4 (CI checks in M2) · Depends on: FR-13 · Main directory: root CI configuration
 
-**需求**
+**Requirements**
 
-- 推送至 main 分支時，由 GitHub Actions 建置 site 並部署至 GitHub Pages。
-- 建置前執行資料驗證；CI 另執行型別檢查、lint、所有 workspace 的全部單元與元件測試、語言檔 key 一致性檢查與 AC 歸屬檢查，於 W0 建立，早於自動部署。
-- CI 是合併到 main 的關卡：每個 PR 與每次推送到 main 都執行，任一檢查失敗即不能合併。強制方式為 main 的分支保護（必要狀態檢查，且合併前分支須為最新），由站主在 GitHub 設定。
+- A push to the main branch makes GitHub Actions build the site and deploy it to GitHub Pages.
+- Data validation runs before the build. CI also runs the type check, lint, every unit and component test of every workspace, the locale key consistency check and the AC ownership check; it is set up in W0, before automatic deployment.
+- CI is the gate for merging to main: it runs on every PR and every push to main, and a PR cannot merge when any check fails. This is enforced by branch protection on main (required status check, and the branch must be up to date before merging), which the owner sets up on GitHub.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-9.1：推送後網站自動更新，於 10 分鐘內完成。
-- AC-9.2：建置或資料驗證失敗時，不覆蓋線上版本。
-- AC-9.3：CI 在 pull_request 與推送到 main 時執行，步驟包含型別檢查、lint、所有 workspace 的全部單元與元件測試、語言檔 key 一致性與 AC 歸屬檢查；任一 workspace 中刻意製造一個失敗的單元測試時，CI 失敗。
+- AC-9.1: After a push the site updates automatically, within 10 minutes.
+- AC-9.2: When the build or data validation fails, the live version is not overwritten.
+- AC-9.3: CI runs on pull_request and on pushes to main, and its steps include the type check, lint, every unit and component test of every workspace, locale key consistency and the AC ownership check; a deliberately failing unit test in any workspace makes CI fail.

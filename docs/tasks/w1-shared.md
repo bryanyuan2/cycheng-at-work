@@ -1,64 +1,66 @@
-# W1 shared 套件
+# W1 shared package
 
-> Wave：1　建議模型：強
+> Wave: 1 · Suggested model: strong
 
-## 目標
+## Goal
 
-建立所有後續任務依賴的資料契約與基礎工具。完成後契約即凍結，之後要改須由人決定。
+Build the data contract and base tools every later task depends on. Once done, the contract is frozen; later changes need a person's decision.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/spec/data-model.md`
 - `docs/spec/fr-05-data-model.md`
-- `docs/spec/fr-03-dedup-ledger.md`（歷史紀錄結構）
-- `docs/spec/fr-14-license.md`（license 欄位與 config）
-- `docs/spec/fr-04-exif.md`（年份推導與時區規則）
-- `docs/spec/fr-15-sync.md`（快照比對規則；快照結構以 `data-model.md` 為準）
+- `docs/spec/fr-03-dedup-ledger.md` (ledger structure)
+- `docs/spec/fr-14-license.md` (license field and config)
+- `docs/spec/fr-04-exif.md` (year derivation and time zone rules)
+- `docs/spec/fr-15-sync.md` (snapshot comparison rules; the snapshot structure follows `data-model.md`)
 
-## 可修改的目錄
+## Editable directories
 
 - `packages/shared/`
 
-## 不可修改
+## Do not modify
 
-- 其他所有套件
+- Every other package
 
-## 要交付的內容
+## Deliverables
 
-- zod schema：照片資料、歷史紀錄（含版本欄位）、`config.json`、`aliases.json`、`index.json`（含 `photoYears`）、`.sync-state.json`
-- 原子寫入與備份到 `data/.backup/` 的 JSON 讀寫工具
-- 固定鍵順序與陣列順序的序列化
-- 標籤正規化與別名轉換
-- MD5 工具與年份推導（當地時間年份）
-- `buildIndex()`：由照片資料計算 `index.json`（隱藏照片不計入，含 `photoYears`），供 cli、admin、site 建置共用
-- 每個 schema 的型別匯出，供其他套件使用
+- zod schemas: photo record, ledger (with a version field), `config.json`, `aliases.json`, `index.json` (with `photoYears`), `.sync-state.json`
+- JSON read and write tools with atomic writes and backups to `data/.backup/`
+- Serialization with fixed key order and array order
+- Tag normalization and alias conversion
+- MD5 tool and year derivation (year in local time)
+- `buildIndex()`: computes `index.json` from photo records (hidden photos not counted, with `photoYears`), shared by the cli, admin and site builds
+- Exported types for every schema, for the other packages
 
-## 完成條件
+## Done criteria
 
-以下 AC 全部有對應的自動化測試且通過：
+Every AC below has a matching automated test that passes:
 
-- AC-5.1（gzip 後不超過 1 MB，用 5000 筆合成資料驗證）
-- AC-5.2（未修改的照片重新儲存後 diff 為空）
-- AC-5.3（不符 schema 的資料被拒絕）
-- AC-5.4（混合有無時區偏移的排序）
-- AC-14.2（缺 license 或值不在列舉內時被拒絕）
-- AC-4.4（year 取當地時間年份）
-- AC-7.7 的原子寫入部分（強制結束不產生損毀 JSON；備份保留份數由 w2-admin-core 負責）
+- AC-5.1 (at most 1 MB gzipped, verified with 5000 synthetic records)
+- AC-5.2 (an unchanged photo saved again gives an empty diff)
+- AC-5.3 (data not matching the schema is refused)
+- AC-5.4 (sorting with and without time zone offsets mixed)
+- AC-14.2 (refused when license is missing or outside the enumeration)
+- AC-4.4 (year is the year in local time)
+- The atomic write part of AC-7.7 (a forced kill never leaves corrupt JSON; the number of kept backups belongs to w2-admin-core)
 
-- [x] `npm run lint` 與型別檢查通過
-- [x] 沒有超出「可修改的目錄」的變更（另有根目錄 `package-lock.json` 因新增 zod 依賴而更新）
+## Out of scope
 
-## 不在範圍內
+- Any S3, EXIF or UI code
 
-- 任何 S3、EXIF、UI 相關程式
+## Checklist
 
-## 測試結果
+- [x] `npm run lint` and the type check pass
+- [x] No changes outside "Editable directories" (the root `package-lock.json` was also updated for the new zod dependency)
 
-- `npm run typecheck`、`npm run lint`、`npm run check:locales`、`node scripts/check-ac-coverage.mjs --wave 1` 通過（wave 1 無缺測試的 auto AC）
-- `npm test`：8 個測試檔、94 個測試全數通過；shared 為 6 個測試檔、73 個測試
-  - AC-5.1：5000 筆合成資料，index.json 加 22 個 photos-*.json gzip 後約 0.51 MB（538,664 bytes）；悲觀資料（每張 12 字中文標題、40% 有 60 字中文描述、每張 5 個標籤取自 300 個）約 1.06 MB（1,110,384 bytes），只記錄不判定，由站主決定
-  - AC-5.2、AC-5.4：`test/canonical.test.ts`
-  - AC-5.3、AC-14.2、AC-4.4：`test/schemas.test.ts`（AC-5.3 每個案例檢查錯誤路徑與 code）
-  - AC-7.7（原子寫入部分）：`test/json-io.test.ts`，子行程寫入中以 SIGKILL 強制結束 20 次，檔案每次皆為完整且通過 schema 的 JSON
-  - 入口：`test/entry-points.test.ts` 檢查 `@gallery/shared` 的匯入圖不含 node 內建模組，並固定兩個入口的匯出清單
+## Test results
+
+- `npm run typecheck`, `npm run lint`, `npm run check:locales`, `node scripts/check-ac-coverage.mjs --wave 1` pass (wave 1 has no auto AC without a test)
+- `npm test`: 8 test files, 94 tests, all passing; shared has 6 test files and 73 tests
+  - AC-5.1: 5000 synthetic records, index.json plus 22 photos-*.json about 0.51 MB gzipped (538,664 bytes); pessimistic data (a 12-character Chinese title per photo, a 60-character Chinese description on 40%, 5 tags per photo from a pool of 300) about 1.06 MB (1,110,384 bytes), recorded but not judged; the owner decides
+  - AC-5.2, AC-5.4: `test/canonical.test.ts`
+  - AC-5.3, AC-14.2, AC-4.4: `test/schemas.test.ts` (each AC-5.3 case checks the error path and code)
+  - AC-7.7 (atomic write part): `test/json-io.test.ts` kills a child process with SIGKILL mid-write 20 times; the file is always complete JSON that passes the schema
+  - Entry points: `test/entry-points.test.ts` checks that the import graph of `@gallery/shared` has no Node built-in modules, and pins the export lists of both entry points

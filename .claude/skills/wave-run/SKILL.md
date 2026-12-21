@@ -11,27 +11,27 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
 ## Before starting
 
 1. `git switch main && git pull --ff-only`. The working tree must be clean.
-2. Read only the wave's row in `docs/tasks/README.md` (tasks, 可平行, 建議模型) and `docs/tasks/HANDOFF.md` 「開始前」step 4. If an open question blocks this wave, stop and ask the owner.
+2. Read only the wave's row in `docs/tasks/README.md` (Tasks, Parallel, Suggested model) and step 4 of "Before you start" in `docs/tasks/HANDOFF.md`. If an open question blocks this wave, stop and ask the owner.
 3. Do not read the task files or spec yourself; the task-runners do that.
 
 ## Steps
 
 1. For each task: `scripts/wave-worktree.sh <task>`. Run `npm ci` in each new worktree (in the background is fine).
-2. Start one `task-runner` per task, at most 3 in parallel, in its worktree. Model: 強 = opus, 中 = sonnet, 低 = haiku, per the 建議模型 column. Prompt:
+2. Start one `task-runner` per task, at most 3 in parallel, in its worktree. Model: strong = opus, medium = sonnet, low = haiku, per the Suggested model column. Prompt:
 
-   > 執行 `docs/tasks/<task>.md`。工作目錄：<worktree path>。只改該檔列出的目錄。完成後在本機 commit，不要推送。
+   > Run `docs/tasks/<task>.md`. Working directory: <worktree path>. Change only the directories it lists. When done, commit locally; do not push.
 
 3. When a runner finishes, read only its short report. If it says verify FAIL or a contract problem, stop and tell the owner; do not fix it yourself.
 4. Push and open the PR:
    - `git -C <worktree> push -u origin task/<task>`
-   - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (English, per CLAUDE.md 慣例):
+   - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (English, per CLAUDE.md conventions):
 
      ```
      ## Summary
      <one sentence: the task's goal>
 
      ## ACs
-     <AC to test mapping from the runner's report, or "See 完成條件 in docs/tasks/<task>.md">
+     <AC to test mapping from the runner's report, or "See Done criteria in docs/tasks/<task>.md">
 
      ## Verification
      - [x] `npm run verify -- --wave N` passes locally

@@ -1,34 +1,34 @@
-# FR-15 依狀態快照的增量同步（P0）
+# FR-15 Incremental sync from state snapshots (P0)
 
-> 優先級：P0　里程碑：M4　依賴：FR-5、FR-6（downloads 路徑與下載副本的定義見 FR-8.2，FR-8.2 不反向依賴本檔）　主要目錄：cli
+> Priority: P0 · Milestone: M4 · Depends on: FR-5, FR-6 (the downloads path and download copies are defined in FR-8.2; FR-8.2 does not depend back on this file) · Main directory: cli
 
-> 範圍說明：「ignored 刪除 S3」為 P0；「downloads 下載副本同步」（AC-15.2、15.3、15.9、15.10）隨 FR-8.2 為 P1，FR-8.2 延後時這幾條一併延後。
+> Scope note: "ignored deletes from S3" is P0; "syncing download copies" (AC-15.2, 15.3, 15.9, 15.10) is P1 together with FR-8.2, and these ACs move with FR-8.2 if it is postponed.
 
-編輯後要同步到 S3 的動作，只處理與「上次成功同步的狀態快照」不同的照片，不對 5000 張照片全部重做。
+Syncing edits to S3 processes only the photos that differ from the "state snapshot of the last successful sync", never redoing all 5000 photos.
 
-**需求**
+**Requirements**
 
-- 提供同步指令 `npm run sync`，負責把編輯結果中「影響 S3」的部分套用到 S3（例如原圖下載副本的新增與移除，FR-8.2）。`npm run sync-downloads` 為其子步驟。
-- 同步範圍以「上次成功同步的狀態快照」為基準：快照記錄每張照片已同步的 downloadable、hidden、ignored 狀態（記在隨 git 提交的 `data/.sync-state.json`），比較快照與目前工作區的 `photos-YYYY.json` 與歷史紀錄，只處理狀態與快照不同的照片。快照與 commit 無關，尚未提交的變更也會被比較；改成可下載、同步、再改回的情況，下載副本也會被正確移除。
-- 比較在資料層級進行：讀入兩個版本的 JSON，依照片 id 逐欄位比對，而不是比對文字行，因此重新排序、格式變更或標籤順序變化不會觸發同步。
-- 同步以「應存在下載副本」的期望狀態判斷：`downloadable` 為 true、且未 `hidden`、未 `ignored`、未被刪除。快照與目前狀態不同時才觸發 S3 動作：由「不應存在」變「應存在」（包含取消隱藏）則複製下載副本；由「應存在」變「不應存在」則移除下載副本（刪除前需站主確認）。隱藏只移除下載副本，原檔與縮圖不因隱藏而刪除；只有照片被刪除（`ignored`）時，才在站主逐批確認後刪除原檔、縮圖與下載副本；刪除完成後，歷史紀錄維持 `ignored`，之後再上傳同一個檔案不會被重新處理（除非站主明確以 `--force` 處理）。快照保留已刪除照片的 id（狀態 ignored），直到 S3 刪除完成。標題、描述、標籤、授權、地點修正等變動只需要 git 提交，不觸發任何 S3 動作。
-- 同步不重新上傳原檔、不重新產生縮圖、不重新讀取 EXIF；這些只在上傳指令，或以 `npm run upload -- --regen-thumbs --ids <id,...>` 時才執行。
-- 支援 `--dry-run`，列出將新增與移除的檔案，不變更任何 S3 或本機檔案。
-- 同步全部成功後，才把 `data/.sync-state.json` 的快照更新為本次同步後的狀態；失敗時不更新，重跑安全（重複執行結果相同）。
-- 找不到快照（首次執行或快照檔遺失）時，退回完整比對：只列出 S3 上 `downloads/` 的實際清單與 JSON 比對，不重新上傳已存在的檔案。
-- 與 FR-3 並存：上傳的去重仍以歷史紀錄的 MD5 為準，同步的範圍則以狀態快照為準。同步結束時輸出摘要：新增、移除、略過的數量。
+- A sync command `npm run sync` applies the parts of the edits that affect S3 (for example adding and removing download copies of originals, FR-8.2). `npm run sync-downloads` is one of its sub-steps.
+- The scope of a sync is the "state snapshot of the last successful sync": the snapshot records each photo's synced downloadable, hidden and ignored state (in `data/.sync-state.json`, committed to git). It compares the snapshot with the `photos-YYYY.json` files and ledger in the current working tree and processes only photos whose state differs. The snapshot is independent of commits, so uncommitted changes are compared too; when a photo is made downloadable, synced and then turned back, its download copy is still removed correctly.
+- The comparison is at the data level: both versions of the JSON are read and compared field by field by photo id, not line by line, so reordering, format changes or tag order changes never trigger a sync.
+- Sync decides by the desired state "a download copy should exist": `downloadable` is true, and the photo is not `hidden`, not `ignored` and not deleted. S3 actions are triggered only when the snapshot and the current state differ. From "should not exist" to "should exist" (including unhiding), the download copy is created; from "should exist" to "should not exist", the download copy is removed (after the owner confirms). Hiding only removes the download copy; originals and resized images are never deleted because of hiding. Only when a photo is deleted (`ignored`) are its original, resized images and download copy deleted, after the owner confirms batch by batch. After deletion the ledger stays `ignored`, so uploading the same file again is not reprocessed (unless the owner explicitly uses `--force`). The snapshot keeps the ids of deleted photos (status ignored) until their S3 deletion has finished. Changes to title, description, tags, license or place correction need only a git commit and trigger no S3 action.
+- Sync never re-uploads originals, regenerates resized images or rereads EXIF; those happen only in the upload command, or with `npm run upload -- --regen-thumbs --ids <id,...>`.
+- `--dry-run` lists the files to be added and removed and changes no S3 or local file.
+- Only after the whole sync succeeds is the snapshot in `data/.sync-state.json` updated to the post-sync state; on failure it is not updated, and a rerun is safe (repeated runs give the same result).
+- When there is no snapshot (first run or a lost snapshot file), sync falls back to a full comparison: it only lists the actual contents of `downloads/` in S3 and compares them with the JSON, never re-uploading files that already exist.
+- Coexistence with FR-3: upload deduplication still relies on the ledger's MD5, while the scope of sync relies on the state snapshot. At the end, sync prints a summary: added, removed, skipped.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-15.1：在編輯工具批次修改 30 張的標籤並儲存後執行同步，輸出「無需同步」，且沒有任何 S3 寫入或刪除。
-- AC-15.2：把 30 張設為可下載並儲存後執行同步，只複製這 30 張；執行紀錄的處理數量為 30，其餘照片沒有 S3 呼叫。
-- AC-15.3：其中 5 張改回不開放後同步，只移除這 5 張的下載副本，刪除前需站主確認。
-- AC-15.4：同步中途強制結束後重跑，可完成剩餘部分，結果與一次跑完相同，無重複或遺漏。
-- AC-15.5：`--dry-run` 列出的清單與實際執行結果一致，且不變更任何檔案。
-- AC-15.6：快照不存在時退回完整比對，只列清單並補齊缺少的項目，不重新上傳已存在的檔案。
-- AC-15.7：同步成功後 `data/.sync-state.json` 為本次同步後的狀態快照；失敗時維持原值。
-- AC-15.8：JSON 重新排序或儲存格式變更（內容不變）後執行同步，輸出「無需同步」。
-- AC-15.9：改為可下載並同步，再改回不可下載並同步（中間沒有 commit）後，downloads/ 不留下該照片的副本。
-- AC-15.10：把已隱藏且可下載的照片取消隱藏並同步後，下載副本被重建；隱藏照片時，其原檔與縮圖不被刪除。
-- AC-15.11：把 3 張照片刪除（ignored）並儲存後執行同步，列出將刪除的原檔、縮圖與下載副本，站主確認後才刪除；未確認則沒有任何 S3 刪除。
-- AC-15.12：刪除途中中斷後重跑，可完成剩餘刪除，不重複刪除；刪除完成後歷史紀錄仍為 `ignored`，再次上傳同一個檔案會被略過。
+- AC-15.1: After batch-changing the tags of 30 photos in the admin tool, saving and running sync, it prints "nothing to sync", with no S3 writes or deletes.
+- AC-15.2: After making 30 photos downloadable, saving and running sync, only those 30 are copied; the run log shows 30 processed and no S3 calls for other photos.
+- AC-15.3: After turning 5 of them back to not downloadable and syncing, only those 5 download copies are removed, after the owner confirms.
+- AC-15.4: Killing sync midway and running it again completes the rest, with the same result as one uninterrupted run and nothing duplicated or missed.
+- AC-15.5: The list printed by `--dry-run` matches the real run's result, and no file is changed.
+- AC-15.6: Without a snapshot, sync falls back to a full comparison, only listing and filling in what is missing, never re-uploading files that already exist.
+- AC-15.7: After a successful sync, `data/.sync-state.json` is the post-sync state snapshot; on failure it keeps its old value.
+- AC-15.8: After the JSON is reordered or its formatting changes (same content), sync prints "nothing to sync".
+- AC-15.9: After making a photo downloadable and syncing, then turning it back and syncing (with no commit in between), downloads/ keeps no copy of that photo.
+- AC-15.10: After unhiding a hidden, downloadable photo and syncing, its download copy is recreated; hiding a photo never deletes its original or resized images.
+- AC-15.11: After deleting 3 photos (ignored), saving and running sync, it lists the originals, resized images and download copies to be deleted, and deletes only after the owner confirms; without confirmation there are no S3 deletes.
+- AC-15.12: After an interruption during deletion, a rerun completes the remaining deletes without deleting anything twice; afterwards the ledger is still `ignored`, and uploading the same file again is skipped.

@@ -1,23 +1,23 @@
-# FR-12 UI 範本與設計系統（P0）
+# FR-12 UI template and design system (P0)
 
-> 優先級：P0　里程碑：M3　依賴：FR-13　主要目錄：ui
+> Priority: P0 · Milestone: M3 · Depends on: FR-13 · Main directory: ui
 
-**需求**
+**Requirements**
 
-- 公開網站（site）與編輯工具（admin）統一使用 Tailwind CSS 建置介面。
-- 建立共用的 ui 套件：包含 Tailwind 設計 token（色彩、字體、間距、圓角）與可重用的 React 元件，供 admin 與 site 共用。
-- 元件至少包含：按鈕、輸入框、標籤晶片、下拉選單、對話框、核取方塊、提示訊息、縮圖卡片、側邊面板與照片頁外框。
-- 支援亮色與暗色主題，預設跟隨系統設定，並與留言區（Giscus）主題同步。
-- 響應式版面，涵蓋手機、平板與桌面三種寬度。
-- 無障礙：可用鍵盤操作、焦點樣式清楚、對話框正確管理焦點、圖片具有替代文字。
-- 先以範本頁面確認版型，再套用到實際功能：縮圖牆、單張照片頁、篩選面板、編輯工具的批次編輯面板。
-- 正式建置時移除未使用的樣式，確保 CSS 體積小。
+- The public site (site) and the admin tool (admin) both build their UI with Tailwind CSS.
+- A shared ui package holds the Tailwind design tokens (color, type, spacing, radius) and reusable React components for admin and site.
+- Components include at least: button, input, tag chip, dropdown, dialog, checkbox, toast, thumbnail card, side panel and photo page frame.
+- Light and dark themes, following the system setting by default and kept in sync with the comment area (Giscus) theme.
+- Responsive layout covering phone, tablet and desktop widths.
+- Accessibility: keyboard operable, clear focus styles, dialogs that manage focus correctly, images with alt text.
+- Layouts are confirmed on template pages first, then applied to the real features: thumbnail wall, single photo page, filter panel, and the admin tool's batch edit panel.
+- Production builds remove unused styles to keep the CSS small.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-12.1：admin 與 site 的按鈕、輸入框、標籤晶片等基礎元件來自同一個 ui 套件，樣式一致。
-- AC-12.2：修改一個設計 token（例如主色），兩個應用同步改變。
-- AC-12.3：亮色與暗色主題皆可正常閱讀，文字對比度符合 WCAG AA。
-- AC-12.4：在手機（約 375px 寬）、平板與桌面寬度下，縮圖牆與編輯面板版面不破版，也不出現橫向捲軸。
-- AC-12.5：只用鍵盤即可完成：開啟照片、切換上一張與下一張、返回縮圖牆、為選取的照片加入標籤。
-- AC-12.6：site 正式建置的 CSS 體積 gzip 後不超過 50 KB。
+- AC-12.1: Buttons, inputs, tag chips and other base components in admin and site come from the same ui package and look the same.
+- AC-12.2: Changing one design token (for example the primary color) changes both apps.
+- AC-12.3: Both light and dark themes are readable, with text contrast meeting WCAG AA.
+- AC-12.4: At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and edit panel layouts do not break and show no horizontal scrollbar.
+- AC-12.5: With the keyboard alone one can open a photo, go to the previous and next photo, return to the thumbnail wall, and add a tag to selected photos.
+- AC-12.6: The site's production CSS is at most 50 KB gzipped.

@@ -1,27 +1,27 @@
-# FR-8.2 原圖下載（P1）
+# FR-8.2 Original download (P1)
 
-> 優先級：P1　里程碑：M4　依賴：FR-6　主要目錄：site、cli、admin（下載開關與 GPS 提醒）
+> Priority: P1 · Milestone: M4 · Depends on: FR-6 · Main directories: site, cli, admin (download switch and GPS warning)
 
-原圖只能下載，不能在網站上預覽。
+Originals can only be downloaded, never previewed on the site.
 
-**需求**
+**Requirements**
 
-- 網站任何頁面都不載入、不顯示原圖：縮圖牆與單張照片頁只使用 medium 與 large 展示圖，原圖只能透過「下載原圖」按鈕取得。
-- 單張照片頁對開放下載的照片顯示「下載原圖」按鈕，並標示格式與檔案大小（例如 JPG，7.2 MB）。
-- 點擊後以下載方式取得原始檔（回應標頭 `Content-Disposition: attachment`），檔名取自照片資料的 original.name（中文檔名依 RFC 5987 編碼），位元組內容與原檔相同；Content-Disposition 由 CloudFront 的回應標頭政策或複製時寫入的 S3 物件 metadata 提供。
-- 是否開放下載由每張照片的 `downloadable` 欄位決定，預設為不開放；站主可在離線編輯工具單張或批次設定，包含「選取目前篩選結果全部」。
-- 原檔本體仍留在私有的 `originals/`。開放下載的照片，由同步指令 `npm run sync-downloads` 依 `downloadable` 欄位複製一份到公開的 `downloads/`，經 CloudFront 提供下載；取消開放時，同一指令移除公開副本（刪除前需站主確認）。同步為獨立步驟，離線編輯與儲存不需要連網；同步範圍以狀態快照決定，只處理與快照不同的照片（同步規則見 FR-15）。
-- 隱藏的照片不提供下載。
-- 公開副本保留原檔的全部 EXIF，包含 GPS；在編輯工具設定含 GPS 的照片為可下載時，需顯示提醒；批次設定時顯示其中含 GPS 的張數，並需站主確認。
-- 下載流量以 AWS Budgets 監控；RAW 與 JPEG 成對的照片，預設提供 JPEG 或主檔下載，RAW 另設第二個下載按鈕（P2）。
+- No page of the site loads or shows an original: the thumbnail wall and single photo page use only the medium and large display images, and an original is reachable only through the "Download original" button.
+- For a downloadable photo, the single photo page shows a "Download original" button with format and file size (for example JPG, 7.2 MB).
+- Clicking it downloads the original file (response header `Content-Disposition: attachment`) with the file name from the photo record's original.name (non-ASCII names encoded per RFC 5987) and the same bytes as the original. Content-Disposition comes from a CloudFront response headers policy or from S3 object metadata written when copying.
+- Whether a photo is downloadable is set by its `downloadable` field, off by default. The owner sets it in the offline admin tool per photo or in batches, including "select all current filter results".
+- The original itself stays in the private `originals/`. For downloadable photos, the sync command `npm run sync-downloads` copies them to the public `downloads/` according to `downloadable`, served through CloudFront; when download is turned off, the same command removes the public copy (after the owner confirms the deletion). Sync is a separate step, so offline editing and saving need no network. The scope of a sync is decided by the state snapshot: only photos that differ from the snapshot are processed (sync rules in FR-15).
+- Hidden photos cannot be downloaded.
+- Public copies keep the original's full EXIF, including GPS. Making a photo with GPS downloadable in the admin tool shows a warning; a batch change shows how many of the photos have GPS and needs the owner's confirmation.
+- Download traffic is monitored with AWS Budgets. For RAW plus JPEG pairs, the JPEG or main file is the default download, and the RAW gets a second download button (P2).
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-8.23：開啟任何頁面，瀏覽器網路面板只出現 thumb、medium、large 路徑，不會請求原圖。
-- AC-8.24：開放下載的照片顯示按鈕與檔案大小；未開放的照片不顯示按鈕。
-- AC-8.25：下載得到的檔案 MD5 與原檔一致、檔名為原始檔名，瀏覽器直接下載而非開啟預覽。
-- AC-8.26：未開放下載的照片，其 `downloads/` 路徑回應 403 或 404；`originals/` 路徑對匿名請求仍回應 403。
-- AC-8.27：在編輯工具把 30 張設為可下載並儲存，執行同步指令後，`downloads/` 出現這 30 個檔案；改回不開放並同步後，這些檔案被移除，且最多 5 分鐘內不再可下載。
-- AC-8.28：隱藏的照片不顯示下載按鈕，`downloads/` 也沒有其副本。
-- AC-8.29：設定含 GPS 的照片為可下載時，編輯工具顯示隱私提醒。
-- AC-8.33：批次設為可下載時，若選取中有含 GPS 的照片，編輯工具顯示「其中 N 張含 GPS」的確認，確認後才寫入。
+- AC-8.23: On any page, the browser's network panel shows only thumb, medium and large paths; originals are never requested.
+- AC-8.24: Downloadable photos show the button and file size; other photos show no button.
+- AC-8.25: The downloaded file has the same MD5 as the original and the original file name, and the browser downloads it directly instead of opening a preview.
+- AC-8.26: For a photo that is not downloadable, its `downloads/` path gets 403 or 404; the `originals/` path still gets 403 for anonymous requests.
+- AC-8.27: After setting 30 photos downloadable in the admin tool, saving and running the sync command, `downloads/` has those 30 files; after turning download off again and syncing, the files are removed and can no longer be downloaded within 5 minutes.
+- AC-8.28: Hidden photos show no download button, and `downloads/` has no copy of them.
+- AC-8.29: Making a photo with GPS downloadable shows a privacy warning in the admin tool.
+- AC-8.33: When setting a batch downloadable and some selected photos have GPS, the admin tool asks to confirm "N of them have GPS" and writes only after confirmation.

@@ -1,16 +1,16 @@
-# FR-10 本機相片首次批次上傳（P0）
+# FR-10 First bulk upload of local photos (P0)
 
-> 優先級：P0　里程碑：M5　依賴：FR-1 至 FR-7、FR-14　主要目錄：（執行與驗證，不新增程式）
+> Priority: P0 · Milestone: M5 · Depends on: FR-1 to FR-7, FR-14 · Main directory: (running and verifying; no new code)
 
-**需求**
+**Requirements**
 
-- 以本機既有的原檔作為唯一資料來源，使用 FR-1 的上傳指令分批上傳，約 5000 張；不依賴 Flickr 的任何資料。
-- 標籤在上傳後，於離線編輯工具整理（以「無標籤」篩選逐批處理）。
-- 大量上傳時，沿用 FR-1 與 FR-3 的分批與中斷續傳機制。
-- 上傳結束時輸出摘要：新增、重複略過、不支援格式略過與失敗的數量。
+- The local originals are the only data source: about 5000 photos uploaded in batches with the FR-1 upload command, with no dependence on any Flickr data.
+- Tags are organized after upload in the offline admin tool (batch by batch with the "no tags" filter).
+- Bulk uploads reuse the batching and resume mechanisms of FR-1 and FR-3.
+- At the end, print a summary: added, skipped as duplicates, skipped as unsupported, failed.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-10.1：上傳完成後，相簿中的照片筆數等於本機資料夾中支援格式的檔案數；不支援的檔案與失敗項目皆列在摘要中。
-- AC-10.2：上傳可分批執行，中斷後重跑可接續完成，重複執行不產生重複資料。
-- AC-10.3：上傳完成後，在離線編輯工具以「無標籤」篩選，可看到所有待整理的照片。
+- AC-10.1: After the upload, the number of photos in the gallery equals the number of supported files in the local folder; unsupported files and failures are all listed in the summary.
+- AC-10.2: The upload can run in batches; after an interruption a rerun finishes the rest, and running it again creates no duplicate data.
+- AC-10.3: After the upload, the "no tags" filter in the offline admin tool shows every photo still to be organized.

@@ -1,62 +1,64 @@
-# W0 專案骨架與 CI
+# W0 Project skeleton and CI
 
-> Wave：0　建議模型：中
+> Wave: 0 · Suggested model: medium
 
-## 目標
+## Goal
 
-建立 npm workspaces 骨架、TypeScript、ESLint、Vitest、基本 CI。此任務不寫任何功能程式。
+Set up the npm workspaces skeleton, TypeScript, ESLint, Vitest and basic CI. This task writes no feature code.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/plan.md`
-- `docs/spec/fr-09-build-deploy.md`（CI 檢查部分）
-- `docs/spec/fr-13-l10n.md`（AC-13.1、13.4、13.13）
+- `docs/spec/fr-09-build-deploy.md` (the CI checks)
+- `docs/spec/fr-13-l10n.md` (AC-13.1, 13.4, 13.13)
 
-## 可修改的目錄
+## Editable directories
 
-- 根目錄設定檔（`package.json`、`tsconfig`、ESLint、Vitest 設定）
-- `packages/*/package.json` 與空的入口檔
+- Root configuration files (`package.json`, `tsconfig`, ESLint and Vitest configuration)
+- `packages/*/package.json` and empty entry files
 - `.github/workflows/`
-- `locales/`（只加 CI 檢查腳本，不改字串）
+- `locales/` (only the CI check script; no strings changed)
 
-## 不可修改
+## Do not modify
 
 - `docs/spec/`
 
-## 要交付的內容
+## Deliverables
 
-- npm workspaces：`packages/shared`、`cli`、`ui`、`admin`、`site` 與 `locales`
-- 共用的 `tsconfig` 與 ESLint 設定（含 `no-literal-string` 規則）
-- CI（`.github/workflows/ci.yml`，job 名稱固定為 `ci`，供分支保護設為必要檢查）：
-  - 觸發：`pull_request` 與推送到 `main`
-  - 步驟：`npm ci`、型別檢查、lint、`npm test`、語言檔 key 一致性檢查（zh-TW 與 en 的 key 不一致即失敗）、`node scripts/check-ac-coverage.mjs`
-  - `npm test` 必須一次跑完所有 workspace 的全部單元與元件測試（以 Vitest 的 projects 或 workspace 設定涵蓋 `packages/*` 與 `locales`），任一測試失敗即以非零結束；之後新增的套件放在 `packages/` 下即自動納入，不需再改 CI
-  - Playwright 端對端測試不在此 job；由第一個寫 e2e 測試的任務另加
-- 在 `CLAUDE.md` 的「指令」段落註明：合併到 `main` 須經 PR 且 CI 全綠
-- 根目錄 `package.json` 預留指令：`upload`、`sync`、`sync-downloads`、`admin`、`dev`、`build`，先指向各套件的空入口，之後由對應任務填入實作，不需再改根目錄設定
-- Vitest 與 Playwright 設定，測試檔命名規則見 `CLAUDE.md` 第 11 條；`node scripts/check-ac-coverage.mjs --wave N` 在 W1 之後開始檢查，W0 不啟用
-- 語言檔 key 一致性腳本須去除複數後綴（`_one`、`_other`）後再比對
-- 在 `CLAUDE.md` 的「指令」段落補上實際指令
+- npm workspaces: `packages/shared`, `cli`, `ui`, `admin`, `site` and `locales`
+- Shared `tsconfig` and ESLint configuration (including the `no-literal-string` rule)
+- CI (`.github/workflows/ci.yml`, job name fixed as `ci` so branch protection can require it):
+  - Triggers: `pull_request` and pushes to `main`
+  - Steps: `npm ci`, type check, lint, `npm test`, locale key consistency check (fails when zh-TW and en keys differ), `node scripts/check-ac-coverage.mjs`
+  - `npm test` must run every unit and component test of every workspace at once (Vitest projects or workspace configuration covering `packages/*` and `locales`) and exit non-zero when any test fails; packages added later under `packages/` are included automatically, with no CI change
+  - Playwright end-to-end tests are not in this job; the first task that writes e2e tests adds them
+- In the "Commands" section of `CLAUDE.md`, note that merging to `main` needs a PR with green CI
+- Root `package.json` reserves the commands `upload`, `sync`, `sync-downloads`, `admin`, `dev`, `build`, pointing at each package's empty entry for now; the matching tasks fill in the implementation later without changing the root configuration
+- Vitest and Playwright configuration; test file naming per rule 11 of `CLAUDE.md`; `node scripts/check-ac-coverage.mjs --wave N` starts checking after W1 and is not enabled in W0
+- The locale key consistency script removes plural suffixes (`_one`, `_other`) before comparing
+- Add the actual commands to the "Commands" section of `CLAUDE.md`
 
-## 完成條件
+## Done criteria
 
-以下 AC 全部有對應的自動化測試且通過：
+Every AC below has a matching automated test that passes:
 
-- AC-13.1（lint 規則在 CI 執行）
-- AC-13.4（key 一致性檢查，刻意製造不一致時會失敗）
-- AC-13.13 的 CI 部分
-- AC-9.3（CI 觸發條件與步驟的設定檢查；以測試驗證 `npm test` 涵蓋每個 workspace，且任一 workspace 有失敗的測試時以非零結束。設定檢查可用文字比對，不另加 YAML 套件）
+- AC-13.1 (lint rule runs in CI)
+- AC-13.4 (key consistency check; fails on a deliberate mismatch)
+- The CI part of AC-13.13
+- AC-9.3 (configuration check of CI triggers and steps; tests verify that `npm test` covers every workspace and exits non-zero when any workspace has a failing test. The configuration check may use text matching; no YAML package)
 
-- [x] `npm run lint` 與型別檢查通過
-- [x] 沒有超出「可修改的目錄」的變更
+## Out of scope
 
-## 不在範圍內
+- Automatic deployment to GitHub Pages (W4)
+- Any feature logic
 
-- 自動部署到 GitHub Pages（W4）
-- 任何功能邏輯
+## Checklist
 
-## 測試結果
+- [x] `npm run lint` and the type check pass
+- [x] No changes outside "Editable directories"
 
-- `npm run typecheck`、`npm run lint`、`npm run check:locales`、`node scripts/check-ac-coverage.mjs` 通過
-- `npm test`：2 個測試檔、21 個測試全數通過（AC-9.3、AC-13.1、AC-13.4、AC-13.13）；含 wave 0 審查後的修正：lint 改為 `jsx-only` 並涵蓋屬性字串、複數與非複數混用、locales 失敗案例、無測試即失敗
+## Test results
+
+- `npm run typecheck`, `npm run lint`, `npm run check:locales`, `node scripts/check-ac-coverage.mjs` pass
+- `npm test`: 2 test files, 21 tests, all passing (AC-9.3, AC-13.1, AC-13.4, AC-13.13); includes the fixes after the wave 0 review: lint switched to `jsx-only` and covers attribute strings, mixed plural and non-plural keys, locales failure cases, failing when there are no tests

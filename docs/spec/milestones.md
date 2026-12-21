@@ -1,9 +1,9 @@
-# 里程碑
+# Milestones
 
-| 里程碑 | 內容 | 完成條件 |
+| Milestone | Content | Done when |
 | --- | --- | --- |
-| M1 | shared 資料格式加 cli 上傳指令 | FR-1 至 FR-5 的 P0 驗收標準、FR-6 的 AC-6.1 到 6.4、6.6（mock 與設定檢查）、6.8、6.9、6.10，以及 FR-14 的 AC-14.1、14.2 通過（以測試照片 fixture 與 mock S3 驗證；真實 AWS 驗證於 M5） |
-| M2 | 離線編輯工具 | FR-7、FR-14 的 AC-14.3 與 14.4 通過，且 CI 已啟用並對編輯工具的變更生效（lint 與語言檔檢查，AC-13.1、13.4、13.13；骨架於 W0 建立） |
-| M3 | 公開相簿網站 | FR-8、FR-8.1、FR-12（AC-12.1 到 12.6）、FR-13（AC-13.8 除外，隨 M4 的留言）與 FR-14 的顯示（AC-14.5 到 14.10）驗收標準通過，含 FR-8 的 P1 項目 AC-8.31、8.32 |
-| M4 | 原圖下載與同步、地圖、分享預覽頁、留言與按讚、自動部署 | FR-8.2、FR-15、AC-6.5、AC-6.7（mock 與設定檢查）、FR-9、FR-11、AC-13.8 與 FR-8 的地圖與分享預覽通過 |
-| M5 | 全量上傳、備份、成本警示 | FR-10、真實環境驗證（AC-6.1、6.2、6.3、6.5、6.6、6.7、8.25 到 8.27）、人工驗證項目（見 `docs/tasks/w5-verify.md`）與非功能需求通過 |
+| M1 | shared data formats plus the cli upload command | The P0 ACs of FR-1 to FR-5, AC-6.1 to 6.4 and 6.6 of FR-6 (mocks and configuration checks), 6.8, 6.9, 6.10, and AC-14.1 and 14.2 of FR-14 pass (verified with test photo fixtures and mock S3; real AWS verification in M5) |
+| M2 | Offline admin tool | FR-7 and AC-14.3 and 14.4 of FR-14 pass, and CI is enabled and applies to admin tool changes (lint and locale checks, AC-13.1, 13.4, 13.13; the skeleton is built in W0) |
+| M3 | Public gallery site | The ACs of FR-8, FR-8.1, FR-12 (AC-12.1 to 12.6), FR-13 (except AC-13.8, which comes with comments in M4) and the display ACs of FR-14 (AC-14.5 to 14.10) pass, including the FR-8 P1 items AC-8.31 and 8.32 |
+| M4 | Original download and sync, map, share preview pages, comments and likes, automatic deployment | FR-8.2, FR-15, AC-6.5, AC-6.7 (mocks and configuration checks), FR-9, FR-11, AC-13.8 and the map and share preview of FR-8 pass |
+| M5 | Full upload, backup, cost alerts | FR-10, real-environment verification (AC-6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 8.25 to 8.27), the manual verification items (see `docs/tasks/w5-verify.md`) and the non-functional requirements pass |

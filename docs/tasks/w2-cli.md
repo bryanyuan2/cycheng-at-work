@@ -1,12 +1,12 @@
-# W2 cli：上傳指令
+# W2 cli: upload command
 
-> Wave：2　建議模型：強
+> Wave: 2 · Suggested model: strong
 
-## 目標
+## Goal
 
-實作 `npm run upload`：掃描、去重、EXIF、縮圖、上傳 S3、寫 JSON 與歷史紀錄。S3 一律使用 mock。
+Implement `npm run upload`: scan, deduplicate, EXIF, resize, upload to S3, write JSON and the ledger. S3 is always mocked.
 
-## 需讀的檔案
+## Files to read
 
 - `CLAUDE.md`
 - `docs/spec/data-model.md`
@@ -14,45 +14,47 @@
 - `docs/spec/fr-02-formats.md`
 - `docs/spec/fr-03-dedup-ledger.md`
 - `docs/spec/fr-04-exif.md`
-- `docs/spec/fr-06-s3-cdn.md`（上傳與路徑部分）
-- `docs/spec/fr-14-license.md`（上傳時寫入預設授權）
+- `docs/spec/fr-06-s3-cdn.md` (upload and paths)
+- `docs/spec/fr-14-license.md` (default license written on upload)
 
-## 可修改的目錄
+## Editable directories
 
 - `packages/cli/`
 - `tests/fixtures/`
 
-## 不可修改
+## Do not modify
 
-- `packages/shared/`（契約有問題時停下回報）
-- `sync` 指令相關檔案（W4）
+- `packages/shared/` (stop and report if the contract has a problem)
+- Files of the `sync` command (W4)
 
-## 要交付的內容
+## Deliverables
 
-- `upload` 指令與全部參數（`--dry-run`、`--retry-failed`、`--force`、`--regen-thumbs --ids`、`--refresh-meta`、`--tags`）
-- 格式處理：JPEG、PNG、WebP、TIFF、HEIC、RAW（內嵌預覽）；影片與 GIF 警告並跳過
-- 寫入 `uploadedAt`，複製 thumb 到 `.cache/thumbs/<id>.webp`，上傳後以 `buildIndex()` 重算 `index.json`
-- 三種尺寸縮圖（原圖較小時不放大）、轉 sRGB、去除中繼資料
-- EXIF 擷取、GPS 降精度、`dateSource`
-- S3 上傳（originals 私有）與歷史紀錄最後寫入
-- 測試圖片 fixture 與 S3 mock
+- The `upload` command with every option (`--dry-run`, `--retry-failed`, `--force`, `--regen-thumbs --ids`, `--refresh-meta`, `--tags`)
+- Format handling: JPEG, PNG, WebP, TIFF, HEIC, RAW (embedded preview); video and GIF warned about and skipped
+- Write `uploadedAt`, copy thumb to `.cache/thumbs/<id>.webp`, recompute `index.json` with `buildIndex()` after upload
+- Three resized sizes (no upscaling when the original is smaller), converted to sRGB, metadata removed
+- EXIF extraction, GPS precision reduction, `dateSource`
+- S3 upload (originals private), with the ledger written last
+- Test image fixtures and the S3 mock
 
-## 完成條件
+## Done criteria
 
-以下 AC 全部有對應的自動化測試且通過：
+Every AC below has a matching automated test that passes:
 
-- AC-1.1 到 AC-1.7
-- AC-2.1 到 AC-2.6
-- AC-3.1 到 AC-3.4（含中斷後重跑）
-- AC-4.1 到 AC-4.3、AC-4.5 到 AC-4.8（AC-4.4 由 w1-shared 負責）
-- AC-6.1、6.2、6.6（以 mock 或設定檢查驗證 policy 與標頭設定；真實驗證在 w5-verify）
-- AC-6.4、AC-6.8、AC-6.9、AC-6.10
+- AC-1.1 to AC-1.7
+- AC-2.1 to AC-2.6
+- AC-3.1 to AC-3.4 (including rerun after interruption)
+- AC-4.1 to AC-4.3, AC-4.5 to AC-4.8 (AC-4.4 belongs to w1-shared)
+- AC-6.1, 6.2, 6.6 (policy and header settings verified with mocks or configuration checks; real verification in w5-verify)
+- AC-6.4, AC-6.8, AC-6.9, AC-6.10
 - AC-14.1
 
-- [ ] `npm run lint` 與型別檢查通過
-- [ ] 沒有超出「可修改的目錄」的變更
+## Out of scope
 
-## 不在範圍內
+- `sync` and download copies (W4)
+- Real AWS (used only in W5)
 
-- `sync` 與下載副本（W4）
-- 真實 AWS（只在 W5 使用）
+## Checklist
+
+- [ ] `npm run lint` and the type check pass
+- [ ] No changes outside "Editable directories"

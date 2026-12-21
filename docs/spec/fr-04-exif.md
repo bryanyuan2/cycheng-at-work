@@ -1,30 +1,30 @@
-# FR-4 EXIF 擷取（P0）
+# FR-4 EXIF extraction (P0)
 
-> 優先級：P0　里程碑：M1　依賴：FR-5　主要目錄：cli
+> Priority: P0 · Milestone: M1 · Depends on: FR-5 · Main directory: cli
 
-**原則**：只保留瀏覽時會看、或會用來篩選的欄位。原檔在 S3 保有完整 EXIF，日後可重新擷取。
+**Principle**: keep only fields people look at while browsing or use for filtering. The originals in S3 keep their full EXIF, so fields can be extracted again later.
 
-**保留欄位**
+**Kept fields**
 
-| 欄位 | 用途 |
+| Field | Use |
 | --- | --- |
-| takenAt | 拍攝日期時間，排序、時間軸、年份篩選 |
-| year | 由 takenAt 推導，篩選與分檔用 |
-| dateSource | 時間來源：exif、file、manual |
-| camera | 顯示與篩選（合併廠牌與型號並去除重複） |
-| lens | 顯示與篩選 |
-| geo | 地圖與地點篩選 |
-| width、height | 旋轉後的實際像素尺寸，用於版面預留 |
+| takenAt | Date and time taken; sorting, timeline, year filter |
+| year | Derived from takenAt; filtering and per-year files |
+| dateSource | Where the time came from: exif, file, manual |
+| camera | Display and filtering (make and model merged, duplicates removed) |
+| lens | Display and filtering |
+| geo | Map and place filtering |
+| width, height | Actual pixel size after rotation, for layout placeholders |
 
-**不保留**：ISO、光圈、快門、焦段、曝光補償、機身與鏡頭序號、擁有者與版權字串、軟體版本、色彩空間、白平衡、測光、閃光燈、Maker Notes、內嵌縮圖、Orientation。
+**Not kept**: ISO, aperture, shutter speed, focal length, exposure compensation, body and lens serial numbers, owner and copyright strings, software version, color space, white balance, metering, flash, Maker Notes, embedded thumbnails, Orientation.
 
-**驗收標準**
+**Acceptance criteria**
 
-- AC-4.1：輸出的 EXIF 物件只包含上述欄位，缺漏的欄位直接省略，不寫入 null。
-- AC-4.2：拍攝時間讀取順序為 DateTimeOriginal、CreateDate、檔案修改時間，並正確記錄 dateSource。
-- AC-4.3：具有時區偏移的照片保留完整偏移；沒有偏移者儲存當地時間，不自行加上時區。
-- AC-4.4：year 取當地時間年份。測試案例：2024-12-31T23:30:00-05:00 的 year 必須為 2024。
-- AC-4.5：width 與 height 取自縮圖處理流程中旋轉後的實際尺寸。
-- AC-4.6：GPS 座標四捨五入至小數第 3 位。
-- AC-4.7：EXIF 損毀或缺漏時，該張照片仍可完成處理，不會因此失敗。
-- AC-4.8：有 GPS 的照片只記錄降精度後的座標（lat、lng），不呼叫任何外部地理編碼服務，也不產生國家與城市欄位。
+- AC-4.1: The output EXIF object contains only the fields above; missing fields are omitted, never written as null.
+- AC-4.2: The date taken is read in the order DateTimeOriginal, CreateDate, file modification time, and dateSource is recorded correctly.
+- AC-4.3: A photo with a time zone offset keeps the full offset; one without stores local time, with no time zone added.
+- AC-4.4: year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 must be 2024.
+- AC-4.5: width and height are the actual size after rotation in the resizing pipeline.
+- AC-4.6: GPS coordinates are rounded to 3 decimal places.
+- AC-4.7: When EXIF is corrupt or missing, the photo is still processed and does not fail because of it.
+- AC-4.8: A photo with GPS records only the reduced coordinates (lat, lng); no external geocoding service is called, and no country or city fields are produced.

@@ -1,29 +1,29 @@
-# 規格索引
+# Spec index
 
-本目錄由 Claude Doc 的 spec（2026-12-21 版本）匯出並依章節拆檔。每個 FR 一個檔，agent 只讀自己負責的檔案加上資料規格。
+This directory was exported from the Claude Doc spec (2026-12-21 version) and split by section. There is one file per FR; an agent reads only the files it owns plus the data model.
 
-- [00 概觀](00-overview.md)：背景、目標、使用者、系統概觀、技術選型
-- [資料規格](data-model.md)
-- [非功能需求](nfr.md)
-- [里程碑](milestones.md)、[Definition of Done](definition-of-done.md)
-- [風險與假設](risks.md)、[未決事項](open-questions.md)
+- [00 Overview](00-overview.md): background, goals, users, system overview, technology choices
+- [Data model](data-model.md)
+- [Non-functional requirements](nfr.md)
+- [Milestones](milestones.md), [Definition of Done](definition-of-done.md)
+- [Risks and assumptions](risks.md), [Open questions](open-questions.md)
 
-## 功能需求
+## Functional requirements
 
-- [FR-1 上傳指令（P0）](fr-01-upload.md)
-- [FR-2 檔案格式處理（P0）](fr-02-formats.md)
-- [FR-3 去重與歷史紀錄（P0）](fr-03-dedup-ledger.md)
-- [FR-4 EXIF 擷取（P0）](fr-04-exif.md)
-- [FR-5 資料模型與 JSON 輸出（P0）](fr-05-data-model.md)
-- [FR-6 S3 與 CDN（P0）](fr-06-s3-cdn.md)
-- [FR-7 離線編輯工具（P0）](fr-07-admin.md)
-- [FR-8 公開相簿網站（P0）](fr-08-site.md)
-- [FR-8.1 縮圖牆頁面版型（P0）](fr-08-1-gallery-layout.md)
-- [FR-8.2 原圖下載（P1）](fr-08-2-original-download.md)
-- [FR-9 建置與部署（P1）](fr-09-build-deploy.md)
-- [FR-10 本機相片首次批次上傳（P0）](fr-10-initial-upload.md)
-- [FR-11 按讚與評論（P1）](fr-11-giscus.md)
-- [FR-12 UI 範本與設計系統（P0）](fr-12-ui.md)
-- [FR-13 多語系（L10n）（P0：字串抽離；P1：英文翻譯）](fr-13-l10n.md)
-- [FR-14 照片授權（創用 CC）（P0）](fr-14-license.md)
-- [FR-15 依狀態快照的增量同步（P0）](fr-15-sync.md)
+- [FR-1 Upload command (P0)](fr-01-upload.md)
+- [FR-2 File format handling (P0)](fr-02-formats.md)
+- [FR-3 Deduplication and ledger (P0)](fr-03-dedup-ledger.md)
+- [FR-4 EXIF extraction (P0)](fr-04-exif.md)
+- [FR-5 Data model and JSON output (P0)](fr-05-data-model.md)
+- [FR-6 S3 and CDN (P0)](fr-06-s3-cdn.md)
+- [FR-7 Offline admin tool (P0)](fr-07-admin.md)
+- [FR-8 Public gallery site (P0)](fr-08-site.md)
+- [FR-8.1 Thumbnail wall page layout (P0)](fr-08-1-gallery-layout.md)
+- [FR-8.2 Original download (P1)](fr-08-2-original-download.md)
+- [FR-9 Build and deploy (P1)](fr-09-build-deploy.md)
+- [FR-10 First bulk upload of local photos (P0)](fr-10-initial-upload.md)
+- [FR-11 Likes and comments (P1)](fr-11-giscus.md)
+- [FR-12 UI template and design system (P0)](fr-12-ui.md)
+- [FR-13 Localization (L10n) (P0: string extraction; P1: English translation)](fr-13-l10n.md)
+- [FR-14 Photo licenses (Creative Commons) (P0)](fr-14-license.md)
+- [FR-15 Incremental sync from state snapshots (P0)](fr-15-sync.md)

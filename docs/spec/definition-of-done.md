@@ -1,31 +1,31 @@
 # Definition of Done
 
-一項工作要視為完成，必須同時滿足下列三層條件：單一功能、里程碑、整體上線。
+A piece of work is done only when all three levels below are met: single feature, milestone, and overall launch.
 
-**A. 單一功能（每張子 ticket）**
+**A. Single feature (each sub-ticket)**
 
-- 對應的驗收標準（AC）全部通過，且每條 AC 都有可重現的驗證紀錄（指令輸出或截圖）。
-- 程式碼通過 TypeScript 型別檢查與 lint，沒有錯誤。
-- 核心邏輯具備單元測試：MD5 去重、拍攝時間與年份解析、GPS 降精度、標籤批次操作、Undo 與 Redo、JSON 原子寫入。
-- 資料格式有變更時，同步更新 shared 的 zod schema，並提供既有資料的遷移腳本。
-- 不引入新的敏感資訊：repo 內沒有 AWS 金鑰、本機絕對路徑或精確的住家座標。
-- README 的對應章節已更新。
-- 有新增或修改 UI 時，所有使用者可見字串已抽到 `locales/zh-TW.json` 與 `locales/en.json`，兩邊 key 一致，且英文版面已確認不破版。
+- Every acceptance criterion (AC) passes, and each AC has a reproducible verification record (command output or screenshot).
+- The code passes the TypeScript type check and lint with no errors.
+- Core logic has unit tests: MD5 deduplication, date taken and year parsing, GPS precision reduction, batch tag operations, Undo and Redo, atomic JSON writes.
+- When a data format changes, the zod schemas in shared are updated in the same change and a migration script for existing data is provided.
+- No new sensitive information: no AWS keys, absolute local paths or precise home coordinates in the repo.
+- The matching README section is updated.
+- When UI is added or changed, every user-visible string is in `locales/zh-TW.json` and `locales/en.json`, the keys match, and the English layout has been checked not to break.
 
-**B. 里程碑**
+**B. Milestones**
 
-- M1：以測試照片 fixture 與 mock S3 完成上傳；重跑結果為新增 0 張；中斷後重跑的演練已完成；每種支援格式都至少有一個測試檔通過。50 張真實測試批移到 M5。
-- M2：批次編輯 30 張後，git diff 只包含這 30 筆；Undo 與 Redo 已演練；斷網下可編輯並儲存。
-- M3：5000 張資料下，捲動與篩選順暢；在 iOS Safari、Android Chrome 與桌面瀏覽器都已實測。
-- M4：推送後自動部署成功；刻意製造建置失敗時，線上版本不受影響；批次設為可下載的 30 張，執行同步時只依狀態快照處理這 30 張，其餘照片不重新處理。
-- M5：50 張真實測試批成功；真實環境與人工驗證清單全部通過；全量上傳摘要已檢查；已完成一次從本機備份還原原檔到 S3 並比對 MD5 的演練。
+- M1: upload completed with test photo fixtures and mock S3; a rerun adds 0 photos; the interrupt-and-rerun drill has been done; every supported format has at least one passing test file. The real 50-photo test batch moved to M5.
+- M2: after a batch edit of 30 photos, git diff contains only those 30 records; Undo and Redo have been exercised; editing and saving work offline.
+- M3: with 5000 photos, scrolling and filtering are smooth; tested on iOS Safari, Android Chrome and desktop browsers.
+- M4: automatic deployment after a push succeeds; a deliberately broken build leaves the live version untouched; after setting 30 photos downloadable in one batch, sync processes only those 30 from the state snapshot and reprocesses no other photo.
+- M5: the real 50-photo test batch succeeds; the real-environment and manual verification checklist all pass; the full upload summary has been checked; a drill of restoring originals from the local backup to S3 and comparing MD5s has been done.
 
-**C. 整體上線（可取消 Flickr 訂閱的條件）**
+**C. Overall launch (the condition for cancelling Flickr)**
 
-- 所有 P0 驗收標準通過，P1 項目完成或明確排入後續版本。
-- 50 張測試批與 5000 張全量上傳各演練一次，並留有結果紀錄。
-- 本機原檔已另存備份；新站抽驗 50 張，拍攝日期與地點和原檔的 EXIF 一致。
-- 原檔至少保存兩份（S3 與站主本機備份）。
-- AWS Budgets 警示已啟用並測試通知；憑證未進入 repo 與歷史提交。
-- README 說明日常操作流程、環境設定與還原步驟。
-- 未決事項（`open-questions.md`）全部有結論，英文語言檔已完成審稿。
+- Every P0 acceptance criterion passes; P1 items are done or explicitly scheduled for a later version.
+- The 50-photo test batch and the 5000-photo full upload have each been run once, with recorded results.
+- Local originals have a separate backup; 50 photos sampled on the new site have dates taken and places that match the originals' EXIF.
+- Originals are kept in at least two copies (S3 and the owner's local backup).
+- AWS Budgets alerts are enabled and their notification tested; no credentials in the repo or its history.
+- The README describes the daily workflow, environment setup and restore steps.
+- Every open question (`open-questions.md`) is resolved, and the English locale file has been reviewed.
