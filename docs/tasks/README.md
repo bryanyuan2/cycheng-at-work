@@ -2,16 +2,16 @@
 
 ## 順序
 
-| Wave | 任務 | 可平行 | 建議模型 | 對應里程碑 |
-|---|---|---|---|---|
-| 0 | `w0-bootstrap` | 否 | 中 | M1 前置 |
-| 1 | `w1-shared` | 否 | 強 | M1 |
-| 2 | `w2-cli`、`w2-ui-locales`、`w2-admin-core` | 是，最多 3 個 | cli 與 admin-core 用強；ui-locales 用中或低 | M1、M2 |
-| 3 | `w3-site`、`w3-admin-ui` | 是，最多 2 個 | 中 | M2、M3 |
-| 4 | `w4-sync`、`w4-deploy-giscus-map` | 是，最多 2 個 | sync 用強；其餘用中 | M4 |
-| 5 | `w5-verify` | 否 | 強加你親自驗證 | M5 |
+| Wave | 任務 | 可平行 | 建議模型 | 審查模型 | 對應里程碑 |
+|---|---|---|---|---|---|
+| 0 | `w0-bootstrap` | 否 | 中 | 中 | M1 前置 |
+| 1 | `w1-shared` | 否 | 強 | 強 | M1 |
+| 2 | `w2-cli`、`w2-ui-locales`、`w2-admin-core` | 是，最多 3 個 | cli 與 admin-core 用強；ui-locales 用中或低 | 強 | M1、M2 |
+| 3 | `w3-site`、`w3-admin-ui` | 是，最多 2 個 | 中 | 中 | M2、M3 |
+| 4 | `w4-sync`、`w4-deploy-giscus-map` | 是，最多 2 個 | sync 用強；其餘用中 | 強 | M4 |
+| 5 | `w5-verify` | 否 | 強加你親自驗證 | 你親自審查 | M5 |
 
-「建議模型」是強、中、低三級的相對選擇，依當時可用的模型自行對應。
+「建議模型」（task-runner）與「審查模型」（wave-reviewer）是強、中、低三級的相對選擇，依當時可用的模型自行對應。審查前先跑 `scripts/wave-check.mjs`，審查 agent 只做判斷性的工作。
 
 ## 規則
 

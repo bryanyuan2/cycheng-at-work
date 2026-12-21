@@ -27,7 +27,7 @@
 
 ## 慣例
 
-- 規格與說明文件一律使用繁體中文；程式碼識別字、程式碼註解、commit 訊息一律使用英文。
+- 規格與說明文件一律使用繁體中文；程式碼識別字、程式碼註解、commit 訊息、PR 標題與 PR 描述一律使用英文。
 - 套件管理使用 npm workspaces。
 - 完成一個任務時，在任務檔最後勾選完成條件並列出測試結果，不另寫長篇總結。
 
@@ -41,6 +41,8 @@
 - `npm run typecheck`：`tsc --noEmit`
 - `npm run check:locales`：zh-TW 與 en 語言檔 key 一致性檢查
 - `npm run check:ac`：AC 歸屬檢查（審查單一 wave 時用 `node scripts/check-ac-coverage.mjs --wave N`）
+- `npm run verify -- [--wave N]`：一次跑完上面全部檢查，只輸出精簡表格（完成任務前用這個）
+- `node scripts/wave-check.mjs <task> [--wave N]`：審查前的機械檢查（範圍、金鑰與路徑、CI、verify）
 - `npm run upload`、`npm run sync`、`npm run sync-downloads`：cli 入口（W2 起實作）
 - `npm run admin`：編輯工具（W2 起實作）
 - `npm run dev`、`npm run build`：site（W3 起實作）

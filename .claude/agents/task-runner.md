@@ -20,5 +20,8 @@ Rules
 - Do not add dependencies or tools that the task file or `docs/plan.md` does not name. If you need one, stop and ask.
 
 Finish
-- Run lint, type check and the task's tests. All must pass.
-- Report in Traditional Chinese: AC to test mapping, files changed, anything you could not do and why, and any decision you want a human to confirm. Keep it short.
+- Run `npm run verify -- --wave N` (N = your task's wave). It runs type check, lint, all tests, locale keys and AC coverage, and prints a compact table. All steps must PASS. Do not paste its full output anywhere; fix failures and rerun.
+- A PostToolUse hook lints each file you edit. If it reports errors, fix them before moving on.
+- Write the details in the task file itself, at the end (CLAUDE.md 慣例): tick the 完成條件, the AC to test mapping, the verify table, files changed, and anything you could not do.
+- Commit on your task branch. Do not push.
+- Final report to the orchestrator: Traditional Chinese, at most 300 words. Only: verify PASS/FAIL, commit hash, ACs not done or only partly done, decisions a human must confirm, contract (`shared`) problems. Everything else is already in the task file.
