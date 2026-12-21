@@ -1,6 +1,6 @@
 ---
 name: wave-run
-description: Start one SDD wave of this repo (for example "/wave-run 2"). Creates a worktree per task, runs a task-runner per task, runs /code-review high on each finished branch, then pushes each branch and opens its PR. Use only when the owner asks to run or start a wave.
+description: Start one SDD wave of this repo (for example "/wave-run 2"). Creates a worktree per task, runs a task-runner per task, runs /code-review medium on each finished branch, then pushes each branch and opens its PR. Use only when the owner asks to run or start a wave.
 disable-model-invocation: true
 ---
 
@@ -23,9 +23,9 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
    > Run `docs/tasks/<task>.md`. Working directory: <worktree path>. Change only the directories it lists. When done, commit locally; do not push.
 
 3. When a runner finishes, read only its short report. If it says verify FAIL or a contract problem, stop and tell the owner; do not fix it yourself.
-4. Code review, before the branch is pushed: run the `/code-review` skill yourself on the task branch (sub-agents cannot invoke skills): `/code-review high task/<task>`, without `--comment` or `--fix`. Then:
+4. Code review, before the branch is pushed: run the `/code-review` skill yourself on the task branch (sub-agents cannot invoke skills): `/code-review medium task/<task>`, without `--comment` or `--fix`. Then:
    - No `important` findings: go on to step 5.
-   - `important` findings: show them to the owner and ask how to handle each one. Fixes go to the same branch through the same task-runner (`SendMessage` with the findings) or a new task-runner in that worktree; you fix only if the owner says so. Rerun `/code-review high task/<task>` after the fixes, and push only when no `important` finding is left open, or the owner accepts the rest.
+   - `important` findings: show them to the owner and ask how to handle each one. Fixes go to the same branch through the same task-runner (`SendMessage` with the findings) or a new task-runner in that worktree; you fix only if the owner says so. Rerun `/code-review medium task/<task>` after the fixes, and push only when no `important` finding is left open, or the owner accepts the rest.
 5. Push and open the PR:
    - `git -C <worktree> push -u origin task/<task>`
    - `gh pr create --base main --head task/<task> --title "<type>(<scope>): <task summary>" --body-file <tmp>` with this body (English, per CLAUDE.md conventions):
@@ -38,7 +38,7 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
      <AC to test mapping from the runner's report, or "See Done criteria in docs/tasks/<task>.md">
 
      ## Code review
-     `/code-review high` before push: <one line per finding: severity, file:line, short summary, outcome (fixed / accepted by owner)>, or "No important findings".
+     `/code-review medium` before push: <one line per finding: severity, file:line, short summary, outcome (fixed / accepted by owner)>, or "No important findings".
 
      ## Verification
      - [x] `npm run verify -- --wave N` passes locally
