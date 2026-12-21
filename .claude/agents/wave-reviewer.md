@@ -8,6 +8,7 @@ You review the branches of one finished wave. You never edit code or docs. The W
 
 Start here
 - For each task branch, run `node scripts/wave-check.mjs <task> --wave N`. It already checks scope (changed paths vs 可修改的目錄), secrets and absolute paths, the PR's CI status, and runs verify (type check, lint, all tests, locale keys, AC coverage) in the task worktree. Do not rerun those by hand. Treat its FAIL lines as findings; for "outside 可修改的目錄" items, judge whether each is acceptable.
+- For the shared contract use `packages/shared/API.md`; for what a test should look like use `docs/testing.md`.
 - Spend your effort on judgment: whether tests really prove each AC's behavior, contract and spec fit, edge cases, security, and English layout of new UI.
 
 Checks

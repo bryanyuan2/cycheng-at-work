@@ -23,6 +23,12 @@
 | `npm run verify -- [--wave N]`（`scripts/verify.mjs`） | 一次跑完 CI 的全部檢查（型別、lint、全部測試、語言檔、AC 歸屬），只輸出精簡表格，失敗時才印出錯誤 |
 | `node scripts/wave-check.mjs <task> [--wave N]` | 審查前的機械檢查：範圍（對照「可修改的目錄」）、金鑰與絕對路徑、PR 的 CI 狀態，並在任務 worktree 跑 verify |
 | `.claude/settings.json` 與 `.claude/hooks/lint-edited.mjs` | 每次 Edit 或 Write 後只 lint 被改的檔案，有錯才回報 |
+| `node scripts/task-context.mjs <task>` | 一次輸出任務需要的全部內容：本任務的 AC（驗證方式、狀態、共同負責任務、原文）、任務檔與它列出的規格檔 |
+| `packages/shared/API.md`（`node scripts/gen-shared-api.mjs` 產生） | shared 的全部匯出、簽名與主要資料形狀；其他任務讀這份，不讀 shared 原始碼。過期時測試會失敗 |
+| `docs/testing.md` | 測試寫法：暫存目錄、合成資料、S3 與 CloudFront mock、中斷測試、元件測試 |
+| `node scripts/set-ac-status.mjs --wave N` | 依測試把該 wave 到期的 auto AC 標為 auto-pass；`--set AC-x.y=<狀態>` 個別調整 |
+| `node scripts/locale-key.mjs add <key> --zh … --en …` | 同時在兩個語言檔新增 key（原子寫入）；`merge` 子指令是 `locales/*.json` 的 git merge driver |
+| `.claude/settings.json` 的 `permissions.deny` | 禁止讀 `package-lock.json`、`node_modules/`、`dist/`、`coverage/`、`.cache/`、`data/.backup/` |
 | `/wave-run N`、`/wave-review N`、`/wave-close N`（`.claude/skills/`） | 把下面「每個 wave 的流程」包成三個指令 |
 
 子 agent 的模型等級不寫死在定義檔裡：依 `docs/tasks/README.md` 的「建議模型」欄（強、中、低），啟動時由你對應實際模型。
@@ -41,7 +47,8 @@
 ## 節省 token 的做法
 
 - **每個 wave 開一個新的 Claude Code session。** 前一個 wave 的對話不帶進來；需要的狀態都在 repo（任務檔、`ac-status.md`、`docs/reviews/`）。
-- 機械檢查交給腳本（`verify`、`wave-check`），審查 agent 只做判斷。
+- 機械檢查交給腳本（`verify`、`wave-check`、`set-ac-status`），審查 agent 只做判斷。
+- runner 開工只跑一次 `task-context`，shared 看 `API.md`，測試寫法看 `docs/testing.md`，語言檔用 `locale-key` 新增，不自己翻檔案。
 - 子 agent 的完整結果寫進檔案（任務檔末尾、`docs/reviews/wN.md`），回傳給主 session 的摘要不超過 300 字。
 - 審查模型依 `docs/tasks/README.md` 的「審查模型」欄，簡單的 wave 用中級模型。
 
@@ -59,7 +66,7 @@
 
    > 審查 wave N：分支 task/<a>、task/<b>。先對每個任務跑 `node scripts/wave-check.mjs <task> --wave N`，只做判斷性的審查。完整報告寫到 `docs/reviews/wN.md`，回傳不超過 300 字。
 
-5. 你閱讀報告，處理「必須修正」（修正推到同一個 PR，CI 會重跑）。通過後在 GitHub 逐一合併 PR（使用 merge commit）。後一個 PR 落後 `main` 時，先把 `main` 併進該任務分支、解決 `locales/*.json` 的文字衝突並推送，等 CI 重跑全綠再合併。
+5. 你閱讀報告，處理「必須修正」（修正推到同一個 PR，CI 會重跑）。通過後在 GitHub 逐一合併 PR（使用 merge commit）。後一個 PR 落後 `main` 時，先把 `main` 併進該任務分支、`locales/*.json` 由 `locale-json` merge driver 自動合併新增的 key（只有兩邊改了同一個 key 才需要人處理），推送，等 CI 重跑全綠再合併。
 6. 全部合併後，本機 `git switch main && git pull`，移除該 wave 的 worktree。
 7. 依審查報告更新 `docs/tasks/ac-status.md` 的狀態欄，連同 `docs/reviews/wN.md` 以一個小 PR（分支 `docs/wN-status`）合併，再開新 session 跑下一個 wave。
 
