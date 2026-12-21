@@ -239,6 +239,8 @@ export interface SaveOptions {
   /** Backups kept per data file in data/.backup/; default DEFAULT_KEEP_BACKUPS. */
   keepBackups?: number;
   now?: Date;
+  /** Test hook: runs after the save is planned, before the files are checked again and written. */
+  afterPlan?: () => Promise<void> | void;
 }
 
 export interface SaveResult {
@@ -255,7 +257,13 @@ export interface SaveResult {
 export async function saveData(dataDir: string, request: SaveRequest, options: SaveOptions = {}): Promise<SaveResult> {
   const now = options.now ?? new Date();
   const keep = options.keepBackups ?? DEFAULT_KEEP_BACKUPS;
-  const { preview, writes, ledger } = await plan(dataDir, request, now);
+  const { revision, preview, writes, ledger } = await plan(dataDir, request, now);
+  await options.afterPlan?.();
+  // Another writer (an `npm run upload` adding photos) may have changed the files while the save
+  // was planned: check again right before writing, so its records are never overwritten.
+  if ((await readDisk(dataDir)).revision !== revision) {
+    throw new SaveError("conflict", "data files changed on disk while saving; reload first");
+  }
   const backupDir = join(dataDir, BACKUP_DIR);
 
   const backedUp: string[] = [];

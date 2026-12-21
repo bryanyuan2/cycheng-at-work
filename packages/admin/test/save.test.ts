@@ -3,9 +3,9 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stableStringify, yearFromPhotosFileName } from "@gallery/shared";
+import { photosDocumentFor, photosFileName, stableStringify, yearFromPhotosFileName } from "@gallery/shared";
 import type { GalleryIndex, Photo } from "@gallery/shared";
-import { latestByMd5, readLedgerFile } from "@gallery/shared/node";
+import { latestByMd5, md5Bytes, parseDocument, readLedgerFile, writeJsonFile } from "@gallery/shared/node";
 import {
   addAlias,
   addTags,
@@ -25,7 +25,7 @@ import {
 } from "../core/index.ts";
 import type { EditorData, EditorStore } from "../core/index.ts";
 import { listBackups, loadData, previewSave, saveData, SaveError } from "../core/node.ts";
-import { changedIds, recordBlock, recordsOf, samplePhotos, snapshot, writeDataDir } from "./fixtures.ts";
+import { changedIds, makePhoto, recordBlock, recordsOf, samplePhotos, snapshot, writeDataDir } from "./fixtures.ts";
 
 let dir: string;
 beforeEach(async () => {
@@ -184,6 +184,28 @@ describe("delete", () => {
   });
 });
 
+describe("saves after a delete", () => {
+  it("AC-7.9: after a save that deleted photos, the next save succeeds and undo cannot bring them back", async () => {
+    const store = await openStore();
+    const [first, second] = photoList(store.getState().data as EditorData);
+    store.getState().apply(setTitle([first?.id as string], "before delete"));
+    store.getState().apply(deletePhotos([second?.id as string]));
+    await save(store);
+
+    const state = store.getState();
+    expect(state.data?.deleted).toEqual([]);
+    expect(state.isDirty()).toBe(false);
+    // Undo would restore a photo that is no longer on disk, a state that can never be saved.
+    state.undo();
+    expect(store.getState().data?.photos[second?.id as string]).toBeUndefined();
+
+    store.getState().apply(setTitle([first?.id as string], "after delete"));
+    await expect(save(store)).resolves.toBeDefined();
+    expect(recordsOf(snapshot(dir)).get(first?.id as string)?.title).toBe("after delete");
+    expect(recordsOf(snapshot(dir)).has(second?.id as string)).toBe(false);
+  });
+});
+
 describe("diff preview", () => {
   function git(args: string[]) {
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
@@ -268,6 +290,25 @@ describe("diff preview", () => {
     partial.photos = partial.photos.slice(1);
     await expect(saveData(dir, partial)).rejects.toThrow(SaveError);
     expect(snapshot(dir)).toEqual(before);
+  });
+});
+
+describe("concurrent writers", () => {
+  it("AC-7.10: a data file changed by another writer while saving is refused and not overwritten", async () => {
+    const store = await openStore();
+    const target = photoList(store.getState().data as EditorData)[0] as Photo;
+    store.getState().apply(setTitle([target.id], "edited"));
+    const s = store.getState();
+    const file = join(dir, photosFileName(target.year));
+    const added = makePhoto({ id: md5Bytes("uploaded mid-save"), takenAt: target.takenAt });
+    const upload = async () => {
+      // Simulates `npm run upload` adding a record to the same year file mid-save.
+      const records = parseDocument(readFileSync(file, "utf8"), photosDocumentFor(target.year));
+      await writeJsonFile(file, [...records, added], photosDocumentFor(target.year));
+    };
+    await expect(saveData(dir, toSaveRequest(s.data as EditorData, s.revision), { afterPlan: upload })).rejects.toThrow(SaveError);
+    expect(recordsOf(snapshot(dir)).has(added.id)).toBe(true);
+    expect(recordsOf(snapshot(dir)).get(target.id)?.title).toBe(target.title);
   });
 });
 

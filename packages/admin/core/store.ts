@@ -20,7 +20,11 @@ export interface EditorState {
   apply: (edit: Edit) => boolean;
   undo: () => void;
   redo: () => void;
-  /** After a successful save: the current data becomes the saved baseline; history is kept. */
+  /**
+   * After a successful save: the current data becomes the saved baseline. History is kept so
+   * edits can be undone and saved again, except when the save deleted photos: those are gone
+   * from disk, so the deleted list is cleared and no step before the save can bring them back.
+   */
   markSaved: (revision: string) => void;
   isDirty: () => boolean;
 }
@@ -64,7 +68,13 @@ export function createEditorStore(options: EditorStoreOptions = {}): EditorStore
       set({ data: next, past: [...past, data], future: rest });
     },
     markSaved: (revision) => {
-      set({ saved: get().data, revision });
+      const { data } = get();
+      if (!data || data.deleted.length === 0) {
+        set({ saved: data, revision });
+        return;
+      }
+      const baseline: EditorData = { ...data, deleted: [] };
+      set({ saved: baseline, data: baseline, revision, past: [], future: [] });
     },
     isDirty: () => get().data !== get().saved,
   }));
