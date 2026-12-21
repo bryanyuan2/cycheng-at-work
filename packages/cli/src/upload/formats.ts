@@ -34,6 +34,11 @@ export function isSupported(kind: FileKind): kind is "image" | "heic" {
   return kind === "image" || kind === "heic";
 }
 
+/** Whether `ext` is the extension of a supported original. */
+export function hasMime(ext: string): boolean {
+  return Object.hasOwn(MIME, ext);
+}
+
 /** Content-Type of a supported original, by extension. */
 export function mimeOf(ext: string): string {
   const mime = MIME[ext];

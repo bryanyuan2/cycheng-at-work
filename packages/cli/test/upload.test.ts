@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
@@ -441,6 +441,87 @@ describe("upload: S3 paths", () => {
       expect(object?.acl).toBeUndefined();
       expect(object?.storageClass).toBe("STANDARD_IA");
     }
+  });
+});
+
+describe("upload: review fixes", () => {
+  it("AC-1.5: a failure while reprocessing an uploaded photo with --force does not mark it failed", async () => {
+    await writePhotos(folder, 2);
+    await run();
+    const target = md5Of("photo-001.jpg");
+    failPut = (key) => key === derivativeKey("medium", target);
+
+    const forced = await run({ force: true });
+    expect(forced.failed.map((i) => i.id)).toEqual([target]);
+    expect(readLedger(dataDir).filter((e) => e.md5 === target).map((e) => e.status)).toEqual(["done"]);
+    expect(readPhotos(dataDir).map((p) => p.id)).toContain(target);
+
+    // Still treated as uploaded: a plain run skips it and the maintenance modes process it.
+    failPut = undefined;
+    expect((await run()).duplicates.map((i) => i.id)).toContain(target);
+    const regen = await run({ regenThumbs: true, ids: [target] });
+    expect(regen.notUploaded).toHaveLength(0);
+    expect(regen.updated.map((i) => i.id)).toEqual([target]);
+    const refreshed = await run({ refreshMeta: true, ids: [target] });
+    expect(refreshed.updated.map((i) => i.id)).toEqual([target]);
+  });
+
+  it("AC-3.4: interrupted between the two year files of a year change, a rerun leaves the record in one year file", async () => {
+    const path = writeFile(folder, "a.png", await solidImage(6, "png"), new Date(2024, 5, 1, 12, 0, 0));
+    await run();
+    const id = md5Of("a.png");
+    utimesSync(path, new Date(2025, 5, 1, 12, 0, 0), new Date(2025, 5, 1, 12, 0, 0));
+
+    // --force moves the record to 2025; the crash hits before photos-2024.json is rewritten.
+    const { writeYear } = await import("../src/upload/data.ts");
+    const crashOnOldYear: UploadDeps["steps"] = {
+      writeYear: (dir, photos, year) =>
+        year === 2024 ? Promise.reject(new Error("simulated crash before the old year file")) : writeYear(dir, photos, year),
+    };
+    await expect(run({ force: true }, { steps: crashOnOldYear })).rejects.toThrow("simulated crash");
+    const oldFile = join(dataDir, photosFileName(2024));
+    expect(existsSync(oldFile)).toBe(true);
+    expect(readPhotos(dataDir).filter((p) => p.id === id).map((p) => p.year)).toEqual([2024, 2025]);
+    // The stale file was written earlier than the new one.
+    utimesSync(oldFile, new Date(2020, 0, 1), new Date(2020, 0, 1));
+
+    // A dry run reports the new copy and writes nothing.
+    const snapshot = snapshotDir(dataDir);
+    await run({ dryRun: true });
+    expect(snapshotDir(dataDir)).toEqual(snapshot);
+
+    const rerun = await run();
+    expect(rerun.duplicates.map((i) => i.id)).toEqual([id]);
+    expect(existsSync(oldFile)).toBe(false);
+    const records = readPhotos(dataDir).filter((p) => p.id === id);
+    expect(records.map((p) => p.year)).toEqual([2025]);
+    expect(records[0]?.takenAt.startsWith("2025-06-01")).toBe(true);
+    const index = await readJsonFile(join(dataDir, "index.json"), indexDocument);
+    expect(JSON.stringify(index)).not.toContain("2024");
+  });
+
+  it("AC-6.10: a reused S3 path spelled with another extension keeps that extension, so reruns do not fail", async () => {
+    writeFile(folder, "a.jpeg", await solidImage(7), new Date(2024, 0, 10, 12, 0, 0));
+    const crashingRecord: UploadDeps["steps"] = {
+      writeYear: () => Promise.reject(new Error("simulated crash before the record write")),
+    };
+    await expect(run({}, { steps: crashingRecord })).rejects.toThrow("simulated crash");
+    const id = md5Of("a.jpeg");
+    const firstKey = keysWith("originals/")[0];
+    expect(firstKey).toBe(`originals/2024/01/${id}.jpeg`);
+
+    // The same bytes come back as .jpg.
+    renameSync(join(folder, "a.jpeg"), join(folder, "a.jpg"));
+    const result = await run();
+    expect(result.failed).toHaveLength(0);
+    expect(result.added.map((i) => i.id)).toEqual([id]);
+    const photo = readPhotos(dataDir).find((p) => p.id === id);
+    expect(photo?.original).toMatchObject({ key: firstKey, ext: "jpeg", mime: "image/jpeg", name: "a.jpg" });
+    expect(keysWith("originals/")).toEqual([firstKey]);
+
+    const again = await run();
+    expect(again.failed).toHaveLength(0);
+    expect(again.duplicates.map((i) => i.id)).toEqual([id]);
   });
 });
 

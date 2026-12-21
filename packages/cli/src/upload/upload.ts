@@ -13,7 +13,7 @@ import type { LedgerEntry, LedgerStatus, Photo } from "@gallery/shared";
 import { latestByMd5, md5Bytes } from "@gallery/shared/node";
 import { appendLedger, loadData, writeIndex, writeYear } from "./data.ts";
 import type { DataSnapshot } from "./data.ts";
-import { classifyFile, isSupported, mimeOf, unsupportedReason } from "./formats.ts";
+import { classifyFile, hasMime, isSupported, mimeOf, unsupportedReason } from "./formats.ts";
 import { readImageExif, renderDerivatives } from "./image.ts";
 import type { ImageKind, ProcessedImage } from "./image.ts";
 import { buildMeta } from "./metadata.ts";
@@ -165,7 +165,11 @@ async function uploadDerivatives(store: PhotoStore, id: string, image: Processed
   for (const d of image.derivatives) await store.putDerivative(d.size, id, d.data);
 }
 
-/** Stores a record and rewrites its year file (and the old one when the year changed). */
+/**
+ * Stores a record and rewrites its year file (and the old one when the year changed).
+ * The new year is written first so a crash never loses the record; a crash before the old
+ * year is rewritten leaves a stale copy there, which loadData detects and the next run removes.
+ */
 async function saveRecord(run: Run, photo: Photo, previousYear: number | undefined): Promise<void> {
   const { dataDir } = run.options;
   run.data.photos.set(photo.id, photo);
@@ -201,12 +205,21 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
   // Path reuse order (FR-6): the record's original.key, the ledger key, an existing S3 object,
   // and only then a new path from the date taken. A path never changes once uploaded.
   let key = existing?.original.key ?? latest?.key;
+  // The extension stored in the record must match the key's (shared schema). A key reused by MD5
+  // can be spelled differently from this file (.jpeg vs .jpg, .heif vs .heic): the same bytes, so
+  // the key's extension and Content-Type are kept.
+  let ext = c.ext;
   let photo: Photo;
   try {
     key ??= (await store.existingOriginalKeys()).get(c.md5) ?? originalKey(c.md5, c.ext, meta.takenAt);
+    const keyExt = extensionOf(key);
+    if (keyExt !== c.ext) {
+      if (hasMime(keyExt)) ext = keyExt;
+      else key = originalKey(c.md5, c.ext, meta.takenAt);
+    }
     const image = await renderDerivatives(c.bytes, c.kind);
     await uploadDerivatives(store, c.md5, image);
-    await store.putOriginal(key, c.bytes, mimeOf(c.ext), c.md5);
+    await store.putOriginal(key, c.bytes, mimeOf(ext), c.md5);
     await cacheThumb(run, c.md5, image);
     const fresh: Photo = withGeo(
       {
@@ -217,7 +230,7 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
         width: image.width,
         height: image.height,
         exif: meta.exif,
-        original: { name: basename(c.file), ext: c.ext, mime: mimeOf(c.ext), bytes: c.size, key },
+        original: { name: basename(c.file), ext, mime: mimeOf(ext), bytes: c.size, key },
         source: image.source,
         sizes: sizesOf(image),
         title: "",
@@ -236,6 +249,9 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
     const message = errorText(error);
     run.log(`failed: ${c.file}: ${message}`);
     result.failed.push({ file: c.file, id: c.md5, reason: message });
+    // A photo that is already uploaded (--force, or --retry-failed after an earlier done entry)
+    // keeps its done state: a failed entry would make latestByMd5 treat it as never uploaded.
+    if (existing || latest?.status === "done") return;
     const failedKey = key ?? originalKey(c.md5, c.ext, meta.takenAt);
     await run.steps.appendLedger(run.options.dataDir, [ledgerEntry(run, c.md5, c.file, c.size, failedKey, "failed", message)]);
     return;
@@ -306,6 +322,10 @@ export async function runUpload(options: UploadOptions, deps: UploadDeps = {}): 
     log: deps.log ?? (() => undefined),
     result,
   };
+  if (data.staleYears.length > 0) {
+    run.log(`warning: removing stale copies of moved records from: ${data.staleYears.map(String).join(", ")}`);
+    if (!dryRun) for (const year of data.staleYears) await run.steps.writeYear(options.dataDir, data.photos, year);
+  }
   const latest = latestByMd5(data.ledger);
   const ids = options.ids ? new Set(options.ids) : undefined;
   const seen = new Set<string>();

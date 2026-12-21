@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
   aliasesDocument,
@@ -26,6 +26,12 @@ export interface DataSnapshot {
   aliases: Aliases;
   ledger: LedgerEntry[];
   photos: Map<string, Photo>;
+  /**
+   * Years whose photos-YYYY.json still holds a stale copy of a record that is also in another
+   * year file (left by a crash between the two writes of a year change). `photos` keeps the
+   * copy from the most recently written file; rewriting these years removes the stale copies.
+   */
+  staleYears: number[];
 }
 
 export async function loadData(dataDir: string): Promise<DataSnapshot> {
@@ -37,13 +43,28 @@ export async function loadData(dataDir: string): Promise<DataSnapshot> {
   const aliases = existsSync(aliasesPath) ? await readJsonFile(aliasesPath, aliasesDocument) : {};
   const { entries } = await readLedgerFile(join(dataDir, LEDGER_FILE));
   const photos = new Map<string, Photo>();
+  const written = new Map<string, number>();
+  const stale = new Set<number>();
   const names = existsSync(dataDir) ? await readdir(dataDir) : [];
   for (const name of names.sort()) {
     const year = yearFromPhotosFileName(name);
     if (year === undefined) continue;
-    for (const photo of await readJsonFile(join(dataDir, name), photosDocumentFor(year))) photos.set(photo.id, photo);
+    const path = join(dataDir, name);
+    const { mtimeMs } = await stat(path);
+    for (const photo of await readJsonFile(path, photosDocumentFor(year))) {
+      const previous = photos.get(photo.id);
+      // The same id in two year files: saveRecord writes the new year first, so the copy in the
+      // most recently written file wins (on a tie, the later file, as before).
+      if (previous && (written.get(photo.id) ?? 0) > mtimeMs) {
+        stale.add(year);
+        continue;
+      }
+      if (previous) stale.add(previous.year);
+      photos.set(photo.id, photo);
+      written.set(photo.id, mtimeMs);
+    }
   }
-  return { config, aliases, ledger: entries, photos };
+  return { config, aliases, ledger: entries, photos, staleYears: [...stale].sort((a, b) => a - b) };
 }
 
 /** Rewrites photos-<year>.json from the in-memory records (atomic, canonical order). */
