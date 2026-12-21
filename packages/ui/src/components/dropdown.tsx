@@ -1,0 +1,55 @@
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import type { ReactNode } from "react";
+import { cn } from "../lib/utils.ts";
+
+const CHECK_MARK = "\u2713";
+
+export interface DropdownOption {
+  value: string;
+  label: string;
+}
+
+export interface DropdownProps {
+  /** Text on the trigger button. */
+  label: ReactNode;
+  options: DropdownOption[];
+  value: string;
+  onValueChange: (value: string) => void;
+  "aria-label"?: string;
+  className?: string;
+}
+
+export function Dropdown({ label, options, value, onValueChange, className, ...rest }: DropdownProps) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={rest["aria-label"]}
+        className={cn(
+          "inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          className,
+        )}
+      >
+        {label}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content
+          align="end"
+          className="z-50 min-w-40 rounded-md border border-border bg-card p-1 text-card-foreground shadow-md"
+        >
+          <Menu.RadioGroup value={value} onValueChange={onValueChange}>
+            {options.map((o) => (
+              <Menu.RadioItem
+                key={o.value}
+                value={o.value}
+                className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-sm outline-none data-[highlighted]:bg-muted data-[state=checked]:font-semibold"
+              >
+                <Menu.ItemIndicator>{CHECK_MARK}</Menu.ItemIndicator>
+                {o.label}
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}

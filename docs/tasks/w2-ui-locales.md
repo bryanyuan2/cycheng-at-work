@@ -51,5 +51,24 @@ Every AC below has a matching automated test that passes:
 
 ## Checklist
 
-- [ ] `npm run lint` and the type check pass
-- [ ] No changes outside "Editable directories"
+- [x] `npm run lint` and the type check pass
+- [x] No changes outside "Editable directories"
+
+## Result
+
+AC to test mapping (`packages/ui/test/`):
+
+- AC-12.3: `theme.test.tsx` (WCAG AA 4.5:1 for every token pair in light and dark, read from `tokens.css`; theme provider; resolved theme), `showcase.test.tsx`
+- AC-13.2, 13.3, 13.5, 13.7, 13.12: `i18n.test.tsx`
+- AC-13.6: `i18n.test.tsx` (formatters, including the time zone case)
+
+Verify (wave 2): typecheck PASS, lint PASS, test PASS (118), locales PASS. ac-coverage lists only ACs owned by other W2 tasks as missing; none of this task's.
+
+Files changed: `packages/ui/` (package.json, vitest.config.ts, `src/i18n/`, `src/theme/`, `src/components/`, `src/styles/tokens.css`, `src/showcase/`, `test/`), `locales/{zh-TW,en}.json` (`ui.showcase.*` keys), root `package-lock.json`.
+
+Decisions and notes:
+
+- Dependencies added to `@gallery/ui` (none were installed): react, react-dom, i18next, react-i18next, Radix (dialog, dropdown-menu, checkbox, toast, slot), class-variance-authority, clsx, tailwind-merge, tailwindcss; dev: Testing Library, jsdom (needed as the DOM environment), @types/react.
+- Zh-TW is always loaded because it is the fallback; en loads on demand.
+- Tailwind is installed and tokens are a v4 `@theme` CSS file, but no build or purge is configured here (apps own that, AC-12.6 is W3).
+- The showcase is a `Showcase` component exported from the ui package; mounting it on a route or dev page is left to the apps.

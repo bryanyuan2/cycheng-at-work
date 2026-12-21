@@ -1,0 +1,104 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { ThemeProvider, useTheme } from "../src/index.ts";
+
+type Listener = () => void;
+
+function mockSystem(dark: boolean) {
+  const listeners = new Set<Listener>();
+  const mq = {
+    matches: dark,
+    addEventListener: (_: string, l: Listener) => listeners.add(l),
+    removeEventListener: (_: string, l: Listener) => listeners.delete(l),
+  };
+  vi.stubGlobal("matchMedia", (): typeof mq => mq);
+  return (next: boolean) => {
+    mq.matches = next;
+    listeners.forEach((l) => {
+      l();
+    });
+  };
+}
+
+function Probe() {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setTheme("dark");
+      }}
+    >
+      {theme}:{resolvedTheme}
+    </button>
+  );
+}
+
+const css = readFileSync(join(import.meta.dirname, "../src/styles/tokens.css"), "utf8");
+
+function tokens(selector: string): Record<string, string> {
+  const block = new RegExp(`${selector}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+  const out: Record<string, string> = {};
+  for (const m of block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)) out[m[1] ?? ""] = m[2] ?? "";
+  return out;
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i): number => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const PAIRS: [string, string][] = [
+  ["foreground", "background"],
+  ["card-foreground", "card"],
+  ["muted-foreground", "background"],
+  ["muted-foreground", "muted"],
+  ["primary-foreground", "primary"],
+  ["destructive-foreground", "destructive"],
+  ["primary", "background"],
+  ["foreground", "muted"],
+];
+
+describe("themes", () => {
+  it("AC-12.3: light and dark text and background pairs meet WCAG AA (4.5:1)", () => {
+    for (const [name, selector] of [["light", ":root"], ["dark", "\\.dark"]] as const) {
+      const t = tokens(selector);
+      for (const [fg, bg] of PAIRS) {
+        const ratio = contrast(t[fg] ?? "", t[bg] ?? "");
+        expect(ratio, `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("AC-12.3: follows the system by default, toggles the dark class and exposes the resolved theme", () => {
+    const setSystem = mockSystem(true);
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent("system:dark");
+    expect(document.documentElement).toHaveClass("dark");
+    act(() => {
+      setSystem(false);
+    });
+    expect(screen.getByRole("button")).toHaveTextContent("system:light");
+    expect(document.documentElement).not.toHaveClass("dark");
+    act(() => {
+      screen.getByRole("button").click();
+    });
+    expect(screen.getByRole("button")).toHaveTextContent("dark:dark");
+    expect(document.documentElement).toHaveClass("dark");
+    vi.unstubAllGlobals();
+  });
+});
