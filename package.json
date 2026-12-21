@@ -7,6 +7,7 @@
     "locales"
   ],
   "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
     "upload": "npm run start -w @gallery/cli -- upload",
     "sync": "npm run start -w @gallery/cli -- sync",
     "sync-downloads": "npm run start -w @gallery/cli -- sync-downloads",
