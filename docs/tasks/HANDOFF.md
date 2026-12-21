@@ -55,7 +55,7 @@ Everything reaches `main` through a PR, which merges only when CI is green; neve
 
 ## Per-wave flow
 
-The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 are `/wave-run N`, steps 4 to 5 are `/wave-review N`, steps 6 to 7 are `/wave-close N`.
+The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 (including the per-branch code review) are `/wave-run N`, steps 4 to 5 are `/wave-review N`, steps 6 to 7 are `/wave-close N`.
 
 0. Before the wave starts, check its task files against the spec and plan: `node scripts/wave-analyze.mjs N`, then one read-only judgment pass that writes `docs/reviews/wN-analyze.md` (gaps, conflicts, untestable ACs, missing shared contract, blockers). Resolve its Blockers and Must fix items in a small `docs/wN-analyze` PR before running the wave.
 1. For each task in the wave, run `scripts/wave-worktree.sh <task>` and start `task-runner` in that worktree with this prompt:
@@ -63,8 +63,8 @@ The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 are `/
    > Run `docs/tasks/<task>.md`. Change only the directories it lists. When done, report the ACs against their tests.
 
 2. At most 3 tasks of a wave run in parallel (rule 1).
-3. When a task is done, push the branch and open a PR: `git push -u origin task/<task>`, `gh pr create --base main --head task/<task>`. Wait for green CI; if CI fails, fix it in the same worktree rather than opening a new branch.
-4. Once CI is green on every PR, run `/code-review high <PR#>` in the main session for each task PR (correctness bugs in the TypeScript and React code; sub-agents cannot run skills), then start `wave-reviewer` in the main repo with the findings pasted in. It checks AC coverage, scope, locales and the TypeScript and React rules, and writes both results to `docs/reviews/wN.md`. The exact prompt is in `.claude/skills/wave-review/SKILL.md`.
+3. When a task is done, run `/code-review high task/<task>` in the main session (sub-agents cannot run skills) and have the task-runner fix its `important` findings on the same branch before anything is pushed. Then push the branch and open a PR, with the review result in its "Code review" section: `git push -u origin task/<task>`, `gh pr create --base main --head task/<task>`. Wait for green CI; if CI fails, fix it in the same worktree rather than opening a new branch.
+4. Once CI is green on every PR, and before any of them is merged, collect the code review findings recorded in each PR body (rerun `/code-review high <PR#>` only for a PR changed since), then start `wave-reviewer` in the main repo with the findings pasted in. It checks AC coverage, scope, locales and the TypeScript and React rules, and writes both results to `docs/reviews/wN.md`. The exact prompt is in `.claude/skills/wave-review/SKILL.md`.
 
 5. You read the report and handle "Must fix" (fixes are pushed to the same PR, and CI reruns). Once it passes, merge the PRs one by one on GitHub (merge commits). When a later PR is behind `main`, merge `main` into that task branch first; the `locale-json` merge driver merges added keys in `locales/*.json` automatically (only a key changed on both sides needs a person). Push, wait for CI to be green again, then merge.
 6. After everything is merged, locally `git switch main && git pull` and remove the wave's worktrees.
