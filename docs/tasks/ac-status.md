@@ -33,7 +33,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | auto-pass |
-| AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | todo |
+| AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | auto-pass |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
@@ -84,14 +84,14 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site | auto-pass |
 | AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site | auto-pass |
 | AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site | auto-pass |
-| AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | todo |
-| AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | todo |
+| AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | auto-pass |
+| AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | auto-pass |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
 | AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | todo |
 | AC-8.27 | After setting 30 photos downloadable in the admin tool, saving and running the s | real-aws | w4-sync, w5-verify | todo |
-| AC-8.28 | A photo with hidden: true given directly to the download slot renders no button, | auto | w4-sync | todo |
+| AC-8.28 | A photo with hidden: true given directly to the download slot renders no button, | auto | w4-sync | auto-pass |
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui | auto-pass |
-| AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map | todo |
+| AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map | auto-pass |
 | AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site | auto-pass |
 | AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | auto-pass |
@@ -107,12 +107,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-10.2 | The upload can run in batches; after an interruption a rerun finishes the rest,  | real-aws | w5-verify | todo |
 | AC-10.3 | After the upload, the "no tags" filter in the offline admin tool shows every pho | real-aws | w5-verify | todo |
 | AC-11.1 | Opening a photo loads Giscus in the comment area; after signing in with GitHub,  | manual | w5-verify | todo |
-| AC-11.2 | Giscus is configured with data-mapping="specific" and data-term=<photo id>; the  | auto | w4-deploy-giscus-map | todo |
-| AC-11.3 | The site never calls the GitHub API; the only Giscus configuration is specific m | auto | w4-deploy-giscus-map | todo |
-| AC-11.4 | The embed has reactions enabled (data-reactions-enabled="1"), the comment slot s | auto | w4-deploy-giscus-map | todo |
-| AC-11.5 | Hidden photos and the not-found page do not load the Giscus script. | auto | w4-deploy-giscus-map | todo |
-| AC-11.6 | The Giscus script element has data-lang="zh-TW"; switching the site theme sends  | auto | w4-deploy-giscus-map | todo |
-| AC-11.7 | Rendering the thumbnail wall adds no script[src*=giscus]; the Giscus script is a | auto | w4-deploy-giscus-map | todo |
+| AC-11.2 | Giscus is configured with data-mapping="specific" and data-term=<photo id>; the  | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.3 | The site never calls the GitHub API; the only Giscus configuration is specific m | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.4 | The embed has reactions enabled (data-reactions-enabled="1"), the comment slot s | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.5 | Hidden photos and the not-found page do not load the Giscus script. | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.6 | The Giscus script element has data-lang="zh-TW"; switching the site theme sends  | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.7 | Rendering the thumbnail wall adds no script[src*=giscus]; the Giscus script is a | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui | auto-pass |
 | AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site | auto-pass |
@@ -129,7 +129,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-13.5 | When an English translation is deliberately removed, the screen shows the Tradit | auto | w2-ui-locales | auto-pass |
 | AC-13.6 | Dates and numbers follow the language (for example Traditional Chinese 2025/11/1 | auto | w2-ui-locales | auto-pass |
 | AC-13.7 | Strings with counts handle English singular and plural correctly (1 photo, 2 pho | auto | w2-ui-locales | auto-pass |
-| AC-13.8 | After switching the site language to English, the Giscus script element still ha | auto | w4-deploy-giscus-map | todo |
+| AC-13.8 | After switching the site language to English, the Giscus script element still ha | auto | w4-deploy-giscus-map | auto-pass |
 | AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site | auto-pass |
 | AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | auto-pass |
 | AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui | auto-pass |
@@ -145,15 +145,15 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-14.8 | License name strings show correctly in Chinese and English, and short names are  | auto | w3-site | auto-pass |
 | AC-14.9 | Without creatorName, the license area skips the author line, never showing a bla | auto | w3-admin-ui, w3-site | auto-pass |
 | AC-14.10 | Filtering by license shows only photos with the chosen license, with the right r | auto | w3-site | auto-pass |
-| AC-15.1 | After batch-changing the tags of 30 photos in the admin tool, saving and running | auto | w4-sync | todo |
-| AC-15.2 | After making 30 photos downloadable, saving and running sync, only those 30 are  | auto | w4-sync | todo |
-| AC-15.3 | After turning 5 of them back to not downloadable and syncing, only those 5 downl | auto | w4-sync | todo |
-| AC-15.4 | When the S3 client fails on the Nth command and sync is run again against the sa | auto | w4-sync | todo |
-| AC-15.5 | The list printed by --dry-run matches the real run's result, and no file is chan | auto | w4-sync | todo |
-| AC-15.6 | Without a snapshot, sync falls back to a full comparison: it lists downloads/ an | auto | w4-sync | todo |
-| AC-15.7 | After a successful sync, data/.sync-state.json is the post-sync state snapshot;  | auto | w4-sync | todo |
-| AC-15.8 | After the JSON is reordered or its formatting changes (same content), sync print | auto | w4-sync | todo |
-| AC-15.9 | After making a photo downloadable and syncing, then turning it back and syncing  | auto | w4-sync | todo |
-| AC-15.10 | After unhiding a hidden, downloadable photo and syncing, its download copy is re | auto | w4-sync | todo |
-| AC-15.11 | After deleting 3 photos (ignored), saving and running sync, it lists the origina | auto | w4-sync | todo |
-| AC-15.12 | After an interruption during deletion (the S3 client fails on the Nth delete), a | auto | w4-sync | todo |
+| AC-15.1 | After batch-changing the tags of 30 photos in the admin tool, saving and running | auto | w4-sync | auto-pass |
+| AC-15.2 | After making 30 photos downloadable, saving and running sync, only those 30 are  | auto | w4-sync | auto-pass |
+| AC-15.3 | After turning 5 of them back to not downloadable and syncing, only those 5 downl | auto | w4-sync | auto-pass |
+| AC-15.4 | When the S3 client fails on the Nth command and sync is run again against the sa | auto | w4-sync | auto-pass |
+| AC-15.5 | The list printed by --dry-run matches the real run's result, and no file is chan | auto | w4-sync | auto-pass |
+| AC-15.6 | Without a snapshot, sync falls back to a full comparison: it lists downloads/ an | auto | w4-sync | auto-pass |
+| AC-15.7 | After a successful sync, data/.sync-state.json is the post-sync state snapshot;  | auto | w4-sync | auto-pass |
+| AC-15.8 | After the JSON is reordered or its formatting changes (same content), sync print | auto | w4-sync | auto-pass |
+| AC-15.9 | After making a photo downloadable and syncing, then turning it back and syncing  | auto | w4-sync | auto-pass |
+| AC-15.10 | After unhiding a hidden, downloadable photo and syncing, its download copy is re | auto | w4-sync | auto-pass |
+| AC-15.11 | After deleting 3 photos (ignored), saving and running sync, it lists the origina | auto | w4-sync | auto-pass |
+| AC-15.12 | After an interruption during deletion (the S3 client fails on the Nth delete), a | auto | w4-sync | auto-pass |
