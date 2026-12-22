@@ -25,3 +25,16 @@ describe("data validation before the build", () => {
     expect(bad.stderr).toContain("photos-2024.json");
   });
 });
+
+describe("common tags validation", () => {
+  it("AC-8.44: a valid common-tags.json passes, an invalid one fails, and a missing one is fine", async () => {
+    await writeDataDir(dir, [makePhoto({ id: photoId(1), takenAt: "2024-05-01T10:20:30+08:00" })]);
+    expect(spawnSync("node", [script, dir]).status).toBe(0);
+    writeFileSync(join(dir, "common-tags.json"), JSON.stringify(["cat", "台北"]));
+    expect(spawnSync("node", [script, dir]).status).toBe(0);
+    writeFileSync(join(dir, "common-tags.json"), JSON.stringify(["Yahoo office", "cat", "cat"]));
+    const bad = spawnSync("node", [script, dir], { encoding: "utf8" });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain("common-tags.json");
+  });
+});

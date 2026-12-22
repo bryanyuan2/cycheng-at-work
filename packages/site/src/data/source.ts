@@ -4,6 +4,8 @@ import { galleryIndexSchema, parseWith, photosFileName, photosFileSchemaFor, typ
 export interface SiteConfig {
   creatorName?: string;
   creatorUrl?: string;
+  /** The owner's common tags (data/common-tags.json), shown in the "Filter" panel; absent means none. */
+  commonTags?: string[];
 }
 
 /** Where the site reads its data from. Production fetches the copied JSON; tests inject fakes. */

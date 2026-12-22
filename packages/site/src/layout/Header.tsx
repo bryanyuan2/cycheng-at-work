@@ -1,27 +1,16 @@
 import { Link } from "react-router";
-import { AppHeader, HEADER_NAV_LINK_CLASS, useTranslation } from "@gallery/ui";
+import { AppHeader, cn } from "@gallery/ui";
 
-/** Extra header links after the gallery link. None today: the map shows on the single photo page only. */
-export const EXTRA_NAV: readonly { to: string; labelKey: string }[] = [];
+/**
+ * On phones the long zh-TW app name may wrap to a second line instead of pushing the language
+ * and theme menus off screen; from the `sm` width up it stays one line as before.
+ */
+const TITLE_FIT_CLASS = "min-w-0 shrink max-sm:leading-tight";
 
-/** The shared app header with the site's navigation; the app name links home. */
+/**
+ * The shared app header. The app name (`app.name`) is the only link and leads home; there is
+ * no navigation next to it (FR-8.1, W4.2).
+ */
 export function Header() {
-  const { t } = useTranslation();
-  return (
-    <AppHeader
-      renderTitle={(props) => <Link to="/" {...props} />}
-      nav={
-        <>
-          <Link to="/" className={HEADER_NAV_LINK_CLASS}>
-            {t("nav.gallery")}
-          </Link>
-          {EXTRA_NAV.map((item) => (
-            <Link key={item.to} to={item.to} className={HEADER_NAV_LINK_CLASS}>
-              {t(item.labelKey)}
-            </Link>
-          ))}
-        </>
-      }
-    />
-  );
+  return <AppHeader renderTitle={({ className, children }) => <Link to="/" className={cn(className, TITLE_FIT_CLASS)}>{children}</Link>} />;
 }

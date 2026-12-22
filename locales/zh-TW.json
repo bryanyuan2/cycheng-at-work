@@ -1,11 +1,9 @@
 {
   "app": {
-    "name": "相簿"
+    "name": "cycheng-at-work 工作相片記錄"
   },
   "nav": {
-    "label": "主要導覽",
-    "gallery": "相片",
-    "map": "地圖"
+    "label": "主要導覽"
   },
   "theme": {
     "toggle": "切換主題",
@@ -63,7 +61,8 @@
       "camera": "相機",
       "lens": "鏡頭",
       "license": "授權",
-      "any": "不限"
+      "any": "不限",
+      "commonTags": "常用標籤"
     },
     "photosRegion": "相片",
     "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）"
@@ -71,7 +70,7 @@
   "photo": {
     "prev": "上一張",
     "next": "下一張",
-    "close": "關閉相片",
+    "close": "回主頁",
     "copyLink": "複製連結",
     "linkCopied": "連結已複製",
     "share": "分享",

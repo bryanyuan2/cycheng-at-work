@@ -1,6 +1,7 @@
 import { LICENSES, compareTakenAt, type License, type Photo } from "@gallery/shared";
 
-export const SORTS = ["newest", "oldest", "added"] as const;
+/** Sort options in menu order; "added" (recently added) is the default since W4.2. */
+export const SORTS = ["added", "newest", "oldest"] as const;
 export type SortKey = (typeof SORTS)[number];
 
 /** The wall's filter state; it lives in the URL so it can be shared and survives a reload. */
@@ -13,7 +14,10 @@ export interface Filters {
   license?: License;
 }
 
-export const DEFAULT_FILTERS: Filters = { tags: [], sort: "newest" };
+/** The default sort; it is left out of the URL, so a URL without `sort` means recently added. */
+export const DEFAULT_SORT: SortKey = "added";
+
+export const DEFAULT_FILTERS: Filters = { tags: [], sort: DEFAULT_SORT };
 
 /** URL parameter names. `tag` repeats once per selected tag. */
 const P = { tag: "tag", sort: "sort", year: "year", camera: "camera", lens: "lens", license: "license" } as const;
@@ -35,7 +39,7 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const camera = params.get(P.camera);
   const lens = params.get(P.lens);
   const license = params.get(P.license);
-  const f: Filters = { tags, sort: isSort(sort) ? sort : "newest" };
+  const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };
   if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
   if (camera) f.camera = camera;
   if (lens) f.lens = lens;
@@ -48,7 +52,7 @@ export function serializeFilters(f: Filters, keep: URLSearchParams = new URLSear
   const out = new URLSearchParams();
   for (const [k, v] of keep) if (!FILTER_PARAMS.includes(k)) out.append(k, v);
   for (const t of [...new Set(f.tags)].sort()) out.append(P.tag, t);
-  if (f.sort !== "newest") out.set(P.sort, f.sort);
+  if (f.sort !== DEFAULT_SORT) out.set(P.sort, f.sort);
   if (f.year !== undefined) out.set(P.year, String(f.year));
   if (f.camera) out.set(P.camera, f.camera);
   if (f.lens) out.set(P.lens, f.lens);
