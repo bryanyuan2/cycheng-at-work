@@ -3,10 +3,21 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
-import { AppHeader, Button, Toast, formatDate, useLanguage, useTranslation } from "@gallery/ui";
+import { AppHeader, Button, Toast, cn, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import { effectiveFeaturedTags, DEFAULT_FEATURED_LIMIT } from "@gallery/shared";
 import type { Config, Photo } from "@gallery/shared";
-import { allTagCounts, createEditorStore, deletePhotos, EditError, editorDataFrom, photoList, setDownloadable, toSaveRequest } from "../core/index.ts";
+import {
+  addCommonTag,
+  allTagCounts,
+  commonTagCounts,
+  createEditorStore,
+  deletePhotos,
+  EditError,
+  editorDataFrom,
+  photoList,
+  setDownloadable,
+  toSaveRequest,
+} from "../core/index.ts";
 import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
 import type { AdminApi } from "./api.ts";
@@ -108,7 +119,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const fetchData = useCallback(async (): Promise<{ error: string | null; featured?: FeaturedConfig }> => {
     try {
       const loaded = await api.load();
-      store.getState().load(editorDataFrom(loaded.photos, loaded.aliases), loaded.revision);
+      store.getState().load(editorDataFrom(loaded.photos, loaded.aliases, loaded.commonTags), loaded.revision);
       return { error: null, featured: { featuredTags: loaded.config.featuredTags, featuredLimit: loaded.config.featuredLimit } };
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) };
@@ -149,6 +160,8 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const years = useMemo(() => yearsOf(all), [all]);
   const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
+  const commonCounts = useMemo(() => (data ? commonTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
+  const commonNames = useMemo(() => commonCounts.map((x) => x.name), [commonCounts]);
   const featured = useMemo(() => effectiveFeaturedTags({ ...featuredConfig, tags: tagCounts }), [featuredConfig, tagCounts]);
   const selectedIds = useMemo(() => (data ? [...selection.ids].filter((id) => id in data.photos) : []), [data, selection]);
   const selectedInOrder = useMemo(() => {
@@ -297,7 +310,11 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen">
-      <AppHeader title={t("admin.title")} />
+      {/* The admin name is longer than the site's: it may shrink and wrap on phones instead of pushing the menus out. */}
+      <AppHeader
+        title={t("admin.title")}
+        renderTitle={({ className, children }) => <span className={cn(className, "min-w-0 shrink break-words")}>{children}</span>}
+      />
       <div className="border-b border-border">
         <div
           role="toolbar"
@@ -347,6 +364,9 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                 years={years}
                 tagCounts={tagCounts}
                 featured={featured}
+                commonTags={commonCounts}
+                tagSuggestions={tagNames}
+                onAddCommonTag={(tag) => apply(addCommonTag(tag))}
                 resultCount={visible.length}
                 selectedCount={selectedIds.length}
                 onChange={changeFilters}
@@ -382,6 +402,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                     photo={single}
                     lang={lang}
                     tagSuggestions={tagNames}
+                    commonTags={commonNames}
                     apply={apply}
                     onSetDownloadable={requestDownloadable}
                     onDelete={setDeleteConfirm}
@@ -398,6 +419,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                     data={data}
                     ids={selectedInOrder}
                     tagSuggestions={tagNames}
+                    commonTags={commonNames}
                     apply={apply}
                     onSetDownloadable={requestDownloadable}
                     onDelete={setDeleteConfirm}

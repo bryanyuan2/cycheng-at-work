@@ -96,7 +96,7 @@ describe("panels", () => {
     window.dispatchEvent(clean);
     expect(clean.defaultPrevented).toBe(false);
     await user.click(thumbButton(ids[1] as string));
-    await user.click(within(screen.getByRole("complementary")).getByRole("checkbox", { name: tr("en", "admin.edit.hidden") }));
+    await user.click(within(screen.getByRole("complementary")).getByRole("checkbox", { name: tr("en", "admin.edit.public") }));
     expect(screen.getByText(tr("en", "admin.save.unsaved", { count: 1 }))).toBeInTheDocument();
     const dirty = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(dirty);

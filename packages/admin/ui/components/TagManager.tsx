@@ -1,10 +1,12 @@
-// Tag management: global rename, merge, delete and the alias table. Data operations come from core.
+// Tag management: global rename, merge, delete, the alias table and removing common tags
+// (after a confirmation dialog). Data operations come from core.
 
 import { useId, useState } from "react";
 import { Button, Dialog, Input, TagChip, useTranslation } from "@gallery/ui";
 import { normalizeTag } from "@gallery/shared";
-import { addAlias, allTagCounts, deleteTag, mergeTags, removeAlias, renameTag } from "../../core/index.ts";
+import { addAlias, allTagCounts, deleteTag, mergeTags, removeAlias, removeCommonTag, renameTag } from "../../core/index.ts";
 import type { Edit, EditorData } from "../../core/index.ts";
+import { ConfirmDialog } from "./ConfirmDialog.tsx";
 
 export interface TagManagerProps {
   open: boolean;
@@ -19,11 +21,12 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
   const { t } = useTranslation();
   const [current, setCurrent] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [removeCommon, setRemoveCommon] = useState<string | null>(null);
   const ids = useId();
   const tags = allTagCounts(data);
-  const canonical = Object.keys(data.aliases);
-  // Canonical tags with aliases but no photos are still listed so their aliases can be managed.
-  const listed = [...tags, ...canonical.filter((c) => !tags.some((x) => x.tag === c)).map((tag) => ({ tag, count: 0 }))];
+  const extra = [...new Set([...Object.keys(data.aliases), ...data.commonTags])].sort();
+  // Canonical tags with aliases and common tags with no photos are still listed so they can be managed.
+  const listed = [...tags, ...extra.filter((c) => !tags.some((x) => x.tag === c)).map((tag) => ({ tag, count: 0 }))];
   const selected = current !== null && listed.some((x) => x.tag === current) ? current : null;
   const count = listed.find((x) => x.tag === selected)?.count ?? 0;
   const value = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
@@ -41,6 +44,28 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
       title={t("admin.tags.manage")}
     >
       <div className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto text-sm">
+        <section aria-labelledby={`${ids}-common`} className="flex flex-col gap-2">
+          <h3 id={`${ids}-common`} className="font-semibold">
+            {t("admin.commonTags.title")}
+          </h3>
+          {data.commonTags.length === 0 ? <p className="text-muted-foreground">{t("admin.commonTags.empty")}</p> : null}
+          <ul className="flex flex-wrap gap-2">
+            {data.commonTags.map((tag) => (
+              <li key={tag}>
+                <TagChip
+                  label={tag}
+                  aria-label={t("admin.commonTags.remove", { tag })}
+                  title={t("admin.commonTags.remove", { tag })}
+                  className="max-w-full whitespace-normal break-all"
+                  onClick={() => {
+                    setRemoveCommon(tag);
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {listed.length === 0 ? <p className="text-muted-foreground">{t("admin.tags.empty")}</p> : null}
         <ul className="flex flex-wrap gap-2">
           {listed.map((x) => (
@@ -181,6 +206,20 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
           </div>
         ) : null}
       </div>
+      <ConfirmDialog
+        open={removeCommon !== null}
+        title={t("admin.commonTags.removeTitle")}
+        description={t("admin.commonTags.removeConfirm", { tag: removeCommon ?? "" })}
+        confirmLabel={t("admin.commonTags.removeAction")}
+        destructive
+        onConfirm={() => {
+          if (removeCommon !== null) apply(removeCommonTag(removeCommon));
+          setRemoveCommon(null);
+        }}
+        onCancel={() => {
+          setRemoveCommon(null);
+        }}
+      />
     </Dialog>
   );
 }

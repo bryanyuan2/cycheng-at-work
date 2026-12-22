@@ -1,4 +1,4 @@
-// Diff preview before saving: every changed file, photo field, alias and the derived index counts.
+// Diff preview before saving: every changed file, photo field, alias, common tag and the derived index counts.
 // The preview comes from POST /api/preview, computed from the same bytes the save writes.
 
 import { Button, Dialog, useTranslation } from "@gallery/ui";
@@ -12,7 +12,6 @@ const LABELLED_FIELDS = new Set([
   "year",
   "dateSource",
   "tags",
-  "hidden",
   "downloadable",
   "license",
   "geoOverride",
@@ -38,8 +37,25 @@ function Value({ present, value }: { present: boolean; value: unknown }) {
   return <code className="break-all rounded bg-muted px-1">{json(value)}</code>;
 }
 
+/** `hidden` is shown as the public state the edit panel's checkbox sets (公開：是 → 否 / Public: yes → no). */
+function PublicValue({ present, hidden }: { present: boolean; hidden: unknown }) {
+  const { t } = useTranslation();
+  if (!present) return <span className="text-muted-foreground">{t("admin.diff.none")}</span>;
+  return <span>{hidden === true ? t("admin.diff.no") : t("admin.diff.yes")}</span>;
+}
+
 function FieldRow({ change }: { change: FieldChange }) {
   const { t } = useTranslation();
+  if (change.field === "hidden") {
+    return (
+      <li data-field={change.field} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="font-medium">{t("admin.diff.field.public")}</span>
+        <PublicValue present={"before" in change} hidden={change.before} />
+        <span aria-hidden="true">{t("admin.diff.arrow")}</span>
+        <PublicValue present={"after" in change} hidden={change.after} />
+      </li>
+    );
+  }
   return (
     <li data-field={change.field} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
       <span className="font-medium">
@@ -143,6 +159,18 @@ export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onR
                       <Value present={a.before !== undefined} value={a.before} />
                       <span aria-hidden="true">{t("admin.diff.arrow")}</span>
                       <Value present={a.after !== undefined} value={a.after} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            {preview.commonTags.length > 0 ? (
+              <section>
+                <h3 className="mb-1 font-semibold">{t("admin.commonTags.title")}</h3>
+                <ul className="flex flex-col gap-1">
+                  {preview.commonTags.map((c) => (
+                    <li key={c.tag} data-common-tag={c.tag} className="break-all">
+                      {c.action === "add" ? t("admin.diff.commonTagAdded", { tag: c.tag }) : t("admin.diff.commonTagRemoved", { tag: c.tag })}
                     </li>
                   ))}
                 </ul>

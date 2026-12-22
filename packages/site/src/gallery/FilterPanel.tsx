@@ -1,5 +1,7 @@
+import { useId } from "react";
 import { LICENSES, type GalleryIndex, type License } from "@gallery/shared";
-import { Button, Dropdown, SidePanel, useTranslation } from "@gallery/ui";
+import { Button, CheckIcon, Dropdown, SidePanel, TagChip, useTranslation } from "@gallery/ui";
+import { commonTagEntries } from "./common-tags.ts";
 import { clearFilters, type Filters } from "./filters.ts";
 import { licenseLabel } from "./labels.ts";
 
@@ -38,14 +40,21 @@ function Field({ label, value, options, onChange }: FieldProps) {
 export interface FilterPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  index: Pick<GalleryIndex, "years" | "cameras" | "lenses">;
+  index: Pick<GalleryIndex, "years" | "cameras" | "lenses" | "tags">;
   filters: Filters;
   onChange: (filters: Filters) => void;
+  /** The owner's common tags (build-time config); the section is left out when none has a public photo. */
+  commonTags?: readonly string[];
 }
 
-/** The "Filter" panel: year, camera, lens and license, combined with the tag filters. */
-export function FilterPanel({ open, onOpenChange, index, filters, onChange }: FilterPanelProps) {
+/**
+ * The "Filter" panel: the owner's common tags, then year, camera, lens and license, combined
+ * with the tag filters. A common tag toggles the same tag filter as the tag bar.
+ */
+export function FilterPanel({ open, onOpenChange, index, filters, onChange, commonTags = [] }: FilterPanelProps) {
   const { t } = useTranslation();
+  const common = commonTagEntries(commonTags, index);
+  const commonHeading = useId();
   const set = (patch: Partial<Filters>) => {
     const merged = { ...filters, ...patch };
     const next: Filters = { tags: merged.tags, sort: merged.sort };
@@ -58,6 +67,30 @@ export function FilterPanel({ open, onOpenChange, index, filters, onChange }: Fi
   return (
     <SidePanel open={open} onOpenChange={onOpenChange} title={t("gallery.panel.title")}>
       <div className="flex flex-col gap-4">
+        {common.length > 0 ? (
+          <section aria-labelledby={commonHeading} className="flex flex-col gap-2">
+            <h3 id={commonHeading} className="text-sm font-medium">
+              {t("gallery.panel.commonTags")}
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {common.map(({ name, count }) => {
+                const selected = filters.tags.includes(name);
+                return (
+                  <TagChip
+                    key={name}
+                    label={name}
+                    count={count}
+                    selected={selected}
+                    icon={<CheckIcon />}
+                    onClick={() => {
+                      set({ tags: selected ? filters.tags.filter((x) => x !== name) : [...filters.tags, name] });
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
         <Field
           label={t("gallery.panel.year")}
           value={filters.year === undefined ? undefined : String(filters.year)}

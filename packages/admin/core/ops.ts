@@ -3,6 +3,7 @@
 
 import {
   aliasesSchema,
+  commonTagsDocument,
   deriveYear,
   isTakenAt,
   LICENSES,
@@ -56,6 +57,13 @@ function withTags(p: Photo, tags: readonly string[], aliases: Aliases): Photo {
 
 function withoutKey(aliases: Aliases, key: string): Aliases {
   return Object.fromEntries(Object.entries(aliases).filter(([k]) => k !== key));
+}
+
+/** Replaces the common tag list (deduplicated, stored order); keeps the state when the list is unchanged. */
+function withCommonTags(data: EditorData, tags: readonly string[]): EditorData {
+  const next = commonTagsDocument.canonicalize([...new Set(tags)]);
+  const same = next.length === data.commonTags.length && next.every((t, i) => t === data.commonTags[i]);
+  return same ? data : { ...data, commonTags: next };
 }
 
 function checkAliases(aliases: Aliases): Aliases {
@@ -243,16 +251,20 @@ export const mergeTags =
     const next = updateAllPhotos(data, (p) =>
       p.tags.some((t) => from.has(t)) ? withTags(p, p.tags.map((t) => (from.has(t) ? to : t)), nextAliases) : p,
     );
-    return moved.length > 0 ? { ...next, aliases: nextAliases } : next;
+    const withAliases = moved.length > 0 ? { ...next, aliases: nextAliases } : next;
+    return withCommonTags(withAliases, withAliases.commonTags.map((t) => (from.has(t) ? to : t)));
   };
 
-/** Removes the tag from every photo and drops its alias entry. */
+/** Removes the tag from every photo and from the common tags, and drops its alias entry. */
 export const deleteTag =
   (tag: string): Edit =>
   (data) => {
     const t = normalizeTag(tag);
     if (t === "") throw new EditError("empty-tag", "tag is blank");
-    const next = updateAllPhotos(data, (p) => (p.tags.includes(t) ? { ...p, tags: p.tags.filter((x) => x !== t) } : p));
+    const next = withCommonTags(
+      updateAllPhotos(data, (p) => (p.tags.includes(t) ? { ...p, tags: p.tags.filter((x) => x !== t) } : p)),
+      data.commonTags.filter((x) => x !== t),
+    );
     if (!(t in data.aliases)) return next;
     return { ...next, aliases: withoutKey(data.aliases, t) };
   };
@@ -270,7 +282,8 @@ export const setAliases =
     const rest = withoutKey(data.aliases, key);
     const nextAliases = checkAliases(list.length > 0 ? { ...rest, [key]: list } : rest);
     const next = updateAllPhotos(data, (p) => withTags(p, p.tags, nextAliases));
-    return { ...next, aliases: nextAliases };
+    // A common tag that is now an alias becomes its canonical tag.
+    return withCommonTags({ ...next, aliases: nextAliases }, next.commonTags.map((t) => resolveTag(t, nextAliases)));
   };
 
 /** Adds one alias to a canonical tag. */
@@ -293,3 +306,42 @@ export const removeAlias =
     }
     return changed ? { ...data, aliases } : data;
   };
+
+// ---- Common tags (data/common-tags.json) -------------------------------------------------
+
+/**
+ * Adds a tag to the common tags: normalized, an alias becomes its canonical tag, and a tag no
+ * photo uses yet is allowed. Adding a tag that is already listed changes nothing.
+ */
+export const addCommonTag =
+  (tag: string): Edit =>
+  (data) => {
+    const [resolved] = resolveInputTags([tag], data.aliases) as [string];
+    return withCommonTags(data, [...data.commonTags, resolved]);
+  };
+
+/** Removes a tag from the common tags; photos keep it. */
+export const removeCommonTag =
+  (tag: string): Edit =>
+  (data) => {
+    const t = normalizeTag(tag);
+    return withCommonTags(data, data.commonTags.filter((x) => x !== t));
+  };
+
+/**
+ * Every common tag with its number of photos (hidden included, like the tag bar): most photos
+ * first, ties by name, so tags no photo uses come last.
+ */
+export function commonTagCounts(data: EditorData): { tag: string; count: number }[] {
+  const counts = new Map(allTagCounts(data).map((x) => [x.tag, x.count]));
+  return data.commonTags
+    .map((tag) => ({ tag, count: counts.get(tag) ?? 0 }))
+    .sort((a, b) => b.count - a.count || (a.tag < b.tag ? -1 : a.tag > b.tag ? 1 : 0));
+}
+
+/** How many of the photos carry the tag, for the common tag chips of the edit panels. */
+export function countWithTag(data: EditorData, ids: readonly string[], tag: string): number {
+  let n = 0;
+  for (const id of new Set(ids)) if (data.photos[id]?.tags.includes(tag)) n++;
+  return n;
+}

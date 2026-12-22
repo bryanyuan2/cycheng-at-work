@@ -37,8 +37,11 @@ The Vite plugin in `src/build/vite-plugin.ts` runs the data step (`src/build/dat
 - writes only `index.json`, `config.json` and `photos-YYYY.json` (hidden records removed) to `dist/data/`.
   `ledger.jsonl`, `.backup/`, `.sync-state.json`, `.cache/` and `aliases.json` are never copied.
 
-`creatorName` and `creatorUrl` from `config.json` are also compiled into the bundle (`virtual:site-config`),
-so a photo page needs only `index.json` and one year file.
+`creatorName` and `creatorUrl` from `config.json`, and the owner's common tags from `common-tags.json`
+(parsed with `commonTagsDocument`; a missing file means none), are also compiled into the bundle
+(`virtual:site-config`), so a photo page needs only `index.json` and one year file and the "Filter" panel
+fetches nothing extra. `common-tags.json` is never copied to `dist/data/`. `scripts/validate-data.mjs`
+checks it before the build when it exists.
 
 ## GitHub Pages deep links
 
@@ -48,9 +51,11 @@ router starts, so reloading `/photo/<id>` shows the photo page.
 
 ## Loading
 
-- First load: `index.json` plus the first year in the sort direction (newest or oldest).
-- Scrolling to the end loads the next year.
-- A tag, camera, lens or license filter, or the "recently added" sort, loads every year in parallel with progress.
+- The default sort is "recently added" (no `sort` parameter); the date sorts are `sort=newest` and `sort=oldest`.
+- With a date sort and no other filter, the first load is `index.json` plus the first year in the sort direction;
+  scrolling to the end loads the next year.
+- A tag, camera, lens or license filter, or the "recently added" sort (so a plain visit to `/`), loads every
+  year in parallel with progress; the wall appears once every year has answered, so it never reshuffles.
 - A year filter loads only that year.
 - `/photo/<id>` looks up `photoYears` in `index.json` and loads only that year.
 
@@ -58,4 +63,18 @@ router starts, so reloading `/photo/<id>` shows the photo page.
 
 - `src/features/download/DownloadSlot.tsx`: the download original button
 - `src/features/comments/CommentsSlot.tsx`: the comment area
-- `EXTRA_NAV` in `src/layout/Header.tsx`: add the map link together with the `/map` route
+- `src/features/map/MapSlot.tsx`: the location map of the photo page
+
+## Header
+
+The header (`src/layout/Header.tsx`) is the shared `AppHeader` with no navigation: the app name
+(`app.name`) is the only link and leads home. On phones the name may wrap to a second line.
+
+## Dark map
+
+`src/features/map/map.css` styles the map only under the `dark` class on `<html>`, so a theme switch
+restyles an open map without a new map instance and the light theme keeps Leaflet's plain look. It uses
+only the map tokens of `@gallery/ui` (`--map-base`, `--map-marker`, `--map-marker-stroke`, `--map-accent`,
+`--map-frame`): a CSS filter darkens the OpenStreetMap tiles and tints them amber and orange, the marker
+(Leaflet `className: "site-map-marker"`) is orange-red, and the zoom controls and attribution sit on the
+near-black base with amber accents.

@@ -76,7 +76,7 @@ describe("filter and sort", () => {
     const params = serializeFilters(f, new URLSearchParams("lang=en"));
     expect(params.get("lang")).toBe("en");
     expect(parseFilters(`?${params.toString()}`)).toEqual({ ...f, tags: ["cat", "台北"] });
-    expect(parseFilters("")).toEqual({ tags: [], sort: "newest" });
+    expect(parseFilters("")).toEqual({ tags: [], sort: "added" });
     expect(clearFilters(f)).toEqual({ tags: [], sort: "oldest" });
   });
 

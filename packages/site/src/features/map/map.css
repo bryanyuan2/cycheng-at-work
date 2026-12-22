@@ -1,0 +1,43 @@
+/*
+ * Dark map style (FR-8, AC-8.43): a near-black map, an orange-red marker and amber accents,
+ * inspired by the control-room screens of Neon Genesis Evangelion (colors and mood only).
+ * Every rule is scoped to the `dark` class on <html>, so the light theme keeps Leaflet's plain
+ * look and a theme switch restyles an open map without a reload or a new map instance.
+ * Colors come only from the map tokens of @gallery/ui (tokens.css); no color literal here (AC-12.2).
+ */
+
+.dark .site-map {
+  border-color: var(--map-frame);
+  background: var(--map-base);
+}
+
+/* OpenStreetMap tiles: invert to dark, drain the colors, then tint toward amber and orange. */
+.dark .site-map .leaflet-tile-pane {
+  filter: invert(1) grayscale(1) brightness(0.6) contrast(1.3) sepia(1) saturate(2.5) hue-rotate(-15deg);
+}
+
+.dark .site-map .site-map-marker {
+  fill: var(--map-marker);
+  stroke: var(--map-marker-stroke);
+}
+
+/* Zoom controls on the dark base with amber glyphs and an amber-tinted frame. */
+.dark .site-map .leaflet-bar {
+  border-color: var(--map-frame);
+}
+
+.dark .site-map .leaflet-bar a {
+  background: var(--map-base);
+  color: var(--map-accent);
+  border-bottom-color: var(--map-frame);
+}
+
+/* The OpenStreetMap attribution stays readable: light text on the opaque dark base. */
+.dark .site-map .leaflet-control-attribution {
+  background: var(--map-base);
+  color: var(--muted-foreground);
+}
+
+.dark .site-map .leaflet-control-attribution a {
+  color: var(--map-accent);
+}

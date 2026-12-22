@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { applyFilters, parseFilters } from "../src/gallery/filters.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
-import { installIntersectionObserver, location, renderSite, wallIds } from "./render.tsx";
+import { fakeSource, installIntersectionObserver, location, renderSite, wallIds } from "./render.tsx";
 
 /** 12 photos in 2023 and 2024 with known tags, cameras, lenses and licenses. */
 function photos(): Photo[] {
@@ -198,13 +198,13 @@ describe("thumbnail wall", () => {
     const sort = screen.getByRole("button", { name: "排序方式" });
     sort.focus();
     await user.keyboard("{Enter}");
-    const current = await screen.findByRole("menuitemradio", { name: /拍攝時間：由新到舊/ });
+    const current = await screen.findByRole("menuitemradio", { name: /最近新增/ });
     expect(current).toHaveAttribute("aria-checked", "true");
     expect(within(current).getByText("✓")).toBeInTheDocument();
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(location()).toContain("sort=oldest");
+      expect(location()).toContain("sort=newest");
     });
   });
 
@@ -296,7 +296,7 @@ describe("thumbnail wall", () => {
     });
     await screen.findByTestId("exif-summary");
     scrollTo.mockClear();
-    await user.click(screen.getByRole("button", { name: "關閉相片" }));
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=cat&sort=oldest");
     });
@@ -311,12 +311,156 @@ describe("thumbnail wall", () => {
 describe("loading failures", () => {
   it("AC-8.1: a failed year shows an error with retry instead of an empty wall", async () => {
     installIntersectionObserver();
-    const { fakeSource } = await import("./render.tsx");
     const source = fakeSource(photos(), {}, { failYears: [2024] });
-    await renderSite(photos(), { source });
+    await renderSite(photos(), { source, url: "/?sort=newest" });
     expect(await screen.findByRole("alert")).toHaveTextContent("無法載入相片資料。");
     await act(async () => {
       await Promise.resolve();
     });
+  });
+});
+
+describe("default sort (W4.2)", () => {
+  /** uploadedAt runs opposite to takenAt, so recently added and date newest first differ. */
+  function addedPhotos(): Photo[] {
+    return photos().map((p, i) => ({ ...p, uploadedAt: `2026-01-${String(i + 1).padStart(2, "0")}T00:00:00.000Z` }));
+  }
+
+  it("AC-8.42: without sort the wall is recently added, the menu checks it, and date sorts write sort=newest or sort=oldest", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const list = addedPhotos();
+    await renderSite(list, { url: "/" });
+    await wallReady(12);
+    const added = applyFilters(list, { tags: [], sort: "added" }).map((p) => p.id);
+    expect(added).not.toEqual(applyFilters(list, { tags: [], sort: "newest" }).map((p) => p.id));
+    expect(wallIds()).toEqual(added);
+    expect(location()).toBe("/");
+
+    await user.click(screen.getByRole("button", { name: "排序方式" }));
+    expect(await screen.findByRole("menuitemradio", { name: /最近新增/ })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("menuitemradio", { name: /拍攝時間：由新到舊/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/?sort=newest");
+    });
+    await user.click(screen.getByRole("button", { name: "排序方式" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: /拍攝時間：由舊到新/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/?sort=oldest");
+    });
+    await user.click(screen.getByRole("button", { name: "排序方式" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: /最近新增/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+    await waitFor(() => {
+      expect(wallIds()).toEqual(added);
+    });
+  });
+});
+
+describe("common tags in the Filter panel (W4.2)", () => {
+  async function openPanel(user: ReturnType<typeof userEvent.setup>, name = "篩選") {
+    await user.click(screen.getByRole("button", { name }));
+    return screen.findByRole("dialog");
+  }
+
+  function section(panel: HTMLElement, name: string): HTMLElement {
+    return within(panel).getByRole("region", { name });
+  }
+
+  it("AC-8.44: lists common tags with a public photo by count, most first, ties by name; a tag with none is absent", async () => {
+    for (const lang of ["zh-TW", "en"] as const) {
+      installIntersectionObserver();
+      const user = userEvent.setup();
+      // Counts: cat 6, street 4, 台北 1; "unused" has no public photo.
+      const r = await renderSite(photos(), { lang, config: { commonTags: ["unused", "台北", "street", "cat"] } });
+      await wallReady();
+      const panel = await openPanel(user, lang === "en" ? "Filter" : "篩選");
+      const common = section(panel, lang === "en" ? "Common tags" : "常用標籤");
+      const chips = within(common).getAllByRole("button");
+      expect(chips.map((c) => c.textContent)).toEqual(["cat6", "street4", "台北1"]);
+      expect(within(common).queryByRole("button", { name: /unused/ })).toBeNull();
+      r.unmount();
+    }
+  });
+
+  it("AC-8.44: ties are ordered by name", async () => {
+    const { commonTagEntries } = await import("../src/gallery/common-tags.ts");
+    const index = { tags: [{ name: "b", count: 2 }, { name: "a", count: 2 }, { name: "c", count: 5 }, { name: "z", count: 0 }] };
+    expect(commonTagEntries(["z", "b", "a", "c", "missing"], index)).toEqual([
+      { name: "c", count: 5 },
+      { name: "a", count: 2 },
+      { name: "b", count: 2 },
+    ]);
+  });
+
+  it("AC-8.44: choosing a common tag toggles the same tag filter as the tag bar, including a tag in the More menu", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    // featuredLimit 1: only "cat" is a chip; "street" and "台北" sit in the More menu.
+    const list = photos();
+    await renderSite(list, { config: { commonTags: ["cat", "台北"] }, source: fakeSource(list, { featuredLimit: 1 }) });
+    await wallReady();
+    expect(screen.queryByRole("button", { name: /^台北/ })).toBeNull();
+
+    let panel = await openPanel(user);
+    await user.click(within(section(panel, "常用標籤")).getByRole("button", { name: /^台北/ }));
+    await waitFor(() => {
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}`);
+    });
+    expect(within(section(panel, "常用標籤")).getByRole("button", { name: /^台北/ })).toHaveAttribute("aria-pressed", "true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    const toolbar = screen.getByRole("toolbar", { name: "依標籤篩選" });
+    expect(within(toolbar).getByRole("button", { name: /^台北/ })).toHaveAttribute("aria-pressed", "true");
+    await wallReady(1);
+
+    // Choosing it again in the panel removes it from both.
+    panel = await openPanel(user);
+    await user.click(within(section(panel, "常用標籤")).getByRole("button", { name: /^台北/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+    expect(within(section(panel, "常用標籤")).getByRole("button", { name: /^台北/ })).toHaveAttribute("aria-pressed", "false");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(within(toolbar).queryByRole("button", { name: /^台北/ })).toBeNull();
+
+    // Selected in the tag bar, it shows selected in the panel; removed in the tag bar, it clears there too.
+    await user.click(within(toolbar).getByRole("button", { name: /^cat/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/?tag=cat");
+    });
+    panel = await openPanel(user);
+    expect(within(section(panel, "常用標籤")).getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "true");
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await user.click(within(toolbar).getByRole("button", { name: /^cat/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+    panel = await openPanel(user);
+    expect(within(section(panel, "常用標籤")).getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("AC-8.44: without common tags the section is not shown", async () => {
+    for (const config of [{}, { commonTags: [] }, { commonTags: ["unused"] }]) {
+      installIntersectionObserver();
+      const user = userEvent.setup();
+      const r = await renderSite(photos(), { config });
+      await wallReady();
+      const panel = await openPanel(user);
+      expect(within(panel).getByRole("button", { name: "年份" })).toBeInTheDocument();
+      expect(within(panel).queryByRole("region", { name: "常用標籤" })).toBeNull();
+      expect(within(panel).queryByText("常用標籤")).toBeNull();
+      r.unmount();
+    }
   });
 });

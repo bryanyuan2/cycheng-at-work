@@ -106,3 +106,41 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
   await page.getByRole("button", { name: /^sunset/ }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: /^sunset/ })).toBeInViewport();
 });
+
+for (const w of WIDTHS) {
+  test(`AC-13.9 AC-8.41: ${w.name} width: the app name header and the Back to gallery button fit in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width: w.width, height: w.height });
+    for (const lang of ["zh-TW", "en"] as const) {
+      await openWall(page, "", lang);
+      const banner = page.getByRole("banner");
+      const name = banner.getByRole("link");
+      await expect(name).toHaveCount(1);
+      await expect(name).toHaveText(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
+      await expect(page).toHaveTitle(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
+      // The header stays one row: the name and both menus are on screen and not clipped.
+      const header = await banner.boundingBox();
+      expect(header?.height ?? 0).toBeLessThan(80);
+      const headerClipped = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("header a, header button")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left < 0 || r.right > window.innerWidth || el.scrollWidth > el.clientWidth + 1;
+          })
+          .map((el) => el.getAttribute("aria-label") ?? el.textContent),
+      );
+      expect(headerClipped).toEqual([]);
+      await noHorizontalScroll(page);
+
+      await page.locator("[data-photo-id] a").first().click();
+      await expect(page.getByTestId("exif-summary")).toBeVisible();
+      const back = page.getByRole("button", { name: lang === "en" ? "Back to gallery" : "回主頁" });
+      await expect(back).toBeVisible();
+      const fits = await back.evaluate((b) => {
+        const r = b.getBoundingClientRect();
+        return r.left >= 0 && r.right <= window.innerWidth && b.scrollWidth <= b.clientWidth + 1 && r.height <= 48;
+      });
+      expect(fits).toBe(true);
+      await noHorizontalScroll(page);
+    }
+  });
+}

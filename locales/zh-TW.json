@@ -1,11 +1,6 @@
 {
   "app": {
-    "name": "相簿"
-  },
-  "nav": {
-    "label": "主要導覽",
-    "gallery": "相片",
-    "map": "地圖"
+    "name": "cycheng-at-work 工作相片記錄"
   },
   "theme": {
     "toggle": "切換主題",
@@ -63,7 +58,8 @@
       "camera": "相機",
       "lens": "鏡頭",
       "license": "授權",
-      "any": "不限"
+      "any": "不限",
+      "commonTags": "常用標籤"
     },
     "photosRegion": "相片",
     "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）"
@@ -71,7 +67,7 @@
   "photo": {
     "prev": "上一張",
     "next": "下一張",
-    "close": "關閉相片",
+    "close": "回主頁",
     "copyLink": "複製連結",
     "linkCopied": "連結已複製",
     "share": "分享",
@@ -125,7 +121,7 @@
     "network": "網路連線異常，請檢查連線後重試。"
   },
   "admin": {
-    "title": "相片管理",
+    "title": "cycheng-at-work 工作相片管理",
     "filter": {
       "untagged": "無標籤",
       "hidden": "已隱藏",
@@ -153,7 +149,6 @@
       "tags": "標籤",
       "tagsPlaceholder": "輸入標籤後按 Enter",
       "visibility": "公開狀態",
-      "hidden": "不公開",
       "public": "公開",
       "geoOverride": "修正地點",
       "readonlyExif": "拍攝資訊（唯讀）",
@@ -295,11 +290,15 @@
         "year": "年份",
         "dateSource": "時間來源",
         "tags": "標籤",
-        "hidden": "不公開",
         "downloadable": "開放下載",
         "license": "授權",
-        "geoOverride": "修正地點"
-      }
+        "geoOverride": "修正地點",
+        "public": "公開"
+      },
+      "yes": "是",
+      "no": "否",
+      "commonTagAdded": "加入「{{tag}}」",
+      "commonTagRemoved": "移除「{{tag}}」"
     },
     "creator": {
       "hint": "請在 data/config.json 設定 creatorName。"
@@ -309,6 +308,15 @@
     },
     "toolbar": {
       "label": "工具列"
+    },
+    "commonTags": {
+      "title": "常用標籤",
+      "add": "新增常用標籤",
+      "removeConfirm": "要移除常用標籤「{{tag}}」嗎？",
+      "removeTitle": "移除常用標籤",
+      "remove": "移除常用標籤「{{tag}}」",
+      "removeAction": "移除",
+      "empty": "還沒有常用標籤"
     }
   },
   "ui": {

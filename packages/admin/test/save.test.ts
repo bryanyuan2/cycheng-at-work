@@ -363,7 +363,7 @@ describe("tag management saves", () => {
     const loaded = await loadData(dir);
     const target = loaded.photos[0] as Photo;
     const photos = loaded.photos.map((p) => (p.id === target.id ? { ...p, tags: [...p.tags, "trip"] } : p));
-    await saveData(dir, { revision: loaded.revision, photos, deleted: [], aliases: loaded.aliases });
+    await saveData(dir, { revision: loaded.revision, photos, deleted: [], aliases: loaded.aliases, commonTags: loaded.commonTags });
     const saved = recordsOf(snapshot(dir)).get(target.id);
     expect(saved?.tags).toContain("travel");
     expect(saved?.tags).not.toContain("trip");

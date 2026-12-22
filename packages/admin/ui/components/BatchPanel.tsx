@@ -1,10 +1,21 @@
 // Batch edit panel: tag counts (12/30) that toggle on click, add, remove and replace tags,
-// hide or show, download, license and place for the whole selection.
+// common tag chips (12/30), hide or show, download, license and place for the whole selection.
 
-import { Button, Dropdown, TagChip, useTranslation } from "@gallery/ui";
+import { useId } from "react";
+import { Button, CheckIcon, Dropdown, TagChip, useTranslation } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License } from "@gallery/shared";
-import { addTags, batchTagCounts, removeTags, replaceTags, setGeoOverride, setHidden, setLicense, toggleBatchTag } from "../../core/index.ts";
+import {
+  addTags,
+  batchTagCounts,
+  countWithTag,
+  removeTags,
+  replaceTags,
+  setGeoOverride,
+  setHidden,
+  setLicense,
+  toggleBatchTag,
+} from "../../core/index.ts";
 import type { Edit, EditorData } from "../../core/index.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
@@ -17,6 +28,8 @@ export interface BatchPanelProps {
   /** Selected ids in display order (two or more). */
   ids: string[];
   tagSuggestions: readonly string[];
+  /** Common tags in display order; a chip adds its tag to all, or removes it from all when all have it. */
+  commonTags: readonly string[];
   apply: (edit: Edit) => boolean;
   onSetDownloadable: (ids: string[], on: boolean) => void;
   onDelete: (ids: string[]) => void;
@@ -32,8 +45,9 @@ const splitTags = (text: string) =>
     .map((s) => s.trim())
     .filter((s) => s !== "");
 
-export function BatchPanel({ data, ids, tagSuggestions, apply, onSetDownloadable, onDelete }: BatchPanelProps) {
+export function BatchPanel({ data, ids, tagSuggestions, commonTags, apply, onSetDownloadable, onDelete }: BatchPanelProps) {
   const { t } = useTranslation();
+  const commonId = useId();
   const counts = batchTagCounts(data, ids);
   const readTagField = () => (document.getElementById(SELECTION_TAG_INPUT_ID) as HTMLInputElement | null) ?? undefined;
   /** Runs a tag edit with the field's tags; only Replace accepts an empty field (clears the tags). */
@@ -97,6 +111,34 @@ export function BatchPanel({ data, ids, tagSuggestions, apply, onSetDownloadable
           </Button>
         </div>
       </section>
+
+      {commonTags.length > 0 ? (
+        <section aria-labelledby={commonId} className={sectionClass}>
+          <h3 id={commonId} className={headingClass}>
+            {t("admin.commonTags.title")}
+          </h3>
+          <ul className="flex flex-wrap gap-2">
+            {commonTags.map((tag) => {
+              const have = countWithTag(data, ids, tag);
+              const all = have === ids.length;
+              return (
+                <li key={tag}>
+                  <TagChip
+                    label={t("admin.batch.tagCoverage", { tag, have, total: ids.length })}
+                    selected={all}
+                    icon={<CheckIcon />}
+                    title={all ? t("admin.batch.removeFromAll") : t("admin.batch.addToAll")}
+                    className="max-w-full whitespace-normal break-all text-left"
+                    onClick={() => {
+                      apply(toggleBatchTag(ids, tag));
+                    }}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className={sectionClass}>
         <h3 className={headingClass}>{t("admin.batch.setVisibility")}</h3>

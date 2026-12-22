@@ -44,7 +44,7 @@ function deferredSource(list: Photo[]): DataSource & { calls: string[]; release:
 describe("loading years", () => {
   it("AC-8.1: newest first loads only index.json and the newest year", async () => {
     installIntersectionObserver();
-    const { source } = await renderSite(photos());
+    const { source } = await renderSite(photos(), { url: "/?sort=newest" });
     await screen.findAllByRole("link", { name: /2024/ });
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2024.json"]);
   });
@@ -58,7 +58,7 @@ describe("loading years", () => {
 
   it("AC-8.1: the scroll sentinel loads the next year in the sort direction", async () => {
     const io = installIntersectionObserver();
-    const { source } = await renderSite(photos());
+    const { source } = await renderSite(photos(), { url: "/?sort=newest" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
       expect(screen.getByTestId("year-sentinel")).toBeInTheDocument();
@@ -96,13 +96,25 @@ describe("loading years", () => {
     expect(source.calls).toHaveLength(5);
   });
 
-  it("AC-8.1: the recently added sort loads every year", async () => {
+  it("AC-8.1: the recently added sort, the default for a plain visit to /, loads every year in parallel with progress", async () => {
     installIntersectionObserver();
-    const { source } = await renderSite(photos(), { url: "/?sort=added" });
-    const calls = (source as ReturnType<typeof fakeSource>).calls;
+    const source = deferredSource(photos());
+    await renderSite(photos(), { url: "/", source });
     await waitFor(() => {
-      expect(calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
+      expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });
+    // Every year is requested before any has answered, and progress is shown.
+    expect(await screen.findByText("正在載入相片（0/4 個年份）")).toBeInTheDocument();
+    await act(async () => {
+      source.release();
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-photo-id]")).toHaveLength(12);
+    });
+    // Only index.json and one request per year: nothing else is fetched.
+    expect(source.calls).toHaveLength(5);
+    expect(source.calls.every((c) => c === "index.json" || /^photos-\d{4}\.json$/.test(c))).toBe(true);
   });
 
   it("AC-8.1: tag counts come from index.json (all years) even when one year is loaded", async () => {
