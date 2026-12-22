@@ -56,7 +56,7 @@ export function ExifTable({ photo }: { photo: Photo }) {
       <tbody>
         {present.map(([key, label, value]) => (
           <tr key={key} data-row={key} className="border-b border-border last:border-b-0">
-            <th scope="row" className="w-2/5 py-1.5 pr-3 text-left align-top font-medium text-muted-foreground break-words">
+            <th scope="row" className="w-2/5 py-1.5 pr-3 text-left align-top font-semibold text-muted-foreground break-words">
               {label}
             </th>
             <td className="py-1.5 align-top break-words">{value}</td>
