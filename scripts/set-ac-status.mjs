@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseWave, waveOfTask } from "./wave-number.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const file = join(root, "docs/tasks/ac-status.md");
@@ -14,7 +15,11 @@ const STATUSES = new Set(["todo", "auto-pass", "manual-pass", "waived"]);
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const waveIdx = args.indexOf("--wave");
-const maxWave = waveIdx > -1 ? Number(args[waveIdx + 1]) : undefined;
+const maxWave = waveIdx > -1 ? parseWave(args[waveIdx + 1]) : undefined;
+if (maxWave !== undefined && Number.isNaN(maxWave)) {
+  console.error(`not a wave number: ${args[waveIdx + 1]}`);
+  process.exit(2);
+}
 const explicit = new Map();
 args.forEach((a, i) => {
   if (a !== "--set") return;
@@ -50,7 +55,7 @@ const text = readFileSync(file, "utf8").replace(
   (line, head, id, kind, owners, status, tail) => {
     let next = explicit.get(id);
     if (!next && maxWave !== undefined && kind === "auto" && status === "todo") {
-      const waves = owners.split(/[、,]\s*/).map((t) => Number(t.trim().match(/^w(\d)/)?.[1] ?? 99));
+      const waves = owners.split(/[、,]\s*/).map(waveOfTask);
       if (Math.max(...waves) <= maxWave && named.has(id)) next = "auto-pass";
     }
     if (!next || next === status) return line;

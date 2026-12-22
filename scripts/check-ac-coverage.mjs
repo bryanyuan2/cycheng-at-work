@@ -3,6 +3,7 @@
 // Usage: node scripts/check-ac-coverage.mjs [--wave N | --task <task>]
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isTaskName, parseWave, waveOfTask } from "./wave-number.mjs";
 
 const specDir = "docs/spec";
 const taskDir = "docs/tasks";
@@ -22,7 +23,7 @@ function acsInLine(line) {
   const first = line.match(/AC-(\d+)\./);
   if (first) {
     // bare "8.2, 8.3" style numbers that share the chapter of the first AC on the line
-    for (const m of line.matchAll(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g)) {
+    for (const m of line.matchAll(/(?<![\w.])(\d+)\.(\d+)(?![\d.])/g)) {
       if (m[1] === first[1]) out.add(`AC-${m[1]}.${m[2]}`);
     }
   }
@@ -69,11 +70,11 @@ if (waveOpt !== undefined && taskOpt !== undefined) {
   process.exit(2);
 }
 if (waveOpt !== undefined || taskOpt !== undefined) {
-  const waveOf = (task) => Number(task.match(/^w(\d+)/)?.[1] ?? 99);
+  const waveOf = waveOfTask;
   let isDue;
   let label;
   if (taskOpt !== undefined) {
-    if (!/^w\d+-/.test(taskOpt)) {
+    if (!isTaskName(taskOpt)) {
       console.error(`not a task name: ${taskOpt}`);
       process.exit(2);
     }
@@ -81,7 +82,11 @@ if (waveOpt !== undefined || taskOpt !== undefined) {
     isDue = (ownerTasks) => ownerTasks.every((t) => t === taskOpt || waveOf(t) < taskWave);
     label = `task ${taskOpt}`;
   } else {
-    const maxWave = Number(waveOpt);
+    const maxWave = parseWave(waveOpt);
+    if (Number.isNaN(maxWave)) {
+      console.error(`not a wave number: ${waveOpt}`);
+      process.exit(2);
+    }
     isDue = (ownerTasks) => Math.max(...ownerTasks.map(waveOf)) <= maxWave;
     label = `wave ${maxWave}`;
   }

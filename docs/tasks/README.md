@@ -11,6 +11,8 @@
 | 4 | `w4-sync`, `w4-deploy-giscus-map`, `w4-exif-ui` | Yes, up to 3 | strong for sync and exif-ui; medium for deploy-giscus-map | strong | M3, M4 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
+A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).
+
 "Suggested model" (task-runner) and "Review model" (wave-reviewer) are relative choices among three tiers, strong, medium and low, mapped to whatever models are available at the time. Run `scripts/wave-check.mjs` before a review, so the review agent does only judgment work.
 
 ## Rules

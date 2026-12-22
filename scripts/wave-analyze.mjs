@@ -11,12 +11,13 @@
 //   - an open question without an owner decision affects an FR the wave reads
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { parseWave, waveOfTaskFile } from "./wave-number.mjs";
 
 const args = process.argv.slice(2);
-const wave = Number(args[0]);
+const wave = parseWave(args[0]);
 const rootArg = args.indexOf("--root");
 const root = rootArg > -1 ? args[rootArg + 1] : ".";
-if (!Number.isInteger(wave)) {
+if (Number.isNaN(wave)) {
   console.error("usage: node scripts/wave-analyze.mjs <N> [--root DIR]");
   process.exit(2);
 }
@@ -45,7 +46,7 @@ function acsInLine(line) {
   }
   const first = line.match(/AC-(\d+)\./);
   if (first) {
-    for (const m of line.matchAll(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g)) if (m[1] === first[1]) out.add(`AC-${m[1]}.${m[2]}`);
+    for (const m of line.matchAll(/(?<![\w.])(\d+)\.(\d+)(?![\d.])/g)) if (m[1] === first[1]) out.add(`AC-${m[1]}.${m[2]}`);
   }
   return out;
 }
@@ -55,8 +56,7 @@ const warns = [];
 const tasks = [];
 for (const f of readdirSync(join(root, "docs/tasks")).filter((n) => /^w\d.*\.md$/.test(n)).sort()) {
   const text = read(`docs/tasks/${f}`);
-  const m = text.match(/^> Wave: (\d+)/m);
-  if (!m || Number(m[1]) !== wave) continue;
+  if (waveOfTaskFile(text) !== wave) continue;
   const name = f.replace(/\.md$/, "");
   for (const s of SECTIONS) if (!text.includes(`\n## ${s}\n`)) fails.push(`${name}: missing section "## ${s}"`);
 
