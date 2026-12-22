@@ -1,12 +1,16 @@
 // `npm run demo:admin`: the admin tool on synthetic data with placeholder thumbnails (FR-8).
 // The UI is built in development mode (so import.meta.env.DEV is true) into .cache/demo/admin/dist;
 // packages/admin/dist and the repo's data/ are never touched.
+// Saved edits are kept across restarts (`npm run demo -- --from-admin` shows them on the site);
+// `npm run demo:admin -- --reset` starts again from fresh sample data.
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { build } from "vite";
-import { DEMO_ADMIN_CACHE_DIR, DEMO_ADMIN_DATA_DIR, DEMO_ADMIN_DIST, PLACEHOLDER_ENV, REPO_ROOT, assertDemoDir, writeDemoData } from "./data.ts";
+import { DEMO_ADMIN_CACHE_DIR, DEMO_ADMIN_DATA_DIR, DEMO_ADMIN_DIST, PLACEHOLDER_ENV, REPO_ROOT, assertDemoDir, ensureDemoData } from "./data.ts";
 
-const dataDir = await writeDemoData(DEMO_ADMIN_DATA_DIR);
+const RESET_FLAG = "--reset";
+const args = process.argv.slice(2);
+const dataDir = await ensureDemoData(DEMO_ADMIN_DATA_DIR, { reset: args.includes(RESET_FLAG) });
 const cacheDir = assertDemoDir(DEMO_ADMIN_CACHE_DIR);
 const distDir = assertDemoDir(DEMO_ADMIN_DIST);
 console.log(`demo:admin: sample data in ${dataDir}`);
@@ -22,7 +26,7 @@ await build({
 
 const child = spawn(
   process.execPath,
-  [join(REPO_ROOT, "packages/admin/src/index.ts"), "--data-dir", dataDir, "--cache-dir", cacheDir, "--dist-dir", distDir, ...process.argv.slice(2)],
+  [join(REPO_ROOT, "packages/admin/src/index.ts"), "--data-dir", dataDir, "--cache-dir", cacheDir, "--dist-dir", distDir, ...args.filter((a) => a !== RESET_FLAG)],
   { cwd: REPO_ROOT, stdio: "inherit" },
 );
 child.on("exit", (code) => process.exit(code ?? 0));

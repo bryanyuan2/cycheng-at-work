@@ -1,5 +1,5 @@
 // AC-8.38: the local preview's sample data generator (scripts/demo/) writes only under .cache/demo/.
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,9 +10,11 @@ import {
   DEMO_ADMIN_DATA_DIR,
   DEMO_ADMIN_DIST,
   DEMO_ROOT,
-  DEMO_SITE_DATA_DIR,   REPO_ROOT,
+  DEMO_SITE_DATA_DIR,
+  REPO_ROOT,
   assertDemoDir,
   demoPhotos,
+  ensureDemoData,
   writeDemoData,
 } from "../../../../scripts/demo/data.ts";
 
@@ -31,12 +33,13 @@ describe("demo data", () => {
     const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> };
     expect(pkg.scripts.demo).toBe("node scripts/demo/site.ts");
     expect(pkg.scripts["demo:admin"]).toBe("node scripts/demo/admin.ts");
-    for (const [script, dataConst] of [
-      ["site.ts", "DEMO_SITE_DATA_DIR"],
-      ["admin.ts", "DEMO_ADMIN_DATA_DIR"],
+    for (const [script, call] of [
+      ["site.ts", "writeDemoData(DEMO_SITE_DATA_DIR)"],
+      ["site.ts", "ensureDemoData(DEMO_ADMIN_DATA_DIR)"],
+      ["admin.ts", "ensureDemoData(DEMO_ADMIN_DATA_DIR"],
     ] as const) {
       const text = readFileSync(join(REPO_ROOT, "scripts/demo", script), "utf8");
-      expect(text).toContain(`writeDemoData(${dataConst})`);
+      expect(text).toContain(call);
       // No other data, cache or dist directory is named.
       expect(text).not.toMatch(/["'`][^"'`]*\b(data|\.cache|dist)\/?["'`]/);
     }
@@ -86,5 +89,33 @@ describe("demo data", () => {
     const withShooting = demoPhotos().filter((p) => p.exif.focalLength !== undefined && p.exif.exposureTime !== undefined);
     expect(withShooting.length).toBeGreaterThan(0);
     expect(existsSync(join(REPO_ROOT, "data", "demo"))).toBe(false);
+  });
+
+  it("AC-8.38: ensureDemoData keeps an existing data directory (saved admin edits) and rewrites it only on reset", async () => {
+    const target = join(dir, "data");
+    await ensureDemoData(target);
+    const marker = join(target, "config.json");
+    writeFileSync(marker, '{"creatorName":"Edited"}\n');
+    await ensureDemoData(target);
+    expect(readFileSync(marker, "utf8")).toContain("Edited");
+    await ensureDemoData(target, { reset: true });
+    expect(readFileSync(marker, "utf8")).not.toContain("Edited");
+    await expect(ensureDemoData(join(REPO_ROOT, "data"))).rejects.toThrow(/data\//);
+  });
+
+  it("AC-8.38: the site demo can serve the admin demo's data, and the admin demo resets only with --reset", () => {
+    const site = readFileSync(join(REPO_ROOT, "scripts/demo/site.ts"), "utf8");
+    expect(site).toContain('"--from-admin"');
+    expect(site).toMatch(/useAdminData \? await ensureDemoData\(DEMO_ADMIN_DATA_DIR\) : await writeDemoData\(DEMO_SITE_DATA_DIR\)/);
+    const admin = readFileSync(join(REPO_ROOT, "scripts/demo/admin.ts"), "utf8");
+    expect(admin).toContain('"--reset"');
+    expect(admin).not.toContain("writeDemoData(");
+  });
+
+  it("AC-8.38: some demo photos have an EXIF position, so the site map can be previewed", () => {
+    const photos = demoPhotos();
+    const located = photos.filter((p) => p.geo !== undefined);
+    expect(located.length).toBeGreaterThan(photos.length / 4);
+    expect(located.length).toBeLessThan(photos.length);
   });
 });

@@ -145,6 +145,7 @@ the usage text with every option.
 | `npm run e2e` | Playwright specs (Google Chrome, or `PW_CHANNEL=chromium`) |
 | `npm run dev`, `npm run build` | Site dev server and production build |
 | `npm run demo`, `npm run demo:admin` | Site and admin tool on synthetic data with placeholder images |
+| `npm run demo -- --from-admin` | Site demo on the admin demo's data: edits saved in `demo:admin` show after a reload (`npm run demo:admin -- --reset` restores the sample data) |
 
 ## Restore
 
