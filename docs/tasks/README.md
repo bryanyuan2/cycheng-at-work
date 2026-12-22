@@ -31,6 +31,8 @@ A follow-up wave inserted between two waves takes a one-step decimal number (for
 8. Each AC has exactly one owner task per verification kind. For ACs split into a "data layer" half and a "UI" half (AC-7.4, 7.10), or into a site half and an admin half (AC-14.9), each of the two tasks owns only the half it names.
 9. Locale files: each task adds strings only under the key prefixes its task file allows, in zh-TW and en at the same time. Two tasks in the same wave never share a prefix. Add keys with `node scripts/locale-key.mjs add`; on merge, the `locale-json` merge driver merges added keys in `locales/*.json`, and only a key changed on both sides needs a person.
 
+Bug fixes do not use waves or task files: see `docs/bugfix.md`.
+
 ## Verification kinds
 
 | Tag | Meaning | Who |
