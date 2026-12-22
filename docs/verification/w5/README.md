@@ -111,6 +111,23 @@ resource or `data/` file exists yet, and nothing is marked as passed.
     Create it before the first upload: the upload computes `data/index.json` from it, and the site
     build fails when `index.json` differs from what `config.json` gives (`packages/site/README.md`,
     "Data step").
+
+    Also write `data/common-tags.json` with the initial common tags (normalized, sorted by name; the
+    admin tool maintains it afterwards):
+
+    ```json
+    [
+      "hackathon",
+      "returning yahoo",
+      "snv trip",
+      "sports day",
+      "summer intern",
+      "when i was an intern",
+      "year end party",
+      "yahoo office",
+      "路上遇到系列"
+    ]
+    ```
 12. **Secret scan** before the first push of the branch. Record:
     [secret-scan.md](secret-scan.md).
 13. **50-photo test batch**: dry run, real run, rerun (adds 0). Record:
@@ -123,9 +140,9 @@ resource or `data/` file exists yet, and nothing is marked as passed.
 
 ### Phase 4: downloads and sync
 
-16. **Download copies**: in `npm run admin`, set 30 photos downloadable, save,
-    `npm run sync -- --dry-run`, then `npm run sync`; merge; check AC-8.25, AC-6.7; revoke and check
-    AC-6.5, AC-8.26, AC-8.27. Record:
+16. **Download copies**: every upload is downloadable by default, so `npm run sync -- --dry-run`,
+    then `npm run sync` copies every public photo; merge; check AC-8.25, AC-6.7; turn 30 off, sync and
+    check AC-6.5, AC-8.26, AC-8.27; turn them on again and sync. Record:
     [done-criteria.md](done-criteria.md#ac-65-ac-825-ac-826-ac-827-download-copies).
 
 ### Phase 5: full upload
