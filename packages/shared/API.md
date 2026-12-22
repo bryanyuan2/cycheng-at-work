@@ -25,6 +25,7 @@ Browser-safe. Use from cli, admin and site.
 | `ledgerEntrySchema` | `ledgerEntrySchema: zod schema` | One ledger line. `key` is the S3 original the file belongs to; for a RAW+JPEG companion the key holds the photo id, so it may differ from the entry's own md5. | src/schemas.ts |
 | `configSchema` | `configSchema: zod schema` |  | src/schemas.ts |
 | `aliasesSchema` | `aliasesSchema: zod schema` | Canonical tag -> aliases. Every alias maps to exactly one canonical tag, no alias is itself a canonical tag, and no alias equals its own key. | src/schemas.ts |
+| `commonTagsSchema` | `commonTagsSchema: zod schema` | The owner's common tags: canonical, normalized tags without duplicates. Same rules as the unique-tags arrays above; the messages name the offending tag. | src/schemas.ts |
 | `galleryIndexSchema` | `galleryIndexSchema: zod schema` |  | src/schemas.ts |
 | `syncPhotoStateSchema` | `syncPhotoStateSchema: zod schema` |  | src/schemas.ts |
 | `syncStateSchema` | `syncStateSchema: zod schema` |  | src/schemas.ts |
@@ -34,6 +35,7 @@ Browser-safe. Use from cli, admin and site.
 | `LEDGER_STATUSES` | `LEDGER_STATUSES: readonly ["done", "failed", "ignored"]` |  | src/schemas.ts |
 | `DEFAULT_FEATURED_LIMIT` | `DEFAULT_FEATURED_LIMIT: 8` |  | src/schemas.ts |
 | `SYNC_STATE_VERSION` | `SYNC_STATE_VERSION: 1` |  | src/schemas.ts |
+| `COMMON_TAGS_FILE` | `COMMON_TAGS_FILE: "common-tags.json"` | File name of the owner's common tags list under data/. | src/schemas.ts |
 | `DateSource` | `type DateSource = (typeof DATE_SOURCES)[number]` |  | src/schemas.ts |
 | `PhotoSource` | `type PhotoSource = (typeof PHOTO_SOURCES)[number]` |  | src/schemas.ts |
 | `LedgerStatus` | `type LedgerStatus = (typeof LEDGER_STATUSES)[number]` |  | src/schemas.ts |
@@ -44,6 +46,7 @@ Browser-safe. Use from cli, admin and site.
 | `Config` | `type Config = z.output<typeof configSchema>` | Parsed config with defaults applied. | src/schemas.ts |
 | `ConfigInput` | `type ConfigInput = z.input<typeof configSchema>` | Config as written by hand; fields with defaults may be omitted. | src/schemas.ts |
 | `Aliases` | `type Aliases = z.infer<typeof aliasesSchema>` |  | src/schemas.ts |
+| `CommonTags` | `type CommonTags = z.infer<typeof commonTagsSchema>` |  | src/schemas.ts |
 | `GalleryIndex` | `type GalleryIndex = z.infer<typeof galleryIndexSchema>` |  | src/schemas.ts |
 | `NameCount` | `type NameCount = z.infer<typeof countSchema>` |  | src/schemas.ts |
 | `SyncPhotoState` | `type SyncPhotoState = z.infer<typeof syncPhotoStateSchema>` |  | src/schemas.ts |
@@ -78,6 +81,7 @@ Browser-safe. Use from cli, admin and site.
 | `photosDocumentFor` | `photosDocumentFor(year: number): JsonDocument<ReturnType<typeof photosFileSchemaFor>>` | photos-<year>.json, additionally checking every record's year. | src/canonical.ts |
 | `configDocument` | `configDocument: JsonDocument<typeof configSchema>` | Array order is preserved: featuredTags order is meaningful. | src/canonical.ts |
 | `aliasesDocument` | `aliasesDocument: JsonDocument<typeof aliasesSchema>` |  | src/canonical.ts |
+| `commonTagsDocument` | `commonTagsDocument: JsonDocument<typeof commonTagsSchema>` | data/common-tags.json: stored sorted by name, so input order never changes the bytes. | src/canonical.ts |
 | `indexDocument` | `indexDocument: JsonDocument<typeof galleryIndexSchema>` | buildIndex() already emits canonical order; featuredTags order is meaningful. | src/canonical.ts |
 | `syncStateDocument` | `syncStateDocument: JsonDocument<typeof syncStateSchema>` |  | src/canonical.ts |
 | `photosFileName` | `photosFileName(year: number): string` | File name of the per-year photo file, e.g. photos-2024.json. | src/canonical.ts |

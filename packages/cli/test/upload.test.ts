@@ -287,6 +287,28 @@ describe("upload: maintenance options", () => {
     expect([photo?.title, photo?.description, photo?.tags, photo?.license, photo?.hidden]).toEqual(["Kept", "Kept too", ["trip"], "by", true]);
   });
 
+  it("AC-8.45: a new photo gets downloadable true, with or without GPS", async () => {
+    writeFile(folder, "gps.jpg", withExifSegment(await solidImage(11), buildExif({ gps: { lat: 25.0339, lng: 121.5645 } })));
+    writeFile(folder, "plain.jpg", await solidImage(12));
+    await run();
+    const photos = readPhotos(dataDir);
+    expect(photos).toHaveLength(2);
+    expect(photos.some((p) => p.geo !== undefined)).toBe(true);
+    expect(photos.some((p) => p.geo === undefined)).toBe(true);
+    expect(photos.map((p) => p.downloadable)).toEqual([true, true]);
+  });
+
+  it("AC-8.45: --force, --regen-thumbs and --refresh-meta keep downloadable false set by the owner", async () => {
+    writeFile(folder, "a.jpg", await solidImage(13));
+    await run();
+    const id = md5Of("a.jpg");
+    await editPhoto(id, (p) => ({ ...p, downloadable: false }));
+    for (const extra of [{ force: true }, { regenThumbs: true, ids: [id] }, { refreshMeta: true }] satisfies Partial<UploadOptions>[]) {
+      await run(extra);
+      expect(readPhotos(dataDir).find((p) => p.id === id)?.downloadable).toBe(false);
+    }
+  });
+
   it("--tags gives new photos canonical tags through the alias table", async () => {
     mkdirSync(dataDir, { recursive: true });
     await writeJsonFile(join(dataDir, "aliases.json"), { taipei: ["台北"] }, aliasesDocument);

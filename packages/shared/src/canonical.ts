@@ -4,12 +4,14 @@
 import type { z } from "zod";
 import {
   aliasesSchema,
+  commonTagsSchema,
   configSchema,
   galleryIndexSchema,
   photosFileSchema,
   photosFileSchemaFor,
   syncStateSchema,
   type Aliases,
+  type CommonTags,
   type Photo,
 } from "./schemas.ts";
 import { compareStrings } from "./tags.ts";
@@ -67,6 +69,11 @@ export function canonicalizeAliases(aliases: Aliases): Aliases {
   return out;
 }
 
+/** Common tags sorted by name. */
+export function canonicalizeCommonTags(tags: CommonTags): CommonTags {
+  return [...tags].sort(compareStrings);
+}
+
 /** A JSON file type: its schema and how to put its arrays into canonical order. */
 export interface JsonDocument<S extends z.ZodType = z.ZodType> {
   schema: S;
@@ -91,6 +98,12 @@ export const configDocument: JsonDocument<typeof configSchema> = { schema: confi
 export const aliasesDocument: JsonDocument<typeof aliasesSchema> = {
   schema: aliasesSchema,
   canonicalize: canonicalizeAliases,
+};
+
+/** data/common-tags.json: stored sorted by name, so input order never changes the bytes. */
+export const commonTagsDocument: JsonDocument<typeof commonTagsSchema> = {
+  schema: commonTagsSchema,
+  canonicalize: canonicalizeCommonTags,
 };
 
 /** buildIndex() already emits canonical order; featuredTags order is meaningful. */
