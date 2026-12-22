@@ -1,0 +1,135 @@
+import { LICENSES, compareTakenAt, type License, type Photo } from "@gallery/shared";
+
+export const SORTS = ["newest", "oldest", "added"] as const;
+export type SortKey = (typeof SORTS)[number];
+
+/** The wall's filter state; it lives in the URL so it can be shared and survives a reload. */
+export interface Filters {
+  tags: string[];
+  sort: SortKey;
+  year?: number;
+  camera?: string;
+  lens?: string;
+  license?: License;
+}
+
+export const DEFAULT_FILTERS: Filters = { tags: [], sort: "newest" };
+
+/** URL parameter names. `tag` repeats once per selected tag. */
+const P = { tag: "tag", sort: "sort", year: "year", camera: "camera", lens: "lens", license: "license" } as const;
+const FILTER_PARAMS: readonly string[] = Object.values(P);
+
+function isSort(v: string | null): v is SortKey {
+  return v !== null && (SORTS as readonly string[]).includes(v);
+}
+
+function isLicense(v: string | null): v is License {
+  return v !== null && (LICENSES as readonly string[]).includes(v);
+}
+
+export function parseFilters(search: string | URLSearchParams): Filters {
+  const params = typeof search === "string" ? new URLSearchParams(search) : search;
+  const tags = [...new Set(params.getAll(P.tag).filter((t) => t !== ""))].sort();
+  const sort = params.get(P.sort);
+  const year = params.get(P.year);
+  const camera = params.get(P.camera);
+  const lens = params.get(P.lens);
+  const license = params.get(P.license);
+  const f: Filters = { tags, sort: isSort(sort) ? sort : "newest" };
+  if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
+  if (camera) f.camera = camera;
+  if (lens) f.lens = lens;
+  if (isLicense(license)) f.license = license;
+  return f;
+}
+
+/** Writes the filters into URL parameters, keeping any other parameter (for example `lang`). */
+export function serializeFilters(f: Filters, keep: URLSearchParams = new URLSearchParams()): URLSearchParams {
+  const out = new URLSearchParams();
+  for (const [k, v] of keep) if (!FILTER_PARAMS.includes(k)) out.append(k, v);
+  for (const t of [...new Set(f.tags)].sort()) out.append(P.tag, t);
+  if (f.sort !== "newest") out.set(P.sort, f.sort);
+  if (f.year !== undefined) out.set(P.year, String(f.year));
+  if (f.camera) out.set(P.camera, f.camera);
+  if (f.lens) out.set(P.lens, f.lens);
+  if (f.license) out.set(P.license, f.license);
+  return out;
+}
+
+/** True when any condition narrows the result (the sort alone does not). */
+export function hasActiveFilters(f: Filters): boolean {
+  return f.tags.length > 0 || f.year !== undefined || f.camera !== undefined || f.lens !== undefined || f.license !== undefined;
+}
+
+/** Drops every condition but keeps the sort. */
+export function clearFilters(f: Filters): Filters {
+  return { tags: [], sort: f.sort };
+}
+
+export function matchesFilters(p: Photo, f: Filters): boolean {
+  if (f.year !== undefined && p.year !== f.year) return false;
+  if (f.camera !== undefined && p.exif.camera !== f.camera) return false;
+  if (f.lens !== undefined && p.exif.lens !== f.lens) return false;
+  if (f.license !== undefined && p.license !== f.license) return false;
+  for (const t of f.tags) if (!p.tags.includes(t)) return false;
+  return true;
+}
+
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+interface SortKeys {
+  /** takenAt without its offset: wall-clock time, comparable as a string. */
+  wall: string;
+  /** uploadedAt in milliseconds, or undefined when missing or invalid. */
+  uploaded: number | undefined;
+}
+
+// Sort keys are computed once per record, so 20 filter changes over 5000 photos stay fast (AC-8.2).
+const keyCache = new WeakMap<Photo, SortKeys>();
+const OFFSET = /(?:Z|[+-]\d{2}:\d{2})$/;
+
+function keysOf(p: Photo): SortKeys {
+  let k = keyCache.get(p);
+  if (!k) {
+    const raw: unknown = p.uploadedAt;
+    const ms = typeof raw === "string" ? Date.parse(raw) : Number.NaN;
+    k = { wall: p.takenAt.replace(OFFSET, ""), uploaded: Number.isNaN(ms) ? undefined : ms };
+    keyCache.set(p, k);
+  }
+  return k;
+}
+
+function compareWall(a: Photo, b: Photo): number {
+  const ka = keysOf(a).wall;
+  const kb = keysOf(b).wall;
+  // Same wall-clock text can still differ in form (for example a fraction); fall back to the shared rule.
+  return ka === kb ? 0 : ka.length === kb.length ? cmp(ka, kb) : compareTakenAt(a.takenAt, b.takenAt);
+}
+
+const newest = (a: Photo, b: Photo) => compareWall(b, a) || cmp(a.id, b.id);
+const oldest = (a: Photo, b: Photo) => compareWall(a, b) || cmp(a.id, b.id);
+
+/** Milliseconds of uploadedAt, or undefined when missing or invalid (such records sort last). */
+function uploadedMs(p: Photo): number | undefined {
+  return keysOf(p).uploaded;
+}
+
+function recentlyAdded(a: Photo, b: Photo): number {
+  const ua = uploadedMs(a);
+  const ub = uploadedMs(b);
+  if (ua !== ub) {
+    if (ua === undefined) return 1;
+    if (ub === undefined) return -1;
+    return ub - ua;
+  }
+  return newest(a, b);
+}
+
+export const COMPARATORS: Record<SortKey, (a: Photo, b: Photo) => number> = { newest, oldest, added: recentlyAdded };
+
+/** The wall's result: matching photos in the chosen order. Pure, so it is unit tested and timed. */
+export function applyFilters(photos: readonly Photo[], f: Filters): Photo[] {
+  return photos.filter((p) => matchesFilters(p, f)).sort(COMPARATORS[f.sort]);
+}

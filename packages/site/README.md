@@ -1,0 +1,57 @@
+# @gallery/site
+
+The public gallery: thumbnail wall, tag bar, sort menu, filter panel and single photo pages.
+React, React Router and Tailwind CSS, built with Vite as a static site for GitHub Pages.
+
+## Commands
+
+From the repo root:
+
+- `npm run dev`: development server; serves `data/` at `<base>data/`
+- `npm run build`: production build into `packages/site/dist/`
+- `npm run preview -w @gallery/site`: serves the build on port 4173
+- `npm run e2e`: Playwright specs in `e2e/site/` (builds with synthetic data, then runs `vite preview`)
+
+## Build-time configuration
+
+All image and path settings come from environment variables at build time; `data/config.json` is not involved.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VITE_BASE_PATH` | `/` | The site's base path, for example `/gallery/` for `https://<user>.github.io/gallery/`. Vite `base`, the router `basename` and the redirect target in `404.html` all come from it. |
+| `VITE_CDN_BASE_URL` | (none) | CloudFront origin, no trailing slash, for example `https://dxxxxxxxx.cloudfront.net`. Image URL = `VITE_CDN_BASE_URL + "/" + derivativeKey(size, id)` (`thumb/`, `medium/` or `large/`). Originals are never linked. |
+| `SITE_DATA_DIR` | `<repo>/data` | Data directory to publish (tests and e2e point it at synthetic data). |
+
+The deploy workflow (W4) must set `VITE_BASE_PATH` and `VITE_CDN_BASE_URL`.
+
+## Data step
+
+The Vite plugin in `src/build/vite-plugin.ts` runs the data step (`src/build/data-step.ts`) before bundling:
+
+- parses every `photos-YYYY.json` with `photosFileSchemaFor(year)` and `config.json` with the config schema;
+- recomputes `buildIndex(public photos, config)` and fails the build when it differs from `data/index.json`;
+- writes only `index.json`, `config.json` and `photos-YYYY.json` (hidden records removed) to `dist/data/`.
+  `ledger.jsonl`, `.backup/`, `.sync-state.json`, `.cache/` and `aliases.json` are never copied.
+
+`creatorName` and `creatorUrl` from `config.json` are also compiled into the bundle (`virtual:site-config`),
+so a photo page needs only `index.json` and one year file.
+
+## GitHub Pages deep links
+
+GitHub Pages answers unknown paths with `404.html`. The build writes a `404.html` that redirects to
+`<base>?p=<original path>`, and `src/main.tsx` restores the path with `history.replaceState` before the
+router starts, so reloading `/photo/<id>` shows the photo page.
+
+## Loading
+
+- First load: `index.json` plus the first year in the sort direction (newest or oldest).
+- Scrolling to the end loads the next year.
+- A tag, camera, lens or license filter, or the "recently added" sort, loads every year in parallel with progress.
+- A year filter loads only that year.
+- `/photo/<id>` looks up `photoYears` in `index.json` and loads only that year.
+
+## Slots for W4
+
+- `src/features/download/DownloadSlot.tsx`: the download original button
+- `src/features/comments/CommentsSlot.tsx`: the comment area
+- `EXTRA_NAV` in `src/layout/Header.tsx`: add the map link together with the `/map` route

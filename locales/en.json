@@ -52,10 +52,22 @@
     "empty": {
       "title": "No matching photos",
       "description": "No photos match the current filters. Try removing a few tags.",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "conditions": "Current filters: {{conditions}}"
     },
     "photoAlt": "{{title}}, taken on {{date}}",
-    "untitled": "Untitled"
+    "untitled": "Untitled",
+    "panel": {
+      "open": "Filter",
+      "title": "Filter photos",
+      "year": "Year",
+      "camera": "Camera",
+      "lens": "Lens",
+      "license": "License",
+      "any": "Any"
+    },
+    "photosRegion": "Photos",
+    "loadingProgress": "Loading photos ({{loaded}} of {{total}} years)"
   },
   "photo": {
     "prev": "Previous photo",
@@ -200,6 +212,14 @@
       "checkbox": "Select this photo",
       "sample": "Sample photo",
       "inputPlaceholder": "Enter a tag"
+    }
+  },
+  "site": {
+    "loadFailed": "Couldn't load the photos.",
+    "yearLoadFailed": "Some photos couldn't be loaded.",
+    "notFound": {
+      "title": "Page not found",
+      "description": "There is nothing at this address."
     }
   }
 }

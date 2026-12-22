@@ -51,10 +51,22 @@
     "empty": {
       "title": "沒有符合的相片",
       "description": "目前的篩選條件沒有對應的相片，試著移除幾個標籤。",
-      "clear": "清除篩選"
+      "clear": "清除篩選",
+      "conditions": "目前條件：{{conditions}}"
     },
     "photoAlt": "{{title}}，拍攝於 {{date}}",
-    "untitled": "未命名"
+    "untitled": "未命名",
+    "panel": {
+      "open": "篩選",
+      "title": "篩選相片",
+      "year": "年份",
+      "camera": "相機",
+      "lens": "鏡頭",
+      "license": "授權",
+      "any": "不限"
+    },
+    "photosRegion": "相片",
+    "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）"
   },
   "photo": {
     "prev": "上一張",
@@ -195,6 +207,14 @@
       "checkbox": "選取這張相片",
       "sample": "範例相片",
       "inputPlaceholder": "輸入標籤"
+    }
+  },
+  "site": {
+    "loadFailed": "無法載入相片資料。",
+    "yearLoadFailed": "部分相片載入失敗。",
+    "notFound": {
+      "title": "找不到這個頁面",
+      "description": "這個網址沒有對應的頁面。"
     }
   }
 }
