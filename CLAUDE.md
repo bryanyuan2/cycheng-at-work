@@ -7,8 +7,9 @@ A self-hosted photo gallery that replaces Flickr. About 2000 photos, with 30 to 
 - Spec: `docs/spec/README.md` (one file per FR, with requirements and acceptance criteria, AC)
 - Development plan: `docs/plan.md`
 - Task list and execution rules: `docs/tasks/README.md`
+- Bug fixes: `docs/bugfix.md` (`/bug-fix`); a fix is not a wave and needs no task file
 
-Before any work, read only the FR files your task file lists, `docs/spec/data-model.md` and this file. Do not read the whole spec.
+Before any wave task, read only the FR files your task file lists, `docs/spec/data-model.md` and this file. Do not read the whole spec.
 
 ## Development rules (constitution)
 
@@ -42,7 +43,8 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency
 - `npm run check:ac`: AC ownership check (tests per AC: `--task <task>` on a task branch, `--wave N` on `main`)
-- `npm run verify -- [--task <task> | --wave N]`: runs all of the checks above and prints only a compact table (use `--task <task>` before finishing a task; `--wave N` only on `main` once the whole wave is merged). The pre-push hook runs it before every push; `git push --no-verify` skips it once
+- `npm run verify -- [--task <task> | --wave N]`: runs all of the checks above and prints only a compact table (use `--task <task>` before finishing a task; `--wave N` only on `main` once the whole wave is merged). A pass is remembered for the exact working tree, so the pre-push hook (which runs it before every push) and `wave-check` reuse it; `--fresh` reruns, `git push --no-verify` skips it once
+- `node scripts/bug-context.mjs [AC-x.y ...] [path ...] [--grep words]`: for a bug fix, the ACs, owner tasks and tests to read, instead of the spec
 - `node scripts/wave-analyze.mjs N`: pre-wave consistency checks of the wave's task files (run by `/wave-analyze N` before `/wave-run N`)
 - `node scripts/wave-check.mjs <task>`: mechanical pre-review checks (scope, keys and paths, CI, verify)
 - `node scripts/task-context.mjs <task>`: at the start of a task, prints its ACs, task file and spec files in one go; for the shared API read `packages/shared/API.md`, for test patterns read `docs/testing.md`
