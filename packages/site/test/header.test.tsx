@@ -97,6 +97,7 @@ describe("site header and tab title (W4.2)", () => {
     for (const bundle of [zh, en] as Record<string, unknown>[]) {
       const nav = (bundle.nav ?? {}) as Record<string, unknown>;
       expect(nav.gallery).toBeUndefined();
+      expect(nav.label).toBeUndefined();
       expect(nav.map).toBeUndefined();
     }
   });

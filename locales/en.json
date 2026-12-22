@@ -2,9 +2,6 @@
   "app": {
     "name": "cycheng-at-work"
   },
-  "nav": {
-    "label": "Main navigation"
-  },
   "theme": {
     "toggle": "Toggle theme",
     "light": "Light",

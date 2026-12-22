@@ -2,9 +2,6 @@
   "app": {
     "name": "cycheng-at-work 工作相片記錄"
   },
-  "nav": {
-    "label": "主要導覽"
-  },
   "theme": {
     "toggle": "切換主題",
     "light": "亮色",
