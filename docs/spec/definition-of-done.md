@@ -17,7 +17,7 @@ A piece of work is done only when all three levels below are met: single feature
 - M1: upload completed with test photo fixtures and mock S3; a rerun adds 0 photos; the interrupt-and-rerun drill has been done; every supported format has at least one passing test file. The real 50-photo test batch moved to M5.
 - M2: after a batch edit of 30 photos, git diff contains only those 30 records; Undo and Redo have been exercised; editing and saving work offline.
 - M3: with 5000 photos, scrolling and filtering are smooth; tested on iOS Safari, Android Chrome and desktop browsers.
-- M3 (completed in W4): the site and the admin tool share one header with the same language and theme menus, and the theme choice (system, light, dark) is remembered in both; the photo page and the admin's read-only EXIF section show the shooting summary.
+- M3 (completed in W3.1): the site and the admin tool share one header, based on the site's, with the same language and theme menus, and the theme choice (system, light, dark) is remembered in both; the photo page and the admin's read-only EXIF section show the shooting summary; the gallery requests only thumbnails near the visible area; `npm run demo` shows the site with placeholder images.
 - M4: automatic deployment after a push succeeds; a deliberately broken build leaves the live version untouched; after setting 30 photos downloadable in one batch, sync processes only those 30 from the state snapshot and reprocesses no other photo.
 - M5: the real 50-photo test batch succeeds; the real-environment and manual verification checklist all pass; the full upload summary has been checked; a drill of restoring originals from the local backup to S3 and comparing MD5s has been done.
 

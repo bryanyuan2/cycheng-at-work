@@ -8,7 +8,8 @@
 | 1 | `w1-shared` | No | strong | strong | M1 |
 | 2 | `w2-cli`, `w2-ui-locales`, `w2-admin-core` | Yes, up to 3 | strong for cli and admin-core; medium or low for ui-locales | strong | M1, M2 |
 | 3 | `w3-site`, `w3-admin-ui` | Yes, up to 2 | strong | medium | M2, M3 |
-| 4 | `w4-sync`, `w4-deploy-giscus-map`, `w4-exif-ui` | Yes, up to 3 | strong for sync and exif-ui; medium for deploy-giscus-map | strong | M3, M4 |
+| 3.1 | `w3.1-ui`, `w3.1-exif-cli` | Yes, up to 2 | strong for ui; medium for exif-cli | strong | M3 |
+| 4 | `w4-sync`, `w4-deploy-giscus-map` | Yes, up to 2 | strong for sync; medium for the rest | strong | M4 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).

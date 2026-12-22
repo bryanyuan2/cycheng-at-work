@@ -39,7 +39,7 @@ shared ──┬─> cli ───────────────┐
 - `shared` is finished first and its contract frozen; only then can the rest run in parallel.
 - `cli`, `ui + locales` and `admin core` have no overlapping directories and can run at the same time (wave 2).
 - `site` and `admin ui` depend on `ui` and run at the same time (wave 3).
-- `sync` depends on `cli` and the data contract and is the easiest to get wrong, so it uses a strong model and tests first (wave 4). The photo page reserves slot components in wave 3, so `sync` and the deploy, comments and map task each fill their own directories and can run in parallel.
+- `sync` depends on `cli` and the data contract and is the easiest to get wrong, so it uses a strong model and tests first (wave 4). The photo page reserves slot components in wave 3, so `sync` and the deploy, comments and map task each fill their own directories and can run in parallel. Wave 3.1, inserted after the owner saw the wave 3 site and admin tool, aligns the admin with the site (shared header, dark mode), adds the EXIF shooting summary, lazy thumbnails and a local preview with placeholder images, before wave 4 builds on that layout.
 
 ## 3. Test strategy
 
