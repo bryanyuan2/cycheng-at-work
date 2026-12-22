@@ -108,7 +108,21 @@
       "shutterFraction": "1/{{value}} s",
       "shutterSeconds": "{{value}} s",
       "iso": "ISO {{value}}",
-      "bias": "{{value}} EV"
+      "bias": "{{value}} EV",
+      "table": {
+        "label": "EXIF details",
+        "taken": "Taken",
+        "camera": "Camera",
+        "lens": "Lens",
+        "focal": "Focal length",
+        "aperture": "Aperture",
+        "shutter": "Shutter speed",
+        "iso": "ISO",
+        "bias": "Exposure compensation",
+        "dimensions": "Dimensions",
+        "offset": "(UTC{{offset}})",
+        "size": "{{width}} × {{height}} px"
+      }
     }
   },
   "map": {

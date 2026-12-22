@@ -107,7 +107,21 @@
       "shutterFraction": "1/{{value}} s",
       "shutterSeconds": "{{value}} s",
       "iso": "ISO {{value}}",
-      "bias": "{{value}} EV"
+      "bias": "{{value}} EV",
+      "table": {
+        "label": "EXIF 資訊",
+        "taken": "拍攝時間",
+        "camera": "相機",
+        "lens": "鏡頭",
+        "focal": "焦距",
+        "aperture": "光圈",
+        "shutter": "快門",
+        "iso": "ISO",
+        "bias": "曝光補償",
+        "dimensions": "尺寸",
+        "offset": "(UTC{{offset}})",
+        "size": "{{width}} × {{height}} px"
+      }
     }
   },
   "map": {
