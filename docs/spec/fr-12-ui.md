@@ -7,8 +7,9 @@
 - The public site (site) and the admin tool (admin) both build their UI with Tailwind CSS.
 - Component library: shadcn/ui (owner decision, open question #11). Its component source is copied into the ui package and built on Radix primitives, which provide keyboard operation and dialog focus management; styling uses the ui package's design tokens.
 - A shared ui package holds the Tailwind design tokens (color, type, spacing, radius) and reusable React components for admin and site.
-- Components include at least: button, input, tag chip, dropdown, dialog, checkbox, toast, thumbnail card, side panel and photo page frame.
-- Light and dark themes, following the system setting by default and kept in sync with the comment area (Giscus) theme.
+- Components include at least: button, input, tag chip, dropdown, dialog, checkbox, toast, thumbnail card, side panel, photo page frame, app header, language menu, theme menu and the EXIF and shooting summary formatters.
+- Light and dark themes, following the system setting by default and kept in sync with the comment area (Giscus) theme. Both apps offer the same theme menu (system, light, dark) in the header, and the choice is remembered.
+- One app shell for both apps: the ui package provides the header (app name, navigation or toolbar slot, language menu and theme menu) and the icons it uses; site and admin both render it, so their headers look and behave the same.
 - Responsive layout covering phone, tablet and desktop widths.
 - Accessibility: keyboard operable, clear focus styles, dialogs that manage focus correctly, images with alt text.
 - Layouts are confirmed on template pages first, then applied to the real features: thumbnail wall, single photo page, filter panel, and the admin tool's batch edit panel.
@@ -22,3 +23,5 @@
 - AC-12.4: At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and edit panel layouts do not break and show no horizontal scrollbar.
 - AC-12.5: With the keyboard alone one can open a photo, go to the previous and next photo, return to the thumbnail wall, and add a tag to selected photos: on the site Enter opens the focused thumbnail, Left and Right go to the previous and next photo, Escape returns to the wall with the earlier filters; in admin T focuses the tag input of the selection and Enter adds the tag.
 - AC-12.6: The site's production CSS is at most 50 KB gzipped: after `vite build` of `packages/site`, every `*.css` in `dist/assets` gzipped with `node:zlib` totals at most 51,200 bytes.
+- AC-12.7: In both site and admin the header has a theme menu with system, light and dark; choosing one applies it at once (the `dark` class on `<html>` follows it), and after a reload the choice is kept (stored under `THEME_STORAGE_KEY`); with "system" the theme follows `prefers-color-scheme`.
+- AC-12.8: Site and admin render the same header component, language menu and theme menu from `@gallery/ui`, and no file under `packages/site/src` or `packages/admin/ui` defines its own header, language menu, theme menu or their icons (static check); the rendered header of both apps has the same class list on its outer element.

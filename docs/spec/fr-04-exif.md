@@ -13,10 +13,16 @@
 | dateSource | Where the time came from: exif, file, manual |
 | camera | Display and filtering (make and model merged, duplicates removed) |
 | lens | Display and filtering |
+| focalLength | Display: focal length in mm (EXIF FocalLength, 0x920A), rounded to 1 decimal |
+| focalLength35 | Display: 35 mm equivalent focal length in mm (EXIF FocalLengthIn35mmFilm, 0xA405), integer |
+| fNumber | Display: aperture (EXIF FNumber, 0x829D), rounded to 1 decimal |
+| exposureTime | Display: shutter speed in seconds (EXIF ExposureTime, 0x829A), as read |
+| iso | Display: ISO sensitivity (EXIF PhotographicSensitivity, 0x8827), integer |
+| exposureBias | Display: exposure compensation in EV (EXIF ExposureBiasValue, 0x9204), rounded to 2 decimals |
 | geo | Map and place filtering |
 | width, height | Actual pixel size after rotation, for layout placeholders |
 
-**Not kept**: ISO, aperture, shutter speed, focal length, exposure compensation, body and lens serial numbers, owner and copyright strings, software version, color space, white balance, metering, flash, Maker Notes, embedded thumbnails, Orientation.
+**Not kept**: exposure program, flash, metering mode, white balance, body and lens serial numbers, owner and copyright strings, software version, color space, white balance, metering, flash, Maker Notes, embedded thumbnails, Orientation.
 
 **Acceptance criteria**
 
@@ -28,3 +34,5 @@
 - AC-4.6: GPS coordinates are rounded to 3 decimal places.
 - AC-4.7: When EXIF is corrupt or missing, the photo is still processed and does not fail because of it.
 - AC-4.8: A photo with GPS records only the reduced coordinates (lat, lng); no external geocoding service is called, and no country or city fields are produced.
+- AC-4.9: For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber 2.8, ExposureTime 1/250, ISO 400 and ExposureBiasValue +2/3, the output EXIF object has `focalLength: 35`, `focalLength35: 52`, `fNumber: 2.8`, `exposureTime: 0.004`, `iso: 400` and `exposureBias: 0.67`; for a fixture without these tags none of the six fields is present.
+- AC-4.10: A shooting value that is zero, negative (except exposureBias), not finite or a rational with a zero denominator is omitted, never written; an exposureBias of exactly 0 is kept. `--refresh-meta` fills the six fields for photos uploaded before they existed and changes no manually edited field (see AC-1.7).

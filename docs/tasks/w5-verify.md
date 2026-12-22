@@ -42,13 +42,14 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-6.7: no CORS errors on the deployed site; downloads start directly
 - AC-8.25, 8.26, 8.27: downloaded file MD5 and name, 403 or 404, syncing and revoking 30 photos
 - AC-10.1 to AC-10.3: full upload
+- AC-4.10 on the real library: `npm run upload -- --refresh-meta` over photos uploaded before W4 fills the shooting fields; manual edits unchanged (git diff shows only `exif` fields)
 
 **manual (real devices and real GitHub)**
 
 - AC-7.2 (scrolling at 50 fps), AC-8.6 (iOS Safari, Android Chrome), AC-8.12 (messaging app previews)
 - AC-9.1 (deployed within 10 minutes), AC-9.2 (a failed build does not overwrite the live version)
 - AC-11.1, AC-11.8 (real GitHub sign-in and comments)
-- Visual check of the English layout, visual color comparison
+- Visual check of the English layout, visual color comparison, and site and admin side by side in light and dark themes
 
 **Overall**
 

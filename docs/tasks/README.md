@@ -8,7 +8,7 @@
 | 1 | `w1-shared` | No | strong | strong | M1 |
 | 2 | `w2-cli`, `w2-ui-locales`, `w2-admin-core` | Yes, up to 3 | strong for cli and admin-core; medium or low for ui-locales | strong | M1, M2 |
 | 3 | `w3-site`, `w3-admin-ui` | Yes, up to 2 | strong | medium | M2, M3 |
-| 4 | `w4-sync`, `w4-deploy-giscus-map` | Yes, up to 2 | strong for sync; medium for the rest | strong | M4 |
+| 4 | `w4-sync`, `w4-deploy-giscus-map`, `w4-exif-ui` | Yes, up to 3 | strong for sync and exif-ui; medium for deploy-giscus-map | strong | M3, M4 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 "Suggested model" (task-runner) and "Review model" (wave-reviewer) are relative choices among three tiers, strong, medium and low, mapped to whatever models are available at the time. Run `scripts/wave-check.mjs` before a review, so the review agent does only judgment work.
