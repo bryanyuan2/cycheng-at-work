@@ -5,7 +5,7 @@ import { readStorage } from "../lib/storage.ts";
 import { detectLanguage, isLanguage, DEFAULT_LANGUAGE, STORAGE_KEY, type Language } from "./languages.ts";
 import { createI18n, switchLanguage, type CreateI18nOptions } from "./setup.ts";
 
-type Sources = Pick<CreateI18nOptions, "resources" | "loader">;
+type Sources = Pick<CreateI18nOptions, "resources" | "loader" | "titleKey">;
 const SourcesContext = createContext<Sources>({});
 
 export interface LanguageProviderProps {
@@ -23,7 +23,7 @@ export interface LanguageProviderProps {
 /** Detects the language, loads its locale file and provides i18next to the tree. */
 export function LanguageProvider({ children, resources, loader, titleKey, fallback = null }: LanguageProviderProps) {
   const [instance, setInstance] = useState<i18n | null>(null);
-  const sources = useMemo<Sources>(() => ({ resources, loader }), [resources, loader]);
+  const sources = useMemo<Sources>(() => ({ resources, loader, titleKey }), [resources, loader, titleKey]);
   useEffect(() => {
     let cancelled = false;
     const lang = detectLanguage({
@@ -31,7 +31,7 @@ export function LanguageProvider({ children, resources, loader, titleKey, fallba
       stored: readStorage(STORAGE_KEY),
       browser: window.navigator.language,
     });
-    createI18n({ lang, ...sources, ...(titleKey ? { titleKey } : {}) }).then(
+    createI18n({ lang, ...sources }).then(
       (i) => {
         if (!cancelled) setInstance(i);
       },
@@ -43,7 +43,7 @@ export function LanguageProvider({ children, resources, loader, titleKey, fallba
     return () => {
       cancelled = true;
     };
-  }, [sources, titleKey]);
+  }, [sources]);
   if (!instance) return fallback;
   return (
     <SourcesContext.Provider value={sources}>

@@ -23,22 +23,6 @@ export interface CreateI18nOptions {
 
 export const DEFAULT_TITLE_KEY = "app.name";
 
-/**
- * The title key chosen per instance; applyLanguage reads it so every switch keeps it.
- * The i18n object that React hands to components is a copy of the created one (it shares
- * its own properties but not a WeakMap entry), so the key is kept as a property of the instance.
- */
-const TITLE_KEY_PROP = "galleryTitleKey";
-type WithTitleKey = i18n & { [TITLE_KEY_PROP]?: string };
-const titleKeys = {
-  set(instance: i18n, key: string): void {
-    (instance as WithTitleKey)[TITLE_KEY_PROP] = key;
-  },
-  get(instance: i18n): string | undefined {
-    return (instance as WithTitleKey)[TITLE_KEY_PROP];
-  },
-};
-
 async function load(lang: Language, options: Pick<CreateI18nOptions, "resources" | "loader">): Promise<Bundle> {
   const given = options.resources?.[lang];
   if (given) return given;
@@ -71,15 +55,14 @@ export async function createI18n(options: CreateI18nOptions): Promise<i18n> {
     interpolation: { escapeValue: false },
     returnEmptyString: false,
   });
-  titleKeys.set(instance, options.titleKey ?? DEFAULT_TITLE_KEY);
-  applyLanguage(instance, lang);
+  applyLanguage(instance, lang, options.titleKey);
   return instance;
 }
 
 /** Keeps `<html lang>` and the page title in step with the language. */
-export function applyLanguage(instance: i18n, lang: Language): void {
+export function applyLanguage(instance: i18n, lang: Language, titleKey: string = DEFAULT_TITLE_KEY): void {
   document.documentElement.lang = lang;
-  document.title = instance.t(titleKeys.get(instance) ?? DEFAULT_TITLE_KEY);
+  document.title = instance.t(titleKey);
 }
 
 export interface SwitchOptions {
@@ -87,6 +70,8 @@ export interface SwitchOptions {
   loader?: CreateI18nOptions["loader"];
   /** Set false to leave the URL and storage alone. */
   persist?: boolean;
+  /** Locale key of the browser tab title; defaults to `app.name`. */
+  titleKey?: string;
 }
 
 /** The latest switch requested per instance; an older switch that finishes later is dropped. */
@@ -112,7 +97,7 @@ export async function switchLanguage(instance: i18n, lang: Language, options: Sw
   if (latestSwitch.get(instance) !== ticket) return false;
   await instance.changeLanguage(lang);
   if (latestSwitch.get(instance) !== ticket) return false;
-  applyLanguage(instance, lang);
+  applyLanguage(instance, lang, options.titleKey);
   if (options.persist ?? true) {
     writeStorage(STORAGE_KEY, lang);
     const url = new URL(window.location.href);
