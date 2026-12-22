@@ -3,7 +3,11 @@ import i18next from "eslint-plugin-i18next";
 import reactHooks from "eslint-plugin-react-hooks";
 
 // Files covered by tsconfig.json; only these get type-aware rules.
-const typed = ["packages/*/src/**/*.{ts,tsx}", "packages/*/test/**/*.{ts,tsx}", "locales/*.ts", "*.ts"];
+const typed = [
+  "packages/*/src/**/*.{ts,tsx}",
+  "packages/*/test/**/*.{ts,tsx}",
+  "packages/admin/{core,server,ui}/**/*.{ts,tsx}",
+  "locales/*.ts", "*.ts"];
 
 export default tseslint.config(
   { ignores: ["**/dist/**", "**/node_modules/**", "coverage/**", ".claude/**"] },
@@ -24,7 +28,7 @@ export default tseslint.config(
     ...reactHooks.configs.flat["recommended-latest"],
   },
   {
-    files: ["packages/*/src/**/*.{ts,tsx}"],
+    files: ["packages/*/src/**/*.{ts,tsx}", "packages/admin/{core,server,ui}/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     plugins: { i18next },
     rules: { "i18next/no-literal-string": ["error", { mode: "jsx-only", "jsx-components": { exclude: [] } }] },

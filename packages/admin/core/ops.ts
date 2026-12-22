@@ -183,11 +183,11 @@ export const deletePhotos =
   (data) => {
     const unique = [...new Set(ids)];
     if (unique.length === 0) return data;
-    const photos = { ...data.photos };
     for (const id of unique) {
-      if (!photos[id]) throw new EditError("unknown-photo", `unknown photo ${id}`);
-      delete photos[id];
+      if (!data.photos[id]) throw new EditError("unknown-photo", `unknown photo ${id}`);
     }
+    const removed = new Set(unique);
+    const photos = Object.fromEntries(Object.entries(data.photos).filter(([id]) => !removed.has(id)));
     const deleted = [...new Set([...data.deleted, ...unique])].sort();
     return { ...data, photos, deleted };
   };
