@@ -121,7 +121,10 @@
       "hidden": "Hidden",
       "year": "Year",
       "tag": "Tag",
-      "place": "Place"
+      "place": "Place",
+      "allYears": "All years",
+      "allTags": "All tags",
+      "label": "Filters"
     },
     "selection": {
       "count_one": "{{count}} selected",
@@ -139,7 +142,16 @@
       "public": "Public",
       "geoOverride": "Correct location",
       "readonlyExif": "Camera info (read-only)",
-      "license": "License"
+      "license": "License",
+      "takenAt": "Date taken",
+      "takenAtHint": "Format: YYYY-MM-DDTHH:MM:SS",
+      "download": "Allow original download",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "applyPlace": "Apply location",
+      "clearPlace": "Clear correction",
+      "addTag": "Add",
+      "removeTag": "Remove tag \"{{tag}}\""
     },
     "batch": {
       "title": "Batch edit",
@@ -152,7 +164,14 @@
       "addToAll": "Add to all",
       "removeFromAll": "Remove from all",
       "mixed": "Some photos have this tag",
-      "setLicense": "Set license"
+      "setLicense": "Set license",
+      "setDownload": "Original download",
+      "noTags": "The selected photos have no tags",
+      "hide": "Hide",
+      "show": "Show",
+      "tagInput": "Tag",
+      "delete_one": "Delete {{count}} photo",
+      "delete_other": "Delete {{count}} photos"
     },
     "tags": {
       "manage": "Manage tags",
@@ -164,7 +183,13 @@
       "delete": "Delete tag",
       "aliases": "Aliases",
       "confirmDelete_one": "Deleting \"{{tag}}\" removes it from {{count}} photo.",
-      "confirmDelete_other": "Deleting \"{{tag}}\" removes it from {{count}} photos."
+      "confirmDelete_other": "Deleting \"{{tag}}\" removes it from {{count}} photos.",
+      "newName": "New name",
+      "target": "Target tag",
+      "addAlias": "Add alias",
+      "aliasInput": "Alias for \"{{tag}}\"",
+      "removeAlias": "Remove alias \"{{alias}}\"",
+      "empty": "No tags yet"
     },
     "save": {
       "unsaved_one": "{{count}} photo has unsaved changes",
@@ -174,7 +199,13 @@
       "saved": "Saved",
       "failed": "Couldn't save: {{reason}}",
       "backupCreated": "Backup created",
-      "leaveConfirm": "You have unsaved changes. Leave anyway?"
+      "leaveConfirm": "You have unsaved changes. Leave anyway?",
+      "nothing": "Nothing to save",
+      "confirm": "Save changes",
+      "conflict": "The data on disk changed after it was loaded, so nothing was written. Reload and edit again.",
+      "invalid": "The data format is invalid, so nothing was written.",
+      "reload": "Reload",
+      "reloadConfirm": "Reloading discards every unsaved change. Continue?"
     },
     "history": {
       "undo": "Undo",
@@ -182,7 +213,9 @@
     },
     "photo": {
       "delete": "Delete photo",
-      "confirmDelete": "Delete this photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again."
+      "confirmDelete": "Delete this photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again.",
+      "confirmDeleteMany_one": "Delete {{count}} photo? It will be removed from the gallery and marked as ignored, so it won't be uploaded again.",
+      "confirmDeleteMany_other": "Delete {{count}} photos? They will be removed from the gallery and marked as ignored, so they won't be uploaded again."
     },
     "validation": {
       "schemaInvalid": "The data format is invalid, so nothing was written.",
@@ -195,6 +228,79 @@
       "navigate": "← →: switch photos",
       "save": "Ctrl/Cmd + S: save",
       "undo": "Ctrl/Cmd + Z: undo"
+    },
+    "wall": {
+      "label": "Photo wall",
+      "empty": "No photos match the filters"
+    },
+    "panel": {
+      "label": "Edit panel",
+      "empty": "Select photos to edit them"
+    },
+    "exif": {
+      "camera": "Camera",
+      "lens": "Lens",
+      "file": "Original file",
+      "dimensions": "{{width}} × {{height}}",
+      "size": "Size",
+      "gps": "GPS location",
+      "none": "None"
+    },
+    "error": {
+      "unknown-photo": "This photo no longer exists.",
+      "empty-tag": "A tag can't be blank.",
+      "invalid-taken-at": "The date taken is not in a valid format.",
+      "invalid-license": "This license is not supported.",
+      "invalid-geo": "The coordinates are out of range.",
+      "invalid-aliases": "The aliases conflict: an alias can't be another tag or appear twice.",
+      "alias-is-tag": "This alias is already a tag."
+    },
+    "download": {
+      "gpsTitle": "Privacy warning",
+      "gpsWarning": "This photo has GPS data. Its public download keeps the GPS location in the EXIF.",
+      "gpsConfirm_one": "{{count}} of them has GPS data. Its public download keeps the GPS location in the EXIF. Allow downloads anyway?",
+      "gpsConfirm_other": "{{count}} of them have GPS data. Their public downloads keep the GPS location in the EXIF. Allow downloads anyway?",
+      "enable": "Allow download",
+      "disable": "Turn off download"
+    },
+    "diff": {
+      "files": "Files",
+      "photos": "Photos",
+      "aliases": "Aliases",
+      "index": "The counts in the index will be updated",
+      "ledger_one": "{{count}} ledger entry will be marked ignored",
+      "ledger_other": "{{count}} ledger entries will be marked ignored",
+      "action": {
+        "create": "Create",
+        "update": "Update",
+        "delete": "Delete",
+        "append": "Append"
+      },
+      "deleted": "Photo deleted",
+      "moved": "Moves from {{from}} to {{to}}",
+      "none": "(none)",
+      "arrow": "→",
+      "field": {
+        "title": "Title",
+        "description": "Description",
+        "takenAt": "Date taken",
+        "year": "Year",
+        "dateSource": "Date source",
+        "tags": "Tags",
+        "hidden": "Hidden",
+        "downloadable": "Downloadable",
+        "license": "License",
+        "geoOverride": "Corrected location"
+      }
+    },
+    "creator": {
+      "hint": "Set creatorName in data/config.json."
+    },
+    "load": {
+      "failed": "Couldn't load the data: {{reason}}"
+    },
+    "toolbar": {
+      "label": "Toolbar"
     }
   },
   "ui": {

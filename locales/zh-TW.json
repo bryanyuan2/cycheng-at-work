@@ -120,7 +120,10 @@
       "hidden": "已隱藏",
       "year": "年份",
       "tag": "標籤",
-      "place": "地點"
+      "place": "地點",
+      "allYears": "全部年份",
+      "allTags": "全部標籤",
+      "label": "篩選"
     },
     "selection": {
       "count_other": "已選取 {{count}} 張",
@@ -137,7 +140,16 @@
       "public": "公開",
       "geoOverride": "修正地點",
       "readonlyExif": "拍攝資訊（唯讀）",
-      "license": "授權"
+      "license": "授權",
+      "takenAt": "拍攝時間",
+      "takenAtHint": "格式：YYYY-MM-DDTHH:MM:SS",
+      "download": "開放下載原始檔",
+      "lat": "緯度",
+      "lng": "經度",
+      "applyPlace": "套用地點",
+      "clearPlace": "清除修正",
+      "addTag": "加入",
+      "removeTag": "移除標籤「{{tag}}」"
     },
     "batch": {
       "title": "批次編輯",
@@ -150,7 +162,13 @@
       "addToAll": "全部加上",
       "removeFromAll": "全部移除",
       "mixed": "部分相片有此標籤",
-      "setLicense": "設定授權"
+      "setLicense": "設定授權",
+      "setDownload": "原始檔下載",
+      "noTags": "選取的相片都沒有標籤",
+      "hide": "隱藏",
+      "show": "公開",
+      "tagInput": "標籤",
+      "delete_other": "刪除 {{count}} 張相片"
     },
     "tags": {
       "manage": "標籤管理",
@@ -160,7 +178,13 @@
       "mergeInto": "合併到",
       "delete": "刪除標籤",
       "aliases": "別名",
-      "confirmDelete_other": "刪除「{{tag}}」後，會從 {{count}} 張相片移除此標籤。"
+      "confirmDelete_other": "刪除「{{tag}}」後，會從 {{count}} 張相片移除此標籤。",
+      "newName": "新名稱",
+      "target": "目標標籤",
+      "addAlias": "加入別名",
+      "aliasInput": "「{{tag}}」的別名",
+      "removeAlias": "移除別名「{{alias}}」",
+      "empty": "還沒有任何標籤"
     },
     "save": {
       "unsaved_other": "有 {{count}} 張相片尚未儲存",
@@ -169,7 +193,13 @@
       "saved": "已儲存",
       "failed": "儲存失敗：{{reason}}",
       "backupCreated": "已建立備份",
-      "leaveConfirm": "還有未儲存的變更，確定要離開嗎？"
+      "leaveConfirm": "還有未儲存的變更，確定要離開嗎？",
+      "nothing": "沒有需要儲存的變更",
+      "confirm": "確認儲存",
+      "conflict": "磁碟上的資料在載入後已被修改，這次儲存沒有寫入。請重新載入後再編輯。",
+      "invalid": "資料格式不正確，這次儲存沒有寫入。",
+      "reload": "重新載入",
+      "reloadConfirm": "重新載入會捨棄所有未儲存的變更，確定嗎？"
     },
     "history": {
       "undo": "還原",
@@ -177,7 +207,8 @@
     },
     "photo": {
       "delete": "刪除相片",
-      "confirmDelete": "確定要刪除這張相片嗎？它會從相簿中移除，並標記為忽略，不會再被重新上傳。"
+      "confirmDelete": "確定要刪除這張相片嗎？它會從相簿中移除，並標記為忽略，不會再被重新上傳。",
+      "confirmDeleteMany_other": "確定要刪除 {{count}} 張相片嗎？它們會從相簿中移除，並標記為忽略，不會再被重新上傳。"
     },
     "validation": {
       "schemaInvalid": "資料格式不正確，未寫入。",
@@ -190,6 +221,77 @@
       "navigate": "← →：切換相片",
       "save": "Ctrl／Cmd + S：儲存",
       "undo": "Ctrl／Cmd + Z：還原"
+    },
+    "wall": {
+      "label": "相片牆",
+      "empty": "沒有符合篩選條件的相片"
+    },
+    "panel": {
+      "label": "編輯面板",
+      "empty": "選取相片後即可編輯"
+    },
+    "exif": {
+      "camera": "相機",
+      "lens": "鏡頭",
+      "file": "原始檔",
+      "dimensions": "{{width}} × {{height}}",
+      "size": "尺寸",
+      "gps": "GPS 位置",
+      "none": "無"
+    },
+    "error": {
+      "unknown-photo": "找不到這張相片。",
+      "empty-tag": "標籤不能空白。",
+      "invalid-taken-at": "拍攝時間格式不正確。",
+      "invalid-license": "不支援這個授權。",
+      "invalid-geo": "座標超出範圍。",
+      "invalid-aliases": "別名設定有衝突：別名不能是其他標籤或重複出現。",
+      "alias-is-tag": "這個別名已經是一個標籤。"
+    },
+    "download": {
+      "gpsTitle": "隱私提醒",
+      "gpsWarning": "這張相片含有 GPS 位置，公開下載的原始檔會保留 EXIF 中的 GPS。",
+      "gpsConfirm_other": "其中 {{count}} 張含有 GPS 位置，公開下載的原始檔會保留 EXIF 中的 GPS。確定要開放下載嗎？",
+      "enable": "開放下載",
+      "disable": "關閉下載"
+    },
+    "diff": {
+      "files": "檔案",
+      "photos": "相片",
+      "aliases": "別名",
+      "index": "索引中的統計數字會一併更新",
+      "ledger_other": "{{count}} 筆上傳紀錄會標記為忽略",
+      "action": {
+        "create": "新增",
+        "update": "更新",
+        "delete": "刪除",
+        "append": "附加"
+      },
+      "deleted": "刪除相片",
+      "moved": "從 {{from}} 年移到 {{to}} 年",
+      "none": "（無）",
+      "arrow": "→",
+      "field": {
+        "title": "標題",
+        "description": "描述",
+        "takenAt": "拍攝時間",
+        "year": "年份",
+        "dateSource": "時間來源",
+        "tags": "標籤",
+        "hidden": "不公開",
+        "downloadable": "開放下載",
+        "license": "授權",
+        "geoOverride": "修正地點"
+      }
+    },
+    "creator": {
+      "hint": "請在 data/config.json 設定 creatorName。"
+    },
+    "load": {
+      "failed": "無法載入資料：{{reason}}"
+    },
+    "toolbar": {
+      "label": "工具列"
     }
   },
   "ui": {

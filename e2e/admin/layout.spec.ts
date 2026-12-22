@@ -1,0 +1,79 @@
+// Browser layout checks of the admin tool (AC-12.4). Each run starts its own admin server on a
+// temp data dir; no webServer entry. Run with `npm run e2e` (not in CI).
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { build } from "vite";
+import { startAdmin } from "../../packages/admin/src/index.ts";
+import type { StartedAdmin } from "../../packages/admin/src/index.ts";
+import { samplePhotos, writeDataDir } from "../../packages/admin/test/fixtures.ts";
+
+const VIEWPORTS = [
+  { name: "phone", width: 375, height: 812 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "desktop", width: 1280, height: 800 },
+];
+
+let root: string;
+let admin: StartedAdmin;
+
+test.beforeAll(async () => {
+  // Always build the current UI so the check never runs against a stale dist/.
+  await build({ configFile: join(import.meta.dirname, "../../packages/admin/vite.config.ts"), logLevel: "warn" });
+  root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
+  // No creatorName: the reminder banner is part of the layout under test.
+  await writeDataDir(join(root, "data"), samplePhotos(80), { travel: ["trip"] }, {});
+  admin = await startAdmin({ dataDir: join(root, "data"), cacheDir: join(root, ".cache") });
+});
+
+test.afterAll(async () => {
+  await admin.server.close();
+  rmSync(root, { recursive: true, force: true });
+});
+
+async function expectNoHorizontalOverflow(page: Page, width: number) {
+  const sizes = await page.evaluate(() => ({
+    doc: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(sizes.doc).toBeLessThanOrEqual(sizes.inner);
+  expect(sizes.body).toBeLessThanOrEqual(sizes.inner);
+  for (const selector of ['[role="grid"]', "aside", '[role="toolbar"]', '[role="group"]']) {
+    const box = await page.locator(selector).first().boundingBox();
+    expect(box, selector).not.toBeNull();
+    if (box) {
+      expect(box.x, selector).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(width + 0.5);
+    }
+  }
+}
+
+for (const lang of ["zh-TW", "en"]) {
+  for (const vp of VIEWPORTS) {
+    test(`AC-12.4: thumbnail wall and edit panels fit at ${vp.name} width (${vp.width}px, ${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(`${admin.url}/?lang=${lang}`);
+      const thumbs = page.locator('[data-testid="thumb"]');
+      await expect(thumbs.first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, vp.width);
+
+      // Single edit panel.
+      await thumbs.first().locator("button").click();
+      await expect(page.locator("aside input").first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, vp.width);
+
+      // Batch edit panel with tag counts.
+      await page.locator('[role="group"] button').filter({ hasText: /80/ }).click();
+      await expect(page.locator('aside [aria-pressed]').first()).toBeVisible();
+      await expectNoHorizontalOverflow(page, vp.width);
+
+      // The wall stays virtual: far fewer cells than photos.
+      expect(await thumbs.count()).toBeLessThan(80);
+      expect(await thumbs.count()).toBeGreaterThan(0);
+    });
+  }
+}
