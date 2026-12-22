@@ -27,10 +27,11 @@ Run this on an up-to-date `main`, before `/wave-run N`, in the same session that
    > 3. Ambiguity: an AC this wave owns that cannot be turned into a test as written (vague numbers, undefined terms, no observable result). Suggest a precise rewording.
    > 4. Contract: something a task needs from `shared` that `API.md` does not offer (that would force a contract change mid-wave).
    > 5. Blockers: open questions or HANDOFF "Before you start" items that must be decided before this wave, with the decision needed.
-   > Write the report to `docs/reviews/wN-analyze.md` in English: Blockers / Must fix before running / Should fix / Questions for the owner, each item with file and line references and a proposed fix. Write nothing else. Return at most 200 words: the Blockers and Must fix items and the report path.
+   > 6. Dependencies: every npm package the wave's task files or `docs/plan.md` name for this wave that is not yet in the target workspace's `package.json`, as `<package> -> <workspace>`.
+   > Write the report to `docs/reviews/wN-analyze.md` in English: Blockers / Must fix before running / Should fix / Questions for the owner / Dependencies to install, each item with file and line references and a proposed fix. Write nothing else. Return at most 200 words: the Blockers and Must fix items, the dependency list and the report path.
 
-4. Relay to the owner: the script's FAIL and WARN lines, the agent's Blockers and Must fix items, and the report path. Ask how to resolve each one.
-5. Only after the owner decides: fix spec, plan or task files in a small PR (branch `docs/wN-analyze`, English title and body ending with the Claude Code attribution line), including `docs/reviews/wN-analyze.md`. Rerun `node scripts/gen-ac-status.mjs` and `npm run verify` if task files or ACs changed. Then continue with `/wave-run N` once it is merged.
+4. Relay to the owner: the script's FAIL and WARN lines, the agent's Blockers and Must fix items, the dependencies to install, and the report path. Ask how to resolve each one and which dependencies to add.
+5. Only after the owner decides: fix spec, plan or task files in a small PR (branch `docs/wN-analyze`, English title and body ending with the Claude Code attribution line), including `docs/reviews/wN-analyze.md`. In the same PR, install the approved dependencies with `npm install <package> -w <workspace>` (dev tools with `-D`), so the lockfile changes once, on `main`, and the parallel task branches never touch it. Rerun `node scripts/gen-ac-status.mjs` if task files or ACs changed, and `npm run verify`. Then continue with `/wave-run N` once it is merged.
 
 ## Never
 

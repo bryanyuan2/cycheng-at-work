@@ -1,6 +1,7 @@
 // Runs every merge-gate check (the same ones CI runs) and prints a compact table.
 // Full output is shown only for failing steps, trimmed to the last lines.
-// Usage: node scripts/verify.mjs [--wave N] [--cwd DIR]
+// Usage: node scripts/verify.mjs [--wave N | --task <task>] [--cwd DIR]
+// On a task branch use --task (sibling tasks of the same wave are not merged yet); use --wave on main.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -11,6 +12,7 @@ const opt = (name) => {
   return i > -1 ? args[i + 1] : undefined;
 };
 const wave = opt("--wave");
+const task = opt("--task");
 const cwd = opt("--cwd") ?? process.cwd();
 const TAIL = 40;
 const ANSI = /\x1b\[[0-9;]*m/g;
@@ -25,7 +27,7 @@ const steps = [
   ["lint", "npx", ["eslint", ".", "--quiet"]],
   ["test", "npx", ["vitest", "run", "--reporter=dot"]],
   ["locales", "node", ["locales/check-keys.mjs"]],
-  ["ac-coverage", "node", ["scripts/check-ac-coverage.mjs", ...(wave ? ["--wave", wave] : [])]],
+  ["ac-coverage", "node", ["scripts/check-ac-coverage.mjs", ...(wave ? ["--wave", wave] : []), ...(task ? ["--task", task] : [])]],
 ];
 
 function runSteps(list, dir) {

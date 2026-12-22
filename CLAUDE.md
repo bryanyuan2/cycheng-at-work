@@ -22,7 +22,7 @@ Before any work, read only the FR files your task file lists, `docs/spec/data-mo
 8. Development and tests never use real AWS: S3 and CloudFront are always mocked. Acceptance for M1 to M4 rests on mocks and configuration checks. The real bucket is used only in M5 (w5-verify): the test batch, the real-environment checks and the full upload.
 9. A task changes only the directories its task file lists. If the shared contract (`shared`) must change, stop and report; do not widen the scope yourself.
 10. When adding or changing UI, also check that the English layout does not break.
-11. Test naming: every `auto` AC has at least one test whose name starts with the AC id, for example `it("AC-3.2: skips files whose MD5 is already done", …)`. Test files are named `*.test.ts(x)` (unit and component) or `*.spec.ts` (Playwright, in `e2e/`). Reviews check this with `node scripts/check-ac-coverage.mjs --wave N`.
+11. Test naming: every `auto` AC has at least one test whose name starts with the AC id, for example `it("AC-3.2: skips files whose MD5 is already done", …)`. Test files are named `*.test.ts(x)` (unit and component) or `*.spec.ts` (Playwright, in `e2e/`). Checked with `node scripts/check-ac-coverage.mjs --task <task>` on a task branch and `--wave N` on `main`.
 12. CI is the merge gate: everything reaches `main` through a PR, and a PR merges only when CI is green (type check, lint, every unit and component test of every workspace, locale key consistency, AC ownership check). Never merge into `main` locally and never push to `main` directly.
 
 ## Conventions
@@ -40,10 +40,10 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 - `npm run lint`: ESLint (`typescript-eslint` strict-type-checked, `react-hooks`, `no-literal-string`)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency
-- `npm run check:ac`: AC ownership check (for one wave: `node scripts/check-ac-coverage.mjs --wave N`)
-- `npm run verify -- [--wave N]`: runs all of the checks above and prints only a compact table (use this before finishing a task). The pre-push hook runs it before every push; `git push --no-verify` skips it once
+- `npm run check:ac`: AC ownership check (tests per AC: `--task <task>` on a task branch, `--wave N` on `main`)
+- `npm run verify -- [--task <task> | --wave N]`: runs all of the checks above and prints only a compact table (use `--task <task>` before finishing a task; `--wave N` only on `main` once the whole wave is merged). The pre-push hook runs it before every push; `git push --no-verify` skips it once
 - `node scripts/wave-analyze.mjs N`: pre-wave consistency checks of the wave's task files (run by `/wave-analyze N` before `/wave-run N`)
-- `node scripts/wave-check.mjs <task> [--wave N]`: mechanical pre-review checks (scope, keys and paths, CI, verify)
+- `node scripts/wave-check.mjs <task>`: mechanical pre-review checks (scope, keys and paths, CI, verify)
 - `node scripts/task-context.mjs <task>`: at the start of a task, prints its ACs, task file and spec files in one go; for the shared API read `packages/shared/API.md`, for test patterns read `docs/testing.md`
 - `node scripts/locale-key.mjs add <key> --zh … --en …`: adds a key to both locale files
 - `npm run upload`, `npm run sync`, `npm run sync-downloads`: cli entry points (implemented from W2)

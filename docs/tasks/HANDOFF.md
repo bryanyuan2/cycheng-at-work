@@ -16,11 +16,11 @@
 | `.claude/agents/task-runner.md` | Sub-agent that runs one task file |
 | `.claude/agents/wave-reviewer.md` | Read-only reviewing sub-agent at the end of each wave |
 | `docs/tasks/ac-status.md` | Owner task, verification kind and status of every AC |
-| `scripts/check-ac-coverage.mjs` | Checks that every AC has an owner task; with `--wave N`, also that every auto AC up to wave N has a test naming its id |
+| `scripts/check-ac-coverage.mjs` | Checks that every AC has an owner task; with `--task <task>` (on a task branch) or `--wave N` (on `main`), also that every due auto AC has a test naming its id |
 | `scripts/gen-ac-status.mjs` | Regenerates the AC tracking table (keeping the status column) |
 | `scripts/wave-worktree.sh <task>` | Creates a separate worktree and branch for a task |
-| `npm run verify -- [--wave N]` (`scripts/verify.mjs`) | Runs every CI check at once (types, lint, all tests, locales, AC ownership) and prints only a compact table, with errors only on failure |
-| `node scripts/wave-check.mjs <task> [--wave N]` | Mechanical pre-review checks: scope (against "Editable directories"), keys and absolute paths, the PR's CI status, and verify in the task worktree |
+| `npm run verify -- [--task <task> \| --wave N]` (`scripts/verify.mjs`) | Runs every CI check at once (types, lint, all tests, locales, AC ownership) and prints only a compact table, with errors only on failure |
+| `node scripts/wave-check.mjs <task>` | Mechanical pre-review checks: scope (against "Editable directories"; `package-lock.json` counts as outside), keys and absolute paths, the PR's CI status, and verify in the task worktree |
 | `.githooks/pre-push` (enabled by `npm ci` through `scripts/install-hooks.mjs`) | Runs `npm run verify` before every push, in the main repo and in task worktrees; `git push --no-verify` skips it once |
 | `.claude/settings.json` and `.claude/hooks/lint-edited.mjs` | After each Edit or Write, lints only the changed file and reports only on errors |
 | `node scripts/task-context.mjs <task>` | Prints everything a task needs at once: its ACs (verification kind, status, co-owners, text), the task file and the spec files it lists |
@@ -54,6 +54,8 @@ Everything reaches `main` through a PR, which merges only when CI is green; neve
 - The review model follows the "Review model" column of `docs/tasks/README.md`; simple waves use a medium model.
 
 ## Per-wave flow
+
+Run each wave in a new Claude Code session, and make workflow or tooling changes (skills, agents, scripts) in a session of their own, so no session carries a long history into every turn.
 
 The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 (including the per-branch code review) are `/wave-run N`, steps 4 to 5 are `/wave-review N`, steps 6 to 7 are `/wave-close N`.
 

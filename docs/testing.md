@@ -12,7 +12,7 @@ Fixed patterns for task-runner: follow them instead of working things out yourse
   ```
 
 - One `it` checks the behavior of one AC; do not write tests that only check that something exists, such as "the file exists".
-- Before finishing, run `npm run verify -- --wave N`, not just your own test files.
+- Before finishing, run `npm run verify -- --task <task>`, not just your own test files.
 
 ## Using shared
 
