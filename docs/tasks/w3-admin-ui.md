@@ -81,7 +81,7 @@ Every AC below has a matching automated test that passes:
 |---|---|
 | AC-7.2 (manual; automated part only) | `wall.test.tsx` "AC-7.2 (automated part): with 5000 photos the DOM holds at most 200 thumbnails at the top, middle and end"; `layout.spec.ts` also checks the wall stays virtual in a real browser. The 50 fps check stays in w5-verify. |
 | AC-7.4 (UI) | `batch.test.tsx` "AC-7.4: shows tag counts like 12/30 and a click adds the tag to or removes it from the whole batch" (en, zh-TW) and "AC-7.4: counts follow the selection (Shift range of 5 photos)" |
-| AC-7.10 (preview UI and shortcuts) | `keyboard.test.tsx` "AC-7.10: the diff preview lists every changed field and matches what the save writes (Ctrl+S previews, Ctrl+S again saves)" (real server on a temp dir; listed fields and files equal the written diff) and "AC-7.10: Left and Right switch photos, T then Enter adds a tag, Ctrl+Z undoes and Ctrl+Shift+Z redoes" |
+| AC-7.10 (preview UI and shortcuts) | `keyboard.test.tsx` "AC-7.10: the diff preview lists every changed field and matches what the save writes (Ctrl+S previews, Ctrl+S again saves)" (real server on a temp dir; listed fields and files equal the written diff) , "AC-7.10: two confirms in the same tick (Ctrl+S plus a click on confirm) send exactly one save and no false conflict" (save guarded by a synchronous ref in `App.tsx`; fails with 3 saves without it) and "AC-7.10: Left and Right switch photos, T then Enter adds a tag, Ctrl+Z undoes and Ctrl+Shift+Z redoes" |
 | AC-8.29 | `gps.test.tsx` "AC-8.29: making a photo with EXIF GPS downloadable shows a privacy warning" (en, zh-TW) and "AC-8.29: a photo with only a corrected place (geoOverride) or no GPS gets no warning" |
 | AC-8.33 | `gps.test.tsx` "AC-8.33: a batch download asks to confirm "N of them have GPS" and writes only after confirmation" (en, zh-TW), "AC-8.33: N comes from countWithGps() over the photos with EXIF geo; ..." and "AC-8.33: the count uses the plural key ..." |
 | AC-12.4 (admin half) | `e2e/admin/layout.spec.ts` "AC-12.4: thumbnail wall and edit panels fit at phone / tablet / desktop width" (375, 768, 1280 px; zh-TW and en; single and batch panel; no horizontal overflow). Runs with `npm run e2e`, not in CI. |
@@ -95,9 +95,9 @@ Other tests: `selection.test.ts` (range, toggle, box intersection, columns from 
 
 | step | result | note |
 |---|---|---|
-| typecheck | PASS | also `npx tsc -p packages/admin` (covers `ui/`, see below): PASS |
-| lint | PASS | |
-| test | PASS | 34 files, 255 tests (admin: 10 files, 63 tests) |
+| typecheck | PASS | root config now includes `packages/admin/ui` (via `chore/typecheck-admin`) |
+| lint | PASS | typed rules and `no-literal-string` now cover `packages/admin/ui`; one warning left (`react-hooks/incompatible-library` on TanStack `useVirtualizer`) |
+| test | PASS | 42 files, 313 tests |
 | locales | PASS | |
 | ac-coverage | PASS | spec ACs 139, covered 139 |
 
@@ -114,7 +114,7 @@ Other tests: `selection.test.ts` (range, toggle, box intersection, columns from 
 ### Not done or open
 
 - `countWithGps()` in `core/ops.ts` counts `geo` or `geoOverride`, but AC-8.29 says `geoOverride` does not count. The UI passes only the ids with EXIF `geo` to `countWithGps()` (`ui/gps.ts`), so N matches the spec. A human should confirm; the core function or its doc may want changing in a later W2-owned fix.
-- `packages/admin/ui/` is outside the `typed` globs of `eslint.config.js`, the `no-literal-string` glob (`packages/*/src/**`) and the root `tsconfig.json` include, so CI neither type checks it nor runs the literal-string rule on it. `packages/admin/tsconfig.json` covers it (`npx tsc -p packages/admin` passes) and the AC-13.11 test checks every visible string against the locale files, but widening the root globs is outside this task's directories.
+- Resolved after review: the branch is rebased onto `chore/typecheck-admin`, which adds `packages/admin/ui`, `core` and `server` to the root `tsconfig.json` and the ESLint typed and `no-literal-string` globs. The lint errors this exposed in `ui/` are fixed (TagManager field lookups take the full element id; test setup polyfills go through a small `polyfill()` helper; redundant assertions and optional chains removed). No new locale keys were needed.
 - `@gallery/ui`'s `ToastProvider` leaves Radix's defaults untranslated: the visually hidden announcement "Notification" and the viewport label "Notifications (F8)". Needs a `label` from the locale files in `packages/ui` (not editable here).
 - The edit panel is a page region (`<aside>`), not the shared `SidePanel`, because `SidePanel` is a modal dialog that would block the wall and the Left/Right shortcuts.
 - License short names (for example `CC BY 4.0`) are constants in `ui/license.tsx`, not locale strings, since FR-14 says they are never translated.

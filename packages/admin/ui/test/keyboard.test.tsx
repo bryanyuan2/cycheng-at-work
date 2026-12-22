@@ -2,8 +2,8 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
 import { diffFields } from "../../core/index.ts";
@@ -76,7 +76,7 @@ describe("diff preview and keyboard shortcuts", () => {
     for (const field of listed) {
       expect(within(item as HTMLElement).getByText(tr("en", `admin.diff.field.${field as string}`))).toBeInTheDocument();
     }
-    const listedFiles = [...dialog.querySelectorAll("li code")].map((el) => el.textContent).filter((f) => f?.endsWith(".json")).sort();
+    const listedFiles = [...dialog.querySelectorAll("li code")].map((el) => el.textContent).filter((f) => f.endsWith(".json")).sort();
 
     // Ctrl+S in the preview saves exactly what was previewed.
     await user.keyboard("{Control>}s{/Control}");
@@ -100,6 +100,38 @@ describe("diff preview and keyboard shortcuts", () => {
       license: "by",
       geoOverride: { lat: 25.034, lng: 121.565 },
     });
+  });
+
+  it("AC-7.10: two confirms in the same tick (Ctrl+S plus a click on confirm) send exactly one save and no false conflict", async () => {
+    await writeDataDir(dir, photos(), {}, { creatorName: "Owner" });
+    const real = await realApi(dir);
+    server = real.server;
+    const save = vi.fn(real.api.save);
+    const { user } = await renderApp({ api: { ...real.api, save }, lang: "en" });
+    const id = ids[0] as string;
+    await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(4));
+    await user.click(thumbButton(id));
+    const p = within(panel());
+    await user.clear(p.getByLabelText(tr("en", "admin.edit.title")));
+    await user.type(p.getByLabelText(tr("en", "admin.edit.title")), "Once{Enter}");
+
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("{Control>}s{/Control}");
+    const dialog = await screen.findByRole("dialog", { name: tr("en", "admin.save.preview") });
+    const confirm = within(dialog).getByRole("button", { name: tr("en", "admin.save.confirm") });
+    await waitFor(() => expect(confirm).toBeEnabled());
+
+    // Both fire before React re-renders, so `save.busy` is still false for the second one.
+    act(() => {
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+      fireEvent.click(confirm);
+      fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    });
+
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: tr("en", "admin.save.preview") })).toBeNull());
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(tr("en", "admin.save.conflict"))).toBeNull();
+    expect(recordsOf(snapshot(dir)).get(id)).toMatchObject({ title: "Once" });
   });
 
   it("AC-7.10: Left and Right switch photos, T then Enter adds a tag, Ctrl+Z undoes and Ctrl+Shift+Z redoes", async () => {
@@ -145,7 +177,7 @@ describe("diff preview and keyboard shortcuts", () => {
     await user.keyboard("{Shift>}{Enter}{/Shift}");
     expect(selectedIds()).toEqual(ids.slice(0, 3));
     await user.keyboard("t");
-    expect(document.activeElement?.id).toBe(SELECTION_TAG_INPUT_ID);
+    expect(document.activeElement.id).toBe(SELECTION_TAG_INPUT_ID);
     await user.keyboard("sea{Enter}");
     expect(within(panel()).getByRole("button", { name: tr("zh-TW", "admin.batch.tagCoverage", { tag: "sea", have: 3, total: 3 }) })).toBeInTheDocument();
   });

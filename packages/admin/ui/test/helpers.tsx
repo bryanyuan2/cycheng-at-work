@@ -59,7 +59,7 @@ export async function realApi(dataDir: string): Promise<{ server: AdminServer; a
 
 /** Locale lookup for assertions, in the same language as the screen. */
 export function tr(lang: Language, key: string, vars: Record<string, string | number> = {}): string {
-  const bundle = bundles[lang] as Record<string, unknown>;
+  const bundle: Record<string, unknown> = bundles[lang];
   const count = vars.count;
   const plural = typeof count === "number" ? (lang === "en" && count === 1 ? "_one" : "_other") : "";
   const lookup = (k: string) =>

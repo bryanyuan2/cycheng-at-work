@@ -26,7 +26,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
   const listed = [...tags, ...canonical.filter((c) => !tags.some((x) => x.tag === c)).map((tag) => ({ tag, count: 0 }))];
   const selected = current !== null && listed.some((x) => x.tag === current) ? current : null;
   const count = listed.find((x) => x.tag === selected)?.count ?? 0;
-  const value = (suffix: string) => (document.getElementById(`${ids}-${suffix}`) as HTMLInputElement | null)?.value ?? "";
+  const value = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value ?? "";
   const run = (edit: Edit, next: string | null) => {
     if (apply(edit)) setCurrent(next);
   };
@@ -76,7 +76,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
                   variant="outline"
                   className="h-10"
                   onClick={() => {
-                    const to = value("rename");
+                    const to = value(`${ids}-rename`);
                     if (to.trim() !== "") run(renameTag(selected, to), normalizeTag(to));
                   }}
                 >
@@ -99,7 +99,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
                   variant="outline"
                   className="h-10"
                   onClick={() => {
-                    const to = value("merge");
+                    const to = value(`${ids}-merge`);
                     if (to.trim() !== "") run(mergeTags([selected], to), normalizeTag(to));
                   }}
                 >
@@ -129,7 +129,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
                   variant="outline"
                   className="h-10"
                   onClick={() => {
-                    const a = value("alias");
+                    const a = value(`${ids}-alias`);
                     if (a.trim() === "") return;
                     if (apply(addAlias(a, selected))) {
                       const field = document.getElementById(`${ids}-alias`) as HTMLInputElement | null;

@@ -36,7 +36,7 @@ if (typeof window !== "undefined") {
     },
   });
 
-  const realRect = Element.prototype.getBoundingClientRect;
+  const realRect: (this: Element) => DOMRect = Reflect.get(Element.prototype, "getBoundingClientRect");
   Element.prototype.getBoundingClientRect = function getBoundingClientRect(this: Element) {
     if (this instanceof HTMLElement && isWall(this)) return new DOMRect(0, 0, size.width, size.height);
     return realRect.call(this);
@@ -53,7 +53,7 @@ if (typeof window !== "undefined") {
         const rect = target.getBoundingClientRect();
         const box = [{ inlineSize: rect.width, blockSize: rect.height }];
         const entry = { target, contentRect: rect, borderBoxSize: box, contentBoxSize: box, devicePixelContentBoxSize: box };
-        this.callback([entry as unknown as ResizeObserverEntry], this as unknown as ResizeObserver);
+        this.callback([entry], this);
       });
     }
     unobserve(): void {}
@@ -61,24 +61,22 @@ if (typeof window !== "undefined") {
       this.live = false;
     }
   }
-  globalThis.ResizeObserver ??= FakeResizeObserver as unknown as typeof ResizeObserver;
+  polyfill(globalThis, "ResizeObserver", FakeResizeObserver);
   // Libraries look it up on the element's own window, which may differ from globalThis.
-  const view = document.defaultView as (Window & { ResizeObserver?: typeof ResizeObserver }) | null;
-  if (view && !view.ResizeObserver) view.ResizeObserver = globalThis.ResizeObserver;
-  Element.prototype.scrollIntoView ??= function scrollIntoView() {};
-  Element.prototype.hasPointerCapture ??= () => false;
-  Element.prototype.releasePointerCapture ??= () => undefined;
-  window.matchMedia ??= ((query: string) =>
-    ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    }) as MediaQueryList) as typeof window.matchMedia;
+  if (document.defaultView) polyfill(document.defaultView, "ResizeObserver", FakeResizeObserver);
+  polyfill(Element.prototype, "scrollIntoView", () => undefined);
+  polyfill(Element.prototype, "hasPointerCapture", () => false);
+  polyfill(Element.prototype, "releasePointerCapture", () => undefined);
+  polyfill(window, "matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
 
   afterEach(() => {
     cleanup();
@@ -87,4 +85,10 @@ if (typeof window !== "undefined") {
     size.width = 1024;
     size.height = 768;
   });
+}
+
+/** Defines `key` on `target` only when the environment (jsdom) lacks it. */
+function polyfill(target: object, key: string, value: unknown): void {
+  if (Reflect.get(target, key) != null) return;
+  Object.defineProperty(target, key, { configurable: true, writable: true, value });
 }

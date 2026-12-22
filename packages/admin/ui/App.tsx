@@ -1,7 +1,7 @@
 // The admin tool: filter, select, edit, preview and save. Edits go through the core's Undo/Redo store;
 // nothing is written until the owner confirms the diff preview.
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { Button, Dropdown, LANGUAGES, Toast, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
@@ -182,6 +182,9 @@ export function App({ api, config, cdnBase }: AppProps) {
     setCurrent(next);
   };
 
+  // Set while a save request is in flight; see confirmSave.
+  const savingRef = useRef(false);
+
   const openPreview = async () => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     const state = store.getState();
@@ -198,7 +201,10 @@ export function App({ api, config, cdnBase }: AppProps) {
 
   const confirmSave = async () => {
     const { sent, preview } = save;
-    if (!sent || !preview || save.busy) return;
+    // The ref is synchronous: `save.busy` is stale until the next render, so two
+    // confirms in one frame (Ctrl+S twice, or Ctrl+S plus a click) would both pass it.
+    if (!sent || !preview || save.busy || savingRef.current) return;
+    savingRef.current = true;
     setSave({ ...save, busy: true });
     try {
       const result = await api.save(toSaveRequest(sent, store.getState().revision));
@@ -207,6 +213,8 @@ export function App({ api, config, cdnBase }: AppProps) {
       showToast(t("admin.save.saved"));
     } catch (err) {
       setSave({ ...save, busy: false, error: saveErrorOf(err) });
+    } finally {
+      savingRef.current = false;
     }
   };
 
