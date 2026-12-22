@@ -22,7 +22,7 @@ function photos(overrides: Partial<Photo> = {}): Photo[] {
 async function openPhoto(list: Photo[] = photos(), options: Parameters<typeof renderSite>[1] = {}) {
   installIntersectionObserver();
   const r = await renderSite(list, { url: `/photo/${ID}`, ...options });
-  await screen.findByTestId("exif-summary");
+  await screen.findByTestId("photo-details");
   return r;
 }
 
@@ -54,38 +54,12 @@ describe("EXIF summary", () => {
       }
     }
   });
-
-  it("AC-8.4: the page shows the summary through formatDate in the site language", async () => {
-    await openPhoto();
-    expect(screen.getByTestId("exif-summary")).toHaveTextContent("2024/5/1 · Fujifilm X-T5 · XF16-55mmF2.8 R LM WR");
-  });
-});
-
-describe("shooting summary", () => {
-  const shooting = { focalLength: 35, focalLength35: 52, fNumber: 2.8, exposureTime: 0.004, iso: 400, exposureBias: 0.67 };
-
-  for (const [lang, focal] of [
-    ["zh-TW", "35 mm（等效 52 mm）"],
-    ["en", "35 mm (52 mm equiv.)"],
-  ] as const) {
-    it(`AC-8.35: the page shows the shooting summary below the EXIF summary in ${lang}`, async () => {
-      await openPhoto(photos({ exif: { camera: "Fujifilm X-T5", lens: "XF35mmF1.4 R", ...shooting } }), { lang });
-      const line = screen.getByTestId("shooting-summary");
-      expect(line).toHaveTextContent(`${focal} · f/2.8 · 1/250 s · ISO 400 · +0.7 EV`);
-      // Below the EXIF summary.
-      expect(screen.getByTestId("exif-summary").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    });
-  }
-
-  it("AC-8.35: with every shooting field missing the line is not rendered", async () => {
-    await openPhoto(photos({ exif: { camera: "Fujifilm X-T5", focalLength35: 52 } }));
-    expect(screen.queryByTestId("shooting-summary")).toBeNull();
-  });
 });
 
 describe("single photo page", () => {
-  it("AC-8.8: a pasted link shows the photo and its EXIF summary, loading only index.json and that year", async () => {
+  it("AC-8.8: a pasted link shows the photo and its EXIF table, loading only index.json and that year", async () => {
     const { source } = await openPhoto();
+    expect(screen.getByRole("table", { name: "EXIF 資訊" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Morning 早晨 <b>" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Morning 早晨/ })).toHaveAttribute("src", `https://cdn.example.test/large/${ID}.webp`);
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2024.json"]);
@@ -174,7 +148,7 @@ describe("single photo page", () => {
     });
     link.focus();
     await user.keyboard("{Enter}");
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     // Only one photo has "cat": the wall's filter limits previous and next.
     expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
     await user.keyboard("{Escape}");
@@ -192,7 +166,7 @@ describe("single photo page", () => {
       a.focus();
     });
     await user.keyboard("{Enter}");
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     await user.keyboard("{ArrowRight}");
     await waitFor(() => {
       expect(location()).toBe(`/photo/${photoId("b")}`);
@@ -340,7 +314,7 @@ describe("return button (W4.2)", () => {
       return a as HTMLAnchorElement;
     });
     await user.click(link);
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     expect(location()).toBe(`/photo/${ID}`);
     await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
@@ -377,7 +351,7 @@ describe("default sort on the photo page (W4.2)", () => {
       return a as HTMLAnchorElement;
     });
     await user.click(link);
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     return { user, r };
   }
 

@@ -43,7 +43,7 @@ describe("GitHub Pages 404 redirect", () => {
     installIntersectionObserver();
     const restored = restoreRedirect({ search: `?p=${encodeURIComponent(`/photo/${id}`)}`, hash: "" }, "/gallery/") ?? "";
     await renderSite([makePhoto({ id })], { basename: routerBasename("/gallery/"), url: restored.slice("/gallery".length) });
-    expect(await screen.findByTestId("exif-summary")).toBeInTheDocument();
+    expect(await screen.findByTestId("photo-details")).toBeInTheDocument();
     expect(location()).toBe(`/photo/${id}`);
   });
 

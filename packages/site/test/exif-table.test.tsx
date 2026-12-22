@@ -32,7 +32,7 @@ afterEach(() => {
 async function openPhoto(photo: Photo, lang: Language) {
   installIntersectionObserver();
   const r = await renderSite([photo], { url: `/photo/${ID}`, lang });
-  await screen.findByTestId("exif-summary");
+  await screen.findByTestId("photo-details");
   return r;
 }
 
@@ -68,9 +68,11 @@ describe("EXIF table", () => {
       const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
       expect(follows(screen.getByLabelText(lang === "en" ? "Tags" : "標籤"), table)).toBe(true);
       expect(follows(table, screen.getByRole("heading", { name: /授權|License/ }))).toBe(true);
-      // The summaries stay.
-      expect(screen.getByTestId("exif-summary")).toHaveTextContent(`${formatDate(takenAt, lang)} · Fujifilm X-T5 · XF35mmF1.4 R`);
-      expect(screen.getByTestId("shooting-summary")).toBeInTheDocument();
+      // No summary lines under the title: the table is the page's only EXIF display.
+      expect(screen.queryByTestId("exif-summary")).toBeNull();
+      expect(screen.queryByTestId("shooting-summary")).toBeNull();
+      expect(screen.getByTestId("photo-details")).not.toHaveTextContent(`${formatDate(takenAt, lang)} · Fujifilm X-T5`);
+      expect(screen.getByTestId("photo-details")).not.toHaveTextContent("f/2.8 · 1/250 s");
     });
 
     for (const field of OPTIONAL) {

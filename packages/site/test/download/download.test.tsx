@@ -111,7 +111,7 @@ describe("no page loads an original", () => {
     installIntersectionObserver();
     const photo = downloadable();
     await renderSite(list(), { url: `/photo/${photo.id}` });
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     const pageUrls = documentUrls();
     expect(pageUrls.filter((u) => u.includes("originals/"))).toEqual([]);
     const pageCdn = pageUrls.filter((u) => u.startsWith(CDN));
@@ -125,7 +125,7 @@ describe("no page loads an original", () => {
   it("AC-8.23: a photo page of a non-downloadable photo has no downloads/ link", async () => {
     installIntersectionObserver();
     await renderSite(list(), { url: `/photo/${photoId("plain")}` });
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     expect(documentUrls().filter((u) => u.includes("downloads/") || u.includes("originals/"))).toEqual([]);
     expect(screen.queryByRole("link", { name: /下載原始檔/ })).toBeNull();
   });
