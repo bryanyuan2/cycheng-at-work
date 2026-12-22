@@ -22,10 +22,10 @@
 **Acceptance criteria**
 
 - AC-11.1: Opening a photo loads Giscus in the comment area; after signing in with GitHub, one can comment and react.
-- AC-11.2: The same photo opened from the wall and from a direct link shows the same discussion; discussions of different photos never mix.
-- AC-11.3: Photos nobody has interacted with get no discussion on GitHub in advance; the matching discussion appears only after the first comment or reaction.
-- AC-11.4: Visitors who are not signed in can read existing comments and are directed to sign in when they try to comment or react.
+- AC-11.2: Giscus is configured with `data-mapping="specific"` and `data-term=<photo id>`; the same photo rendered from the wall route and from a direct link yields the same term, and two different photos yield different terms.
+- AC-11.3: The site never calls the GitHub API; the only Giscus configuration is specific mapping with `data-strict="1"`, so a discussion is created only by Giscus on the first comment or reaction (real check in w5-verify).
+- AC-11.4: The embed has reactions enabled (`data-reactions-enabled="1"`), the comment slot shows the sign-in hint text from the locale files, and the site adds no authentication code of its own (sign-in happens inside the Giscus iframe).
 - AC-11.5: Hidden photos and the not-found page do not load the Giscus script.
-- AC-11.6: Switching between light and dark themes changes the comment area theme too, and its UI language is Traditional Chinese.
-- AC-11.7: The Giscus script is not loaded before entering the single photo view, and the thumbnail wall's load time is unaffected.
+- AC-11.6: The Giscus script element has `data-lang="zh-TW"`; switching the site theme sends the Giscus `setConfig` postMessage with the matching theme (`light` or `dark`) to the iframe, or reloads the embed with the new `data-theme`.
+- AC-11.7: Rendering the thumbnail wall adds no `script[src*=giscus]`; the Giscus script is added only after the single photo comment slot mounts and comes near the viewport (IntersectionObserver), and never for the not-found variant.
 - AC-11.8: After deleting a comment or locking a discussion on GitHub and reloading the photo page, the deleted comment is gone and the locked discussion is read-only, with no new comments possible.
