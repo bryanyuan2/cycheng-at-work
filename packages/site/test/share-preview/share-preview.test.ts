@@ -31,7 +31,7 @@ describe("share previews", () => {
     const html = sharePageHtml(INDEX_HTML, photo, options);
     expect(html).toContain('<meta property="og:title" content="Sea &quot;wave&quot; &lt;1&gt;" />');
     expect(html).toContain(`<meta property="og:image" content="https://cdn.example.test/large/${photo.id}.webp" />`);
-    expect(html).toContain(`<meta property="og:url" content="https://user.example.test/gallery/photo/${photo.id}" />`);
+    expect(html).toContain(`<meta property="og:url" content="https://user.example.test/gallery/photo/${photo.id}/" />`);
     expect(html).not.toContain("originals/");
     expect(html.indexOf("og:title")).toBeLessThan(html.indexOf("</head>"));
   });

@@ -172,3 +172,10 @@ export function installSyncBucket(s3: AwsClientStub<S3Client>, objects: Map<stri
 export function newClient(): S3Client {
   return new S3Client({ region: "us-east-1" });
 }
+
+/** `list[index]`, failing the test instead of hiding a possible `undefined` behind a cast. */
+export function at<T>(list: readonly T[], index: number): T {
+  const item = list[index];
+  if (item === undefined) throw new Error(`no item at index ${String(index)} (length ${String(list.length)})`);
+  return item;
+}

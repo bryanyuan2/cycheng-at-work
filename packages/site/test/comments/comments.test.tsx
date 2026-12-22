@@ -44,7 +44,9 @@ async function scriptFor(id: string, options: Parameters<typeof renderSite>[1] =
   await waitFor(() => {
     expect(giscusScripts()).toHaveLength(1);
   });
-  return giscusScripts()[0] as HTMLScriptElement;
+  const [script] = giscusScripts();
+  if (!script) throw new Error("no Giscus script");
+  return script;
 }
 
 describe("Giscus configuration", () => {
@@ -140,6 +142,18 @@ describe("Giscus loading", () => {
       io.trigger();
     });
     expect(giscusScripts()).toHaveLength(0);
+  });
+
+  it("shows the load error alert in both languages when the Giscus script fails to load", async () => {
+    for (const lang of ["zh-TW", "en"] as const) {
+      const script = await scriptFor(A, { lang });
+      expect(screen.queryByRole("alert")).toBeNull();
+      act(() => {
+        script.dispatchEvent(new Event("error"));
+      });
+      expect(await screen.findByRole("alert")).toHaveTextContent((lang === "en" ? en : zh).comments.loadError);
+      cleanup();
+    }
   });
 });
 

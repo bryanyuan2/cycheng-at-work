@@ -39,6 +39,29 @@ describe("AWS configuration templates", () => {
     expect(granted.filter((r) => /\/\*$/.test(r) && !/\/(thumb|medium|large|downloads)\/\*$/.test(r))).toEqual([]);
   });
 
+  it("the CLI IAM policy grants what upload and sync call, and nothing broader", () => {
+    const policy = JSON.parse(readFileSync(join(awsDir, "iam-policy.template.json"), "utf8")) as {
+      Statement: { Effect: string; Action: string[] | string; Resource: string[] | string }[];
+    };
+    const asList = (v: string[] | string): string[] => (Array.isArray(v) ? v : [v]);
+    const allowed = policy.Statement.filter((s) => s.Effect === "Allow");
+    const resourcesFor = (action: string): string[] =>
+      allowed.filter((s) => asList(s.Action).includes(action)).flatMap((s) => asList(s.Resource));
+    const objects = (prefixes: string[]): string[] => prefixes.map((p) => `arn:aws:s3:::\${BUCKET}/${p}/*`);
+    const gallery = ["originals", "thumb", "medium", "large", "downloads"];
+
+    // Without ListBucket, HeadObject on a missing key answers 403 and sync's rerun check fails.
+    expect(resourcesFor("s3:ListBucket")).toContain("arn:aws:s3:::${BUCKET}");
+    expect(resourcesFor("s3:GetObject")).toEqual(expect.arrayContaining(objects(["originals", "downloads"])));
+    expect(resourcesFor("s3:PutObject")).toEqual(expect.arrayContaining(objects(gallery)));
+    expect(resourcesFor("s3:DeleteObject")).toEqual(expect.arrayContaining(objects(gallery)));
+
+    const actions = allowed.flatMap((s) => asList(s.Action));
+    expect(actions.filter((a) => a.includes("*"))).toEqual([]);
+    expect(new Set(actions)).toEqual(new Set(["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]));
+    expect(allowed.flatMap((s) => asList(s.Resource)).filter((r) => r === "*" || r === "arn:aws:s3:::*")).toEqual([]);
+  });
+
   it("AC-6.7: v1 sets no CORS configuration (images are <img> and downloads are attachment links)", () => {
     for (const name of readdirSync(awsDir)) {
       const text = readFileSync(join(awsDir, name), "utf8");
