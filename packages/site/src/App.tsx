@@ -4,6 +4,7 @@ import { LanguageProvider, ThemeProvider, ToastProvider } from "@gallery/ui";
 import { GalleryProvider } from "./data/context.tsx";
 import type { DataSource, SiteConfig } from "./data/source.ts";
 import { GalleryStore } from "./data/store.ts";
+import { MapPage } from "./features/map/MapPage.tsx";
 import { GalleryPage } from "./gallery/GalleryPage.tsx";
 import { Layout } from "./layout/Layout.tsx";
 import { NotFound } from "./layout/NotFound.tsx";
@@ -11,6 +12,7 @@ import { PhotoPage } from "./photo/PhotoPage.tsx";
 
 /** Single photo route; the URL holds only the photo id, never the year. */
 const PHOTO_ROUTE = "photo/:id";
+const MAP_ROUTE = "map";
 
 export function AppRoutes() {
   return (
@@ -18,6 +20,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<GalleryPage />} />
         <Route path={PHOTO_ROUTE} element={<PhotoPage />} />
+        <Route path={MAP_ROUTE} element={<MapPage />} />
         <Route path="*" element={<NotFound variant="page" />} />
       </Route>
     </Routes>

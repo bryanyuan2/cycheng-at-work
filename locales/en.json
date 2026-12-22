@@ -343,5 +343,8 @@
       "title": "Page not found",
       "description": "There is nothing at this address."
     }
+  },
+  "comments": {
+    "loadError": "Couldn't load the comments. Please try again later."
   }
 }

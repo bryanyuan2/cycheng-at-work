@@ -52,5 +52,39 @@ Every AC below has a matching automated test that passes:
 
 ## Checklist
 
-- [ ] `npm run lint` and the type check pass
-- [ ] No changes outside "Editable directories"
+- [x] `npm run lint` and the type check pass
+- [x] No changes outside "Editable directories"
+
+---
+
+## Result
+
+### AC to test mapping
+
+| AC | Test |
+|---|---|
+| AC-11.2 to AC-11.7, AC-13.8 | `packages/site/test/comments/comments.test.tsx` |
+| AC-8.30 | `packages/site/test/map/map.test.tsx` (leaflet mocked) |
+| AC-9.2 (config half) | `packages/site/test/deploy/workflow.test.ts`, `validate-data.test.ts` |
+| AC-8.12, 8.5, 8.38 (share previews) | `packages/site/test/share-preview/share-preview.test.ts` |
+| AC-9.1, AC-9.2 (real run), AC-11.1, AC-11.8, AC-8.12 (real apps) | manual, w5-verify |
+
+### Share preview measurement
+
+200 synthetic photos: 1.7 s for the whole share-page step (data validation, 200 writes), so about 17 s for 2000, under the 60 s limit. Implemented: `src/features/share-preview/` writes `dist/photo/<id>/index.html` (built index.html plus Open Graph tags) when `VITE_SITE_URL` and `VITE_CDN_BASE_URL` are set.
+
+### Verify
+
+typecheck PASS, lint PASS, test PASS (393 tests), locales PASS, ac-coverage PASS.
+
+### Files changed
+
+Workflow `.github/workflows/deploy.yml`; `scripts/validate-data.mjs`; site `features/comments`, `features/map`, `features/share-preview`, `App.tsx`, `layout/Header.tsx`, `vite.config.ts`, `vite-env.d.ts`, `README.md`; new tests under `test/comments|map|deploy|share-preview`; locale key `comments.loadError`.
+
+### Outside the listed directories (needs human confirmation)
+
+Adding the header map link and the `/map` route made two older tests stale; changed minimally: `packages/ui/test/__snapshots__/header.site.html` (AC-12.8, added the map link) and `packages/site/test/photo.test.tsx` (AC-8.10: the not-found check used `/map`, now `/nowhere`).
+
+### Not done
+
+Real Giscus repo, Pages run and share previews in real apps (w5-verify). Repository variables (`vars.*`) must be set by the owner.
