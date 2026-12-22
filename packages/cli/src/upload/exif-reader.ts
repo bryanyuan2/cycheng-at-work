@@ -18,6 +18,12 @@ export interface RawExif {
   gpsLatitude?: number[];
   gpsLongitudeRef?: string;
   gpsLongitude?: number[];
+  focalLength?: number;
+  focalLength35?: number;
+  fNumber?: number;
+  exposureTime?: number;
+  iso?: number;
+  exposureBias?: number;
 }
 
 const TAG = {
@@ -30,6 +36,12 @@ const TAG = {
   offsetTime: 0x9010,
   offsetTimeOriginal: 0x9011,
   offsetTimeDigitized: 0x9012,
+  exposureTime: 0x829a,
+  fNumber: 0x829d,
+  iso: 0x8827,
+  exposureBias: 0x9204,
+  focalLength: 0x920a,
+  focalLength35: 0xa405,
   lensMake: 0xa433,
   lensModel: 0xa434,
   gpsLatitudeRef: 0x0001,
@@ -108,6 +120,16 @@ class TiffView {
     return undefined;
   }
 
+  /** The first value of a RATIONAL or SRATIONAL as numerator / denominator; undefined for a zero denominator. */
+  rational(entry: Entry | undefined): number | undefined {
+    if (!entry || entry.count < 1 || (entry.type !== 5 && entry.type !== 10)) return undefined;
+    const num = entry.type === 5 ? this.u32(entry.valueOffset) : this.view.getInt32(entry.valueOffset, this.little);
+    const den = entry.type === 5 ? this.u32(entry.valueOffset + 4) : this.view.getInt32(entry.valueOffset + 4, this.little);
+    if (den === 0) return undefined;
+    const value = num / den;
+    return Number.isFinite(value) ? value : undefined;
+  }
+
   rationals(entry: Entry | undefined): number[] | undefined {
     if (!entry || (entry.type !== 5 && entry.type !== 10)) return undefined;
     const out: number[] = [];
@@ -175,6 +197,20 @@ export function readExif(data: Uint8Array | undefined): RawExif {
       safely(() => {
         const value = tiff.ascii(exif.get(tag));
         if (value) out[name] = value;
+      });
+    }
+    const numbers = [
+      ["focalLength", () => tiff.rational(exif.get(TAG.focalLength))],
+      ["focalLength35", () => tiff.long(exif.get(TAG.focalLength35))],
+      ["fNumber", () => tiff.rational(exif.get(TAG.fNumber))],
+      ["exposureTime", () => tiff.rational(exif.get(TAG.exposureTime))],
+      ["iso", () => tiff.long(exif.get(TAG.iso))],
+      ["exposureBias", () => tiff.rational(exif.get(TAG.exposureBias))],
+    ] as const;
+    for (const [name, read] of numbers) {
+      safely(() => {
+        const value = read();
+        if (value !== undefined) out[name] = value;
       });
     }
   });

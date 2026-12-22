@@ -45,7 +45,7 @@ async function jpegWith(spec: ExifSpec): Promise<Buffer> {
 const meta = (spec: ExifSpec) => buildMeta(readExif(buildExif(spec)), MTIME);
 
 describe("EXIF: kept fields", () => {
-  it("AC-4.1: the EXIF object holds only camera and lens; everything else is dropped", async () => {
+  it("AC-4.1: the EXIF object holds only the kept fields; everything else is dropped", async () => {
     const { photo } = await uploadOne(
       "full.jpg",
       await jpegWith({
@@ -61,9 +61,9 @@ describe("EXIF: kept fields", () => {
         dateTimeOriginal: "2022:02:03 04:05:06",
       }),
     );
-    expect(photo?.exif).toEqual({ camera: "NIKON D750", lens: "24.0-120.0 mm f/4.0" });
+    expect(photo?.exif).toEqual({ camera: "NIKON D750", lens: "24.0-120.0 mm f/4.0", fNumber: 2.8, iso: 400 });
     const text = readFileSync(join(root, "data", "photos-2022.json"), "utf8");
-    for (const dropped of ["Lightroom", "Someone", "123456", "iso", "fNumber", "Orientation"]) expect(text).not.toContain(dropped);
+    for (const dropped of ["Lightroom", "Someone", "123456", "Orientation"]) expect(text).not.toContain(dropped);
   });
 
   it("AC-4.1: missing fields are omitted, never written as null", async () => {
@@ -183,5 +183,56 @@ describe("EXIF: size and position", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     const text = readFileSync(join(root, "data", `photos-${photo?.year ?? 0}.json`), "utf8");
     for (const field of ["country", "city", "place", "address"]) expect(text).not.toContain(field);
+  });
+});
+
+const FIXTURE = join(import.meta.dirname, "..", "..", "..", "tests", "fixtures", "exif-shooting.jpg");
+const SHOOTING = ["focalLength", "focalLength35", "fNumber", "exposureTime", "iso", "exposureBias"];
+
+describe("EXIF: shooting values", () => {
+  it("AC-4.9: the committed fixture yields the six shooting fields", async () => {
+    const { photo } = await uploadOne("shooting.jpg", readFileSync(FIXTURE));
+    expect(photo?.exif).toEqual({ focalLength: 35, focalLength35: 52, fNumber: 2.8, exposureTime: 0.004, iso: 400, exposureBias: 0.67 });
+  });
+
+  it("AC-4.9: a photo without these tags has none of the six fields", async () => {
+    const { photo } = await uploadOne("plain.jpg", await jpegWith({ make: "Acme", model: "One" }));
+    for (const key of SHOOTING) expect(photo?.exif && key in photo.exif).toBe(false);
+    expect(meta({ make: "Acme" }).exif).toEqual({ camera: "Acme" });
+  });
+
+  it("AC-4.10: invalid shooting values are omitted, the first SHORT is used and ISO 65535 is kept", () => {
+    // Zero or rounds-to-zero values, and rationals with a zero denominator.
+    const dropped = meta({
+      focalLength: [4, 100],
+      fNumber: [4, 100],
+      exposureTime: [1, 0],
+      iso: 0,
+      focalLength35: 0,
+      exposureBias: [1, 0],
+    }).exif;
+    for (const key of SHOOTING) expect(key in dropped).toBe(false);
+    expect(meta({ focalLength: [0, 1], fNumber: [0, 0], exposureTime: [0, 5] }).exif).toEqual({});
+    // Non-finite values never reach the record.
+    const bad = buildMeta({ focalLength: Number.NaN, fNumber: Number.POSITIVE_INFINITY, exposureTime: -1, iso: -5, exposureBias: Number.NaN }, MTIME);
+    expect(bad.exif).toEqual({});
+    // A negative denominator is numerator / denominator.
+    expect(meta({ exposureBias: [-2, -3] }).exif.exposureBias).toBe(0.67);
+    expect(meta({ exposureBias: [2, -3] }).exif.exposureBias).toBe(-0.67);
+    // Several SHORTs: the first one counts; 65535 is kept as read.
+    expect(meta({ iso: [100, 200, 400], focalLength35: [50, 70] }).exif).toEqual({ iso: 100, focalLength35: 50 });
+    expect(meta({ iso: 65535 }).exif.iso).toBe(65535);
+    // Rounding: 1 decimal for focal length and aperture, as read for the shutter speed.
+    expect(meta({ focalLength: [1049, 100], fNumber: [14, 10], exposureTime: [1, 8000] }).exif).toEqual({
+      focalLength: 10.5,
+      fNumber: 1.4,
+      exposureTime: 0.000125,
+    });
+  });
+
+  it("AC-4.10: an exposureBias of exactly 0 is kept", async () => {
+    expect(meta({ exposureBias: [0, 1] }).exif).toEqual({ exposureBias: 0 });
+    const { photo } = await uploadOne("zero.jpg", await jpegWith({ exposureBias: [0, 3] }));
+    expect(photo?.exif).toEqual({ exposureBias: 0 });
   });
 });
