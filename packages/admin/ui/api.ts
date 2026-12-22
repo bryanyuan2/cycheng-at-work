@@ -1,7 +1,7 @@
 // Client of the local admin API. Every request carries the per-start token.
 
-import { aliasesSchema, configSchema, photoSchema } from "@gallery/shared";
-import type { Aliases, Config, Photo } from "@gallery/shared";
+import { aliasesSchema, commonTagsSchema, configSchema, photoSchema } from "@gallery/shared";
+import type { Aliases, CommonTags, Config, Photo } from "@gallery/shared";
 import type { SavePreview, SaveRequest } from "../core/index.ts";
 
 /** Same as server/security.ts TOKEN_HEADER (that module is Node-only). */
@@ -11,6 +11,8 @@ export interface LoadedData {
   revision: string;
   photos: Photo[];
   aliases: Aliases;
+  /** data/common-tags.json; empty when the file does not exist. */
+  commonTags: CommonTags;
   config: Config;
 }
 
@@ -52,12 +54,14 @@ function parseLoaded(v: unknown, where = "data"): LoadedData {
   }
   const aliases = aliasesSchema.safeParse(v["aliases"]);
   if (!aliases.success) throw invalid(`${where}.aliases: ${aliases.error.message}`);
+  const commonTags = commonTagsSchema.safeParse(v["commonTags"]);
+  if (!commonTags.success) throw invalid(`${where}.commonTags: ${commonTags.error.message}`);
   const config = configSchema.safeParse(v["config"]);
   if (!config.success) throw invalid(`${where}.config: ${config.error.message}`);
-  return { revision: v["revision"], photos: parsedPhotos, aliases: aliases.data, config: config.data };
+  return { revision: v["revision"], photos: parsedPhotos, aliases: aliases.data, commonTags: commonTags.data, config: config.data };
 }
 
-const PREVIEW_FIELDS = ["files", "photos", "aliases", "index", "ledger"] as const;
+const PREVIEW_FIELDS = ["files", "photos", "aliases", "commonTags", "index", "ledger"] as const;
 
 /** SavePreview is an API envelope, not a data file: a structural check is enough. */
 function parsePreview(v: unknown, where = "preview"): SavePreview {

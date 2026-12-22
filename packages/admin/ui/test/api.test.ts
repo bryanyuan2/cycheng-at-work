@@ -8,9 +8,9 @@ function apiReturning(body: unknown) {
   return createApi({ token: "t", fetch: fetchImpl });
 }
 
-const emptyPreview = { files: [], photos: [], aliases: [], index: [], ledger: [] };
+const emptyPreview = { files: [], photos: [], aliases: [], commonTags: [], index: [], ledger: [] };
 function validData() {
-  return { revision: "rev-1", photos: [makePhoto({})], aliases: {}, config: configSchema.parse({}) };
+  return { revision: "rev-1", photos: [makePhoto({})], aliases: {}, commonTags: ["sunset"], config: configSchema.parse({}) };
 }
 
 describe("admin API response validation", () => {
@@ -37,5 +37,13 @@ describe("admin API response validation", () => {
     expect((bad as ApiError).code).toBe("invalid-response");
     const badPreview = await apiReturning({ ...emptyPreview, files: "x" }).preview({} as never).catch((e: unknown) => e);
     expect((badPreview as ApiError).code).toBe("invalid-response");
+  });
+
+  it("AC-7.17: a load body whose common tags break the shared schema throws invalid-response", async () => {
+    const data = validData();
+    for (const commonTags of [undefined, ["Yahoo office"], ["a", "a"], [""]]) {
+      const err = await apiReturning({ ...data, commonTags }).load().catch((e: unknown) => e);
+      expect((err as ApiError).code, JSON.stringify(commonTags)).toBe("invalid-response");
+    }
   });
 });

@@ -1,11 +1,14 @@
 // Filters, laid out like the site's (FR-7, FR-8.1): a tag bar of chips with counts and a "More"
 // menu, a "Filter" button on its right opening a side panel with year, no tags and hidden, and
-// the selection controls of the current results below.
+// the selection controls of the current results below. A second row lists the owner's common
+// tags on the same tag filter, ending with the "Add common tag" control; the side panel lists them too.
 
 import { useState } from "react";
 import { Button, CheckIcon, Checkbox, Dropdown, FilterIcon, SidePanel, TagChip, useTranslation } from "@gallery/ui";
 import { hasPanelFilters } from "../filters.ts";
 import type { Filters } from "../filters.ts";
+import { CommonTagAdd, CommonTagFilterChips } from "./CommonTags.tsx";
+import type { CommonTagCount } from "./CommonTags.tsx";
 
 const ALL = "";
 
@@ -21,6 +24,12 @@ export interface FilterBarProps {
   tagCounts: readonly TagCount[];
   /** Tags shown as chips; the rest go into "More". */
   featured: readonly string[];
+  /** Common tags with their counts, in display order (0-photo tags last). */
+  commonTags: readonly CommonTagCount[];
+  /** Existing tags, offered when adding a common tag. */
+  tagSuggestions: readonly string[];
+  /** Adds a common tag (an undoable edit); false when it failed. */
+  onAddCommonTag: (tag: string) => boolean;
   resultCount: number;
   selectedCount: number;
   onChange: (filters: Filters) => void;
@@ -84,10 +93,26 @@ function TagBar({ tagCounts, featured, selected, onChange }: TagBarProps) {
   );
 }
 
-export function FilterBar({ filters, years, tagCounts, featured, resultCount, selectedCount, onChange, onSelectAll, onClearSelection }: FilterBarProps) {
+export function FilterBar({
+  filters,
+  years,
+  tagCounts,
+  featured,
+  commonTags,
+  tagSuggestions,
+  onAddCommonTag,
+  resultCount,
+  selectedCount,
+  onChange,
+  onSelectAll,
+  onClearSelection,
+}: FilterBarProps) {
   const { t } = useTranslation();
   const [panelOpen, setPanelOpen] = useState(false);
   const panelActive = hasPanelFilters(filters);
+  const toggleTag = (tag: string) => {
+    onChange({ ...filters, tags: filters.tags.includes(tag) ? filters.tags.filter((s) => s !== tag) : [...filters.tags, tag] });
+  };
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
@@ -111,6 +136,17 @@ export function FilterBar({ filters, years, tagCounts, featured, resultCount, se
           <span className="hidden md:inline">{t("admin.filter.open")}</span>
         </Button>
       </div>
+      <div
+        role="toolbar"
+        aria-label={t("admin.commonTags.title")}
+        className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+      >
+        <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
+          {t("admin.commonTags.title")}
+        </span>
+        <CommonTagFilterChips items={commonTags} selected={filters.tags} onToggle={toggleTag} />
+        <CommonTagAdd suggestions={tagSuggestions} onAdd={onAddCommonTag} />
+      </div>
       <div role="group" aria-label={t("admin.selection.label")} className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={onSelectAll} disabled={resultCount === 0} className="h-auto min-h-8 whitespace-normal">
           {t("admin.selection.selectAllInFilter", { count: resultCount })}
@@ -128,6 +164,14 @@ export function FilterBar({ filters, years, tagCounts, featured, resultCount, se
       </div>
       <SidePanel open={panelOpen} onOpenChange={setPanelOpen} title={t("admin.filter.title")}>
         <div className="flex flex-col gap-4">
+          {commonTags.length > 0 ? (
+            <section aria-label={t("admin.commonTags.title")} className="flex flex-col gap-1">
+              <span className="text-sm font-medium">{t("admin.commonTags.title")}</span>
+              <div className="flex flex-wrap gap-2">
+                <CommonTagFilterChips items={commonTags} selected={filters.tags} onToggle={toggleTag} />
+              </div>
+            </section>
+          ) : null}
           <div className="flex flex-col gap-1">
             <span className="text-sm font-medium">{t("admin.filter.year")}</span>
             <Dropdown

@@ -122,7 +122,7 @@
     "network": "Network error. Check your connection and try again."
   },
   "admin": {
-    "title": "Photo manager",
+    "title": "cycheng-at-work admin",
     "filter": {
       "untagged": "Untagged",
       "hidden": "Hidden",
@@ -151,7 +151,6 @@
       "tags": "Tags",
       "tagsPlaceholder": "Type a tag and press Enter",
       "visibility": "Visibility",
-      "hidden": "Hidden",
       "public": "Public",
       "geoOverride": "Correct location",
       "readonlyExif": "Camera info (read-only)",
@@ -300,11 +299,15 @@
         "year": "Year",
         "dateSource": "Date source",
         "tags": "Tags",
-        "hidden": "Hidden",
         "downloadable": "Downloadable",
         "license": "License",
-        "geoOverride": "Corrected location"
-      }
+        "geoOverride": "Corrected location",
+        "public": "Public"
+      },
+      "yes": "yes",
+      "no": "no",
+      "commonTagAdded": "Added \"{{tag}}\"",
+      "commonTagRemoved": "Removed \"{{tag}}\""
     },
     "creator": {
       "hint": "Set creatorName in data/config.json."
@@ -314,6 +317,15 @@
     },
     "toolbar": {
       "label": "Toolbar"
+    },
+    "commonTags": {
+      "title": "Common tags",
+      "add": "Add common tag",
+      "removeConfirm": "Remove the common tag \"{{tag}}\"?",
+      "removeTitle": "Remove common tag",
+      "remove": "Remove common tag \"{{tag}}\"",
+      "removeAction": "Remove",
+      "empty": "No common tags yet"
     }
   },
   "ui": {

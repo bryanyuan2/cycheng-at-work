@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { build } from "vite";
+import { COMMON_TAGS_FILE, commonTagsDocument } from "@gallery/shared";
+import { writeJsonFile } from "@gallery/shared/node";
 import { startAdmin } from "../../packages/admin/src/index.ts";
 import type { StartedAdmin } from "../../packages/admin/src/index.ts";
 import { samplePhotos, writeDataDir } from "../../packages/admin/test/fixtures.ts";
@@ -29,6 +31,9 @@ test.beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
   // No creatorName: the reminder banner is part of the layout under test.
   await writeDataDir(join(root, "data"), samplePhotos(80), { travel: ["trip"] }, {});
+  // Enough common tags to overflow a phone row, which must scroll inside itself.
+  const common = ["sunset", "family", "street", "night", "food", "sea", "a rather long common tag name", "never used yet"];
+  await writeJsonFile(join(root, "data", COMMON_TAGS_FILE), common, commonTagsDocument);
   admin = await startAdmin({ dataDir: join(root, "data"), cacheDir: join(root, ".cache") });
 });
 
@@ -45,7 +50,7 @@ async function expectNoHorizontalOverflow(page: Page, width: number) {
   }));
   expect(sizes.doc).toBeLessThanOrEqual(sizes.inner);
   expect(sizes.body).toBeLessThanOrEqual(sizes.inner);
-  for (const selector of ['[role="grid"]', "aside", '[role="toolbar"]', '[role="group"]']) {
+  for (const selector of ['[role="grid"]', "aside", '[role="toolbar"]', '[role="toolbar"]:has(input)', '[role="group"]']) {
     const box = await page.locator(selector).first().boundingBox();
     expect(box, selector).not.toBeNull();
     if (box) {

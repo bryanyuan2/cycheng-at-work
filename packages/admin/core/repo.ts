@@ -7,6 +7,9 @@ import {
   aliasesDocument,
   aliasesSchema,
   buildIndex,
+  COMMON_TAGS_FILE,
+  commonTagsDocument,
+  commonTagsSchema,
   configDocument,
   configSchema,
   deriveYear,
@@ -21,15 +24,16 @@ import {
   photosFileName,
   yearFromPhotosFileName,
 } from "@gallery/shared";
-import type { Aliases, Config, GalleryIndex, LedgerEntry, Photo } from "@gallery/shared";
+import type { Aliases, CommonTags, Config, GalleryIndex, LedgerEntry, Photo } from "@gallery/shared";
 import { appendLedgerEntries, backupFile, md5Bytes, parseDocument, serializeDocument, writeFileAtomic } from "@gallery/shared/node";
 import { DEFAULT_KEEP_BACKUPS, pruneBackups } from "./backups.ts";
 import { diffFields } from "./diff.ts";
-import type { AliasChange, FileChange, PhotoChange, SavePreview } from "./diff.ts";
+import type { AliasChange, CommonTagChange, FileChange, PhotoChange, SavePreview } from "./diff.ts";
 import type { SaveRequest } from "./editor-data.ts";
 import { SaveError } from "./errors.ts";
 
 export const ALIASES_FILE = "aliases.json";
+export { COMMON_TAGS_FILE };
 export const CONFIG_FILE = "config.json";
 export const INDEX_FILE = "index.json";
 export const LEDGER_FILE = "ledger.jsonl";
@@ -41,6 +45,8 @@ export interface LoadedData {
   revision: string;
   photos: Photo[];
   aliases: Aliases;
+  /** data/common-tags.json; empty when the file does not exist. */
+  commonTags: CommonTags;
   config: Config;
 }
 
@@ -50,6 +56,7 @@ interface DiskState {
   texts: Map<string, string>;
   photos: Map<string, Photo>;
   aliases: Aliases;
+  commonTags: CommonTags;
   config: Config;
   index: GalleryIndex | undefined;
 }
@@ -78,6 +85,10 @@ async function readDisk(dataDir: string): Promise<DiskState> {
   const aliasesText = await readOptional(join(dataDir, ALIASES_FILE));
   const aliases = aliasesText === undefined ? {} : parseDocument(aliasesText, aliasesDocument, join(dataDir, ALIASES_FILE));
   if (aliasesText !== undefined) texts.set(ALIASES_FILE, aliasesText);
+  const commonPath = join(dataDir, COMMON_TAGS_FILE);
+  const commonText = await readOptional(commonPath);
+  const commonTags = commonText === undefined ? [] : parseDocument(commonText, commonTagsDocument, commonPath);
+  if (commonText !== undefined) texts.set(COMMON_TAGS_FILE, commonText);
   const configText = await readOptional(join(dataDir, CONFIG_FILE));
   const config =
     configText === undefined ? parseWith(configSchema, {}, CONFIG_FILE) : parseDocument(configText, configDocument, join(dataDir, CONFIG_FILE));
@@ -90,13 +101,13 @@ async function readDisk(dataDir: string): Promise<DiskState> {
     .map(([name, text]) => `${name}\0${text}\0`)
     .join("");
   const revision = md5Bytes(`${revisionInput}${CONFIG_FILE}\0${configText ?? ""}`);
-  return { revision, texts, photos, aliases, config, index };
+  return { revision, texts, photos, aliases, commonTags, config, index };
 }
 
-/** Reads every photos-YYYY.json, aliases.json and config.json in `dataDir`. Works fully offline. */
+/** Reads every photos-YYYY.json, aliases.json, common-tags.json and config.json in `dataDir`. Works fully offline. */
 export async function loadData(dataDir: string): Promise<LoadedData> {
   const disk = await readDisk(dataDir);
-  return { revision: disk.revision, photos: groupedList(disk.photos), aliases: disk.aliases, config: disk.config };
+  return { revision: disk.revision, photos: groupedList(disk.photos), aliases: disk.aliases, commonTags: disk.commonTags, config: disk.config };
 }
 
 function groupedList(photos: Map<string, Photo>): Photo[] {
@@ -114,7 +125,8 @@ export function parseSaveRequest(body: unknown): SaveRequest {
   }
   const photos = b.photos.map((p, i) => parseWith(photoSchema, p, `photos[${i}]`));
   const aliases = parseWith(aliasesSchema, b.aliases, "aliases");
-  return { revision: b.revision, photos, deleted: [...b.deleted], aliases };
+  const commonTags = parseWith(commonTagsSchema, b.commonTags, "commonTags");
+  return { revision: b.revision, photos, deleted: [...b.deleted], aliases, commonTags };
 }
 
 interface Plan {
@@ -132,6 +144,17 @@ function ledgerEntriesFor(photo: Photo, at: string): LedgerEntry[] {
   const c = photo.companion;
   if (c) entries.push({ md5: c.md5, file: c.name, bytes: c.bytes, key: c.key, status: "ignored", at, v: LEDGER_VERSION });
   return entries;
+}
+
+function commonTagChanges(before: readonly string[], after: readonly string[]): CommonTagChange[] {
+  const b = new Set(before);
+  const a = new Set(after);
+  const out: CommonTagChange[] = [];
+  for (const tag of [...new Set([...before, ...after])].sort()) {
+    if (a.has(tag) && !b.has(tag)) out.push({ tag, action: "add" });
+    else if (b.has(tag) && !a.has(tag)) out.push({ tag, action: "remove" });
+  }
+  return out;
 }
 
 function aliasChanges(before: Aliases, after: Aliases): AliasChange[] {
@@ -199,6 +222,13 @@ async function plan(dataDir: string, request: SaveRequest, now: Date): Promise<P
   const aliasesText = serializeDocument(aliases, aliasesDocument, join(dataDir, ALIASES_FILE));
   if (disk.texts.has(ALIASES_FILE) || Object.keys(aliases).length > 0) consider(ALIASES_FILE, aliasesText);
 
+  // Common tags: canonical (aliases resolved) and sorted; never create an empty file that did not exist.
+  const commonTags = normalizeTags(parseWith(commonTagsSchema, request.commonTags, "commonTags"), aliases);
+  const commonPath = join(dataDir, COMMON_TAGS_FILE);
+  if (disk.texts.has(COMMON_TAGS_FILE) || commonTags.length > 0) {
+    consider(COMMON_TAGS_FILE, serializeDocument(commonTags, commonTagsDocument, commonPath));
+  }
+
   // Derived summary.
   const index = buildIndex([...next.values()], disk.config);
   consider(INDEX_FILE, serializeDocument(index, indexDocument, join(dataDir, INDEX_FILE)));
@@ -224,6 +254,7 @@ async function plan(dataDir: string, request: SaveRequest, now: Date): Promise<P
     files,
     photos,
     aliases: aliasChanges(disk.aliases, aliases),
+    commonTags: commonTagChanges(disk.commonTags, commonTags),
     index: diffFields(disk.index ?? {}, index),
     ledger,
   };
