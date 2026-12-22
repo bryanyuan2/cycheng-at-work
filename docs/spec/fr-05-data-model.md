@@ -6,6 +6,7 @@
 
 - `data/index.json`: years, photo id to year (photoYears), and the lists and counts of tags, cameras and lenses (computed by `buildIndex()` in shared; hidden photos are not counted), plus the featured tag settings (featuredTags, featuredLimit) merged in from data/config.json at build time, so the site does not need to read the config file.
 - `data/photos-YYYY.json`: one file per year, sorted by date taken within the file.
+- `data/common-tags.json`: the owner's common tags, a JSON array of canonical, normalized tags without duplicates, stored sorted by name; validated by a zod schema in shared, with a `JsonDocument` that sorts it, so saving the same list twice gives the same bytes (W4.1).
 - Every read and write goes through zod validation.
 - Output has a fixed key order and array order so git diffs stay clean.
 
@@ -15,3 +16,4 @@
 - AC-5.2: A photo that was not changed produces an empty git diff after saving again.
 - AC-5.3: Data that does not match the schema is refused with a clear error message.
 - AC-5.4: With data that mixes values with and without time zone offsets, the sort order still matches the order of the local time strings, smallest first.
+- AC-5.5: `commonTagsSchema` accepts an array of normalized tags without duplicates and rejects a non-array, an empty string, a tag that is not normalized (for example `Yahoo office`) and a duplicate, each with an error naming the problem; its `JsonDocument` writes the tags sorted by `compareStrings`, so a list given in any order serializes to the same bytes, and parse then serialize of a stored file is byte-identical.

@@ -98,6 +98,10 @@ Write it by hand before the first upload:
 }
 ```
 
+The common tags (常用標籤 / Common tags) live in `data/common-tags.json`, a JSON array of normalized
+tags; the admin tool adds and removes them and writes the file on save. A missing file means no common
+tags.
+
 Optional: `featuredTags` (tag bar order) and `featuredLimit` (default 8). `data/index.json` is derived
 from the photos and this file, and the site build fails when the two disagree, so after editing
 `config.json` by hand, run an upload (any run that is not a dry run rewrites `index.json`, even when it
@@ -117,7 +121,8 @@ adds nothing) or save a change in the admin tool to recompute `index.json`.
    new photos; edit titles, tags, dates, places, licenses, hidden and "original download"; save
    (`Ctrl+S`). Saving writes the JSON atomically and keeps backups in `data/.backup/`. Deleting a photo
    only marks it ignored; S3 is untouched until sync.
-5. **Sync to S3** when downloads, hidden state or deletions changed:
+5. **Sync to S3** after every upload (new photos are downloadable by default, so their download copies
+   are created here) and whenever downloads, hidden state or deletions changed:
    `npm run sync -- --dry-run`, then `npm run sync` (deletes are confirmed with y/N per batch; `--yes`
    skips the prompt). `npm run sync-downloads` only adds and removes download copies. Title, tag,
    license and place changes need no sync.

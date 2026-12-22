@@ -40,6 +40,8 @@ The upload, sync and admin runs happen on the `task/w5-verify` branch. Their `da
 ## Before the first upload
 
 - `data/config.json` exists with `defaultLicense` `by-nc-sa`, `creatorName` `bryanyuan2` and `creatorUrl` `https://bryanyuan2.github.io` (FR-14; without it the upload applies the schema defaults and the author line is skipped).
+- `data/common-tags.json` exists with the owner's initial common tags (FR-5, FR-7; decided 2026-12-22), normalized: `hackathon`, `returning yahoo`, `snv trip`, `sports day`, `summer intern`, `when i was an intern`, `year end party`, `yahoo office`, `路上遇到系列`.
+- Waves 4.1 and 4.2 (UI changes, downloads on by default, common tags) are merged before the first upload: every upload is then downloadable by default (FR-8.2).
 - Originals use Glacier Instant Retrieval (FR-6). The upload's storage class constant (`ORIGINAL_STORAGE_CLASS` in `packages/cli/src/upload/store.ts`) must be `GLACIER_IR`; that code change lands in its own fix PR before W5, not in this task.
 - AWS Budgets alert at USD 5 a month (FR-6).
 - Giscus and GitHub Pages set up as in `docs/tasks/HANDOFF.md` "Before you start".
@@ -87,7 +89,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-6.5: `downloads/` holds only downloadable photos; revoked ones stop working within 5 minutes
 - AC-6.6: direct S3 access, bypassing CloudFront, gets 403
 - AC-6.7: no CORS errors on the deployed site; downloads start directly
-- AC-8.25, 8.26, 8.27: downloaded file MD5 and name, 403 or 404, syncing and revoking 30 photos
+- AC-8.25, 8.26, 8.27: downloaded file MD5 and name, 403 or 404, every public photo copied after the first sync, then 30 revoked and restored
 - AC-10.1, AC-10.2: full upload, run in at least two batches (the 50-photo batch, then the full folder, whose rerun of those 50 adds 0)
 - AC-10.3: after the full upload, the admin tool's "no tags" count equals the number of records with empty `tags`
 - AC-1.7 and AC-4.10 on the real library: `npm run upload -- <source> --refresh-meta` over photos uploaded before W4 fills the six shooting fields; `git diff -- data/` changes only `exif` keys, and no title, tag or license

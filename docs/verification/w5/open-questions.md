@@ -6,12 +6,12 @@ Covers: DoD C "every open question (`open-questions.md`) is resolved".
 
 ## Remaining entries
 
-At preparation time `docs/spec/open-questions.md` has two entries without an owner decision:
+At preparation time `docs/spec/open-questions.md` has one entry without an owner decision (#14, the
+default for original downloads, was decided on 2026-12-22: on by default, FR-8.2):
 
 | # | Question | Current default | Owner decision | Date |
 | --- | --- | --- | --- | --- |
 | 9 | Whether share links show a thumbnail preview | P1, a static page per photo generated at build time (implemented in W4) | | |
-| 14 | Default for original downloads | Off by default, enabled per photo or per batch (implemented) | | |
 
 ## Run
 
@@ -21,7 +21,7 @@ At preparation time `docs/spec/open-questions.md` has two entries without an own
 
 ## Paste back
 
-- The two decisions as written back:
+- The decision as written back:
 - The `grep` output (expected empty):
 
 ## Pass conditions

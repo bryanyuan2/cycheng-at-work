@@ -94,27 +94,34 @@ Result:
 
 ### AC-6.5, AC-8.25, AC-8.26, AC-8.27 download copies
 
+Every uploaded photo is downloadable by default (FR-8.2, W4.1), so this starts from "all on" and turns
+30 off and on again. `<public>` is the number of public photos (`hidden: false`) in `data/`.
+
 Steps:
 
-1. `npm run admin`; select 30 photos, set "original download" on, confirm the GPS prompt, save.
-2. `npm run sync -- --dry-run`, then `npm run sync`.
-3. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l`
-4. Commit, PR, merge; after the deploy open one of the 30 photo pages and click "Download original".
+1. After the upload, `npm run sync -- --dry-run`, then `npm run sync`.
+2. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l` (expected `<public>`).
+3. Commit, PR, merge; after the deploy open a photo page and click "Download original".
    `md5 -q <downloaded-file>` and `md5 -q <source>/<file>`; note the file name the browser saved.
-5. For a photo that is not downloadable: `curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"`
-   and `curl ... "$CDN/<original-key>"`.
-6. In the admin tool turn the 30 off again, save, `npm run sync` (answer `y`), note the time, then
-   poll every 30 seconds until the CDN answers 403 or 404:
+4. `npm run admin`; select 30 photos, set "original download" off, save, `npm run sync` (answer `y`),
+   note the time, then poll one of the 30 every 30 seconds until the CDN answers 403 or 404:
    `while true; do date +%T; curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"; sleep 30; done`
-7. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l`
+5. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l` (expected
+   `<public>` - 30).
+6. For one of the 30 (now not downloadable): `curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"`
+   and `curl ... "$CDN/<original-key>"`.
+7. In the admin tool turn the 30 on again, confirm the GPS prompt if shown, save, `npm run sync`, and
+   count `downloads/` again (expected `<public>`).
 
-Paste back: the sync summaries (`Processed photos`, `Added`, `Removed`), both object counts, the two
-MD5s and the saved file name, the status codes of step 5, and the poll log of step 6 (times and codes).
+Paste back: `<public>`, the three sync summaries (`Processed photos`, `Added`, `Removed`), the three
+object counts, the two MD5s and the saved file name, the poll log of step 4 (times and codes), and the
+status codes of step 6.
 
 Pass conditions:
 
-- AC-8.27: after the first sync `downloads/` holds exactly those 30 objects; after the revoke sync it
-  holds 0 and the URL stops working within 5 minutes.
+- AC-8.27: after the first sync `downloads/` holds one object per public photo; after turning 30 off
+  and syncing it holds 30 fewer and the URL stops working within 5 minutes, with every other copy
+  untouched; after turning them on again and syncing it holds one per public photo again.
 - AC-6.5: only downloadable photos have a `downloads/` object; another photo's `downloads/` URL is 403
   or 404; a revoked one is 403 or 404 within 5 minutes.
 - AC-8.25: the downloaded file's MD5 equals the original's, its name is `original.name`, and the
