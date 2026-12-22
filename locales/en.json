@@ -343,5 +343,9 @@
       "title": "Page not found",
       "description": "There is nothing at this address."
     }
+  },
+  "download": {
+    "button": "Download original",
+    "details": "{{format}}, {{size}}"
   }
 }

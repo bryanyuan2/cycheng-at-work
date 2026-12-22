@@ -334,5 +334,9 @@
       "title": "找不到這個頁面",
       "description": "這個網址沒有對應的頁面。"
     }
+  },
+  "download": {
+    "button": "下載原始檔",
+    "details": "{{format}}，{{size}}"
   }
 }
