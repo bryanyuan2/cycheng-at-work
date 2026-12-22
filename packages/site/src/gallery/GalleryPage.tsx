@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Button, FilterIcon, useTranslation } from "@gallery/ui";
-import { useGallery } from "../data/context.tsx";
+import { useGallery, useSiteConfig } from "../data/context.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
@@ -38,6 +38,7 @@ export function GalleryPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { store, snapshot } = useGallery();
+  const { commonTags } = useSiteConfig();
   const [panelOpen, setPanelOpen] = useState(false);
   const filters = useMemo(() => parseFilters(params), [params]);
   const { index } = snapshot;
@@ -50,7 +51,15 @@ export function GalleryPage() {
   }, [plan, store]);
 
   const years = snapshot.years;
-  const result = useMemo(() => (plan ? applyFilters(shownPhotos(plan, { years }), filters) : []), [plan, years, filters]);
+  // "all" mode (a tag filter or the default "recently added" sort) waits until every year has
+  // answered, so the wall never reshuffles as years arrive and no thumbnail is requested for a
+  // place a photo is about to leave; the progress bar shows meanwhile.
+  const settled = plan ? plan.years.every((y) => years.has(y) || snapshot.failed.has(y)) : false;
+  const waitForAll = plan?.mode === "all" && !settled;
+  const result = useMemo(
+    () => (plan && !waitForAll ? applyFilters(shownPhotos(plan, { years }), filters) : []),
+    [plan, waitForAll, years, filters],
+  );
   const complete = plan ? planComplete(plan, years) : false;
   const next = plan?.mode === "progressive" ? nextYearToLoad(plan, years) : undefined;
   const failed = plan ? plan.years.filter((y) => snapshot.failed.has(y)) : [];
@@ -167,7 +176,14 @@ export function GalleryPage() {
         ) : null}
         {next !== undefined && failed.length === 0 && years.size > 0 ? <Sentinel key={next} onVisible={loadNext} /> : null}
       </section>
-      <FilterPanel open={panelOpen} onOpenChange={setPanelOpen} index={index} filters={filters} onChange={setFilters} />
+      <FilterPanel
+        open={panelOpen}
+        onOpenChange={setPanelOpen}
+        index={index}
+        filters={filters}
+        onChange={setFilters}
+        commonTags={commonTags}
+      />
     </>
   );
 }

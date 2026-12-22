@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { configSchema, galleryIndexSchema, parseWith, photosFileSchemaFor, yearFromPhotosFileName } from "@gallery/shared";
+import { COMMON_TAGS_FILE, commonTagsSchema, configSchema, galleryIndexSchema, parseWith, photosFileSchemaFor, yearFromPhotosFileName } from "@gallery/shared";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDir = resolve(process.argv[2] ?? process.env.SITE_DATA_DIR ?? join(root, "data"));
@@ -22,6 +22,12 @@ export function validateData(dir) {
   const configPath = join(dir, "config.json");
   if (existsSync(configPath)) {
     parseWith(configSchema, readJson(configPath), configPath);
+    checked++;
+  }
+  // The owner's common tags are optional: a missing file means an empty list.
+  const commonTagsPath = join(dir, COMMON_TAGS_FILE);
+  if (existsSync(commonTagsPath)) {
+    parseWith(commonTagsSchema, readJson(commonTagsPath), commonTagsPath);
     checked++;
   }
   for (const name of readdirSync(dir).sort()) {

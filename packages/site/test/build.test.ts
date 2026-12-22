@@ -7,9 +7,9 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, type InlineConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { buildIndex, indexDocument } from "@gallery/shared";
+import { COMMON_TAGS_FILE, buildIndex, commonTagsDocument, indexDocument } from "@gallery/shared";
 import { writeJsonFile } from "@gallery/shared/node";
-import { prepareSiteData } from "../src/build/data-step.ts";
+import { prepareSiteData, siteConfigOf } from "../src/build/data-step.ts";
 import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "./fixtures.ts";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -138,5 +138,36 @@ describe("site build", () => {
     const devDist = join(dir, "dist-dev");
     await buildSite(devDist, { mode: "development" });
     expect(walk(devDist).some((f) => readFileSync(f).toString("latin1").includes(PLACEHOLDER_HOST))).toBe(true);
+  }, 120_000);
+
+  it("AC-8.44: with no common-tags.json the build succeeds and the bundle carries no common tags", async () => {
+    // The main build above ran on a data directory without the file.
+    expect(walk(dist).some((f) => f.endsWith(".js"))).toBe(true);
+    const data = await prepareSiteData(dataDir);
+    expect(data.commonTags).toEqual([]);
+    expect(siteConfigOf(data.config, data.commonTags)).toEqual({ creatorName: "Build Author" });
+  });
+
+  it("AC-8.44: common-tags.json is merged into the bundle at build time and never copied to dist", async () => {
+    const withTags = join(dir, "with-common-tags");
+    cpSync(dataDir, withTags, { recursive: true });
+    // A common tag may be listed before any photo uses it; the marker proves the list reached the bundle.
+    await writeJsonFile(join(withTags, COMMON_TAGS_FILE), ["zz-common-marker", "cat"], commonTagsDocument);
+    const data = await prepareSiteData(withTags);
+    expect(data.commonTags).toEqual(["cat", "zz-common-marker"]);
+    expect([...data.files.keys()]).not.toContain(COMMON_TAGS_FILE);
+    const previous = dataDir;
+    dataDir = withTags;
+    const out = join(dir, "dist-common");
+    try {
+      await buildSite(out);
+    } finally {
+      dataDir = previous;
+    }
+    const files = walk(out).map((f) => relative(out, f));
+    expect(files.some((f) => f.includes("common-tags"))).toBe(false);
+    expect(files.filter((f) => f.startsWith("data/")).sort()).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json"]);
+    const js = walk(out).filter((f) => f.endsWith(".js")).map((f) => readFileSync(f, "utf8")).join("");
+    expect(js).toContain("zz-common-marker");
   }, 120_000);
 });

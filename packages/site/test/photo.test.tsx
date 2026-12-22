@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { License, Photo } from "@gallery/shared";
-import { exifSummary } from "@gallery/ui";
+import { ArrowLeftIcon, CloseIcon, exifSummary } from "@gallery/ui";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
@@ -156,7 +157,7 @@ describe("single photo page", () => {
       expect(location()).toBe(`/photo/${photoId("a")}`);
     });
     expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "關閉相片" }));
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
       expect(location()).toBe("/");
     });
@@ -301,5 +302,129 @@ describe("license display", () => {
       expect(jsonLd().creator).toBeUndefined();
       r.unmount();
     }
+  });
+});
+
+/** Markup of an icon from @gallery/ui, to tell which icon a button shows. */
+function iconMarkup(icon: ReactElement): string {
+  const { container, unmount } = render(icon);
+  const html = container.innerHTML;
+  unmount();
+  return html;
+}
+
+describe("return button (W4.2)", () => {
+  it("AC-8.41: reads 回主頁 / Back to gallery with the left arrow icon, not the close icon", async () => {
+    const arrow = iconMarkup(<ArrowLeftIcon />);
+    const close = iconMarkup(<CloseIcon />);
+    for (const [lang, name] of [
+      ["zh-TW", "回主頁"],
+      ["en", "Back to gallery"],
+    ] as const) {
+      const r = await openPhoto(photos(), { lang });
+      const button = screen.getByRole("button", { name });
+      const svg = button.querySelector("svg");
+      expect(svg?.outerHTML).toBe(arrow);
+      expect(svg?.outerHTML).not.toBe(close);
+      r.unmount();
+    }
+  });
+
+  it("AC-8.41: opened from the wall it goes back in history to the filtered wall; opened directly it goes to /", async () => {
+    const user = userEvent.setup();
+    installIntersectionObserver();
+    const wall = await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
+    const link = await waitFor(() => {
+      const a = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${ID}"] a`);
+      expect(a).not.toBeNull();
+      return a as HTMLAnchorElement;
+    });
+    await user.click(link);
+    await screen.findByTestId("exif-summary");
+    expect(location()).toBe(`/photo/${ID}`);
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await waitFor(() => {
+      expect(location()).toBe("/?tag=cat&sort=oldest");
+    });
+    wall.unmount();
+
+    await openPhoto();
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+  });
+});
+
+describe("default sort on the photo page (W4.2)", () => {
+  /** One year; uploadedAt order (c, a, main, b) differs from date order (a, main, b, c). */
+  function addedPhotos(): Photo[] {
+    return [
+      makePhoto({ id: photoId("a"), takenAt: "2024-08-01T09:00:00+08:00", uploadedAt: "2026-03-01T00:00:00.000Z", tags: ["cat"] }),
+      makePhoto({ id: ID, takenAt: "2024-05-01T10:20:30+08:00", uploadedAt: "2026-02-01T00:00:00.000Z", tags: ["cat", "台北"] }),
+      makePhoto({ id: photoId("b"), takenAt: "2024-02-01T09:00:00+08:00", uploadedAt: "2026-01-01T00:00:00.000Z", tags: ["cat"] }),
+      makePhoto({ id: photoId("c"), takenAt: "2024-01-01T09:00:00+08:00", uploadedAt: "2026-04-01T00:00:00.000Z", tags: ["cat"] }),
+    ];
+  }
+
+  async function openFromWall(url: string) {
+    const user = userEvent.setup();
+    installIntersectionObserver();
+    const r = await renderSite(addedPhotos(), { url });
+    const link = await waitFor(() => {
+      const a = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${ID}"] a`);
+      expect(a).not.toBeNull();
+      return a as HTMLAnchorElement;
+    });
+    await user.click(link);
+    await screen.findByTestId("exif-summary");
+    return { user, r };
+  }
+
+  it("AC-8.42: a tag clicked on the photo page returns to the wall with that tag and the wall's sort", async () => {
+    for (const [wallUrl, expected] of [
+      ["/?sort=oldest", "/?tag=cat&sort=oldest"],
+      ["/?sort=newest", "/?tag=cat&sort=newest"],
+      ["/", "/?tag=cat"],
+    ] as const) {
+      const { user, r } = await openFromWall(wallUrl);
+      const tags = screen.getByRole("region", { name: "標籤" });
+      await user.click(within(tags).getByRole("button", { name: "cat" }));
+      await waitFor(() => {
+        expect(location()).toBe(expected);
+      });
+      r.unmount();
+    }
+  });
+
+  it("AC-8.42: opened directly, a tag goes to the wall with the default sort and previous and next follow it", async () => {
+    const user = userEvent.setup();
+    let r = await openPhoto(addedPhotos());
+    // Recently added order: c, a, main, b.
+    await user.click(screen.getByRole("button", { name: "上一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("a")}`);
+    });
+    await user.click(screen.getByRole("button", { name: "上一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("c")}`);
+    });
+    expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
+    r.unmount();
+
+    r = await openPhoto(addedPhotos());
+    await user.click(screen.getByRole("button", { name: "下一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("b")}`);
+    });
+    expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+    r.unmount();
+
+    await openPhoto(addedPhotos());
+    const tags = screen.getByRole("region", { name: "標籤" });
+    await user.click(within(tags).getByRole("button", { name: "台北" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}`);
+    });
   });
 });
