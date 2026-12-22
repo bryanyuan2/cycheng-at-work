@@ -1,6 +1,6 @@
 # W3 site: public site
 
-> Wave: 3 · Suggested model: medium
+> Wave: 3 · Suggested model: strong
 
 ## Goal
 

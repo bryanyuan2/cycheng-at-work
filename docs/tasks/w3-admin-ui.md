@@ -1,6 +1,6 @@
 # W3 admin UI
 
-> Wave: 3 · Suggested model: medium
+> Wave: 3 · Suggested model: strong
 
 ## Goal
 
