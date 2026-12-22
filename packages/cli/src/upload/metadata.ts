@@ -6,7 +6,16 @@ import type { RawExif } from "./exif-reader.ts";
 export interface PhotoMeta {
   takenAt: string;
   dateSource: Exclude<DateSource, "manual">;
-  exif: { camera?: string; lens?: string };
+  exif: {
+    camera?: string;
+    lens?: string;
+    focalLength?: number;
+    focalLength35?: number;
+    fNumber?: number;
+    exposureTime?: number;
+    iso?: number;
+    exposureBias?: number;
+  };
   geo?: LatLng;
 }
 
@@ -61,6 +70,19 @@ function round3(value: number): number {
   return Object.is(rounded, -0) ? 0 : rounded;
 }
 
+function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  const rounded = Math.round(value * factor) / factor;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** A shooting value rounded to `decimals`; undefined when not finite or not above 0 after rounding. */
+function positive(value: number | undefined, decimals: number): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  const rounded = decimals < 0 ? value : roundTo(value, decimals);
+  return rounded > 0 ? rounded : undefined;
+}
+
 function toDegrees(parts: number[] | undefined): number | undefined {
   if (!parts || parts.length === 0) return undefined;
   const [d = 0, m = 0, s = 0] = parts;
@@ -97,6 +119,18 @@ export function buildMeta(raw: RawExif, mtime: Date): PhotoMeta {
   const lens = raw.lensModel;
   if (camera) meta.exif.camera = camera;
   if (lens) meta.exif.lens = lens;
+  const shooting = {
+    focalLength: positive(raw.focalLength, 1),
+    focalLength35: positive(raw.focalLength35, 0),
+    fNumber: positive(raw.fNumber, 1),
+    exposureTime: positive(raw.exposureTime, -1),
+    iso: positive(raw.iso, 0),
+    exposureBias:
+      raw.exposureBias !== undefined && Number.isFinite(raw.exposureBias) ? roundTo(raw.exposureBias, 2) : undefined,
+  };
+  for (const [name, value] of Object.entries(shooting) as [keyof typeof shooting, number | undefined][]) {
+    if (value !== undefined) meta.exif[name] = value;
+  }
   const geo = gpsToGeo(raw);
   if (geo) meta.geo = geo;
   return meta;

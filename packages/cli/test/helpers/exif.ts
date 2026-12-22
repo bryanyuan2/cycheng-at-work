@@ -1,6 +1,9 @@
 // Builds EXIF blocks for tests, so every tag, offset and corruption is under the test's control.
 
-type FieldValue = { type: 2; value: string } | { type: 3 | 4; value: number[] } | { type: 5; value: [number, number][] };
+type FieldValue =
+  | { type: 2; value: string }
+  | { type: 3 | 4; value: number[] }
+  | { type: 5 | 10; value: [number, number][] };
 type Field = FieldValue & { tag: number };
 
 export interface ExifSpec {
@@ -14,8 +17,14 @@ export interface ExifSpec {
   createDate?: string;
   offsetTimeOriginal?: string;
   offsetTimeDigitized?: string;
-  iso?: number;
+  /** One SHORT, or several (only the first is meaningful). */
+  iso?: number | number[];
   fNumber?: [number, number];
+  focalLength?: [number, number];
+  focalLength35?: number | number[];
+  exposureTime?: [number, number];
+  /** SRATIONAL: written as signed 32-bit numerator and denominator. */
+  exposureBias?: [number, number];
   bodySerialNumber?: string;
   /** Decimal degrees; written as degrees, minutes, seconds with N/S and E/W refs. */
   gps?: { lat: number; lng: number };
@@ -34,7 +43,7 @@ function dms(value: number): [number, number][] {
   ];
 }
 
-const SIZE: Record<number, number> = { 2: 1, 3: 2, 4: 4, 5: 8 };
+const SIZE: Record<number, number> = { 2: 1, 3: 2, 4: 4, 5: 8, 10: 8 };
 
 function valueBytes(field: Field): Buffer {
   switch (field.type) {
@@ -55,6 +64,14 @@ function valueBytes(field: Field): Buffer {
       field.value.forEach(([n, d], i) => {
         b.writeUInt32LE(n, i * 8);
         b.writeUInt32LE(d, i * 8 + 4);
+      });
+      return b;
+    }
+    case 10: {
+      const b = Buffer.alloc(8 * field.value.length);
+      field.value.forEach(([n, d], i) => {
+        b.writeInt32LE(n, i * 8);
+        b.writeInt32LE(d, i * 8 + 4);
       });
       return b;
     }
@@ -108,8 +125,12 @@ export function buildExif(spec: ExifSpec): Buffer {
   if (spec.createDate) exif.push({ tag: 0x9004, type: 2, value: spec.createDate });
   if (spec.offsetTimeOriginal) exif.push({ tag: 0x9011, type: 2, value: spec.offsetTimeOriginal });
   if (spec.offsetTimeDigitized) exif.push({ tag: 0x9012, type: 2, value: spec.offsetTimeDigitized });
-  if (spec.iso) exif.push({ tag: 0x8827, type: 3, value: [spec.iso] });
+  if (spec.iso !== undefined) exif.push({ tag: 0x8827, type: 3, value: [spec.iso].flat() });
   if (spec.fNumber) exif.push({ tag: 0x829d, type: 5, value: [spec.fNumber] });
+  if (spec.focalLength) exif.push({ tag: 0x920a, type: 5, value: [spec.focalLength] });
+  if (spec.focalLength35 !== undefined) exif.push({ tag: 0xa405, type: 3, value: [spec.focalLength35].flat() });
+  if (spec.exposureTime) exif.push({ tag: 0x829a, type: 5, value: [spec.exposureTime] });
+  if (spec.exposureBias) exif.push({ tag: 0x9204, type: 10, value: [spec.exposureBias] });
   if (spec.bodySerialNumber) exif.push({ tag: 0xa431, type: 2, value: spec.bodySerialNumber });
   if (spec.lensModel) exif.push({ tag: 0xa434, type: 2, value: spec.lensModel });
   if (spec.gps) {
