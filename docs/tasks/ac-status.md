@@ -114,9 +114,9 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
 | AC-8.44 | The "Filter" panel shows a 常用標籤 / Common tags section listing the common tags th | auto | w4.2-site | auto-pass |
 | AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | auto-pass |
-| AC-8.46 | Below the tags and above the license, the single photo page shows an EXIF table: | auto | w4.3-exif-table, w5-verify | todo |
-| AC-8.47 | Table values: camera and lens as stored, trimmed. Focal length, aperture, shutte | auto | w4.3-exif-table, w5-verify | todo |
-| AC-8.48 | At 375 px and desktop widths, in zh-TW and en, the single photo page with the EX | auto | w4.3-exif-table, w5-verify | todo |
+| AC-8.46 | Below the tags and above the license, the single photo page shows an EXIF table: | auto | w4.3-exif-table, w5-verify | auto-pass |
+| AC-8.47 | Table values: camera and lens as stored, trimmed. Focal length, aperture, shutte | auto | w4.3-exif-table, w5-verify | auto-pass |
+| AC-8.48 | At 375 px and desktop widths, in zh-TW and en, the single photo page with the EX | auto | w4.3-exif-table, w5-verify | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
