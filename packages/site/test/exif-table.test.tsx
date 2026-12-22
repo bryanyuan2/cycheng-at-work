@@ -141,4 +141,14 @@ describe("EXIF table", () => {
       expect(rows[8]?.[1]).toBe("4,032 × 3,024 px");
     });
   }
+
+  it("regression: every field name of the EXIF table is bold", async () => {
+    await renderTable(makePhoto({ id: ID, exif: FULL_EXIF, width: 4032, height: 3024 }), "en");
+    const headers = within(screen.getByRole("table")).getAllByRole("rowheader");
+    expect(headers).toHaveLength(LABELS.en.length);
+    for (const th of headers) {
+      expect(th).toHaveClass("font-bold");
+      expect(th).not.toHaveClass("font-medium");
+    }
+  });
 });
