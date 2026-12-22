@@ -1,7 +1,7 @@
 // Synthetic sample data for the local preview (`npm run demo`, `npm run demo:admin`; FR-8).
 // Everything is written under the git-ignored .cache/demo/; the repo's data/ is never touched.
 // Runs under plain `node` (type stripping only).
-import { mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -63,6 +63,13 @@ const LENSES = ["XF16-55mmF2.8 R LM WR", "XF35mmF1.4 R", "FE 24-70mm F2.8 GM II"
 const TAGS = ["台北", "東京", "family", "cat", "street", "sunset", "mountain", "sea", "food", "night", "travel", "festival"];
 const TITLES = ["Morning walk", "河濱夕陽", "Harbour lights", "老街", "Snow day", "山中小屋"];
 const SHUTTERS = [1 / 1000, 1 / 250, 1 / 60, 1 / 8, 0.5, 2, 30];
+/** EXIF positions (3 decimals) given to every third photo, so the site's map has something to show. */
+const PLACES = [
+  { lat: 25.033, lng: 121.565 },
+  { lat: 35.659, lng: 139.7 },
+  { lat: 24.147, lng: 120.674 },
+  { lat: 22.627, lng: 120.301 },
+];
 
 /** `count` public and a few hidden photos over several years, with every EXIF field in use. */
 export function demoPhotos(count = 240, seed = 42): Photo[] {
@@ -98,6 +105,8 @@ export function demoPhotos(count = 240, seed = 42): Photo[] {
       width: portrait ? 4000 : 6000,
       height: portrait ? 6000 : 4000,
       exif,
+      // Taken from the index, not the PRNG, so every other field stays as it was before geo was added.
+      ...(i % 3 === 0 ? { geo: PLACES[(i / 3) % PLACES.length] as Photo["geo"] } : {}),
       original: { name: `DEMO${String(i).padStart(4, "0")}.JPG`, ext: "jpg", mime: "image/jpeg", bytes: 1_000_000 + i, key: originalKey(id, "jpg", takenAt) },
       source: "direct",
       sizes: { thumb: scale(480), medium: scale(1200), large: scale(2048) },
@@ -137,4 +146,14 @@ export async function writeDemoData(dir: string, photos: readonly Photo[] = demo
   }));
   await appendLedgerEntries(join(abs, "ledger.jsonl"), ledger);
   return abs;
+}
+
+/**
+ * Keeps an existing data directory (for example one the admin demo has saved edits to) and
+ * writes fresh sample data only when `dir` has no index.json yet, or when `reset` is set.
+ */
+export async function ensureDemoData(dir: string, { reset = false }: { reset?: boolean } = {}): Promise<string> {
+  const abs = assertDemoDir(dir);
+  if (!reset && existsSync(join(abs, "index.json"))) return abs;
+  return writeDemoData(abs);
 }
