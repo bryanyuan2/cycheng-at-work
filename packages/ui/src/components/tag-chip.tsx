@@ -15,9 +15,9 @@ export function TagChip({ label, count, selected = false, icon, className, type 
       type={type}
       aria-pressed={selected}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border h-8 px-3 text-sm leading-5 [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         selected
-          ? "border-primary bg-primary text-primary-foreground font-semibold underline underline-offset-4"
+          ? "border-primary bg-primary text-primary-foreground font-semibold"
           : "border-border bg-background text-foreground hover:bg-muted",
         className,
       )}

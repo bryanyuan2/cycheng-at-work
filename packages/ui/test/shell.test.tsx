@@ -49,7 +49,7 @@ describe("app header", () => {
     const user = userEvent.setup();
     const first = await renderHeader();
     await user.click(screen.getByRole("button", { name: "Toggle theme" }));
-    expect((await screen.findAllByRole("menuitemradio")).map((el) => el.textContent)).toEqual(["✓Follow system", "Light", "Dark"]);
+    expect((await screen.findAllByRole("menuitemradio")).map((el) => el.textContent)).toEqual(["✓System", "Light", "Dark"]);
     await user.click(screen.getByRole("menuitemradio", { name: "Dark" }));
     expect(dark()).toBe(true);
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
@@ -73,7 +73,7 @@ describe("app header", () => {
     await renderHeader();
     expect(dark()).toBe(false);
     await user.click(screen.getByRole("button", { name: "Toggle theme" }));
-    await user.click(screen.getByRole("menuitemradio", { name: "Follow system" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "System" }));
     expect(dark()).toBe(true);
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     setSystem(false);

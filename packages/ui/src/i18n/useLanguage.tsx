@@ -14,12 +14,14 @@ export interface LanguageProviderProps {
   resources?: CreateI18nOptions["resources"];
   /** Test hook: replaces the on-demand loading of locale files. */
   loader?: CreateI18nOptions["loader"];
+  /** Locale key of the browser tab title; defaults to `app.name`. */
+  titleKey?: string;
   /** Rendered while the first locale file loads. */
   fallback?: ReactNode;
 }
 
 /** Detects the language, loads its locale file and provides i18next to the tree. */
-export function LanguageProvider({ children, resources, loader, fallback = null }: LanguageProviderProps) {
+export function LanguageProvider({ children, resources, loader, titleKey, fallback = null }: LanguageProviderProps) {
   const [instance, setInstance] = useState<i18n | null>(null);
   const sources = useMemo<Sources>(() => ({ resources, loader }), [resources, loader]);
   useEffect(() => {
@@ -29,7 +31,7 @@ export function LanguageProvider({ children, resources, loader, fallback = null 
       stored: readStorage(STORAGE_KEY),
       browser: window.navigator.language,
     });
-    createI18n({ lang, ...sources }).then(
+    createI18n({ lang, ...sources, ...(titleKey ? { titleKey } : {}) }).then(
       (i) => {
         if (!cancelled) setInstance(i);
       },
@@ -41,7 +43,7 @@ export function LanguageProvider({ children, resources, loader, fallback = null 
     return () => {
       cancelled = true;
     };
-  }, [sources]);
+  }, [sources, titleKey]);
   if (!instance) return fallback;
   return (
     <SourcesContext.Provider value={sources}>
