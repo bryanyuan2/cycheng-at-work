@@ -1,0 +1,275 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { License, Photo } from "@gallery/shared";
+import { exifSummary } from "../src/photo/exif.ts";
+import { makePhoto, photoId } from "./fixtures.ts";
+import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
+
+const ID = photoId("main");
+
+function photos(overrides: Partial<Photo> = {}): Photo[] {
+  return [
+    makePhoto({ id: photoId("a"), takenAt: "2024-08-01T09:00:00+08:00" }),
+    makePhoto({ id: ID, takenAt: "2024-05-01T10:20:30+08:00", title: "Morning 早晨 <b>", description: "Line one\nline two", tags: ["cat", "台北"], ...overrides }),
+    makePhoto({ id: photoId("b"), takenAt: "2024-02-01T09:00:00+08:00" }),
+    makePhoto({ id: photoId("old"), takenAt: "2021-02-01T09:00:00+08:00" }),
+    makePhoto({ id: photoId("hidden"), takenAt: "2024-03-01T09:00:00+08:00", hidden: true }),
+  ];
+}
+
+async function openPhoto(list: Photo[] = photos(), options: Parameters<typeof renderSite>[1] = {}) {
+  installIntersectionObserver();
+  const r = await renderSite(list, { url: `/photo/${ID}`, ...options });
+  await screen.findByTestId("exif-summary");
+  return r;
+}
+
+function jsonLd(): Record<string, unknown> {
+  const el = document.querySelector('script[type="application/ld+json"]');
+  return JSON.parse(el?.textContent ?? "{}") as Record<string, unknown>;
+}
+
+describe("EXIF summary", () => {
+  it("AC-8.4: <date> · <camera> · <lens>, skipping missing fields with their separators (all 8 combinations)", () => {
+    const date = { zh: "2024/5/1", en: "May 1, 2024" };
+    const values = { takenAt: "2024-05-01T10:20:30+08:00", camera: "Fujifilm X-T5", lens: "XF35mmF1.4 R" };
+    const absent = [undefined, null, "", "  "] as const;
+    for (let mask = 0; mask < 8; mask++) {
+      const has = { takenAt: (mask & 1) !== 0, camera: (mask & 2) !== 0, lens: (mask & 4) !== 0 };
+      const missing = absent[mask % absent.length];
+      const input = {
+        takenAt: has.takenAt ? values.takenAt : missing,
+        camera: has.camera ? values.camera : missing,
+        lens: has.lens ? values.lens : missing,
+      };
+      for (const lang of ["zh-TW", "en"] as const) {
+        const expected = [has.takenAt ? (lang === "en" ? date.en : date.zh) : null, has.camera ? values.camera : null, has.lens ? values.lens : null]
+          .filter((x) => x !== null)
+          .join(" · ");
+        const out = exifSummary(input, lang);
+        expect(out).toBe(expected);
+        expect(out).not.toMatch(/undefined|null|·\s*·|^\s*·|·\s*$/);
+      }
+    }
+  });
+
+  it("AC-8.4: the page shows the summary through formatDate in the site language", async () => {
+    await openPhoto();
+    expect(screen.getByTestId("exif-summary")).toHaveTextContent("2024/5/1 · Fujifilm X-T5 · XF16-55mmF2.8 R LM WR");
+  });
+});
+
+describe("single photo page", () => {
+  it("AC-8.8: a pasted link shows the photo and its EXIF summary, loading only index.json and that year", async () => {
+    const { source } = await openPhoto();
+    expect(screen.getByRole("heading", { name: "Morning 早晨 <b>" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Morning 早晨/ })).toHaveAttribute("src", `https://cdn.example.test/large/${ID}.webp`);
+    expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2024.json"]);
+  });
+
+  it("AC-8.34: after the date taken moves to another year, the old link still opens the same photo", async () => {
+    const moved = photos({ takenAt: "2019-12-31T23:00:00+08:00" });
+    const { source } = await openPhoto(moved);
+    expect(screen.getByRole("heading", { name: "Morning 早晨 <b>" })).toBeInTheDocument();
+    expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2019.json"]);
+  });
+
+  it("AC-8.10: an unknown id or a hidden photo shows a friendly not-found page with a link home", async () => {
+    for (const id of [photoId("nope"), photoId("hidden"), "not-an-id"]) {
+      installIntersectionObserver();
+      const r = await renderSite(photos(), { url: `/photo/${id}` });
+      expect(await screen.findByRole("heading", { name: "找不到這張相片" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "回到相片牆" })).toHaveAttribute("href", "/");
+      r.unmount();
+    }
+    installIntersectionObserver();
+    await renderSite(photos(), { url: "/map" });
+    expect(await screen.findByRole("heading", { name: "找不到這個頁面" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "回到首頁" })).toHaveAttribute("href", "/");
+  });
+
+  it("AC-8.11: the copy link button copies the complete URL including the base path", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    await openPhoto(photos(), { basename: "/gallery" });
+    await user.click(screen.getByRole("button", { name: "複製連結" }));
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/gallery/photo/${ID}`);
+    expect(await screen.findByText("連結已複製")).toBeInTheDocument();
+  });
+
+  it("AC-8.11: where the Web Share API exists it shares the same complete URL", async () => {
+    const user = userEvent.setup();
+    const share = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    await openPhoto(photos(), { basename: "/gallery" });
+    await user.click(screen.getByRole("button", { name: "分享" }));
+    expect(share).toHaveBeenCalledWith({ url: `${window.location.origin}/gallery/photo/${ID}`, title: "Morning 早晨 <b>" });
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+
+  it("AC-8.7: previous and next follow the order; the back button returns home for a pasted link", async () => {
+    const user = userEvent.setup();
+    await openPhoto();
+    await user.click(screen.getByRole("button", { name: "下一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("b")}`);
+    });
+    await user.click(screen.getByRole("button", { name: "上一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${ID}`);
+    });
+    await user.click(screen.getByRole("button", { name: "上一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("a")}`);
+    });
+    expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "關閉相片" }));
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+  });
+
+  it("AC-12.5: Left and Right go to the previous and next photo, Escape returns to the wall with its filters", async () => {
+    const user = userEvent.setup();
+    installIntersectionObserver();
+    const first = await renderSite(photos(), { url: "/?tag=cat" });
+    const link = await waitFor(() => {
+      const a = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${ID}"] a`);
+      expect(a).not.toBeNull();
+      return a as HTMLAnchorElement;
+    });
+    link.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByTestId("exif-summary");
+    // Only one photo has "cat": the wall's filter limits previous and next.
+    expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(location()).toBe("/?tag=cat");
+    });
+    first.unmount();
+
+    installIntersectionObserver();
+    const r = await renderSite(photos(), { url: "/" });
+    await waitFor(() => {
+      expect(document.querySelector(`[data-photo-id="${ID}"] a`)).not.toBeNull();
+    });
+    document.querySelectorAll<HTMLAnchorElement>(`[data-photo-id="${ID}"] a`).forEach((a) => {
+      a.focus();
+    });
+    await user.keyboard("{Enter}");
+    await screen.findByTestId("exif-summary");
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("b")}`);
+    });
+    await user.keyboard("{ArrowLeft}");
+    await user.keyboard("{ArrowLeft}");
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("a")}`);
+    });
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(location()).toBe("/");
+    });
+    r.unmount();
+  });
+
+  it("AC-13.10: the owner's title, description and tags show as typed in both languages", async () => {
+    for (const lang of ["zh-TW", "en"] as const) {
+      const r = await openPhoto(photos(), { lang });
+      expect(screen.getByRole("heading", { name: "Morning 早晨 <b>" })).toBeInTheDocument();
+      expect(screen.getByText(/Line one/)).toHaveTextContent("Line one line two");
+      const tags = screen.getByRole("region", { name: lang === "en" ? "Tags" : "標籤" });
+      expect(within(tags).getByRole("button", { name: "台北" })).toBeInTheDocument();
+      expect(within(tags).getByRole("button", { name: "cat" })).toBeInTheDocument();
+      r.unmount();
+    }
+  });
+
+  it("guard: no URL in the rendered wall or photo page points to originals/", async () => {
+    const r = await openPhoto();
+    expect(document.documentElement.outerHTML).not.toMatch(/originals\//);
+    r.unmount();
+    installIntersectionObserver();
+    await renderSite(photos());
+    await screen.findAllByRole("link", { name: /拍攝於/ });
+    expect(document.documentElement.outerHTML).not.toMatch(/originals\//);
+  });
+});
+
+describe("license display", () => {
+  const config = { creatorName: "Lin Mei", creatorUrl: "https://example.test/lin" };
+
+  it("AC-14.5: short name, full name and author; the link goes to the deed in the site language", async () => {
+    const zh = await openPhoto(photos(), { config });
+    const area = screen.getByRole("region", { name: "授權" });
+    const link = within(area).getByRole("link", { name: "CC BY-NC-SA 4.0" });
+    expect(link).toHaveAttribute("href", "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant");
+    expect(within(area).getByText("姓名標示-非商業性-相同方式分享 4.0 國際")).toBeInTheDocument();
+    expect(within(area).getByRole("link", { name: "作者：Lin Mei" })).toHaveAttribute("href", config.creatorUrl);
+    zh.unmount();
+    await openPhoto(photos(), { config, lang: "en" });
+    const en = screen.getByRole("region", { name: "License" });
+    expect(within(en).getByRole("link", { name: "CC BY-NC-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en");
+    expect(within(en).getByText("Attribution-NonCommercial-ShareAlike 4.0 International")).toBeInTheDocument();
+    expect(within(en).getByText("By Lin Mei")).toBeInTheDocument();
+  });
+
+  it("AC-14.5: cc0 links to the public domain dedication", async () => {
+    await openPhoto(photos({ license: "cc0" }), { config, lang: "en" });
+    expect(screen.getByRole("link", { name: "CC0 1.0" })).toHaveAttribute("href", "https://creativecommons.org/publicdomain/zero/1.0/deed.en");
+  });
+
+  it("AC-14.6: the license link has rel=license and the JSON-LD license and creator match the page", async () => {
+    await openPhoto(photos({ license: "by-sa" }), { config });
+    const link = screen.getByRole("link", { name: "CC BY-SA 4.0" });
+    expect(link).toHaveAttribute("rel", "license");
+    const ld = jsonLd();
+    expect(ld["@type"]).toBe("ImageObject");
+    expect(ld.license).toBe(link.getAttribute("href"));
+    expect(ld.creator).toEqual({ "@type": "Person", name: "Lin Mei", url: config.creatorUrl });
+    expect(ld.creditText).toBe("Lin Mei");
+    expect(screen.getByText("作者：Lin Mei")).toBeInTheDocument();
+  });
+
+  it("AC-14.7: an arr photo shows only All rights reserved, with no link", async () => {
+    await openPhoto(photos({ license: "arr" }), { config });
+    const area = screen.getByRole("region", { name: "授權" });
+    expect(within(area).getByText("保留所有權利")).toBeInTheDocument();
+    expect(within(area).queryAllByRole("link").filter((a) => a.getAttribute("rel") === "license")).toHaveLength(0);
+    expect(document.querySelector('[rel="license"]')).toBeNull();
+    expect(jsonLd().license).toBeUndefined();
+  });
+
+  it("AC-14.8: license names show in Chinese and English and short names are never translated", async () => {
+    const all: License[] = ["by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd", "cc0"];
+    const short = (l: License) => (l === "cc0" ? "CC0 1.0" : `CC ${l.toUpperCase()} 4.0`);
+    for (const license of all) {
+      for (const lang of ["zh-TW", "en"] as const) {
+        const r = await openPhoto(photos({ license }), { config, lang });
+        const area = screen.getByRole("region", { name: lang === "en" ? "License" : "授權" });
+        expect(within(area).getByRole("link", { name: short(license) })).toBeInTheDocument();
+        const text = area.textContent;
+        expect(text).not.toMatch(/photo\.license\./);
+        if (lang === "zh-TW") expect(text).toMatch(/[\u4e00-\u9fff]/);
+        else expect(text).toMatch(/International|Public Domain/);
+        r.unmount();
+      }
+    }
+  });
+
+  it("AC-14.9: without creatorName the author line is skipped, never blank or undefined", async () => {
+    for (const cfg of [{}, { creatorName: "" }, { creatorName: "   ", creatorUrl: "https://example.test" }]) {
+      const r = await openPhoto(photos(), { config: cfg });
+      const area = screen.getByRole("region", { name: "授權" });
+      expect(area.textContent).not.toMatch(/作者|undefined|null/);
+      expect(within(area).getAllByRole("link")).toHaveLength(1);
+      expect(jsonLd().creator).toBeUndefined();
+      r.unmount();
+    }
+  });
+});

@@ -1,0 +1,120 @@
+// @vitest-environment node
+// Builds the real site with `vite build` against a temporary data directory.
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { build, type InlineConfig } from "vite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildIndex, indexDocument } from "@gallery/shared";
+import { writeJsonFile } from "@gallery/shared/node";
+import { prepareSiteData } from "../src/build/data-step.ts";
+import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "./fixtures.ts";
+
+const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const tokensPath = resolve(siteRoot, "../ui/src/styles/tokens.css");
+const HIDDEN = [photoId("hidden-1"), photoId("hidden-2")];
+
+let dir: string;
+let dataDir: string;
+let dist: string;
+
+function walk(root: string): string[] {
+  return readdirSync(root).flatMap((name) => {
+    const p = join(root, name);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+
+async function buildSite(outDir: string, extra: InlineConfig = {}): Promise<void> {
+  process.env.SITE_DATA_DIR = dataDir;
+  process.env.VITE_BASE_PATH = "/gallery/";
+  process.env.VITE_CDN_BASE_URL = "https://cdn.example.test";
+  await build({ configFile: join(siteRoot, "vite.config.ts"), logLevel: "silent", ...extra, build: { outDir, emptyOutDir: true } });
+}
+
+function cssBytes(outDir: string): Buffer[] {
+  return walk(join(outDir, "assets"))
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => readFileSync(f));
+}
+
+beforeAll(async () => {
+  dir = mkdtempSync(join(tmpdir(), "site-build-"));
+  dataDir = join(dir, "data");
+  dist = join(dir, "dist");
+  const photos = [
+    ...syntheticPhotos(60, 4, [2023, 2024]),
+    makePhoto({ id: HIDDEN[0], takenAt: "2024-03-03T10:00:00+08:00", hidden: true, tags: ["secret"] }),
+    // A year that holds only a hidden photo gets no file at all.
+    makePhoto({ id: HIDDEN[1], takenAt: "2010-03-03T10:00:00+08:00", hidden: true }),
+  ];
+  await writeDataDir(dataDir, photos, { creatorName: "Build Author" });
+  // Files that must never be published.
+  writeFileSync(join(dataDir, "ledger.jsonl"), `{"md5":"${HIDDEN[0] ?? ""}"}\n`);
+  writeFileSync(join(dataDir, ".sync-state.json"), `{"v":1,"photos":{"${HIDDEN[0] ?? ""}":{}}}\n`);
+  writeFileSync(join(dataDir, "aliases.json"), "{}\n");
+  mkdirSync(join(dataDir, ".backup"));
+  writeFileSync(join(dataDir, ".backup", "photos-2024.json.bak"), HIDDEN[0] ?? "");
+  mkdirSync(join(dataDir, ".cache"));
+  writeFileSync(join(dataDir, ".cache", "x"), HIDDEN[0] ?? "");
+  await buildSite(dist);
+}, 120_000);
+
+afterAll(() => {
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe("site build", () => {
+  it("AC-8.5: dist holds no hidden photo data and only index.json, photos-YYYY.json and config.json", () => {
+    const files = walk(dist).map((f) => relative(dist, f));
+    for (const f of walk(dist)) {
+      const text = readFileSync(f, "utf8");
+      for (const id of HIDDEN) expect(text.includes(id), `${relative(dist, f)} contains a hidden id`).toBe(false);
+    }
+    const data = files.filter((f) => f.startsWith("data/")).sort();
+    expect(data).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json"]);
+    for (const banned of ["ledger.jsonl", ".backup", ".sync-state.json", ".cache", "aliases.json", "admin"]) {
+      expect(files.some((f) => f.includes(banned)), banned).toBe(false);
+    }
+    const published = JSON.parse(readFileSync(join(dist, "data/photos-2024.json"), "utf8")) as { hidden: boolean }[];
+    expect(published.every((p) => !p.hidden)).toBe(true);
+    expect(readFileSync(join(dist, "404.html"), "utf8")).toContain('"/gallery/"');
+  });
+
+  it("AC-8.5: the data step fails when index.json differs from buildIndex() of the public photos", async () => {
+    const stale = join(dir, "stale");
+    cpSync(dataDir, stale, { recursive: true });
+    const index = buildIndex([makePhoto({ id: photoId("other") })]);
+    await writeJsonFile(join(stale, "index.json"), index, indexDocument);
+    await expect(prepareSiteData(stale)).rejects.toThrow(/index\.json/);
+    writeFileSync(join(stale, "photos-2024.json"), "[{}]\n");
+    await expect(prepareSiteData(stale)).rejects.toThrow();
+  });
+
+  it("AC-12.6: the production CSS is at most 50 KB gzipped", () => {
+    const total = cssBytes(dist).reduce((sum, b) => sum + gzipSync(b).length, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(total).toBeLessThanOrEqual(51_200);
+  });
+
+  it("AC-12.2: changing --primary in the ui tokens changes the site's built CSS", async () => {
+    const tokens = readFileSync(tokensPath, "utf8");
+    expect(tokens).toMatch(/--primary: #1d4ed8;/);
+    const changed = join(dir, "tokens.css");
+    // Same file with one token changed; @source keeps pointing at the ui sources.
+    writeFileSync(
+      changed,
+      tokens.replace("--primary: #1d4ed8;", "--primary: #123456;").replace('@source "../";', `@source "${resolve(dirname(tokensPath), "..")}";`),
+    );
+    const before = cssBytes(dist).map((b) => b.toString()).join("");
+    const dist2 = join(dir, "dist2");
+    await buildSite(dist2, { resolve: { alias: { "@gallery/ui/styles/tokens.css": changed } } });
+    const after = cssBytes(dist2).map((b) => b.toString()).join("");
+    expect(before).toMatch(/--primary:\s*#1d4ed8/i);
+    expect(after).toMatch(/--primary:\s*#123456/);
+    expect(after).not.toMatch(/--primary:\s*#1d4ed8/i);
+    expect(after).not.toBe(before);
+  }, 120_000);
+});

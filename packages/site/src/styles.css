@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@gallery/ui/styles/tokens.css";
+
+/* Site sources live next to this file; ui sources are added by tokens.css. */
+@source "./";
+
+body {
+  font-family: var(--font-sans);
+}
