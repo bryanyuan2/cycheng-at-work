@@ -53,10 +53,28 @@ describe("document title key", () => {
   it("AC-12.10: with a given key the title is that key's text at start and after every switch", async () => {
     const i = await createI18n({ lang: "en", resources, titleKey: "custom.title" });
     expect(document.title).toBe("Custom title");
-    await switchLanguage(i, "zh-TW", { resources, persist: false });
+    const options = { resources, persist: false, titleKey: "custom.title" };
+    await switchLanguage(i, "zh-TW", options);
     expect(document.title).toBe("自訂標題");
-    await switchLanguage(i, "en", { resources, persist: false });
+    await switchLanguage(i, "en", options);
     expect(document.title).toBe("Custom title");
+  });
+
+  it("AC-12.10: the instance components receive is not the object createI18n returned, so the title key is not stored on it", async () => {
+    let seen: unknown;
+    function Probe() {
+      seen = useTranslation().i18n;
+      return null;
+    }
+    const created = await createI18n({ lang: "en", resources });
+    const { I18nextProvider } = await import("react-i18next");
+    render(
+      <I18nextProvider i18n={created}>
+        <Probe />
+      </I18nextProvider>,
+    );
+    expect(seen).not.toBe(created);
+    expect(Object.keys(seen as object)).not.toContain("galleryTitleKey");
   });
 
   it("AC-12.10: LanguageProvider passes the title key through", async () => {
