@@ -19,6 +19,9 @@ export function MapPage() {
 
   const photos = useMemo(() => years.flatMap((y) => snapshot.years.get(y) ?? []), [years, snapshot.years]);
 
+  // Stable between renders, so a re-render (for example a language switch) keeps the Leaflet map and its view.
+  const located = useMemo(() => photos.filter((p) => !p.hidden && photoLocation(p)), [photos]);
+
   if (snapshot.indexStatus === "error") {
     return (
       <LoadError
@@ -31,7 +34,6 @@ export function MapPage() {
   if (!index) return <Loading />;
   const pending = years.some((y) => !snapshot.years.has(y) && !snapshot.failed.has(y));
   if (pending) return <Loading />;
-  const located = photos.filter((p) => !p.hidden && photoLocation(p));
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6">
       <h1 className="text-xl font-semibold">{t("map.title")}</h1>

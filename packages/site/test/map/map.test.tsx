@@ -1,4 +1,6 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { map as leafletMap } from "leaflet";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import zh from "../../../../locales/zh-TW.json";
 import { makePhoto, photoId } from "../fixtures.ts";
@@ -29,6 +31,7 @@ vi.mock("leaflet", () => {
 
 beforeEach(() => {
   markers.length = 0;
+  vi.mocked(leafletMap).mockClear();
 });
 
 describe("map view", () => {
@@ -60,5 +63,16 @@ describe("map view", () => {
   it("AC-8.30: the header has a map link", async () => {
     await renderSite([makePhoto()], { url: "/" });
     expect(screen.getByRole("link", { name: zh.nav.map })).toHaveAttribute("href", "/map");
+  });
+
+  it("AC-8.30: re-rendering the page (language switch) keeps the same Leaflet map", async () => {
+    const user = userEvent.setup();
+    await renderSite([makePhoto({ id: photoId("geo"), geo: { lat: 25.033, lng: 121.565 } })], { url: "/map" });
+    await screen.findByTestId("map");
+    expect(leafletMap).toHaveBeenCalledTimes(1);
+    await user.click(within(screen.getByRole("banner")).getByRole("button", { name: zh.language.label }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "English" }));
+    await screen.findByRole("heading", { name: "Photo map" });
+    expect(leafletMap).toHaveBeenCalledTimes(1);
   });
 });
