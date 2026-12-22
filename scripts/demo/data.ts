@@ -23,8 +23,11 @@ import { appendLedgerEntries, md5Bytes, writeJsonFile } from "@gallery/shared/no
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 /** Root of everything the local preview writes. */
 export const DEMO_ROOT = join(REPO_ROOT, ".cache", "demo");
-export const DEMO_DATA_DIR = join(DEMO_ROOT, "data");
-export const DEMO_CACHE_DIR = join(DEMO_ROOT, "cache");
+// Each demo has its own directories, so `npm run demo` and `npm run demo:admin` can run at the same
+// time: neither rewrites the data the other is serving, and admin saves never reach the site's data.
+export const DEMO_SITE_DATA_DIR = join(DEMO_ROOT, "site", "data");
+export const DEMO_ADMIN_DATA_DIR = join(DEMO_ROOT, "admin", "data");
+export const DEMO_ADMIN_CACHE_DIR = join(DEMO_ROOT, "admin", "cache");
 /** The demo admin UI build; a `dist` directory, so lint and other tools skip it like any build output. */
 export const DEMO_ADMIN_DIST = join(DEMO_ROOT, "admin", "dist");
 /** The env variable that turns on placeholder images; honoured only in development builds. */
@@ -114,7 +117,7 @@ export function demoPhotos(count = 240, seed = 42): Photo[] {
  * Writes a complete data directory (photos-YYYY.json, index.json, config.json, aliases.json and
  * ledger.jsonl) to `dir`, which must be under .cache/demo/ (or outside the repo, for tests).
  */
-export async function writeDemoData(dir: string = DEMO_DATA_DIR, photos: readonly Photo[] = demoPhotos()): Promise<string> {
+export async function writeDemoData(dir: string, photos: readonly Photo[] = demoPhotos()): Promise<string> {
   const abs = assertDemoDir(dir);
   rmSync(abs, { recursive: true, force: true });
   mkdirSync(abs, { recursive: true });

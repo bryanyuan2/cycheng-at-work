@@ -4,10 +4,10 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { build } from "vite";
-import { DEMO_ADMIN_DIST, DEMO_CACHE_DIR, DEMO_DATA_DIR, PLACEHOLDER_ENV, REPO_ROOT, assertDemoDir, writeDemoData } from "./data.ts";
+import { DEMO_ADMIN_CACHE_DIR, DEMO_ADMIN_DATA_DIR, DEMO_ADMIN_DIST, PLACEHOLDER_ENV, REPO_ROOT, assertDemoDir, writeDemoData } from "./data.ts";
 
-const dataDir = await writeDemoData(DEMO_DATA_DIR);
-const cacheDir = assertDemoDir(DEMO_CACHE_DIR);
+const dataDir = await writeDemoData(DEMO_ADMIN_DATA_DIR);
+const cacheDir = assertDemoDir(DEMO_ADMIN_CACHE_DIR);
 const distDir = assertDemoDir(DEMO_ADMIN_DIST);
 console.log(`demo:admin: sample data in ${dataDir}`);
 
