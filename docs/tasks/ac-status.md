@@ -63,13 +63,13 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui, w4.2-admin | auto-pass |
 | AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin | auto-pass |
-| AC-7.15 | The admin header shows admin.title (「cycheng-at-work 工作相片管理」 in zh-TW, "cycheng- | auto | w4.2-admin | todo |
-| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin | todo |
-| AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | todo |
-| AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | todo |
-| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin | todo |
-| AC-7.20 | The admin "Filter" side panel has a Common tags section with the same chips, ord | auto | w4.2-admin | todo |
-| AC-8.1 | With a date sort and no tag, camera, lens or license filter, the first load fetc | auto | w3-site, w4.2-site | todo |
+| AC-7.15 | The admin header shows admin.title (「cycheng-at-work 工作相片管理」 in zh-TW, "cycheng- | auto | w4.2-admin | auto-pass |
+| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin | auto-pass |
+| AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | auto-pass |
+| AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | auto-pass |
+| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin | auto-pass |
+| AC-7.20 | The admin "Filter" side panel has a Common tags section with the same chips, ord | auto | w4.2-admin | auto-pass |
+| AC-8.1 | With a date sort and no tag, camera, lens or license filter, the first load fetc | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site, w3.1-ui | auto-pass |
@@ -107,12 +107,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui | auto-pass |
-| AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site | todo |
-| AC-8.40 | The site header renders no <nav> element and no link other than the app name; th | auto | w4.2-site | todo |
-| AC-8.41 | The single photo page's return button has the text 「回主頁」 / "Back to gallery" and | auto | w4.2-site | todo |
-| AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | todo |
-| AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | todo |
-| AC-8.44 | The "Filter" panel shows a 常用標籤 / Common tags section listing the common tags th | auto | w4.2-site | todo |
+| AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site | auto-pass |
+| AC-8.40 | The site header renders no <nav> element and no link other than the app name; th | auto | w4.2-site | auto-pass |
+| AC-8.41 | The single photo page's return button has the text 「回主頁」 / "Back to gallery" and | auto | w4.2-site | auto-pass |
+| AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | auto-pass |
+| AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
+| AC-8.44 | The "Filter" panel shows a 常用標籤 / Common tags section listing the common tags th | auto | w4.2-site | auto-pass |
 | AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
@@ -135,8 +135,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-12.7 | In both site and admin the header has a theme menu with system, light and dark,  | auto | w3.1-ui, w4.1-ui | auto-pass |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site | todo |
-| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | todo |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site | auto-pass |
+| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
