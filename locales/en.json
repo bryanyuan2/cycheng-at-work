@@ -345,6 +345,10 @@
       "description": "There is nothing at this address."
     }
   },
+  "download": {
+    "button": "Download original",
+    "details": "{{format}}, {{size}}"
+  },
   "comments": {
     "loadError": "Couldn't load the comments. Please try again later."
   }

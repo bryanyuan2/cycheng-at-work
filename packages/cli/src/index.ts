@@ -5,17 +5,28 @@ import { S3Client } from "@aws-sdk/client-s3";
 import { UPLOAD_USAGE, parseUploadArgs } from "./upload/args.ts";
 import { formatSummary } from "./upload/report.ts";
 import { UsageError, runUpload } from "./upload/upload.ts";
+import { SYNC_USAGE, parseSyncArgs } from "./sync/args.ts";
+import { terminalConfirm } from "./sync/confirm.ts";
+import type { SyncScope } from "./sync/plan.ts";
+import { formatSyncSummary } from "./sync/report.ts";
+import { runSync, syncExitCode } from "./sync/sync.ts";
 
 export { runUpload, UsageError } from "./upload/upload.ts";
 export type { UploadDeps, UploadOptions, UploadResult, UploadSteps } from "./upload/upload.ts";
+export { runSync } from "./sync/sync.ts";
+export type { SyncDeps, SyncOptions, SyncResult } from "./sync/sync.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
-async function upload(argv: readonly string[]): Promise<number> {
-  // Local secrets (bucket name, credentials) may live in the git-ignored .env at the repo root.
+/** Local secrets (bucket name, credentials) may live in the git-ignored .env at the repo root. */
+function bucketFromEnv(): string | undefined {
   const envFile = join(repoRoot, ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
-  const bucket = process.env.GALLERY_S3_BUCKET;
+  return process.env.GALLERY_S3_BUCKET;
+}
+
+async function upload(argv: readonly string[]): Promise<number> {
+  const bucket = bucketFromEnv();
   const options = parseUploadArgs(argv, {
     // npm runs workspace scripts inside the package; INIT_CWD is where the user typed the command.
     cwd: process.env.INIT_CWD ?? process.cwd(),
@@ -30,15 +41,32 @@ async function upload(argv: readonly string[]): Promise<number> {
   return result.failed.length > 0 ? 1 : 0;
 }
 
+async function sync(argv: readonly string[], scope: SyncScope): Promise<number> {
+  const bucket = bucketFromEnv();
+  const options = parseSyncArgs(argv, scope, {
+    cwd: process.env.INIT_CWD ?? process.cwd(),
+    dataDir: join(repoRoot, "data"),
+    ...(bucket ? { bucket } : {}),
+  });
+  if (!options.bucket) throw new UsageError("set GALLERY_S3_BUCKET (for example in .env)");
+  // Without a terminal there is nobody to ask: deletes then need --yes (FR-15).
+  const confirm = process.stdin.isTTY ? terminalConfirm : undefined;
+  const result = await runSync(options, { s3: new S3Client({}), log: (line) => console.log(line), ...(confirm ? { confirm } : {}) });
+  console.log(formatSyncSummary(result));
+  return syncExitCode(result);
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;
   try {
     if (command === "upload") return await upload(rest);
+    if (command === "sync") return await sync(rest, "all");
+    if (command === "sync-downloads") return await sync(rest, "downloads");
     console.error(`unknown command: ${command ?? "(none)"}`);
     return 2;
   } catch (error) {
     if (error instanceof UsageError) {
-      console.error(`${error.message}\n\n${UPLOAD_USAGE}`);
+      console.error(`${error.message}\n\n${command === "upload" ? UPLOAD_USAGE : SYNC_USAGE}`);
       return 2;
     }
     throw error;
