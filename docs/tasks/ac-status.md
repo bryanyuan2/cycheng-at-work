@@ -38,7 +38,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
 | AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
-| AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | todo |
+| AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | auto-pass |
 | AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
@@ -90,7 +90,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site, w3.1-ui | auto-pass |
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site | auto-pass |
-| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site, w4.1-ui | todo |
+| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site, w4.1-ui | auto-pass |
 | AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | auto-pass |
 | AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | auto-pass |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
@@ -113,7 +113,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | todo |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | todo |
 | AC-8.44 | The "Filter" panel shows a 常用標籤 / Common tags section listing the common tags th | auto | w4.2-site | todo |
-| AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | todo |
+| AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -134,10 +134,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
-| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark,  | auto | w3.1-ui, w4.1-ui | todo |
+| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark,  | auto | w3.1-ui, w4.1-ui | auto-pass |
 | AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site | todo |
 | AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | todo |
-| AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | todo |
+| AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
 | AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | auto-pass |
