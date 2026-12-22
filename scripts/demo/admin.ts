@@ -1,5 +1,5 @@
 // `npm run demo:admin`: the admin tool on synthetic data with placeholder thumbnails (FR-8).
-// The UI is built in development mode (so import.meta.env.DEV is true) into .cache/demo/admin-dist;
+// The UI is built in development mode (so import.meta.env.DEV is true) into .cache/demo/admin/dist;
 // packages/admin/dist and the repo's data/ are never touched.
 import { spawn } from "node:child_process";
 import { join } from "node:path";

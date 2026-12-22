@@ -55,28 +55,34 @@ async function expectNoHorizontalOverflow(page: Page, width: number) {
   }
 }
 
-for (const lang of ["zh-TW", "en"]) {
-  for (const vp of VIEWPORTS) {
-    test(`AC-12.4: thumbnail wall and edit panels fit at ${vp.name} width (${vp.width}px, ${lang})`, async ({ page }) => {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto(`${admin.url}/?lang=${lang}`);
-      const thumbs = page.locator('[data-testid="thumb"]');
-      await expect(thumbs.first()).toBeVisible();
-      await expectNoHorizontalOverflow(page, vp.width);
+for (const theme of ["light", "dark"] as const) {
+  for (const lang of ["zh-TW", "en"]) {
+    for (const vp of VIEWPORTS) {
+      test(`AC-12.4: thumbnail wall and edit panels fit at ${vp.name} width (${vp.width}px, ${lang}, ${theme})`, async ({ page }) => {
+        await page.addInitScript((value) => {
+          window.localStorage.setItem("gallery.theme", value);
+        }, theme);
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto(`${admin.url}/?lang=${lang}`);
+        expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
+        const thumbs = page.locator('[data-testid="thumb"]');
+        await expect(thumbs.first()).toBeVisible();
+        await expectNoHorizontalOverflow(page, vp.width);
 
-      // Single edit panel.
-      await thumbs.first().locator("button").click();
-      await expect(page.locator("aside input").first()).toBeVisible();
-      await expectNoHorizontalOverflow(page, vp.width);
+        // Single edit panel.
+        await thumbs.first().locator("button").click();
+        await expect(page.locator("aside input").first()).toBeVisible();
+        await expectNoHorizontalOverflow(page, vp.width);
 
-      // Batch edit panel with tag counts.
-      await page.locator('[role="group"] button').filter({ hasText: /80/ }).click();
-      await expect(page.locator('aside [aria-pressed]').first()).toBeVisible();
-      await expectNoHorizontalOverflow(page, vp.width);
+        // Batch edit panel with tag counts.
+        await page.locator('[role="group"] button').filter({ hasText: /80/ }).click();
+        await expect(page.locator('aside [aria-pressed]').first()).toBeVisible();
+        await expectNoHorizontalOverflow(page, vp.width);
 
-      // The wall stays virtual: far fewer cells than photos.
-      expect(await thumbs.count()).toBeLessThan(80);
-      expect(await thumbs.count()).toBeGreaterThan(0);
-    });
+        // The wall stays virtual: far fewer cells than photos.
+        expect(await thumbs.count()).toBeLessThan(80);
+        expect(await thumbs.count()).toBeGreaterThan(0);
+      });
+    }
   }
 }

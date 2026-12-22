@@ -25,7 +25,8 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..
 export const DEMO_ROOT = join(REPO_ROOT, ".cache", "demo");
 export const DEMO_DATA_DIR = join(DEMO_ROOT, "data");
 export const DEMO_CACHE_DIR = join(DEMO_ROOT, "cache");
-export const DEMO_ADMIN_DIST = join(DEMO_ROOT, "admin-dist");
+/** The demo admin UI build; a `dist` directory, so lint and other tools skip it like any build output. */
+export const DEMO_ADMIN_DIST = join(DEMO_ROOT, "admin", "dist");
 /** The env variable that turns on placeholder images; honoured only in development builds. */
 export const PLACEHOLDER_ENV = "VITE_PLACEHOLDER_IMAGES";
 

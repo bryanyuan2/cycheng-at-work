@@ -298,24 +298,26 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen">
       <AppHeader title={t("admin.title")} />
-      <div
-        role="toolbar"
-        aria-label={t("admin.toolbar.label")}
-        className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-2 border-b border-border px-4 py-2"
-      >
-        {pending > 0 ? <span className="mr-auto text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
-        <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
-          {t("admin.history.undo")}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
-          {t("admin.history.redo")}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
-          {t("admin.tags.manage")}
-        </Button>
-        <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
-          {t("admin.save.save")}
-        </Button>
+      <div className="border-b border-border">
+        <div
+          role="toolbar"
+          aria-label={t("admin.toolbar.label")}
+          className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-2 px-4 py-2"
+        >
+          {pending > 0 ? <span className="mr-auto text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
+          <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
+            {t("admin.history.undo")}
+          </Button>
+          <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
+            {t("admin.history.redo")}
+          </Button>
+          <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
+            {t("admin.tags.manage")}
+          </Button>
+          <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
+            {t("admin.save.save")}
+          </Button>
+        </div>
       </div>
 
       {!config.creatorNameSet ? (
@@ -338,18 +340,20 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
 
       {data !== null ? (
         <>
-          <div className="mx-auto w-full max-w-screen-2xl border-b border-border px-4 py-2">
-            <FilterBar
-              filters={filters}
-              years={years}
-              tagCounts={tagCounts}
-              featured={featured}
-              resultCount={visible.length}
-              selectedCount={selectedIds.length}
-              onChange={changeFilters}
-              onSelectAll={() => setSelection(selectAll(order))}
-              onClearSelection={() => setSelection(EMPTY_SELECTION)}
-            />
+          <div className="border-b border-border">
+            <div className="mx-auto w-full max-w-screen-2xl px-4 py-2">
+              <FilterBar
+                filters={filters}
+                years={years}
+                tagCounts={tagCounts}
+                featured={featured}
+                resultCount={visible.length}
+                selectedCount={selectedIds.length}
+                onChange={changeFilters}
+                onSelectAll={() => setSelection(selectAll(order))}
+                onClearSelection={() => setSelection(EMPTY_SELECTION)}
+              />
+            </div>
           </div>
           <div className="mx-auto flex min-h-0 w-full max-w-screen-2xl flex-1 flex-col lg:flex-row">
             <main className="h-[60vh] min-w-0 lg:h-auto lg:flex-1">
