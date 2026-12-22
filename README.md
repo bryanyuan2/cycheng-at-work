@@ -100,7 +100,8 @@ Write it by hand before the first upload:
 
 Optional: `featuredTags` (tag bar order) and `featuredLimit` (default 8). `data/index.json` is derived
 from the photos and this file, and the site build fails when the two disagree, so after editing
-`config.json` by hand, save once in the admin tool (or run an upload) to recompute `index.json`.
+`config.json` by hand, run an upload (any run that is not a dry run rewrites `index.json`, even when it
+adds nothing) or save a change in the admin tool to recompute `index.json`.
 **(to be confirmed by the real run)**
 
 ## Daily workflow

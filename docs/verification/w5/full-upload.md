@@ -17,7 +17,7 @@ once, with recorded results".
 find <source> -type f ! -name '.*' | sed 's/.*\.//' | tr 'A-Z' 'a-z' | sort | uniq -c
 find <source> -type f ! -name '.*' | wc -l
 
-# 2. Dry run
+# 2. Dry run (the tail keeps only the counts; the file lists AC-10.1 needs come from step 4)
 npm run upload -- <source> --dry-run | tail -n 12
 
 # 3. Real run; press Ctrl+C once after some photos are added
@@ -31,7 +31,8 @@ npm run upload -- <source>
 
 # 6. Count records and ledger entries
 node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync("data").filter(f=>/^photos-\d{4}\.json$/.test(f)))n+=JSON.parse(fs.readFileSync("data/"+f,"utf8")).length;console.log("records",n)'
-node -e 'const fs=require("fs");const c={};for(const l of fs.readFileSync("data/ledger.jsonl","utf8").split("\n").filter(Boolean)){const s=JSON.parse(l).status;c[s]=(c[s]||0)+1}console.log(c)'
+# Ledger status per MD5: the ledger is append-only and the last line of each MD5 wins
+node -e 'const fs=require("fs");const L=new Map();for(const l of fs.readFileSync("data/ledger.jsonl","utf8").split("\n").filter(Boolean)){const e=JSON.parse(l);L.set(e.md5,e)}const c={};for(const e of L.values())c[e.status]=(c[e.status]||0)+1;console.log(c)'
 aws s3 ls s3://<bucket>/originals/ --recursive --profile <cli-profile> | wc -l
 ```
 
@@ -47,14 +48,18 @@ Paths redacted to `<source>/<file>`.
 - Step 1 per-extension counts and total:
 - Step 3 summary block (interrupted run; may be absent if Ctrl+C stopped before the summary) and the
   last log lines:
-- Step 4 summary block, with the "Skipped as unsupported" and "Failed" lists:
+- Step 4 summary block, with the "Skipped as unsupported" and "Failed" lists (and the
+  "Skipped as previously failed" and "Skipped as deleted" lines, if printed):
 - Step 5 summary block:
 - Step 6 record count, ledger status counts, `originals/` object count:
 
 ## Summary arithmetic
 
 Use the step 4 summary (the run that finished the folder). Its "Skipped as duplicates" includes the
-50 batch photos and every photo step 3 added before the interruption.
+50 batch photos and every photo step 3 added before the interruption. A photo that failed in step 3
+has a `failed` ledger line, so step 4 reports it under "Skipped as previously failed (rerun with
+--retry-failed)", not under "Failed". "Skipped as deleted" appears only if a photo was deleted in the
+admin tool. A line the summary does not print counts as 0.
 
 | Quantity | Value |
 | --- | --- |
@@ -63,15 +68,18 @@ Use the step 4 summary (the run that finished the folder). Its "Skipped as dupli
 | Skipped as duplicates in step 4 (D) | |
 | Skipped as unsupported in step 4 (U) | |
 | Failed in step 4 (F) | |
+| Skipped as previously failed in step 4 (P) | |
+| Skipped as deleted in step 4 (I) | |
 | Added in step 3 before the interruption (A3) | |
 | Records in `data/photos-*.json` (R) | |
 
 ## Pass conditions
 
-- T = A + D + U + F.
-- R = 50 (batch) + A3 + A, and R equals the ledger `done` count and the `originals/` object count.
-- R equals the number of supported files in `<source>` (T - U); with F > 0, after `--retry-failed`
-  brings F to 0 (AC-10.1). Byte-identical copies inside `<source>` share one MD5 and are skipped
+- T = A + D + U + F + P + I.
+- R = 50 (batch) + A3 + A, and R equals the ledger `done` count (latest line per MD5) and the
+  `originals/` object count.
+- R equals the number of supported files in `<source>` (T - U); with F > 0 or P > 0, only after
+  `--retry-failed` brings both to 0 (AC-10.1); record that run and add its `Added` to R. Byte-identical copies inside `<source>` share one MD5 and are skipped
   as duplicates; if any exist, R is lower by their number, and the Notes list them.
 - Step 5 reports `Added: 0` (AC-10.2).
 - Every unsupported file and every failure is listed by name in the summary (AC-10.1).

@@ -44,7 +44,8 @@ npm run upload -- <batch> --dry-run
 npm run upload -- <batch>
 npm run upload -- <batch>                 # rerun
 aws s3 ls s3://<bucket>/ --recursive --profile <cli-profile> | awk '{print $4}' | cut -d/ -f1 | sort | uniq -c
-wc -l data/ledger.jsonl
+# Ledger status per MD5 (append-only; the last line of each MD5 wins)
+node -e 'const fs=require("fs");const L=new Map();for(const l of fs.readFileSync("data/ledger.jsonl","utf8").split("\n").filter(Boolean)){const e=JSON.parse(l);L.set(e.md5,e)}const c={};for(const e of L.values())c[e.status]=(c[e.status]||0)+1;console.log(c)'
 node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync("data").filter(f=>/^photos-\d{4}\.json$/.test(f)))n+=JSON.parse(fs.readFileSync("data/"+f,"utf8")).length;console.log(n)'
 node -e 'const fs=require("fs");const s=new Set();for(const f of fs.readdirSync("data").filter(f=>/^photos-\d{4}\.json$/.test(f)))for(const p of JSON.parse(fs.readFileSync("data/"+f,"utf8")))s.add(p.license);console.log([...s])'
 ```
@@ -55,7 +56,7 @@ Paste back (paths redacted to `<batch>/<file>`):
 - First run summary block (with the "Skipped as unsupported" and "Failed" lists):
 - Rerun summary block:
 - Object count per prefix (`originals`, `thumb`, `medium`, `large`):
-- Ledger line count, photo record count, set of licenses:
+- Ledger status counts, photo record count, set of licenses:
 
 ## Pass conditions
 
