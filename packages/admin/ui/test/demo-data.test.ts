@@ -112,6 +112,12 @@ describe("demo data", () => {
     expect(admin).not.toContain("writeDemoData(");
   });
 
+  it("AC-8.38: regression: every demo photo is downloadable, like every new upload (FR-8.2)", () => {
+    const photos = demoPhotos();
+    expect(photos.length).toBeGreaterThan(0);
+    expect(photos.filter((p) => !p.downloadable)).toEqual([]);
+  });
+
   it("AC-8.38: some demo photos have an EXIF position, so the site map can be previewed", () => {
     const photos = demoPhotos();
     const located = photos.filter((p) => p.geo !== undefined);

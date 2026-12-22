@@ -115,7 +115,7 @@ export function demoPhotos(count = 240, seed = 42): Photo[] {
       tags: normalizeTags(Array.from({ length: Math.floor(rand() * 4) }, () => pick(TAGS))),
       hidden: i % 50 === 49,
       uploadedAt: `2026-0${1 + Math.floor(rand() * 9)}-1${Math.floor(rand() * 9)}T12:00:00.000Z`,
-      downloadable: false,
+      downloadable: true,
       license: "by-nc-sa",
     });
   }
