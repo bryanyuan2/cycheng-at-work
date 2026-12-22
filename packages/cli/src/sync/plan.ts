@@ -116,8 +116,14 @@ export function planFromSnapshot(current: ReadonlyMap<string, CurrentPhoto>, sna
     const recorded = snapshot.photos[c.id];
     const before = recorded ?? BASELINE;
     if (c.state.ignored && !before.ignored && scope === "downloads") {
-      // Deleting a photo is the full sync's job; keep its old snapshot state until then.
-      if (recorded) plan.next.photos[c.id] = recorded;
+      // Deleting the original and resized images is the full sync's job, but a public download
+      // copy goes now. The snapshot keeps the photo as not ignored (and no longer downloadable)
+      // so the next full sync still deletes its remaining objects.
+      if (wantsDownload(before)) {
+        plan.changed.push(c.id);
+        plan.deletes.push({ id: c.id, key: downloadKey(c.originalKey), kind: "download" });
+      }
+      if (recorded) plan.next.photos[c.id] = { ...recorded, downloadable: false };
       continue;
     }
     plan.next.photos[c.id] = c.state;

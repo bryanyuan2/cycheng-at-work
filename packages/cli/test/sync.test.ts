@@ -440,6 +440,29 @@ describe("sync: no snapshot (full comparison)", () => {
 });
 
 describe("sync-downloads", () => {
+  it("AC-15.11: sync-downloads removes a newly deleted photo's download copy at once; the full sync deletes the rest", async () => {
+    const list = photos(4, (n) => ({ downloadable: n < 2 }));
+    await syncedGallery(list);
+    const gone = list[0] as Photo;
+    await deletePhotos(list, [gone]);
+
+    const partial = await sync({ scope: "downloads", yes: true });
+    expect(partial.removed).toEqual([downloadKey(gone.original.key)]);
+    expect(bucket.objects.has(downloadKey(gone.original.key))).toBe(false);
+    for (const key of allKeysOf(gone).slice(0, 4)) expect(bucket.objects.has(key)).toBe(true);
+    expect((await readSnapshot()).photos[gone.id]).toEqual({ downloadable: false, hidden: false, ignored: false });
+
+    // Same result as the no-snapshot path: the copy is gone there too.
+    const again = await sync({ scope: "downloads", yes: true });
+    expect(again.removed).toEqual([]);
+
+    const full = await sync({ yes: true });
+    expect(sorted(full.removed)).toEqual(sorted(allKeysOf(gone).slice(0, 4)));
+    expect(full.skipped).toContain(downloadKey(gone.original.key));
+    expect((await readSnapshot()).photos[gone.id]).toEqual({ downloadable: false, hidden: false, ignored: true });
+    expect(new Set(bucket.deleted).size).toBe(bucket.deleted.length);
+  });
+
   it("AC-8.27: setting 30 downloadable then off: downloads/ holds those 30, then none (5-minute cache)", async () => {
     const list = photos(35);
     await syncedGallery(list);

@@ -82,7 +82,7 @@ Every AC below has a matching automated test that passes:
 | AC-15.8 | packages/cli/test/sync.test.ts | reversed arrays, reversed keys, other indentation: "nothing to sync" |
 | AC-15.9 | packages/cli/test/sync.test.ts | on, sync, off, sync: downloads/ empty |
 | AC-15.10 | packages/cli/test/sync.test.ts | unhide recreates the copy; hide deletes only the download copy |
-| AC-15.11 | packages/cli/test/sync.test.ts, sync-config.test.ts | 3 deleted photos listed and deleted after yes; "no" and no-TTY send no delete and exit non-zero; batches of at most 100 keys; sync-downloads leaves deletions to sync; y/N parsing |
+| AC-15.11 | packages/cli/test/sync.test.ts, sync-config.test.ts | 3 deleted photos listed and deleted after yes; "no" and no-TTY send no delete and exit non-zero; batches of at most 100 keys; sync-downloads removes a deleted photo's download copy at once and leaves the rest to sync; y/N parsing |
 | AC-15.12 | packages/cli/test/sync.test.ts | 5th delete fails; rerun deletes the rest, no key deleted twice; ledger still ignored; upload of the same bytes is skipped as ignored |
 | AC-8.23 | packages/site/test/download/download.test.tsx | wall and photo page URLs: only thumb/medium/large, one downloads/ link on a downloadable photo page, nothing with originals/, no CDN fetch |
 | AC-8.24 | packages/site/test/download/download.test.tsx | slot in zh-TW and en: JPG, 7.2 MB, href `<CDN>/downloads/...`, `download` attribute; HEIC 12.3 MB; no button when not downloadable; photo page in both languages |
@@ -99,7 +99,7 @@ Every AC below has a matching automated test that passes:
 |---|---|
 | typecheck | PASS |
 | lint | PASS |
-| test | PASS (56 files, 404 tests) |
+| test | PASS (56 files, 405 tests) |
 | locales | PASS |
 | ac-coverage | PASS |
 
@@ -116,7 +116,7 @@ Every AC below has a matching automated test that passes:
 - Deleted photos stay in the snapshot as `{ ignored: true }` after their S3 deletion finished (instead of being dropped). Dropping them would make "deleted and already cleaned" indistinguishable from "uploaded and deleted before ever being synced" without extra S3 calls.
 - A photo missing from the snapshot counts as "never synced" (not downloadable, not hidden, not ignored).
 - Rerun safety comes from a HeadObject check on every key of a changed photo before copying or deleting (the snapshot is written only at the end). This needs `s3:ListBucket` for the sync credentials so a missing key answers 404, not 403.
-- `sync-downloads` only adds and removes download copies; the S3 objects of deleted photos are removed only by `sync`.
+- `sync-downloads` only adds and removes download copies (including the copy of a newly deleted photo, in both snapshot and full mode); the original and resized images of deleted photos are removed only by `sync`. The snapshot then keeps that photo as not ignored with `downloadable: false`, so the next `sync` still deletes the rest.
 - Copies run before deletes; when a delete batch is declined (or there is no TTY and no `--yes`), the copies already made stay, the snapshot is not written and the exit code is 1.
 - Sizes use decimal megabytes (10^6 bytes).
 - The button has no icon: the ui package has no download icon and the site may not define its own (AC-12.8).
