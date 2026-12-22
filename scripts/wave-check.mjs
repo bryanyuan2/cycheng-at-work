@@ -17,7 +17,11 @@ if (!task) {
 const branch = `task/${task}`;
 const sh = (cmd, argv, cwd) => {
   const r = spawnSync(cmd, argv, { cwd, encoding: "utf8" });
-  return { ok: r.status === 0, out: `${r.stdout ?? ""}${r.stderr ?? ""}`.trim() };
+  // stdout and stderr stay apart: tools such as gh print hints on stderr even on success,
+  // so only `out` (stdout) is ever parsed; `all` (both streams) is for messages shown to people.
+  const out = (r.stdout ?? "").trim();
+  const err = (r.stderr ?? "").trim();
+  return { ok: r.status === 0, out, err, all: [out, err].filter(Boolean).join("\n") };
 };
 const root = sh("git", ["rev-parse", "--show-toplevel"]).out;
 const taskFile = readFileSync(`${root}/docs/tasks/${task}.md`, "utf8");
@@ -56,7 +60,7 @@ report("secrets and absolute paths", hits.length === 0, hits.join("\n"));
 const tip = sh("git", ["rev-parse", branch], root).out;
 const pr = sh("gh", ["pr", "view", branch, "--json", "number,state,headRefOid,statusCheckRollup"], root);
 let ciOk = false;
-let ciBody = pr.out.split("\n")[0];
+let ciBody = (pr.err || pr.out).split("\n")[0];
 if (pr.ok) {
   const info = JSON.parse(pr.out);
   const ci = info.statusCheckRollup.find((c) => c.name === "ci");
@@ -73,7 +77,7 @@ if (!args.includes("--skip-verify")) {
   if (!wt) report("verify", false, `no worktree checked out on ${branch}`);
   else {
     const v = sh("node", [`${root}/scripts/verify.mjs`, "--task", task, "--cwd", wt], wt);
-    report("verify", v.ok, v.out);
+    report("verify", v.ok, v.all);
   }
 }
 console.log(`\nwave-check ${task}: ${failed ? "FAIL" : "PASS"}`);
