@@ -268,6 +268,25 @@ describe("upload: maintenance options", () => {
     expect(photo?.license).toBe("cc0");
   });
 
+  it("AC-4.10: --refresh-meta fills the shooting fields of older records and keeps manual edits", async () => {
+    writeFile(
+      folder,
+      "a.jpg",
+      withExifSegment(
+        await solidImage(6),
+        buildExif({ make: "Canon", model: "Canon EOS R5", iso: 400, fNumber: [28, 10], focalLength: [35, 1], focalLength35: 52, exposureTime: [1, 250], exposureBias: [2, 3] }),
+      ),
+    );
+    await run();
+    const id = md5Of("a.jpg");
+    await editPhoto(id, (p) => ({ ...p, exif: { camera: "Canon EOS R5" }, title: "Kept", description: "Kept too", tags: ["trip"], license: "by", hidden: true }));
+    const result = await run({ refreshMeta: true });
+    expect(result.updated.map((i) => i.id)).toEqual([id]);
+    const photo = readPhotos(dataDir).find((p) => p.id === id);
+    expect(photo?.exif).toEqual({ camera: "Canon EOS R5", focalLength: 35, focalLength35: 52, fNumber: 2.8, exposureTime: 0.004, iso: 400, exposureBias: 0.67 });
+    expect([photo?.title, photo?.description, photo?.tags, photo?.license, photo?.hidden]).toEqual(["Kept", "Kept too", ["trip"], "by", true]);
+  });
+
   it("--tags gives new photos canonical tags through the alias table", async () => {
     mkdirSync(dataDir, { recursive: true });
     await writeJsonFile(join(dataDir, "aliases.json"), { taipei: ["台北"] }, aliasesDocument);

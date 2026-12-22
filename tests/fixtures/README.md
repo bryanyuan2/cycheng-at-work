@@ -30,3 +30,19 @@ The AC-2.2 test samples the 8 patch centres of the pipeline's large image and of
 converts both to CIE Lab (D65) and requires a mean CIE76 delta E of at most 5. It also checks
 that the same HEIC pixels without the profile are more than 5 away, so the test would catch a
 pipeline that dropped the profile.
+
+## `exif-shooting.jpg` (AC-4.9)
+
+A synthetic 64 x 48 JPEG (no real photo) whose EXIF IFD holds the six shooting tags: FocalLength
+35, FocalLengthIn35mmFilm 52, FNumber 2.8, ExposureTime 1/250, ISO 400 and ExposureBiasValue +2/3.
+Regenerate it with:
+
+```sh
+node tests/fixtures/generate-exif-shooting.mjs
+```
+
+The script solid-fills a JPEG with sharp, builds a little-endian TIFF block by hand (an IFD0 with
+only the EXIF pointer, then the EXIF IFD with the six entries) and inserts it as an APP1 segment
+right after the SOI marker. Cases that a normal writer cannot produce (zero or negative
+denominators, multi-count SHORTs) are not in this file: the AC-4.10 tests build them in memory with
+`packages/cli/test/helpers/exif.ts`.
