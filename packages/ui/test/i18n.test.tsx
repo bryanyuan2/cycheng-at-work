@@ -13,7 +13,7 @@ function Probe() {
       <span data-testid="lang">{lang}</span>
       <button
         type="button"
-        aria-label={t("nav.label")}
+        aria-label={t("language.label")}
         onClick={() => {
           void setLanguage(lang === "en" ? "zh-TW" : "en");
         }}
@@ -88,7 +88,7 @@ describe("switching", () => {
     await renderProbe();
     const button = screen.getByRole("button");
     expect(button).toHaveTextContent(zh.common.save);
-    expect(button).toHaveAttribute("aria-label", zh.nav.label);
+    expect(button).toHaveAttribute("aria-label", zh.language.label);
     expect(document.documentElement.lang).toBe("zh-TW");
     expect(document.title).toBe(zh.app.name);
     act(() => {
@@ -97,7 +97,7 @@ describe("switching", () => {
     await waitFor(() => {
       expect(button).toHaveTextContent(en.common.save);
     });
-    expect(button).toHaveAttribute("aria-label", en.nav.label);
+    expect(button).toHaveAttribute("aria-label", en.language.label);
     expect(document.documentElement.lang).toBe("en");
     expect(document.title).toBe(en.app.name);
     window.history.replaceState(null, "", "/");
@@ -114,7 +114,7 @@ describe("fallback", () => {
     const button = screen.getByRole("button");
     expect(button).toHaveTextContent(zh.common.save);
     expect(button).not.toHaveTextContent("common.save");
-    expect(button).toHaveAttribute("aria-label", en.nav.label);
+    expect(button).toHaveAttribute("aria-label", en.language.label);
     window.history.replaceState(null, "", "/");
   });
 });

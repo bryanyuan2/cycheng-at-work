@@ -2,10 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useLocation, useNavigate, useParams } from "react-router";
 import { isMd5, type Photo } from "@gallery/shared";
 import {
+  ArrowLeftIcon,
   Button,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CloseIcon,
   PhotoFrame,
   TagChip,
   exifSummary,
@@ -83,14 +83,15 @@ function PhotoView({ photo }: { photo: Photo }) {
   const fromWall = isPhotoLocationState(state) ? state : undefined;
 
   // Previous and next follow the wall's filters and order; a pasted link uses the default order.
+  const wallFilters = useMemo(() => (fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS), [fromWall]);
   const neighbours = useMemo(() => {
-    const filters = fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS;
+    const filters = wallFilters;
     const loaded = [...snapshot.years.values()].flat();
     let list = applyFilters(loaded, filters);
     if (!list.some((p) => p.id === photo.id)) list = applyFilters(snapshot.years.get(photo.year) ?? [], { ...DEFAULT_FILTERS, sort: filters.sort });
     const at = list.findIndex((p) => p.id === photo.id);
     return { prev: at > 0 ? list[at - 1] : undefined, next: at >= 0 ? list[at + 1] : undefined };
-  }, [fromWall, snapshot.years, photo.id, photo.year]);
+  }, [wallFilters, snapshot.years, photo.id, photo.year]);
 
   const go = useCallback(
     (target: Photo | undefined) => {
@@ -150,7 +151,7 @@ function PhotoView({ photo }: { photo: Photo }) {
         controls={
           <>
             <Button variant="ghost" onClick={back}>
-              <CloseIcon />
+              <ArrowLeftIcon />
               <span>{t("photo.close")}</span>
             </Button>
             <div className="flex items-center gap-2">
@@ -203,7 +204,9 @@ function PhotoView({ photo }: { photo: Photo }) {
                     key={tag}
                     label={tag}
                     onClick={() => {
-                      void navigate({ pathname: "/", search: `?${serializeFilters({ tags: [tag], sort: "newest" }).toString()}` });
+                      // Back to the wall with this tag, in the sort the wall had (the default when opened directly).
+                      const search = serializeFilters({ tags: [tag], sort: wallFilters.sort }).toString();
+                      void navigate({ pathname: "/", search: `?${search}` });
                     }}
                   />
                 ))}

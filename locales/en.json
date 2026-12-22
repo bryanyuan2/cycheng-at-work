@@ -1,11 +1,6 @@
 {
   "app": {
-    "name": "Gallery"
-  },
-  "nav": {
-    "label": "Main navigation",
-    "gallery": "Photos",
-    "map": "Map"
+    "name": "cycheng-at-work"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -64,7 +59,8 @@
       "camera": "Camera",
       "lens": "Lens",
       "license": "License",
-      "any": "Any"
+      "any": "Any",
+      "commonTags": "Common tags"
     },
     "photosRegion": "Photos",
     "loadingProgress": "Loading photos ({{loaded}} of {{total}} years)"
@@ -72,7 +68,7 @@
   "photo": {
     "prev": "Previous photo",
     "next": "Next photo",
-    "close": "Close photo",
+    "close": "Back to gallery",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "share": "Share",

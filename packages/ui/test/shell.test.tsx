@@ -86,7 +86,7 @@ describe("app header", () => {
     mockSystem(false);
     await renderHeader();
     const banner = screen.getByRole("banner");
-    expect(banner).toHaveTextContent("Gallery");
+    expect(banner).toHaveTextContent(en.app.name);
     expect(screen.getByRole("button", { name: "Language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toggle theme" })).toBeInTheDocument();
   });
