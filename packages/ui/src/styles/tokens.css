@@ -44,6 +44,18 @@
   --destructive-foreground: #0a0a0b;
   --border: #3f3f46;
   --ring: #60a5fa;
+
+  /* Dark map palette (Evangelion control-room mood; colors only). Light theme keeps the plain map. */
+  /* Near-black map base behind the filtered tiles. */
+  --map-base: #07080a;
+  /* Orange-red photo location marker fill. */
+  --map-marker: #ff4a1c;
+  /* Dark outline that keeps the marker readable on bright tiles. */
+  --map-marker-stroke: #2a0a02;
+  /* Amber accent for controls, links and highlights on the map. */
+  --map-accent: #ffb000;
+  /* Thin amber-tinted frame around the map container. */
+  --map-frame: #5c3d00;
 }
 
 @theme inline {

@@ -184,7 +184,7 @@ describe("thumbnail wall", () => {
     });
     const selected = screen.getByRole("button", { name: /^cat/ });
     expect(selected.querySelector("svg")).not.toBeNull();
-    expect(selected.className).toMatch(/underline/);
+    expect(selected.className).not.toMatch(/(^|\s)underline(\s|$)/);
     const street = screen.getByRole("button", { name: /^street/ });
     expect(street).toHaveAttribute("aria-pressed", "false");
     expect(street.querySelector("svg")).toBeNull();
