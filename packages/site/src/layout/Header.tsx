@@ -1,10 +1,7 @@
 import { Link } from "react-router";
 import { AppHeader, HEADER_NAV_LINK_CLASS, useTranslation } from "@gallery/ui";
 
-/**
- * Extra header links. The /map route arrives in W4, which adds `{ to: "/map", labelKey: "nav.map" }`
- * here together with the route; until then no map link shows and /map is the not-found page.
- */
+/** Extra header links after the gallery link. None today: the map shows on the single photo page only. */
 export const EXTRA_NAV: readonly { to: string; labelKey: string }[] = [];
 
 /** The shared app header with the site's navigation; the app name links home. */
