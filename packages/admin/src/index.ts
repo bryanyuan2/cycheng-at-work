@@ -138,11 +138,46 @@ function openBrowser(url: string): void {
   }
 }
 
+export interface CliOptions {
+  dataDir: string;
+  cacheDir: string;
+  /** Set only with --dist-dir: a UI build made elsewhere (the local preview), never rebuilt here. */
+  distDir?: string;
+  open: boolean;
+}
+
+/**
+ * Command-line options. Without any, the real repo's data/ and .cache/ are used, as always;
+ * `--data-dir`, `--cache-dir` and `--dist-dir` (used by `npm run demo:admin`) point elsewhere.
+ */
+export function parseCliOptions(argv: readonly string[], cwd = process.cwd()): CliOptions {
+  const value = (flag: string): string | undefined => {
+    const at = argv.indexOf(flag);
+    if (at < 0) return undefined;
+    const v = argv[at + 1];
+    if (v === undefined || v.startsWith("--")) throw new Error(`${flag} needs a directory`);
+    return resolve(cwd, v);
+  };
+  const distDir = value("--dist-dir");
+  return {
+    dataDir: value("--data-dir") ?? join(repoRoot, "data"),
+    cacheDir: value("--cache-dir") ?? join(repoRoot, ".cache"),
+    ...(distDir !== undefined ? { distDir } : {}),
+    open: !argv.includes("--no-open"),
+  };
+}
+
 async function main(argv: readonly string[]): Promise<void> {
-  await ensureBuilt();
-  const { server, url } = await startAdmin({ dataDir: join(repoRoot, "data"), cacheDir: join(repoRoot, ".cache") });
+  const options = parseCliOptions(argv);
+  if (options.distDir === undefined) await ensureBuilt();
+  else if (!existsSync(join(options.distDir, "index.html"))) throw new Error(`no UI build in ${options.distDir}`);
+  const { server, url } = await startAdmin({
+    dataDir: options.dataDir,
+    cacheDir: options.cacheDir,
+    ...(options.distDir !== undefined ? { distDir: options.distDir } : {}),
+  });
   console.log(`admin: ${url}`);
-  if (!argv.includes("--no-open")) openBrowser(url);
+  if (options.open) openBrowser(url);
   const stop = () => {
     void server.close().then(() => process.exit(0));
   };

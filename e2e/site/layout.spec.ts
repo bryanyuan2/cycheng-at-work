@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openWall } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
 
 const WIDTHS = [
   { name: "phone", width: 375, height: 812, columns: 2 },

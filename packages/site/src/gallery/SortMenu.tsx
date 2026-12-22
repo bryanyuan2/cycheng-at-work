@@ -1,5 +1,4 @@
-import { Dropdown, useTranslation } from "@gallery/ui";
-import { SortIcon } from "../layout/icons.tsx";
+import { Dropdown, SortIcon, useTranslation } from "@gallery/ui";
 import { SORTS, type SortKey } from "./filters.ts";
 import { sortLabel } from "./labels.ts";
 

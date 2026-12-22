@@ -10,6 +10,9 @@ import { build } from "vite";
 import { startAdmin } from "../../packages/admin/src/index.ts";
 import type { StartedAdmin } from "../../packages/admin/src/index.ts";
 import { samplePhotos, writeDataDir } from "../../packages/admin/test/fixtures.ts";
+import { guardPlaceholderImages } from "../site/placeholder-guard.ts";
+
+guardPlaceholderImages(test);
 
 const VIEWPORTS = [
   { name: "phone", width: 375, height: 812 },

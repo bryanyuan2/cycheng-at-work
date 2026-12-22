@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openWall, stubImages } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
 
 test("AC-8.7: back from a photo restores the filters and the real scroll position", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });

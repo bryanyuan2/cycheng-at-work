@@ -96,10 +96,11 @@ describe("filters", () => {
   it("filters by year, tag, no tags and hidden, and combines them", () => {
     expect(ids(NO_FILTERS)).toEqual(["0", "1", "2"]);
     expect(ids({ ...NO_FILTERS, year: 2024 })).toEqual(["1", "2"]);
-    expect(ids({ ...NO_FILTERS, tag: "cat" })).toEqual(["0", "2"]);
+    expect(ids({ ...NO_FILTERS, tags: ["cat"] })).toEqual(["0", "2"]);
     expect(ids({ ...NO_FILTERS, untagged: true })).toEqual(["1"]);
     expect(ids({ ...NO_FILTERS, hidden: true })).toEqual(["2"]);
-    expect(ids({ ...NO_FILTERS, year: 2024, tag: "cat" })).toEqual(["2"]);
+    expect(ids({ ...NO_FILTERS, year: 2024, tags: ["cat"] })).toEqual(["2"]);
+    expect(ids({ ...NO_FILTERS, tags: ["cat", "dog"] })).toEqual(["2"]);
     expect(yearsOf(photos)).toEqual([2024, 2023]);
   });
 });

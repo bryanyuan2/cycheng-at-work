@@ -16,7 +16,12 @@ if (root) {
       <ThemeProvider>
         <LanguageProvider>
           <ToastProvider>
-            <App api={api} config={readUiConfig(document)} cdnBase={import.meta.env.VITE_CDN_BASE_URL as string | undefined} />
+            <App
+              api={api}
+              config={readUiConfig(document)}
+              cdnBase={import.meta.env.VITE_CDN_BASE_URL as string | undefined}
+              placeholder={import.meta.env.VITE_PLACEHOLDER_IMAGES === "1"}
+            />
           </ToastProvider>
         </LanguageProvider>
       </ThemeProvider>

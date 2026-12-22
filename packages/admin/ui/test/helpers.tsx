@@ -3,7 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { LanguageProvider, ToastProvider } from "@gallery/ui";
+import { LanguageProvider, ThemeProvider, ToastProvider } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import { configSchema } from "@gallery/shared";
 import type { Aliases, Photo } from "@gallery/shared";
@@ -23,19 +23,22 @@ export interface RenderOptions {
   lang?: Language;
   config?: UiConfig;
   cdnBase?: string;
+  placeholder?: boolean;
 }
 
-export async function renderApp({ api, lang = "zh-TW", config = { creatorNameSet: true }, cdnBase }: RenderOptions) {
+export async function renderApp({ api, lang = "zh-TW", config = { creatorNameSet: true }, cdnBase, placeholder }: RenderOptions) {
   window.history.replaceState(null, "", `/?lang=${lang}`);
   const user = userEvent.setup();
   const utils = render(
-    <LanguageProvider resources={bundles}>
-      <ToastProvider>
-        <App api={api} config={config} cdnBase={cdnBase} />
-      </ToastProvider>
-    </LanguageProvider>,
+    <ThemeProvider>
+      <LanguageProvider resources={bundles}>
+        <ToastProvider>
+          <App api={api} config={config} cdnBase={cdnBase} placeholder={placeholder} />
+        </ToastProvider>
+      </LanguageProvider>
+    </ThemeProvider>,
   );
-  await screen.findByRole("toolbar");
+  await screen.findByRole("toolbar", { name: tr(lang, "admin.toolbar.label") });
   return { user, ...utils };
 }
 

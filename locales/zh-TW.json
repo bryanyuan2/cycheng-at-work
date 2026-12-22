@@ -102,6 +102,10 @@
       "cc0": "CC0 1.0 公眾領域貢獻宣告",
       "arr": "保留所有權利",
       "viewTerms": "查看授權條款"
+    },
+    "exif": {
+      "focalEquiv": "{{focal}} mm（等效 {{equiv}} mm）",
+      "shootingLabel": "拍攝參數"
     }
   },
   "map": {
@@ -123,12 +127,18 @@
       "place": "地點",
       "allYears": "全部年份",
       "allTags": "全部標籤",
-      "label": "篩選"
+      "label": "篩選",
+      "tagBar": "依標籤篩選",
+      "more": "更多",
+      "open": "篩選",
+      "title": "篩選相片",
+      "clear": "清除篩選"
     },
     "selection": {
       "count_other": "已選取 {{count}} 張",
       "selectAllInFilter": "選取目前篩選結果全部（{{count}} 張）",
-      "clear": "取消選取"
+      "clear": "取消選取",
+      "label": "選取"
     },
     "edit": {
       "title": "標題",

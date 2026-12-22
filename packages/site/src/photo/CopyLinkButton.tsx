@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useHref } from "react-router";
-import { Button, Toast, useTranslation } from "@gallery/ui";
-import { LinkIcon } from "../layout/icons.tsx";
+import { Button, LinkIcon, Toast, useTranslation } from "@gallery/ui";
 
 /** Full URL of a photo page, including the site's base path (the router basename). */
 export function usePhotoUrl(id: string): string {

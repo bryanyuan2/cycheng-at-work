@@ -14,6 +14,8 @@
     "admin": "npm run start -w @gallery/admin",
     "dev": "npm run dev -w @gallery/site",
     "build": "npm run build -w @gallery/site",
+    "demo": "node scripts/demo/site.ts",
+    "demo:admin": "node scripts/demo/admin.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

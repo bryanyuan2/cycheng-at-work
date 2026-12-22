@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { License, Photo } from "@gallery/shared";
-import { exifSummary } from "../src/photo/exif.ts";
+import { exifSummary } from "@gallery/ui";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
@@ -57,6 +57,28 @@ describe("EXIF summary", () => {
   it("AC-8.4: the page shows the summary through formatDate in the site language", async () => {
     await openPhoto();
     expect(screen.getByTestId("exif-summary")).toHaveTextContent("2024/5/1 · Fujifilm X-T5 · XF16-55mmF2.8 R LM WR");
+  });
+});
+
+describe("shooting summary", () => {
+  const shooting = { focalLength: 35, focalLength35: 52, fNumber: 2.8, exposureTime: 0.004, iso: 400, exposureBias: 0.67 };
+
+  for (const [lang, focal] of [
+    ["zh-TW", "35 mm（等效 52 mm）"],
+    ["en", "35 mm (52 mm equiv.)"],
+  ] as const) {
+    it(`AC-8.35: the page shows the shooting summary below the EXIF summary in ${lang}`, async () => {
+      await openPhoto(photos({ exif: { camera: "Fujifilm X-T5", lens: "XF35mmF1.4 R", ...shooting } }), { lang });
+      const line = screen.getByTestId("shooting-summary");
+      expect(line).toHaveTextContent(`${focal} · f/2.8 · 1/250 s · ISO 400 · +0.7 EV`);
+      // Below the EXIF summary.
+      expect(screen.getByTestId("exif-summary").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  }
+
+  it("AC-8.35: with every shooting field missing the line is not rendered", async () => {
+    await openPhoto(photos({ exif: { camera: "Fujifilm X-T5", focalLength35: 52 } }));
+    expect(screen.queryByTestId("shooting-summary")).toBeNull();
   });
 });
 

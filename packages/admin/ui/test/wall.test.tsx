@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
@@ -102,14 +102,17 @@ describe("thumbnail wall", () => {
     const photos = manyPhotos(10);
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs().length).toBe(10));
-    await user.click(screen.getByRole("checkbox", { name: tr("en", "admin.filter.untagged") }));
+    await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.open") }));
+    const panel = await screen.findByRole("dialog", { name: tr("en", "admin.filter.title") });
+    await user.click(within(panel).getByRole("checkbox", { name: tr("en", "admin.filter.untagged") }));
     await waitFor(() => expect(thumbs().length).toBe(5));
-    await user.click(screen.getByRole("checkbox", { name: tr("en", "admin.filter.hidden") }));
+    await user.click(within(panel).getByRole("checkbox", { name: tr("en", "admin.filter.hidden") }));
     expect(screen.getByText(tr("en", "admin.wall.empty"))).toBeInTheDocument();
-    await user.click(screen.getByRole("checkbox", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(screen.getByRole("checkbox", { name: tr("en", "admin.filter.untagged") }));
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.tag") }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "odd" }));
+    await user.click(within(panel).getByRole("button", { name: tr("en", "admin.filter.clear") }));
+    await waitFor(() => expect(thumbs().length).toBe(10));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByRole("button", { name: /^odd/ }));
     await waitFor(() => expect(thumbs().length).toBe(5));
   });
 });
