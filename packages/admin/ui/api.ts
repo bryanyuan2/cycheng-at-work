@@ -1,5 +1,6 @@
 // Client of the local admin API. Every request carries the per-start token.
 
+import { aliasesSchema, configSchema, photoSchema } from "@gallery/shared";
 import type { Aliases, Config, Photo } from "@gallery/shared";
 import type { SavePreview, SaveRequest } from "../core/index.ts";
 
@@ -30,6 +31,46 @@ export class ApiError extends Error {
   }
 }
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function invalid(what: string): ApiError {
+  return new ApiError(200, "invalid-response", `Invalid response from the admin API: ${what}`);
+}
+
+/** Checks a LoadedData against the shared schemas (the source of truth for data formats). */
+function parseLoaded(v: unknown, where = "data"): LoadedData {
+  if (!isRecord(v) || typeof v["revision"] !== "string") throw invalid(`${where}.revision`);
+  const photos = v["photos"];
+  if (!Array.isArray(photos)) throw invalid(`${where}.photos`);
+  const parsedPhotos: Photo[] = [];
+  for (const [i, p] of photos.entries()) {
+    const r = photoSchema.safeParse(p);
+    if (!r.success) throw invalid(`${where}.photos[${String(i)}]: ${r.error.message}`);
+    parsedPhotos.push(r.data);
+  }
+  const aliases = aliasesSchema.safeParse(v["aliases"]);
+  if (!aliases.success) throw invalid(`${where}.aliases: ${aliases.error.message}`);
+  const config = configSchema.safeParse(v["config"]);
+  if (!config.success) throw invalid(`${where}.config: ${config.error.message}`);
+  return { revision: v["revision"], photos: parsedPhotos, aliases: aliases.data, config: config.data };
+}
+
+const PREVIEW_FIELDS = ["files", "photos", "aliases", "index", "ledger"] as const;
+
+/** SavePreview is an API envelope, not a data file: a structural check is enough. */
+function parsePreview(v: unknown, where = "preview"): SavePreview {
+  if (!isRecord(v)) throw invalid(where);
+  for (const f of PREVIEW_FIELDS) if (!Array.isArray(v[f])) throw invalid(`${where}.${f}`);
+  return v as unknown as SavePreview;
+}
+
+function parseSaveResult(v: unknown): SaveResult {
+  if (!isRecord(v)) throw invalid("save result");
+  return { preview: parsePreview(v["preview"], "preview"), data: parseLoaded(v["data"], "data") };
+}
+
 export interface AdminApi {
   load: () => Promise<LoadedData>;
   preview: (req: SaveRequest) => Promise<SavePreview>;
@@ -44,7 +85,7 @@ export interface ApiOptions {
 }
 
 export function createApi({ token, baseUrl = "", fetch: fetchImpl = (...args) => fetch(...args) }: ApiOptions): AdminApi {
-  async function call<T>(path: string, body?: unknown): Promise<T> {
+  async function call<T>(path: string, parse: (v: unknown) => T, body?: unknown): Promise<T> {
     let res: Response;
     try {
       res = await fetchImpl(`${baseUrl}/api${path}`, {
@@ -63,14 +104,16 @@ export function createApi({ token, baseUrl = "", fetch: fetchImpl = (...args) =>
       json = undefined;
     }
     if (!res.ok) {
-      const e = (json ?? {}) as { error?: unknown; message?: unknown };
-      throw new ApiError(res.status, typeof e.error === "string" ? e.error : "error", typeof e.message === "string" ? e.message : text);
+      const e = isRecord(json) ? json : {};
+      const code = e["error"];
+      const message = e["message"];
+      throw new ApiError(res.status, typeof code === "string" ? code : "error", typeof message === "string" ? message : text);
     }
-    return json as T;
+    return parse(json);
   }
   return {
-    load: () => call<LoadedData>("/data"),
-    preview: (req) => call<SavePreview>("/preview", req),
-    save: (req) => call<SaveResult>("/save", req),
+    load: () => call("/data", (v) => parseLoaded(v)),
+    preview: (req) => call("/preview", (v) => parsePreview(v), req),
+    save: (req) => call("/save", parseSaveResult, req),
   };
 }
