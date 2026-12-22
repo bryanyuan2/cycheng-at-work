@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { Button, useTranslation } from "@gallery/ui";
+import { Button, FilterIcon, useTranslation } from "@gallery/ui";
 import { useGallery } from "../data/context.tsx";
-import { FilterIcon } from "../layout/icons.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";

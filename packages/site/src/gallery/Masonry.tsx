@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from "react";
 import { useHref } from "react-router";
 import type { Photo } from "@gallery/shared";
 import { ThumbnailCard, formatDate, useLanguage, useTranslation } from "@gallery/ui";
@@ -6,8 +6,13 @@ import { imageUrl } from "../env.ts";
 import { columnsForWidth, layoutMasonry } from "./masonry.ts";
 
 const GAP = 12;
-/** Above this many photos only those near the viewport are mounted (AC-8.2: fast filter changes). */
-export const VIRTUALIZE_ABOVE = 300;
+
+/** Where the photo area is relative to the viewport: how far it has scrolled past the top, and the viewport height. */
+interface Viewport {
+  /** Container y at the viewport's top edge (negative while the container starts lower). */
+  offset: number;
+  height: number;
+}
 
 function useWidth(ref: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(0);
@@ -33,19 +38,18 @@ function useWidth(ref: RefObject<HTMLElement | null>): number {
   return width;
 }
 
-/** The vertical range of the container that is near the viewport, in container coordinates. */
-function useVisibleRange(ref: RefObject<HTMLElement | null>, enabled: boolean): [number, number] {
-  const [range, setRange] = useState<[number, number]>([0, Number.POSITIVE_INFINITY]);
-  useEffect(() => {
-    if (!enabled) return;
+/** The container's position against the viewport; null until first measured (nothing is requested before). */
+function useViewport(ref: RefObject<HTMLElement | null>): Viewport | null {
+  const [viewport, setViewport] = useState<Viewport | null>(null);
+  useLayoutEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const el = ref.current;
       if (!el) return;
-      const top = el.getBoundingClientRect().top;
-      const vh = window.innerHeight;
-      setRange([-top - vh, -top + vh * 2]);
+      const offset = -el.getBoundingClientRect().top;
+      const height = window.innerHeight;
+      setViewport((prev) => (prev?.offset === offset && prev.height === height ? prev : { offset, height }));
     };
     const schedule = () => {
       if (frame === 0) frame = window.requestAnimationFrame(update);
@@ -58,11 +62,30 @@ function useVisibleRange(ref: RefObject<HTMLElement | null>, enabled: boolean): 
       window.removeEventListener("resize", schedule);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
-  }, [ref, enabled]);
-  return enabled ? range : [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY];
+  }, [ref]);
+  return viewport;
 }
 
-function Thumb({ photo, onOpen }: { photo: Photo; onOpen: (id: string) => void }) {
+/**
+ * Thumbnails requested (FR-8.1, AC-8.36): photos intersecting the photo area from its scrolled
+ * position Y = max(0, offset) down to Y plus two viewport heights, which covers the visible part
+ * and one viewport height below it. The same rule holds for any number of photos.
+ */
+export function requestRange(viewport: Viewport): [number, number] {
+  const from = Math.max(0, viewport.offset);
+  return [from, from + viewport.height * 2];
+}
+
+/** Photo boxes kept in the DOM: one viewport height above the visible part, and at least the request range below. */
+export function mountRange(viewport: Viewport): [number, number] {
+  return [viewport.offset - viewport.height, requestRange(viewport)[1]];
+}
+
+function intersects(top: number, height: number, [from, to]: [number, number]): boolean {
+  return top + height >= from && top <= to;
+}
+
+function Thumb({ photo, requested, onOpen }: { photo: Photo; requested: boolean; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const href = useHref(`/photo/${photo.id}`);
@@ -78,7 +101,8 @@ function Thumb({ photo, onOpen }: { photo: Photo; onOpen: (id: string) => void }
     // The card's own link handles keyboard (Enter) and middle clicks; plain clicks become in-app navigation.
     <div onClick={onClick}>
       <ThumbnailCard
-        src={imageUrl("thumb", photo.id)}
+        src={requested ? imageUrl("thumb", photo) : undefined}
+        loading="eager"
         alt={t("gallery.photoAlt", { title, date })}
         width={photo.sizes.thumb.width}
         height={photo.sizes.thumb.height}
@@ -95,33 +119,52 @@ export interface MasonryProps {
   onOpen: (id: string) => void;
 }
 
-/** Shortest-column masonry. DOM order equals data order; positions are absolute. */
+/**
+ * Shortest-column masonry. DOM order equals data order; positions are absolute and every box has
+ * its final size before its image loads (AC-8.37). Only boxes near the viewport are mounted, and
+ * only those in the request range get an image URL; once requested, a thumbnail keeps it.
+ */
 export function Masonry({ photos, onOpen }: MasonryProps) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
+  const viewport = useViewport(ref);
   const columns = columnsForWidth(width);
   const { placements, height } = useMemo(
     () => layoutMasonry(photos.map((p) => p.sizes.thumb), width, columns, GAP),
     [photos, width, columns],
   );
-  const [from, to] = useVisibleRange(ref, photos.length > VIRTUALIZE_ABOVE);
+  // Photos in the request range now; once requested, a thumbnail keeps its URL (state adjusted during render).
+  const wanted = useMemo(() => {
+    if (!viewport || width === 0) return [];
+    const range = requestRange(viewport);
+    return photos.filter((_, i) => {
+      const pl = placements[i];
+      return pl !== undefined && intersects(pl.top, pl.height, range);
+    }).map((p) => p.id);
+  }, [viewport, width, photos, placements]);
+  const [requested, setRequested] = useState<ReadonlySet<string>>(() => new Set());
+  if (wanted.some((id) => !requested.has(id))) setRequested(new Set([...requested, ...wanted]));
+
+  const mounted = viewport && width > 0 ? mountRange(viewport) : null;
   return (
     <div ref={ref} data-columns={columns} className="relative w-full" style={{ height }}>
-      {photos.map((photo, i) => {
-        const pl = placements[i];
-        if (!pl || pl.top + pl.height < from || pl.top > to) return null;
-        return (
-          <div
-            key={photo.id}
-            data-photo-id={photo.id}
-            data-column={pl.column}
-            className="absolute"
-            style={{ left: pl.left, top: pl.top, width: pl.width }}
-          >
-            <Thumb photo={photo} onOpen={onOpen} />
-          </div>
-        );
-      })}
+      {mounted
+        ? photos.map((photo, i) => {
+            const pl = placements[i];
+            if (!pl || !intersects(pl.top, pl.height, mounted)) return null;
+            return (
+              <div
+                key={photo.id}
+                data-photo-id={photo.id}
+                data-column={pl.column}
+                className="absolute"
+                style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height }}
+              >
+                <Thumb photo={photo} requested={requested.has(photo.id)} onOpen={onOpen} />
+              </div>
+            );
+          })
+        : null}
     </div>
   );
 }

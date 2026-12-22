@@ -103,6 +103,10 @@
       "cc0": "CC0 1.0 Public Domain Dedication",
       "arr": "All rights reserved",
       "viewTerms": "View license terms"
+    },
+    "exif": {
+      "focalEquiv": "{{focal}} mm ({{equiv}} mm equiv.)",
+      "shootingLabel": "Shooting settings"
     }
   },
   "map": {
@@ -124,13 +128,19 @@
       "place": "Place",
       "allYears": "All years",
       "allTags": "All tags",
-      "label": "Filters"
+      "label": "Filters",
+      "tagBar": "Filter by tag",
+      "more": "More",
+      "open": "Filter",
+      "title": "Filter photos",
+      "clear": "Clear filters"
     },
     "selection": {
       "count_one": "{{count}} selected",
       "count_other": "{{count}} selected",
       "selectAllInFilter": "Select all in current filter ({{count}})",
-      "clear": "Clear selection"
+      "clear": "Clear selection",
+      "label": "Selection"
     },
     "edit": {
       "title": "Title",

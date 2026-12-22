@@ -3,8 +3,9 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
-import { Button, Dropdown, LANGUAGES, Toast, formatDate, useLanguage, useTranslation } from "@gallery/ui";
-import type { Language } from "@gallery/ui";
+import { AppHeader, Button, Toast, formatDate, useLanguage, useTranslation } from "@gallery/ui";
+import { effectiveFeaturedTags, DEFAULT_FEATURED_LIMIT } from "@gallery/shared";
+import type { Config, Photo } from "@gallery/shared";
 import { allTagCounts, createEditorStore, deletePhotos, EditError, editorDataFrom, photoList, setDownloadable, toSaveRequest } from "../core/index.ts";
 import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
@@ -15,7 +16,7 @@ import type { Filters } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
 import { boxSelect, clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
 import type { Selection } from "./selection.ts";
-import { cdnThumbUrl, localThumbUrl } from "./thumbs.ts";
+import { fallbackThumbUrl, localThumbUrl } from "./thumbs.ts";
 import { BatchPanel } from "./components/BatchPanel.tsx";
 import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 import { EditPanel } from "./components/EditPanel.tsx";
@@ -31,6 +32,8 @@ export interface AppProps {
   config: UiConfig;
   /** VITE_CDN_BASE_URL: thumbnails fall back to the CDN when the local cache has none. */
   cdnBase?: string | undefined;
+  /** The local preview's placeholder setting: thumbnails fall back to placeholders instead (development builds only). */
+  placeholder?: boolean | undefined;
 }
 
 interface SaveState {
@@ -47,6 +50,9 @@ interface GpsConfirm {
   count: number;
   single: boolean;
 }
+
+/** The tag bar settings of data/config.json. */
+type FeaturedConfig = Pick<Config, "featuredTags" | "featuredLimit">;
 
 const CLOSED_SAVE: SaveState = { open: false, busy: false };
 
@@ -74,9 +80,9 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-export function App({ api, config, cdnBase }: AppProps) {
+export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const { t } = useTranslation();
-  const { lang, setLanguage } = useLanguage();
+  const { lang } = useLanguage();
   const [store] = useState(() => createEditorStore());
   const data = useStore(store, (s) => s.data);
   const saved = useStore(store, (s) => s.saved);
@@ -84,6 +90,10 @@ export function App({ api, config, cdnBase }: AppProps) {
   const canRedo = useStore(store, (s) => s.future.length > 0);
 
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [featuredConfig, setFeaturedConfig] = useState<FeaturedConfig>({
+    featuredTags: [],
+    featuredLimit: DEFAULT_FEATURED_LIMIT,
+  });
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [current, setCurrent] = useState<string | null>(null);
@@ -94,22 +104,27 @@ export function App({ api, config, cdnBase }: AppProps) {
   const [save, setSave] = useState<SaveState>(CLOSED_SAVE);
   const [toast, setToast] = useState<{ title: string; destructive: boolean; seq: number } | null>(null);
 
-  const fetchData = useCallback(async (): Promise<string | null> => {
+  /** Loads the data into the store; resolves the load error (or null) and the tag bar settings of config.json. */
+  const fetchData = useCallback(async (): Promise<{ error: string | null; featured?: FeaturedConfig }> => {
     try {
       const loaded = await api.load();
       store.getState().load(editorDataFrom(loaded.photos, loaded.aliases), loaded.revision);
-      return null;
+      return { error: null, featured: { featuredTags: loaded.config.featuredTags, featuredLimit: loaded.config.featuredLimit } };
     } catch (err) {
-      return err instanceof Error ? err.message : String(err);
+      return { error: err instanceof Error ? err.message : String(err) };
     }
   }, [api, store]);
   const reload = async () => {
-    setLoadError(await fetchData());
+    const result = await fetchData();
+    setLoadError(result.error);
+    if (result.featured) setFeaturedConfig(result.featured);
   };
   useEffect(() => {
     let cancelled = false;
-    void fetchData().then((error) => {
-      if (!cancelled) setLoadError(error);
+    void fetchData().then((result) => {
+      if (cancelled) return;
+      setLoadError(result.error);
+      if (result.featured) setFeaturedConfig(result.featured);
     });
     return () => {
       cancelled = true;
@@ -132,7 +147,9 @@ export function App({ api, config, cdnBase }: AppProps) {
   const visible = useMemo(() => applyFilters(all, filters), [all, filters]);
   const order = useMemo(() => visible.map((p) => p.id), [visible]);
   const years = useMemo(() => yearsOf(all), [all]);
-  const tagNames = useMemo(() => (data ? allTagCounts(data).map((x) => x.tag) : []), [data]);
+  const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
+  const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
+  const featured = useMemo(() => effectiveFeaturedTags({ ...featuredConfig, tags: tagCounts }), [featuredConfig, tagCounts]);
   const selectedIds = useMemo(() => (data ? [...selection.ids].filter((id) => id in data.photos) : []), [data, selection]);
   const selectedInOrder = useMemo(() => {
     const shown = orderedSelection(selection, order);
@@ -273,36 +290,35 @@ export function App({ api, config, cdnBase }: AppProps) {
     };
   }, []);
 
-  const thumbSrc = (id: string) => (failedThumbs.has(id) ? (cdnThumbUrl(id, cdnBase) ?? localThumbUrl(id)) : localThumbUrl(id));
+  const thumbSrc = (photo: Photo) =>
+    failedThumbs.has(photo.id) ? (fallbackThumbUrl(photo, { cdnBase, placeholder }) ?? localThumbUrl(photo.id)) : localThumbUrl(photo.id);
   const pending = unsavedCount(saved, data);
   const single = selectedIds.length === 1 && data ? data.photos[selectedIds[0] as string] : undefined;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen">
-      <header role="toolbar" aria-label={t("admin.toolbar.label")} className="flex flex-wrap items-center gap-2 border-b border-border p-2">
-        <h1 className="mr-auto text-lg font-semibold">{t("admin.title")}</h1>
-        {pending > 0 ? <span className="text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
-        <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
-          {t("admin.history.undo")}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
-          {t("admin.history.redo")}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
-          {t("admin.tags.manage")}
-        </Button>
-        <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
-          {t("admin.save.save")}
-        </Button>
-        <Dropdown
-          aria-label={t("language.label")}
-          label={t(`language.${lang}`)}
-          options={LANGUAGES.map((l) => ({ value: l, label: t(`language.${l}`) }))}
-          value={lang}
-          onValueChange={(v) => void setLanguage(v as Language)}
-          className="h-8"
-        />
-      </header>
+      <AppHeader title={t("admin.title")} />
+      <div className="border-b border-border">
+        <div
+          role="toolbar"
+          aria-label={t("admin.toolbar.label")}
+          className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-2 px-4 py-2"
+        >
+          {pending > 0 ? <span className="mr-auto text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
+          <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
+            {t("admin.history.undo")}
+          </Button>
+          <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
+            {t("admin.history.redo")}
+          </Button>
+          <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
+            {t("admin.tags.manage")}
+          </Button>
+          <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
+            {t("admin.save.save")}
+          </Button>
+        </div>
+      </div>
 
       {!config.creatorNameSet ? (
         <div role="status" className="border-b border-border bg-muted px-3 py-2 text-sm">
@@ -324,19 +340,22 @@ export function App({ api, config, cdnBase }: AppProps) {
 
       {data !== null ? (
         <>
-          <div className="border-b border-border p-2">
-            <FilterBar
-              filters={filters}
-              years={years}
-              tags={tagNames}
-              resultCount={visible.length}
-              selectedCount={selectedIds.length}
-              onChange={changeFilters}
-              onSelectAll={() => setSelection(selectAll(order))}
-              onClearSelection={() => setSelection(EMPTY_SELECTION)}
-            />
+          <div className="border-b border-border">
+            <div className="mx-auto w-full max-w-screen-2xl px-4 py-2">
+              <FilterBar
+                filters={filters}
+                years={years}
+                tagCounts={tagCounts}
+                featured={featured}
+                resultCount={visible.length}
+                selectedCount={selectedIds.length}
+                onChange={changeFilters}
+                onSelectAll={() => setSelection(selectAll(order))}
+                onClearSelection={() => setSelection(EMPTY_SELECTION)}
+              />
+            </div>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="mx-auto flex min-h-0 w-full max-w-screen-2xl flex-1 flex-col lg:flex-row">
             <main className="h-[60vh] min-w-0 lg:h-auto lg:flex-1">
               <ThumbWall
                 photos={visible}

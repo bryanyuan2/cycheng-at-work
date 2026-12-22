@@ -3,7 +3,7 @@
 
 import { useId } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
-import { Button, Checkbox, Dropdown, Input, TagChip, formatNumber, useTranslation } from "@gallery/ui";
+import { Button, Checkbox, Dropdown, Input, TagChip, exifSummary, formatNumber, shootingSummary, useTranslation } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License, Photo } from "@gallery/shared";
@@ -35,6 +35,8 @@ function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
 
 export function EditPanel({ photo, lang, tagSuggestions, apply, onSetDownloadable, onDelete }: EditPanelProps) {
   const { t } = useTranslation();
+  const exif = exifSummary({ takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens }, lang);
+  const shooting = shootingSummary(photo.exif, t);
   const ids = [photo.id];
   const hintId = useId();
   const commit = (current: string, make: (value: string) => Edit) => (e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -150,11 +152,18 @@ export function EditPanel({ photo, lang, tagSuggestions, apply, onSetDownloadabl
 
       <section className="flex flex-col gap-1 text-sm">
         <h3 className="font-semibold">{t("admin.edit.readonlyExif")}</h3>
+        {/* The same two lines as the site's photo page, from the same shared formatters (AC-7.13). */}
+        {exif ? (
+          <p data-testid="exif-summary" className="break-words text-muted-foreground">
+            {exif}
+          </p>
+        ) : null}
+        {shooting ? (
+          <p data-testid="shooting-summary" aria-label={t("photo.exif.shootingLabel")} className="break-words text-muted-foreground">
+            {shooting}
+          </p>
+        ) : null}
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-          <dt className="text-muted-foreground">{t("admin.exif.camera")}</dt>
-          <dd className="break-words">{photo.exif.camera ?? t("admin.exif.none")}</dd>
-          <dt className="text-muted-foreground">{t("admin.exif.lens")}</dt>
-          <dd className="break-words">{photo.exif.lens ?? t("admin.exif.none")}</dd>
           <dt className="text-muted-foreground">{t("admin.exif.file")}</dt>
           <dd className="break-all">{photo.original.name}</dd>
           <dt className="text-muted-foreground">{t("admin.exif.size")}</dt>

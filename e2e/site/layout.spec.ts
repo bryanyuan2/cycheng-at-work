@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openWall } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
 
 const WIDTHS = [
   { name: "phone", width: 375, height: 812, columns: 2 },
@@ -36,7 +39,10 @@ for (const w of WIDTHS) {
 
   test(`AC-12.4: ${w.name} width: the thumbnail wall does not break and has no horizontal scrollbar`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
-    for (const lang of ["zh-TW", "en"] as const) {
+    for (const [lang, theme] of [["zh-TW", "light"], ["en", "light"], ["en", "dark"]] as const) {
+      await page.addInitScript((value) => {
+        window.localStorage.setItem("gallery.theme", value);
+      }, theme);
       await openWall(page, "?tag=cat", lang);
       await noHorizontalScroll(page);
       // Every thumbnail lies inside the photo area.

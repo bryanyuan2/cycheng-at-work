@@ -42,7 +42,7 @@ const GLYPHS = new Set(["×", "✓", "·"]);
 function expectOnlyLocaleText(lang: Language) {
   const patterns = localePatterns(lang);
   // License short names are deliberately untranslated (FR-14); tags and years are owner data.
-  const data = new Set([...TAGS, "2023", "2024", ...Object.values(LICENSE_SHORT_NAMES)]);
+  const data = new Set([...TAGS, "harbor", "2023", "2024", ...Object.values(LICENSE_SHORT_NAMES)]);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const bad: string[] = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -83,10 +83,15 @@ describe("main admin flows in both languages", () => {
       await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(6));
       expectOnlyLocaleText(lang);
 
-      // Filter: year 2024.
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.filter.year") }));
+      // Filter: year 2024, in the filter panel.
+      await user.click(screen.getByRole("button", { name: tr(lang, "admin.filter.open") }));
+      const filterPanel = await screen.findByRole("dialog", { name: tr(lang, "admin.filter.title") });
+      expectOnlyLocaleText(lang);
+      await user.click(within(filterPanel).getByRole("button", { name: tr(lang, "admin.filter.year") }));
       await user.click(await screen.findByRole("menuitemradio", { name: "2024" }));
       await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(3));
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: tr(lang, "admin.filter.title") })).toBeNull());
 
       // Select: click, then Shift-click.
       await user.click(thumbButton(ids[3] as string));

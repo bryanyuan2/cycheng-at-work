@@ -21,7 +21,7 @@ export interface ThumbWallProps {
   /** Photo to keep scrolled into view (Left and Right). */
   current: string | null;
   lang: Language;
-  thumbSrc: (id: string) => string;
+  thumbSrc: (photo: Photo) => string;
   onThumbError: (id: string) => void;
   onClickThumb: (id: string, mods: ClickModifiers) => void;
   onBoxSelect: (ids: string[], additive: boolean) => void;
@@ -178,7 +178,7 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
                     onError={onImgError(p.id)}
                   >
                     <ThumbnailCard
-                      src={thumbSrc(p.id)}
+                      src={thumbSrc(p)}
                       alt={p.title || formatDate(p.takenAt, lang)}
                       width={p.sizes.thumb.width}
                       height={p.sizes.thumb.height}

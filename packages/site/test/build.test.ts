@@ -31,7 +31,16 @@ async function buildSite(outDir: string, extra: InlineConfig = {}): Promise<void
   process.env.SITE_DATA_DIR = dataDir;
   process.env.VITE_BASE_PATH = "/gallery/";
   process.env.VITE_CDN_BASE_URL = "https://cdn.example.test";
-  await build({ configFile: join(siteRoot, "vite.config.ts"), logLevel: "silent", ...extra, build: { outDir, emptyOutDir: true } });
+  // The local preview's opt-in is set on purpose: a production build must drop it (AC-8.38).
+  process.env.VITE_PLACEHOLDER_IMAGES = "1";
+  // Vitest sets NODE_ENV=test, which Vite would treat as a non-production build; build as `vite build` does.
+  const nodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = extra.mode === "development" ? "development" : "production";
+  try {
+    await build({ configFile: join(siteRoot, "vite.config.ts"), logLevel: "silent", ...extra, build: { outDir, emptyOutDir: true } });
+  } finally {
+    process.env.NODE_ENV = nodeEnv;
+  }
 }
 
 function cssBytes(outDir: string): Buffer[] {
@@ -63,8 +72,12 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(() => {
+  delete process.env.VITE_PLACEHOLDER_IMAGES;
   rmSync(dir, { recursive: true, force: true });
 });
+
+/** Built from parts: only the URL-function test may spell the placeholder host. */
+const PLACEHOLDER_HOST = ["placehold", "co"].join(".");
 
 describe("site build", () => {
   it("AC-8.5: dist holds no hidden photo data and only index.json, photos-YYYY.json and config.json", () => {
@@ -116,5 +129,14 @@ describe("site build", () => {
     expect(after).toMatch(/--primary:\s*#123456/);
     expect(after).not.toMatch(/--primary:\s*#1d4ed8/i);
     expect(after).not.toBe(before);
+  }, 120_000);
+
+  it("AC-8.38: a production build with the placeholder opt-in set contains no placeholder host in dist/", async () => {
+    const offenders = walk(dist).filter((f) => readFileSync(f).toString("latin1").includes(PLACEHOLDER_HOST));
+    expect(offenders.map((f) => relative(dist, f))).toEqual([]);
+    // The scan is not vacuous: a development-mode build of the same sources keeps the placeholder branch.
+    const devDist = join(dir, "dist-dev");
+    await buildSite(devDist, { mode: "development" });
+    expect(walk(devDist).some((f) => readFileSync(f).toString("latin1").includes(PLACEHOLDER_HOST))).toBe(true);
   }, 120_000);
 });

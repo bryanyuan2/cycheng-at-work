@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/utils.ts";
 
 export interface ThumbnailCardProps {
-  src: string;
+  /** Image URL; leave it out to keep the reserved space without requesting the image yet. */
+  src?: string | undefined;
+  /**
+   * "lazy" (the default) lets the browser defer the request; "eager" is for callers that decide
+   * themselves when to set `src` (the site's gallery, FR-8.1).
+   */
+  loading?: "lazy" | "eager";
   alt: string;
   width: number;
   height: number;
@@ -16,7 +22,7 @@ export interface ThumbnailCardProps {
 }
 
 /** Keeps the photo's aspect ratio (space is reserved from width and height) and loads lazily. */
-export function ThumbnailCard({ src, alt, width, height, title, subtitle, href, onClick, className, overlay }: ThumbnailCardProps) {
+export function ThumbnailCard({ src, loading = "lazy", alt, width, height, title, subtitle, href, onClick, className, overlay }: ThumbnailCardProps) {
   const body = (
     <>
       <img
@@ -24,8 +30,9 @@ export function ThumbnailCard({ src, alt, width, height, title, subtitle, href, 
         alt={alt}
         width={width}
         height={height}
-        loading="lazy"
-        className="block h-auto w-full"
+        loading={loading}
+        // Until the image is requested the alt text must not paint over the reserved space.
+        className={cn("block h-auto w-full", src === undefined && "text-transparent")}
         style={{ aspectRatio: `${width} / ${height}` }}
       />
       {title || subtitle ? (

@@ -1,0 +1,88 @@
+// EXIF and shooting summary lines of the single photo page (FR-8), shared by the site and the
+// admin read-only EXIF section so both show exactly the same text.
+import type { TFunction } from "i18next";
+import { formatDate } from "../i18n/format.ts";
+import type { Language } from "../i18n/languages.ts";
+
+export interface ExifSummaryInput {
+  takenAt?: string | null | undefined;
+  camera?: string | null | undefined;
+  lens?: string | null | undefined;
+}
+
+export const EXIF_SEPARATOR = " · ";
+
+function present(v: string | null | undefined): v is string {
+  return typeof v === "string" && v.trim() !== "";
+}
+
+/** `<date> · <camera> · <lens>`; a missing field is left out together with its separator. */
+export function exifSummary({ takenAt, camera, lens }: ExifSummaryInput, lang: Language): string {
+  const parts: string[] = [];
+  if (present(takenAt)) parts.push(formatDate(takenAt, lang));
+  if (present(camera)) parts.push(camera.trim());
+  if (present(lens)) parts.push(lens.trim());
+  return parts.join(EXIF_SEPARATOR);
+}
+
+/** The six shooting fields of a photo's `exif` (FR-4); every one optional. */
+export interface ShootingSummaryInput {
+  focalLength?: number | null | undefined;
+  focalLength35?: number | null | undefined;
+  fNumber?: number | null | undefined;
+  exposureTime?: number | null | undefined;
+  iso?: number | null | undefined;
+  exposureBias?: number | null | undefined;
+}
+
+/** A usable positive reading; anything else counts as missing. */
+function positive(v: number | null | undefined): v is number {
+  return typeof v === "number" && Number.isFinite(v) && v > 0;
+}
+
+/** One decimal at most, a trailing `.0` dropped: 35 -> "35", 24.5 -> "24.5", 2.80 -> "2.8". */
+function oneDecimal(v: number): string {
+  return String(Math.round(v * 10) / 10);
+}
+
+function focal(focalLength: number, focalLength35: number | null | undefined, t: TFunction): string {
+  const mm = oneDecimal(focalLength);
+  if (positive(focalLength35) && focalLength35 !== Math.round(focalLength)) {
+    return t("photo.exif.focalEquiv", { focal: mm, equiv: String(focalLength35) });
+  }
+  return `${mm} mm`;
+}
+
+function shutter(seconds: number): string {
+  if (seconds < 1) {
+    const denominator = Math.round(1 / seconds);
+    return denominator === 1 ? "1 s" : `1/${denominator} s`;
+  }
+  return `${oneDecimal(seconds)} s`;
+}
+
+/** Signed to one decimal; undefined when it rounds to zero (including -0). */
+function bias(ev: number): string | undefined {
+  const rounded = Number(ev.toFixed(1));
+  if (rounded === 0) return undefined;
+  return `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toFixed(1)} EV`;
+}
+
+/**
+ * `<focal> · <aperture> · <shutter> · <ISO> · <bias>` (AC-8.35). A missing field is left out
+ * with its separator; the 35 mm equivalent only qualifies a focal length, so it is not shown on
+ * its own. Returns "" when nothing is known, and callers then render no line. `t` supplies the
+ * localized wording of the 35 mm equivalent.
+ */
+export function shootingSummary(exif: ShootingSummaryInput, t: TFunction): string {
+  const parts: string[] = [];
+  if (positive(exif.focalLength)) parts.push(focal(exif.focalLength, exif.focalLength35, t));
+  if (positive(exif.fNumber)) parts.push(`f/${oneDecimal(exif.fNumber)}`);
+  if (positive(exif.exposureTime)) parts.push(shutter(exif.exposureTime));
+  if (positive(exif.iso)) parts.push(`ISO ${exif.iso}`);
+  if (typeof exif.exposureBias === "number" && Number.isFinite(exif.exposureBias)) {
+    const b = bias(exif.exposureBias);
+    if (b !== undefined) parts.push(b);
+  }
+  return parts.join(EXIF_SEPARATOR);
+}

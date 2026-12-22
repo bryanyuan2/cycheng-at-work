@@ -117,7 +117,6 @@ describe("thumbnail wall", () => {
       expect(w).toBeGreaterThan(0);
       expect(img.style.aspectRatio.replace(/\s/g, "")).toBe(`${w}/${h}`);
       expect(img.className).not.toMatch(/object-cover|h-\d|aspect-square/);
-      expect(img).toHaveAttribute("loading", "lazy");
     }
   });
 

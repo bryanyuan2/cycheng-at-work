@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { openWall } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
 
 // AC-8.2 (browser half): 5000 photos, 20 consecutive filter changes, p95 screen update under 200 ms.
 // Measured with the Performance API on the owner's machine; not asserted in CI.

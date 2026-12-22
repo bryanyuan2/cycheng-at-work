@@ -1,18 +1,28 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { isMd5, type Photo } from "@gallery/shared";
-import { Button, PhotoFrame, TagChip, formatDate, useLanguage, useTranslation } from "@gallery/ui";
+import {
+  Button,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CloseIcon,
+  PhotoFrame,
+  TagChip,
+  exifSummary,
+  formatDate,
+  shootingSummary,
+  useLanguage,
+  useTranslation,
+} from "@gallery/ui";
 import { useGallery, useSiteConfig } from "../data/context.tsx";
 import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { applyFilters, parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
-import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "../layout/icons.tsx";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { CopyLinkButton, usePhotoUrl } from "./CopyLinkButton.tsx";
-import { exifSummary } from "./exif.ts";
 import { imageObjectJsonLd, scriptSafeJson } from "./jsonld.ts";
 import { LicenseInfo } from "./LicenseInfo.tsx";
 
@@ -124,8 +134,9 @@ function PhotoView({ photo }: { photo: Photo }) {
   const hasTitle = photo.title.trim() !== "";
   const name = hasTitle ? photo.title : t("gallery.untitled");
   const pageUrl = usePhotoUrl(photo.id);
-  const src = imageUrl("large", photo.id);
+  const src = imageUrl("large", photo);
   const summary = exifSummary({ takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens }, lang);
+  const shooting = shootingSummary(photo.exif, t);
   const jsonLd = imageObjectJsonLd({ name, contentUrl: src, pageUrl, license: photo.license, lang, config });
 
   return (
@@ -175,6 +186,11 @@ function PhotoView({ photo }: { photo: Photo }) {
               {summary ? (
                 <p data-testid="exif-summary" className="text-sm text-muted-foreground">
                   {summary}
+                </p>
+              ) : null}
+              {shooting ? (
+                <p data-testid="shooting-summary" aria-label={t("photo.exif.shootingLabel")} className="text-sm text-muted-foreground">
+                  {shooting}
                 </p>
               ) : null}
             </div>

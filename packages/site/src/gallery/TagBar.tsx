@@ -1,7 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import { effectiveFeaturedTags, type GalleryIndex } from "@gallery/shared";
-import { Dropdown, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
-import { CheckIcon } from "../layout/icons.tsx";
+import { CheckIcon, Dropdown, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 
 export interface TagBarProps {
   index: Pick<GalleryIndex, "tags" | "featuredTags" | "featuredLimit">;
