@@ -49,49 +49,49 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.1 | The service binds only to 127.0.0.1; other machines on the same network cannot c | auto | w2-admin-core | auto-pass |
 | AC-7.2 | With 5000 photos loaded, the DOM holds at most 200 elements matching [data-testi | manual | w3-admin-ui, w5-verify | todo |
 | AC-7.3 | After selecting 30 photos, adding a tag in a batch and saving, those 30 records  | auto | w2-admin-core | auto-pass |
-| AC-7.4 | The batch panel shows tag counts correctly, and clicking a tag adds it to or rem | auto | w2-admin-core, w3-admin-ui | todo |
+| AC-7.4 | The batch panel shows tag counts correctly, and clicking a tag adds it to or rem | auto | w2-admin-core, w3-admin-ui | auto-pass |
 | AC-7.5 | Every batch operation can be undone and redone; after undo, the data is exactly  | auto | w2-admin-core | auto-pass |
 | AC-7.6 | After renaming or merging a tag, every photo is updated and no old tag remains. | auto | w2-admin-core | auto-pass |
 | AC-7.7 | Saving is atomic (write a temp file, then rename); before saving, a backup goes  | auto | w1-shared, w2-admin-core | auto-pass |
 | AC-7.8 | With the network disconnected, the tool starts and editing and saving work. | auto | w2-admin-core | auto-pass |
 | AC-7.9 | After deleting a photo in the tool, the ledger status of its MD5 is ignored and  | auto | w2-admin-core | auto-pass |
-| AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui | todo |
+| AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui | auto-pass |
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core | auto-pass |
-| AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | todo |
-| AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | todo |
-| AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site | todo |
-| AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site | todo |
-| AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site | todo |
+| AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | auto-pass |
+| AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | auto-pass |
+| AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site | auto-pass |
+| AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site | auto-pass |
+| AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site | auto-pass |
 | AC-8.6 | On iOS Safari, Android Chrome and the main desktop browsers, all of these work w | manual | w3-site, w5-verify | todo |
-| AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site | todo |
-| AC-8.8 | Pasting a single photo link into a new tab or another device shows that photo an | auto | w3-site | todo |
-| AC-8.9 | Reloading a single photo page shows the page normally, with no GitHub Pages 404. | auto | w3-site | todo |
-| AC-8.10 | A link with an unknown id or to a hidden photo shows a friendly not-found page w | auto | w3-site | todo |
-| AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site | todo |
+| AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site | auto-pass |
+| AC-8.8 | Pasting a single photo link into a new tab or another device shows that photo an | auto | w3-site | auto-pass |
+| AC-8.9 | Reloading a single photo page shows the page normally, with no GitHub Pages 404. | auto | w3-site | auto-pass |
+| AC-8.10 | A link with an unknown id or to a hidden photo shows a friendly not-found page w | auto | w3-site | auto-pass |
+| AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
-| AC-8.13 | Header, tag bar and photo area are stacked top to bottom, with no other title or | auto | w3-site | todo |
-| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site | todo |
-| AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | todo |
-| AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | todo |
-| AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | todo |
-| AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site | todo |
-| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site | todo |
-| AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site | todo |
-| AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site | todo |
-| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site | todo |
+| AC-8.13 | Header, tag bar and photo area are stacked top to bottom, with no other title or | auto | w3-site | auto-pass |
+| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site | auto-pass |
+| AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | auto-pass |
+| AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
+| AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
+| AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site | auto-pass |
+| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site | auto-pass |
+| AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site | auto-pass |
+| AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site | auto-pass |
+| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site | auto-pass |
 | AC-8.23 | On any page, the browser's network panel shows only thumb, medium and large path | auto | w4-sync | todo |
 | AC-8.24 | Downloadable photos show the button and file size; other photos show no button. | auto | w4-sync | todo |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
 | AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | todo |
 | AC-8.27 | After setting 30 photos downloadable in the admin tool, saving and running the s | real-aws | w4-sync, w5-verify | todo |
 | AC-8.28 | Hidden photos show no download button, and downloads/ has no copy of them. | auto | w4-sync | todo |
-| AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui | todo |
+| AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui | auto-pass |
 | AC-8.30 | The map view shows only photos with GPS; clicking a marker opens that photo; pho | auto | w4-deploy-giscus-map | todo |
-| AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site | todo |
-| AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | todo |
-| AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | todo |
-| AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | todo |
+| AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site | auto-pass |
+| AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | auto-pass |
+| AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | auto-pass |
+| AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -106,12 +106,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.6 | Switching between light and dark themes changes the comment area theme too, and  | auto | w4-deploy-giscus-map | todo |
 | AC-11.7 | The Giscus script is not loaded before entering the single photo view, and the t | auto | w4-deploy-giscus-map | todo |
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
-| AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site | todo |
-| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site | todo |
+| AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site | auto-pass |
+| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site | auto-pass |
 | AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales | auto-pass |
-| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site | todo |
-| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site | todo |
-| AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | todo |
+| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site | auto-pass |
+| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site | auto-pass |
+| AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
 | AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | auto-pass |
@@ -120,21 +120,21 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-13.6 | Dates and numbers follow the language (for example Traditional Chinese 2025/11/1 | auto | w2-ui-locales | auto-pass |
 | AC-13.7 | Strings with counts handle English singular and plural correctly (1 photo, 2 pho | auto | w2-ui-locales | auto-pass |
 | AC-13.8 | After switching the site language, the Giscus comment area UI stays in Tradition | auto | w4-deploy-giscus-map | todo |
-| AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site | todo |
-| AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | todo |
-| AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui | todo |
+| AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site | auto-pass |
+| AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | auto-pass |
+| AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui | auto-pass |
 | AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | auto-pass |
 | AC-13.13 | Any change that adds or changes UI and adds user-visible strings must include th | auto | w0-bootstrap | auto-pass |
 | AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | auto-pass |
 | AC-14.2 | After the first full upload, every photo has a license field; a missing field or | auto | w1-shared | auto-pass |
 | AC-14.3 | After changing one photo to by in the admin tool and saving, that photo shows CC | auto | w2-admin-core | auto-pass |
 | AC-14.4 | After batch-selecting 30 photos, setting them to cc0 and saving, the photo array | auto | w2-admin-core | auto-pass |
-| AC-14.5 | The single photo page shows the license short name, full name and author; the li | auto | w3-site | todo |
-| AC-14.6 | The license link has rel="license"; license and creator in the JSON-LD match wha | auto | w3-site | todo |
-| AC-14.7 | An arr photo shows only "All rights reserved", with no link. | auto | w3-site | todo |
-| AC-14.8 | License name strings show correctly in Chinese and English, and short names are  | auto | w3-site | todo |
-| AC-14.9 | Without creatorName, the license area skips the author line, never showing a bla | auto | w3-admin-ui, w3-site | todo |
-| AC-14.10 | Filtering by license shows only photos with the chosen license, with the right r | auto | w3-site | todo |
+| AC-14.5 | The single photo page shows the license short name, full name and author; the li | auto | w3-site | auto-pass |
+| AC-14.6 | The license link has rel="license"; license and creator in the JSON-LD match wha | auto | w3-site | auto-pass |
+| AC-14.7 | An arr photo shows only "All rights reserved", with no link. | auto | w3-site | auto-pass |
+| AC-14.8 | License name strings show correctly in Chinese and English, and short names are  | auto | w3-site | auto-pass |
+| AC-14.9 | Without creatorName, the license area skips the author line, never showing a bla | auto | w3-admin-ui, w3-site | auto-pass |
+| AC-14.10 | Filtering by license shows only photos with the chosen license, with the right r | auto | w3-site | auto-pass |
 | AC-15.1 | After batch-changing the tags of 30 photos in the admin tool, saving and running | auto | w4-sync | todo |
 | AC-15.2 | After making 30 photos downloadable, saving and running sync, only those 30 are  | auto | w4-sync | todo |
 | AC-15.3 | After turning 5 of them back to not downloadable and syncing, only those 5 downl | auto | w4-sync | todo |
