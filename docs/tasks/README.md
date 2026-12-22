@@ -7,7 +7,7 @@
 | 0 | `w0-bootstrap` | No | medium | medium | Before M1 |
 | 1 | `w1-shared` | No | strong | strong | M1 |
 | 2 | `w2-cli`, `w2-ui-locales`, `w2-admin-core` | Yes, up to 3 | strong for cli and admin-core; medium or low for ui-locales | strong | M1, M2 |
-| 3 | `w3-site`, `w3-admin-ui` | Yes, up to 2 | medium | medium | M2, M3 |
+| 3 | `w3-site`, `w3-admin-ui` | Yes, up to 2 | strong | medium | M2, M3 |
 | 4 | `w4-sync`, `w4-deploy-giscus-map` | Yes, up to 2 | strong for sync; medium for the rest | strong | M4 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
