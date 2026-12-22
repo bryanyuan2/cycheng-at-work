@@ -29,7 +29,7 @@ const parse = (line) => {
     for (let i = +m[2]; i <= +m[4]; i++) o.add(`AC-${m[1]}.${i}`);
   }
   const first = line.match(/AC-(\d+)\./);
-  if (first) for (const m of line.matchAll(/(?<![\d.])(\d+)\.(\d+)(?![\d.])/g)) if (m[1] === first[1]) o.add(`AC-${m[1]}.${m[2]}`);
+  if (first) for (const m of line.matchAll(/(?<![\w.])(\d+)\.(\d+)(?![\d.])/g)) if (m[1] === first[1]) o.add(`AC-${m[1]}.${m[2]}`);
   return o;
 };
 
