@@ -106,7 +106,13 @@
     },
     "exif": {
       "focalEquiv": "{{focal}} mm ({{equiv}} mm equiv.)",
-      "shootingLabel": "Shooting settings"
+      "shootingLabel": "Shooting settings",
+      "focal": "{{value}} mm",
+      "aperture": "f/{{value}}",
+      "shutterFraction": "1/{{value}} s",
+      "shutterSeconds": "{{value}} s",
+      "iso": "ISO {{value}}",
+      "bias": "{{value}} EV"
     }
   },
   "map": {

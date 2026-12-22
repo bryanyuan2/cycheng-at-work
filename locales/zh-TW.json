@@ -105,7 +105,13 @@
     },
     "exif": {
       "focalEquiv": "{{focal}} mm（等效 {{equiv}} mm）",
-      "shootingLabel": "拍攝參數"
+      "shootingLabel": "拍攝參數",
+      "focal": "{{value}} mm",
+      "aperture": "f/{{value}}",
+      "shutterFraction": "1/{{value}} s",
+      "shutterSeconds": "{{value}} s",
+      "iso": "ISO {{value}}",
+      "bias": "{{value}} EV"
     }
   },
   "map": {
