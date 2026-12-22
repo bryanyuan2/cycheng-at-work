@@ -16,9 +16,9 @@
 
 **Acceptance criteria**
 
-- AC-12.1: Buttons, inputs, tag chips and other base components in admin and site come from the same ui package and look the same.
-- AC-12.2: Changing one design token (for example the primary color) changes both apps.
+- AC-12.1: Buttons, inputs, tag chips and other base components in admin and site come from the same ui package and look the same: no file under `packages/site/src` or `packages/admin/ui` defines its own button, input, tag chip, dropdown, dialog, checkbox, toast, thumbnail card or side panel (static check), and a rendered button has the same class list in both apps.
+- AC-12.2: Changing one design token (for example the primary color) changes both apps: both import `@gallery/ui/styles/tokens.css` and use no color literals of their own, and building each app with a changed `--color-primary` changes the built CSS of both.
 - AC-12.3: Both light and dark themes are readable, with text contrast meeting WCAG AA.
 - AC-12.4: At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and edit panel layouts do not break and show no horizontal scrollbar.
-- AC-12.5: With the keyboard alone one can open a photo, go to the previous and next photo, return to the thumbnail wall, and add a tag to selected photos.
-- AC-12.6: The site's production CSS is at most 50 KB gzipped.
+- AC-12.5: With the keyboard alone one can open a photo, go to the previous and next photo, return to the thumbnail wall, and add a tag to selected photos: on the site Enter opens the focused thumbnail, Left and Right go to the previous and next photo, Escape returns to the wall with the earlier filters; in admin T focuses the tag input of the selection and Enter adds the tag.
+- AC-12.6: The site's production CSS is at most 50 KB gzipped: after `vite build` of `packages/site`, every `*.css` in `dist/assets` gzipped with `node:zlib` totals at most 51,200 bytes.

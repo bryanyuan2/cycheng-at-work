@@ -22,7 +22,7 @@
 5. Each wave ends with one review: check against the AC list and look for out-of-scope changes, then merge. Everything reaches `main` through a GitHub PR, which merges only when CI is green and the branch contains the latest `main`; never merge into `main` locally (flow in "CI gate" of `HANDOFF.md`).
 6. Real AWS is used only in `w5-verify`; W1 to W4 always use mocks, and their ACs pass on mocks and configuration checks.
 7. Checks that need you personally are never given to an agent: browsing on real iOS and Android devices, visual color comparison, actually running the full upload, the AWS Budgets notification test, and real GitHub Actions and GitHub sign-in flows. Full list in `w5-verify.md`.
-8. Each AC has exactly one owner task per verification kind. For ACs split into a "data layer" half and a "UI" half (AC-7.4, 7.10), each of the two tasks owns only the half it names.
+8. Each AC has exactly one owner task per verification kind. For ACs split into a "data layer" half and a "UI" half (AC-7.4, 7.10), or into a site half and an admin half (AC-14.9), each of the two tasks owns only the half it names.
 9. Locale files: each task adds strings only under the key prefixes its task file allows, in zh-TW and en at the same time. Two tasks in the same wave never share a prefix. Add keys with `node scripts/locale-key.mjs add`; on merge, the `locale-json` merge driver merges added keys in `locales/*.json`, and only a key changed on both sides needs a person.
 
 ## Verification kinds

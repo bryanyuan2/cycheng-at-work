@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "e2e": "playwright test",
     "check:locales": "node locales/check-keys.mjs",
     "check:ac": "node scripts/check-ac-coverage.mjs",
     "verify": "node scripts/verify.mjs",
