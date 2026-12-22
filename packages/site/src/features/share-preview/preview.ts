@@ -20,9 +20,9 @@ export function previewTitle(photo: Pick<Photo, "title" | "takenAt">): string {
   return photo.title.trim() !== "" ? photo.title : photo.takenAt.slice(0, 10);
 }
 
-/** Absolute page URL of a photo. */
+/** Absolute URL of a photo's share page; the trailing slash matches dist/photo/<id>/index.html, so GitHub Pages serves it without a redirect. */
 export function photoPageUrl(id: string, { siteUrl, base }: Pick<PreviewOptions, "siteUrl" | "base">): string {
-  return `${siteUrl}${normalizeBase(base)}photo/${id}`;
+  return `${siteUrl}${normalizeBase(base)}photo/${id}/`;
 }
 
 /** The meta tags of one photo's share page. All URLs are absolute and point at the CDN, never an original. */

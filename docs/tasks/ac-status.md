@@ -42,9 +42,9 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
 | AC-6.4 | No AWS key can be found in the repo or its commit history. | auto | w2-cli | auto-pass |
-| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w5-verify | todo |
+| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w4-sync, w5-verify | todo |
 | AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | todo |
-| AC-6.7 | Browsing the thumbnail wall and a single photo page on the deployed site shows n | real-aws | w5-verify | todo |
+| AC-6.7 | Browsing the thumbnail wall and a single photo page on the deployed site shows n | real-aws | w4-sync, w5-verify | todo |
 | AC-6.8 | .gitignore lists .cache/, data/.backup/, .env and credential files; git ls-files | auto | w2-cli | auto-pass |
 | AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli | auto-pass |
 | AC-6.10 | Simulating an interruption after the S3 upload succeeded but before the photo re | auto | w2-cli | auto-pass |
@@ -91,7 +91,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.27 | After setting 30 photos downloadable in the admin tool, saving and running the s | real-aws | w4-sync, w5-verify | todo |
 | AC-8.28 | A photo with hidden: true given directly to the download slot renders no button, | auto | w4-sync | todo |
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui | auto-pass |
-| AC-8.30 | The map view receives the public photos and renders exactly one marker per photo | auto | w4-deploy-giscus-map | todo |
+| AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map | todo |
 | AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site | auto-pass |
 | AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | auto-pass |

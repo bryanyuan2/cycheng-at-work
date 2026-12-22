@@ -47,7 +47,7 @@ Every AC below has a matching automated test that passes:
 
 - AC-15.1 to AC-15.12
 - AC-8.23, 8.24, 8.28
-- AC-8.25, 8.26, 8.27, 6.5, 6.7 (verified with mocks and configuration checks: S3 metadata, Content-Disposition, cache and CORS settings; real verification in w5-verify)
+- AC-8.25, 8.26, 8.27, AC-6.5, AC-6.7 (verified with mocks and configuration checks: S3 metadata, Content-Disposition, cache and CORS settings; real verification in w5-verify)
 
 ## Out of scope
 

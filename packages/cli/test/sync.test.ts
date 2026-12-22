@@ -14,6 +14,7 @@ import type { SyncDeps, SyncOptions, SyncResult } from "../src/sync/sync.ts";
 import { readLedger, snapshotDir } from "./helpers/data.ts";
 import {
   appendLedger,
+  at,
   installSyncBucket,
   ledgerEntry,
   makePhoto,
@@ -185,7 +186,7 @@ describe("sync: state snapshot comparison", () => {
   it("AC-15.9: downloadable, sync, turned back, sync (no commit between): downloads/ keeps no copy", async () => {
     const list = photos(4);
     await syncedGallery(list);
-    const target = list[2] as Photo;
+    const target = at(list, 2);
     await save(list.map((p) => (p.id === target.id ? { ...p, downloadable: true } : p)));
     await sync();
     expect(downloadKeys()).toEqual([downloadKey(target.original.key)]);
@@ -199,8 +200,8 @@ describe("sync: state snapshot comparison", () => {
   it("AC-15.10: unhiding a hidden downloadable photo recreates its copy; hiding never deletes the original or resized images", async () => {
     const list = photos(3, (n) => ({ downloadable: true, hidden: n === 0 }));
     await syncedGallery(list);
-    const hidden = list[0] as Photo;
-    const shown = list[1] as Photo;
+    const hidden = at(list, 0);
+    const shown = at(list, 1);
     expect(bucket.objects.has(downloadKey(hidden.original.key))).toBe(false);
 
     await save(list.map((p) => (p.id === hidden.id ? { ...p, hidden: false } : p)));
@@ -335,7 +336,7 @@ describe("sync: deleted photos", () => {
 async function mixedChanges(): Promise<void> {
   const list = photos(8, (n) => ({ downloadable: n >= 6 }));
   await syncedGallery(list);
-  const rest = await deletePhotos(list, [list[7] as Photo]);
+  const rest = await deletePhotos(list, [at(list, 7)]);
   await save(rest.map((p, n) => (n < 3 ? { ...p, downloadable: true } : n === 6 ? { ...p, hidden: true } : p)));
 }
 
@@ -407,7 +408,7 @@ describe("sync: no snapshot (full comparison)", () => {
     seedUploaded(bucket.objects, list);
     // Two copies already exist; one stray copy belongs to a photo that is no longer downloadable.
     for (const p of list.slice(0, 2)) bucket.objects.set(downloadKey(p.original.key), { body: `original-${p.id}` });
-    const stray = list[7] as Photo;
+    const stray = at(list, 7);
     bucket.objects.set(downloadKey(stray.original.key), { body: "stale" });
     // Two deleted photos: one with every object left, one with only its thumb left.
     const goneA = makePhoto(20);
@@ -443,7 +444,7 @@ describe("sync-downloads", () => {
   it("AC-15.11: sync-downloads removes a newly deleted photo's download copy at once; the full sync deletes the rest", async () => {
     const list = photos(4, (n) => ({ downloadable: n < 2 }));
     await syncedGallery(list);
-    const gone = list[0] as Photo;
+    const gone = at(list, 0);
     await deletePhotos(list, [gone]);
 
     const partial = await sync({ scope: "downloads", yes: true });
@@ -491,14 +492,14 @@ describe("sync-downloads", () => {
     await writePhotoFiles(dataDir, list);
     await appendLedger(dataDir, list.map((p) => ledgerEntry(p)));
     seedUploaded(bucket.objects, list);
-    const hidden = list[1] as Photo;
+    const hidden = at(list, 1);
     // A stale copy from before it was hidden is removed even without a snapshot.
     bucket.objects.set(downloadKey(hidden.original.key), { body: "stale" });
     await sync({ yes: true });
     expect(bucket.objects.has(downloadKey(hidden.original.key))).toBe(false);
 
     // With a snapshot: hiding a synced downloadable photo removes its copy.
-    const shown = list[2] as Photo;
+    const shown = at(list, 2);
     await save(list.map((p) => (p.id === shown.id ? { ...p, hidden: true } : p)));
     await sync({ scope: "downloads", yes: true });
     expect(bucket.objects.has(downloadKey(shown.original.key))).toBe(false);
@@ -508,7 +509,7 @@ describe("sync-downloads", () => {
   it("AC-15.11: sync-downloads leaves deleted photos' originals and resized images to the full sync", async () => {
     const list = photos(4);
     await syncedGallery(list);
-    const gone = list[0] as Photo;
+    const gone = at(list, 0);
     await deletePhotos(list, [gone]);
     const result = await sync({ scope: "downloads", yes: true });
     expect(result.removed).toEqual([]);
@@ -549,7 +550,7 @@ describe("download copies: S3 metadata", () => {
     await syncedGallery(list.map((p) => ({ ...p, downloadable: false })));
     await save(list);
     await sync();
-    expect(downloadKeys()).toEqual([downloadKey((list[0] as Photo).original.key)]);
+    expect(downloadKeys()).toEqual([downloadKey(at(list, 0).original.key)]);
     for (const key of bucket.copied) expect(key.startsWith("downloads/")).toBe(true);
   });
 });

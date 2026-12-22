@@ -37,6 +37,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-6.1: anonymous requests to `originals/` get 403
 - AC-6.2: resized images are anonymously accessible, with immutable in the headers
 - AC-6.3: AWS Budgets alert created and notification tested
+- Before the first real sync: attach `packages/cli/aws/iam-policy.template.json` (bucket name filled in) to the CLI credentials; a sync run that checks a missing download key treats it as absent instead of failing with AccessDenied
 - AC-6.5: `downloads/` holds only downloadable photos; revoked ones stop working within 5 minutes
 - AC-6.6: direct S3 access, bypassing CloudFront, gets 403
 - AC-6.7: no CORS errors on the deployed site; downloads start directly
@@ -49,6 +50,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-7.2 (scrolling at 50 fps), AC-8.6 (iOS Safari, Android Chrome), AC-8.12 (messaging app previews)
 - AC-9.1 (deployed within 10 minutes), AC-9.2 (a failed build does not overwrite the live version)
 - AC-11.1, AC-11.8 (real GitHub sign-in and comments)
+- Share preview pages on GitHub Pages: `/photo/<id>` redirects to `/photo/<id>/` and the photo page renders there; the copy link button still copies a working URL
 - Visual check of the English layout, visual color comparison, and site and admin side by side in light and dark themes
 
 **Overall**

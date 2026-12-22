@@ -111,6 +111,14 @@ describe("single photo page", () => {
     expect(screen.getByRole("link", { name: "回到首頁" })).toHaveAttribute("href", "/");
   });
 
+  it("the share page address with a trailing slash (/photo/<id>/ on GitHub Pages) renders the same photo page", async () => {
+    await openPhoto(photos(), { url: `/photo/${ID}/` });
+    expect(screen.getByRole("heading", { level: 1, name: "Morning 早晨 <b>" })).toBeInTheDocument();
+    installIntersectionObserver();
+    await renderSite(photos(), { url: `/photo/${photoId("hidden")}/` });
+    expect(await screen.findByRole("heading", { name: "找不到這張相片" })).toBeInTheDocument();
+  });
+
   it("AC-8.11: the copy link button copies the complete URL including the base path", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn(() => Promise.resolve());

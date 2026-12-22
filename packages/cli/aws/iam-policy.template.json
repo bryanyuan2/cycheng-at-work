@@ -1,0 +1,47 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListGalleryPrefixes",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::${BUCKET}"
+    },
+    {
+      "Sid": "ReadGalleryObjects",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::${BUCKET}/originals/*",
+        "arn:aws:s3:::${BUCKET}/thumb/*",
+        "arn:aws:s3:::${BUCKET}/medium/*",
+        "arn:aws:s3:::${BUCKET}/large/*",
+        "arn:aws:s3:::${BUCKET}/downloads/*"
+      ]
+    },
+    {
+      "Sid": "WriteGalleryObjects",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": [
+        "arn:aws:s3:::${BUCKET}/originals/*",
+        "arn:aws:s3:::${BUCKET}/thumb/*",
+        "arn:aws:s3:::${BUCKET}/medium/*",
+        "arn:aws:s3:::${BUCKET}/large/*",
+        "arn:aws:s3:::${BUCKET}/downloads/*"
+      ]
+    },
+    {
+      "Sid": "DeleteGalleryObjects",
+      "Effect": "Allow",
+      "Action": "s3:DeleteObject",
+      "Resource": [
+        "arn:aws:s3:::${BUCKET}/originals/*",
+        "arn:aws:s3:::${BUCKET}/thumb/*",
+        "arn:aws:s3:::${BUCKET}/medium/*",
+        "arn:aws:s3:::${BUCKET}/large/*",
+        "arn:aws:s3:::${BUCKET}/downloads/*"
+      ]
+    }
+  ]
+}
