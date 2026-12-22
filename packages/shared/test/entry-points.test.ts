@@ -41,6 +41,7 @@ describe("entry points", () => {
 
   it("exports the agreed public API from each entry", () => {
     expect(Object.keys(main).sort()).toEqual([
+      "COMMON_TAGS_FILE",
       "DATE_SOURCES",
       "DEFAULT_FEATURED_LIMIT",
       "DEFAULT_LICENSE",
@@ -54,6 +55,8 @@ describe("entry points", () => {
       "aliasesDocument",
       "aliasesSchema",
       "buildIndex",
+      "commonTagsDocument",
+      "commonTagsSchema",
       "comparePhotos",
       "compareTakenAt",
       "configDocument",
