@@ -13,10 +13,11 @@ not `restore-drill/`. Run this drill with `<admin-profile>` (or add a temporary 
 
 ## Procedure
 
-1. Pick 10 photos from `data/ledger.jsonl` with status `done`, at least one over 8 MB:
+1. Pick 10 photos from `data/ledger.jsonl` whose latest line has status `done` (the ledger is
+   append-only and the last line of each MD5 wins), at least one over 8 MB:
 
    ```sh
-   node -e 'const fs=require("fs");const e=fs.readFileSync("data/ledger.jsonl","utf8").split("\n").filter(Boolean).map(JSON.parse).filter(x=>x.status==="done");const big=e.filter(x=>x.bytes>8388608).slice(0,1);const rest=e.filter(x=>!big.includes(x)).sort(()=>Math.random()-0.5).slice(0,10-big.length);for(const x of [...big,...rest])console.log(x.md5,x.bytes,x.file)'
+   node -e 'const fs=require("fs");const L=new Map();for(const l of fs.readFileSync("data/ledger.jsonl","utf8").split("\n").filter(Boolean)){const e=JSON.parse(l);L.set(e.md5,e)}const e=[...L.values()].filter(x=>x.status==="done");const big=e.filter(x=>x.bytes>8388608).slice(0,1);const rest=e.filter(x=>!big.includes(x)).sort(()=>Math.random()-0.5).slice(0,10-big.length);for(const x of [...big,...rest])console.log(x.md5,x.bytes,x.file)'
    ```
 
    The `file` column is used only locally to find the file in `<backup>`; it is not pasted back.

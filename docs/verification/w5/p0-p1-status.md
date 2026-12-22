@@ -9,22 +9,23 @@ later version".
 
 After every other W5 record holds its result:
 
-1. For each real-aws or manual AC that passed, set its status in `docs/tasks/ac-status.md` with
-   `node scripts/set-ac-status.mjs --set AC-x.y=manual-pass` (repeatable; `--dry-run` first), and
-   cite the record in this file.
-2. List every AC still `todo`:
+1. For each real-aws or manual AC that passed, write its proposed status (`manual-pass`, or `waived`
+   with the owner's reason) and its record in the tables below. Do not edit
+   `docs/tasks/ac-status.md` here: `/wave-close 5` applies the statuses with
+   `node scripts/set-ac-status.mjs` on its `docs/w5-status` branch.
+2. List every AC still `todo` in the table, to compare with step 1:
 
    ```sh
    grep -nE '\| todo \|' docs/tasks/ac-status.md
    ```
 
-3. `npm run check:ac -- --wave 5` on `main` after the merge.
+3. `npm run check:ac -- --wave 5` on `main` after the merge (it checks test ownership, not statuses).
 
 ## Paste back
 
-P0 ACs not yet `auto-pass` or `manual-pass` (expected: none, or each with its record here):
+P0 ACs not yet `auto-pass` in `ac-status.md`, with the status proposed for `/wave-close 5`:
 
-| AC | FR | Status | Record |
+| AC | FR | Proposed status | Record |
 | --- | --- | --- | --- |
 | | | | |
 
@@ -38,7 +39,8 @@ P1 items (FR-8.2, FR-9, FR-11, AC-8.12, AC-8.30 to 8.32, AC-14.10 and any other 
 
 ## Pass conditions
 
-- Every P0 AC is `auto-pass`, `manual-pass` (or `waived` with the owner's reason), or has its passing record under `docs/verification/w5/`.
+- Every P0 AC is `auto-pass`, or has a proposed `manual-pass` (or `waived` with the owner's reason)
+  backed by its passing record under `docs/verification/w5/`.
 - Every P1 item is done, or scheduled for a named later version with a reason.
 
 ## Result

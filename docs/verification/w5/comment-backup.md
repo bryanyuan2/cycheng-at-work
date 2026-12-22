@@ -29,6 +29,10 @@ query($owner: String!, $name: String!, $endCursor: String) {
 shasum -a 256 <outside-repo>/discussions-<date>.json
 ```
 
+`--paginate` writes one JSON object per page of discussions, one after the other, not one document.
+The inner `comments(first: 100)` is not paginated: a discussion with more than 100 comments is cut
+off, so check that every `comments.totalCount` is at most 100 (or export that discussion separately).
+
 Paste back: export date, number of discussions, total comment count, the file name and SHA-256 (not
 the content, not the location).
 

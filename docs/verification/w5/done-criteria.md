@@ -60,7 +60,9 @@ aws budgets describe-notifications-for-budget --account-id <account-id> --budget
 Notification test: AWS Budgets has no "send test" button. Add a temporary second notification on the
 same budget with a threshold already exceeded (for example ACTUAL greater than 0.01 percent, or a
 temporary budget of USD 0.01), wait for the email (budgets are evaluated a few times a day), then
-remove the temporary notification or budget.
+remove the temporary notification or budget. An ACTUAL threshold fires only once the month's actual
+spend is above USD 0.00: check it in Cost Explorer first, and if it is still 0, use a FORECASTED
+threshold or wait until the first charges appear.
 
 Paste back: the budget name, limit `5.0 USD`, time unit `MONTHLY`, the notification list (email
 redacted to `<email>`), and the date and subject of the test email (no screenshot of the inbox needed;
@@ -190,7 +192,7 @@ git diff --stat -- data/
 git diff -U0 -- data/ | grep -E '^[+-] ' | grep -vE '"(focalLength|focalLength35|fNumber|exposureTime|iso|exposureBias|camera|lens)"' | head
 ```
 
-Paste back: the summary (`Updated`, `Skipped as not uploaded yet`), the diff stat, and the output of
+Paste back: the summary (`Reprocessed`, `Skipped as not uploaded yet`), the diff stat, and the output of
 the last command (expected empty).
 
 Pass condition (AC-1.7, AC-4.10): the diff touches only keys inside `exif`; no `title`, `description`,
