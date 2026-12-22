@@ -272,7 +272,7 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
         tags: normalizeTags(run.options.tags ?? [], data.aliases),
         hidden: false,
         uploadedAt: run.now().toISOString(),
-        downloadable: false,
+        downloadable: true,
         license: data.config.defaultLicense,
       },
       meta.geo,
