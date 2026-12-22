@@ -30,7 +30,7 @@ test("AC-8.7: back from a photo restores the filters and the real scroll positio
   });
   await page.locator("[data-e2e-target]").click();
   await expect(page).toHaveURL(/\/gallery\/photo\/[0-9a-f]{32}$/);
-  await expect(page.getByTestId("exif-summary")).toBeVisible();
+  await expect(page.getByTestId("photo-details")).toBeVisible();
   await page.getByRole("button", { name: "下一張" }).click();
   await expect(page).toHaveURL(/\/gallery\/photo\/[0-9a-f]{32}$/);
   await page.goBack();
@@ -47,10 +47,10 @@ test("AC-8.9: reloading a photo page served through GitHub Pages' 404.html shows
   const index = JSON.parse(readFileSync(resolve("e2e/site/.data/index.json"), "utf8")) as { photoYears: Record<string, number> };
   const id = Object.keys(index.photoYears)[0] ?? "";
   await page.goto(`photo/${id}?lang=en`);
-  await expect(page.getByTestId("exif-summary")).toBeVisible();
+  await expect(page.getByTestId("photo-details")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/gallery/photo/${id}\\?lang=en$`));
   await page.reload();
-  await expect(page.getByTestId("exif-summary")).toBeVisible();
+  await expect(page.getByTestId("photo-details")).toBeVisible();
   await expect(page.getByText("Photo not found")).toHaveCount(0);
 });
 
@@ -60,7 +60,7 @@ test("AC-12.5: keyboard only: open a photo, previous and next, Escape back to th
   await page.locator("[data-photo-id] a").first().focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/photo\//);
-  await expect(page.getByTestId("exif-summary")).toBeVisible();
+  await expect(page.getByTestId("photo-details")).toBeVisible();
   await expect(page.getByRole("button", { name: "下一張" })).toBeEnabled();
   const first = page.url();
   await expect(page.getByRole("button", { name: "上一張" })).toBeDisabled();

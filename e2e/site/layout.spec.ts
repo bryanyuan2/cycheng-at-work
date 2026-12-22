@@ -132,7 +132,7 @@ for (const w of WIDTHS) {
       await noHorizontalScroll(page);
 
       await page.locator("[data-photo-id] a").first().click();
-      await expect(page.getByTestId("exif-summary")).toBeVisible();
+      await expect(page.getByTestId("photo-details")).toBeVisible();
       const back = page.getByRole("button", { name: lang === "en" ? "Back to gallery" : "回主頁" });
       await expect(back).toBeVisible();
       const fits = await back.evaluate((b) => {

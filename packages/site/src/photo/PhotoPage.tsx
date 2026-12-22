@@ -8,9 +8,7 @@ import {
   ChevronRightIcon,
   PhotoFrame,
   TagChip,
-  exifSummary,
   formatDate,
-  shootingSummary,
   useLanguage,
   useTranslation,
 } from "@gallery/ui";
@@ -138,8 +136,6 @@ function PhotoView({ photo }: { photo: Photo }) {
   const name = hasTitle ? photo.title : t("gallery.untitled");
   const pageUrl = usePhotoUrl(photo.id);
   const src = imageUrl("large", photo);
-  const summary = exifSummary({ takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens }, lang);
-  const shooting = shootingSummary(photo.exif, t);
   const jsonLd = imageObjectJsonLd({ name, contentUrl: src, pageUrl, license: photo.license, lang, config });
 
   return (
@@ -184,19 +180,7 @@ function PhotoView({ photo }: { photo: Photo }) {
         }
         details={
           <div data-testid="photo-details" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h1 className="text-xl font-semibold break-words">{hasTitle ? photo.title : date}</h1>
-              {summary ? (
-                <p data-testid="exif-summary" className="text-sm text-muted-foreground">
-                  {summary}
-                </p>
-              ) : null}
-              {shooting ? (
-                <p data-testid="shooting-summary" aria-label={t("photo.exif.shootingLabel")} className="text-sm text-muted-foreground">
-                  {shooting}
-                </p>
-              ) : null}
-            </div>
+            <h1 className="text-xl font-semibold break-words">{hasTitle ? photo.title : date}</h1>
             {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
             {photo.tags.length > 0 ? (
               <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">

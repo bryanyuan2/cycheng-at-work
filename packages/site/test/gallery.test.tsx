@@ -294,7 +294,7 @@ describe("thumbnail wall", () => {
     await waitFor(() => {
       expect(location()).toBe(`/photo/${id}`);
     });
-    await screen.findByTestId("exif-summary");
+    await screen.findByTestId("photo-details");
     scrollTo.mockClear();
     await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
