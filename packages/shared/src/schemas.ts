@@ -214,6 +214,29 @@ export const aliasesSchema = z.record(tagSchema, z.array(tagSchema)).superRefine
   }
 });
 
+// ---------- common-tags.json ----------
+
+/** File name of the owner's common tags list under data/. */
+export const COMMON_TAGS_FILE = "common-tags.json";
+
+/**
+ * The owner's common tags: canonical, normalized tags without duplicates.
+ * Same rules as the unique-tags arrays above; the messages name the offending tag.
+ */
+export const commonTagsSchema = z
+  .array(
+    z.string().refine(isNormalizedTag, {
+      error: (iss) => `tag ${JSON.stringify(iss.input)} must be a non-empty normalized tag (see normalizeTag)`,
+    }),
+  )
+  .superRefine((tags, ctx) => {
+    const seen = new Set<string>();
+    tags.forEach((tag, i) => {
+      if (seen.has(tag)) ctx.addIssue({ code: "custom", path: [i], message: `must not contain duplicate tag ${JSON.stringify(tag)}` });
+      seen.add(tag);
+    });
+  });
+
 // ---------- index.json ----------
 
 const countSchema = z.strictObject({ name: z.string().min(1), count: positiveInt });
@@ -265,6 +288,7 @@ export type Config = z.output<typeof configSchema>;
 /** Config as written by hand; fields with defaults may be omitted. */
 export type ConfigInput = z.input<typeof configSchema>;
 export type Aliases = z.infer<typeof aliasesSchema>;
+export type CommonTags = z.infer<typeof commonTagsSchema>;
 export type GalleryIndex = z.infer<typeof galleryIndexSchema>;
 export type NameCount = z.infer<typeof countSchema>;
 export type SyncPhotoState = z.infer<typeof syncPhotoStateSchema>;
