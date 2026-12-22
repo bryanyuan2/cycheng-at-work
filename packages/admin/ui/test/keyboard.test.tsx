@@ -53,7 +53,7 @@ describe("diff preview and keyboard shortcuts", () => {
     await user.keyboard("t");
     expect(document.activeElement?.id).toBe(SELECTION_TAG_INPUT_ID);
     await user.keyboard("harbor{Enter}");
-    await user.click(p.getByRole("checkbox", { name: tr("en", "admin.edit.hidden") }));
+    await user.click(p.getByRole("checkbox", { name: tr("en", "admin.edit.public") }));
     await user.click(p.getByRole("checkbox", { name: tr("en", "admin.edit.download") }));
     await user.click(p.getByRole("button", { name: tr("en", "admin.edit.license") }));
     await user.click(await screen.findByRole("menuitemradio", { name: /^CC BY 4\.0 ·/ }));
@@ -74,7 +74,9 @@ describe("diff preview and keyboard shortcuts", () => {
     expect(listed).toEqual(["dateSource", "description", "downloadable", "geoOverride", "hidden", "license", "tags", "takenAt", "title", "year"]);
     expect(within(item as HTMLElement).getByText(tr("en", "admin.diff.moved", { from: 2024, to: 2023 }))).toBeInTheDocument();
     for (const field of listed) {
-      expect(within(item as HTMLElement).getByText(tr("en", `admin.diff.field.${field as string}`))).toBeInTheDocument();
+      // `hidden` is described as the public state (AC-7.19).
+      const label = field === "hidden" ? "public" : (field as string);
+      expect(within(item as HTMLElement).getByText(tr("en", `admin.diff.field.${label}`))).toBeInTheDocument();
     }
     const listedFiles = [...dialog.querySelectorAll("li code")].map((el) => el.textContent).filter((f) => f.endsWith(".json")).sort();
 

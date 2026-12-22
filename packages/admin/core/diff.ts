@@ -35,11 +35,18 @@ export interface AliasChange {
   after?: string[];
 }
 
+export interface CommonTagChange {
+  tag: string;
+  action: "add" | "remove";
+}
+
 /** Everything a save would change; the preview shows this and the save writes exactly this. */
 export interface SavePreview {
   files: FileChange[];
   photos: PhotoChange[];
   aliases: AliasChange[];
+  /** Common tags added to or removed from data/common-tags.json, by tag name. */
+  commonTags: CommonTagChange[];
   /** Changed top-level fields of index.json (derived counts). */
   index: FieldChange[];
   /** Ledger lines that will be appended (deleted photos become `ignored`). */

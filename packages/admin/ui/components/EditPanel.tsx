@@ -1,13 +1,13 @@
-// Single photo edit panel: title, description, date taken, tags, hidden, download, license, place.
+// Single photo edit panel: title, description, date taken, tags, common tags, public, download, license, place.
 // EXIF and file facts are read-only.
 
 import { useId } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
-import { Button, Checkbox, Dropdown, Input, TagChip, exifSummary, formatNumber, shootingSummary, useTranslation } from "@gallery/ui";
+import { Button, CheckIcon, Checkbox, Dropdown, Input, TagChip, exifSummary, formatNumber, shootingSummary, useTranslation } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License, Photo } from "@gallery/shared";
-import { addTags, removeTags, setDescription, setGeoOverride, setHidden, setLicense, setTakenAt, setTitle } from "../../core/index.ts";
+import { addTags, removeTags, setDescription, setGeoOverride, setHidden, setLicense, setTakenAt, setTitle, toggleBatchTag } from "../../core/index.ts";
 import type { Edit } from "../../core/index.ts";
 import { hasExifGps } from "../gps.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
@@ -18,6 +18,8 @@ export interface EditPanelProps {
   photo: Photo;
   lang: Language;
   tagSuggestions: readonly string[];
+  /** Common tags in display order; each chip toggles its tag on the photo. */
+  commonTags: readonly string[];
   /** Applies one undoable edit; false when it failed (the error is shown by the caller). */
   apply: (edit: Edit) => boolean;
   /** Download switch; the caller asks about GPS first. */
@@ -33,12 +35,13 @@ function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
   if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
 }
 
-export function EditPanel({ photo, lang, tagSuggestions, apply, onSetDownloadable, onDelete }: EditPanelProps) {
+export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, onSetDownloadable, onDelete }: EditPanelProps) {
   const { t } = useTranslation();
   const exif = exifSummary({ takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens }, lang);
   const shooting = shootingSummary(photo.exif, t);
   const ids = [photo.id];
   const hintId = useId();
+  const commonId = useId();
   const commit = (current: string, make: (value: string) => Edit) => (e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = e.currentTarget.value;
     if (value !== current && !apply(make(value))) e.currentTarget.value = current;
@@ -104,12 +107,34 @@ export function EditPanel({ photo, lang, tagSuggestions, apply, onSetDownloadabl
         />
       </fieldset>
 
+      {commonTags.length > 0 ? (
+        <section aria-labelledby={commonId} className="flex min-w-0 flex-col gap-2">
+          <h3 id={commonId} className="text-sm">
+            {t("admin.commonTags.title")}
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {commonTags.map((tag) => (
+              <TagChip
+                key={tag}
+                label={tag}
+                selected={photo.tags.includes(tag)}
+                icon={<CheckIcon />}
+                onClick={() => {
+                  apply(toggleBatchTag(ids, tag));
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Checked means public: the stored field is the opposite (hidden). */}
       <Checkbox
-        checked={photo.hidden}
+        checked={!photo.hidden}
         onCheckedChange={(v) => {
-          apply(setHidden(ids, v));
+          apply(setHidden(ids, !v));
         }}
-        label={t("admin.edit.hidden")}
+        label={t("admin.edit.public")}
       />
       <div className="flex flex-col gap-2">
         <Checkbox

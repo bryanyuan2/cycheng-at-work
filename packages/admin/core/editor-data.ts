@@ -2,7 +2,7 @@
 // Browser-safe: no Node imports.
 
 import { sortPhotos } from "@gallery/shared";
-import type { Aliases, Photo } from "@gallery/shared";
+import type { Aliases, CommonTags, Photo } from "@gallery/shared";
 
 /** Immutable editing state. Every edit returns a new object; unchanged photos keep their identity. */
 export interface EditorData {
@@ -12,6 +12,8 @@ export interface EditorData {
   readonly deleted: readonly string[];
   /** Canonical tag -> aliases, as in data/aliases.json. */
   readonly aliases: Aliases;
+  /** The owner's common tags (data/common-tags.json): canonical, normalized, sorted by name. */
+  readonly commonTags: readonly string[];
 }
 
 /** Body of POST /api/preview and POST /api/save: the full desired state plus the revision it was based on. */
@@ -20,12 +22,13 @@ export interface SaveRequest {
   photos: Photo[];
   deleted: string[];
   aliases: Aliases;
+  commonTags: CommonTags;
 }
 
-export function editorDataFrom(photos: readonly Photo[], aliases: Aliases = {}): EditorData {
+export function editorDataFrom(photos: readonly Photo[], aliases: Aliases = {}, commonTags: readonly string[] = []): EditorData {
   const byId: Record<string, Photo> = {};
   for (const p of photos) byId[p.id] = p;
-  return { photos: byId, deleted: [], aliases };
+  return { photos: byId, deleted: [], aliases, commonTags: [...commonTags] };
 }
 
 /** Photos in canonical order (local takenAt, then id). */
@@ -39,5 +42,6 @@ export function toSaveRequest(data: EditorData, revision: string): SaveRequest {
     photos: photoList(data),
     deleted: [...data.deleted],
     aliases: Object.fromEntries(Object.entries(data.aliases).map(([k, v]) => [k, [...v]])),
+    commonTags: [...data.commonTags],
   };
 }

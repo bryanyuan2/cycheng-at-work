@@ -3,13 +3,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { LanguageProvider, ThemeProvider, ToastProvider } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import { configSchema } from "@gallery/shared";
 import type { Aliases, Photo } from "@gallery/shared";
 import { createServer } from "../../server/index.ts";
 import type { AdminServer } from "../../server/index.ts";
 import { App } from "../App.tsx";
+import { AdminProviders } from "../Providers.tsx";
 import { createApi } from "../api.ts";
 import type { AdminApi, LoadedData } from "../api.ts";
 import type { UiConfig } from "../boot.ts";
@@ -30,24 +30,20 @@ export async function renderApp({ api, lang = "zh-TW", config = { creatorNameSet
   window.history.replaceState(null, "", `/?lang=${lang}`);
   const user = userEvent.setup();
   const utils = render(
-    <ThemeProvider>
-      <LanguageProvider resources={bundles}>
-        <ToastProvider>
-          <App api={api} config={config} cdnBase={cdnBase} placeholder={placeholder} />
-        </ToastProvider>
-      </LanguageProvider>
-    </ThemeProvider>,
+    <AdminProviders resources={bundles}>
+      <App api={api} config={config} cdnBase={cdnBase} placeholder={placeholder} />
+    </AdminProviders>,
   );
   await screen.findByRole("toolbar", { name: tr(lang, "admin.toolbar.label") });
   return { user, ...utils };
 }
 
 /** An API that serves fixed data; preview and save are spies. */
-export function fakeApi(photos: Photo[], aliases: Aliases = {}) {
-  const data: LoadedData = { revision: "rev-1", photos, aliases, config: configSchema.parse({}) };
+export function fakeApi(photos: Photo[], aliases: Aliases = {}, commonTags: string[] = []) {
+  const data: LoadedData = { revision: "rev-1", photos, aliases, commonTags, config: configSchema.parse({}) };
   const api = {
     load: vi.fn(() => Promise.resolve(data)),
-    preview: vi.fn(() => Promise.resolve({ files: [], photos: [], aliases: [], index: [], ledger: [] })),
+    preview: vi.fn(() => Promise.resolve({ files: [], photos: [], aliases: [], commonTags: [], index: [], ledger: [] })),
     save: vi.fn(() => Promise.reject(new Error("not used"))),
   };
   return api satisfies AdminApi;
