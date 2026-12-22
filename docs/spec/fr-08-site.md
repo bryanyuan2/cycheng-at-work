@@ -13,6 +13,7 @@
 - Routing with React Router: home `/`, single photo `/photo/<id>`, a map page and a not-found page. URLs contain only the photo id, not the year; index.json maps ids to years, so opening a link first looks up the year, then loads only that year's JSON.
 - Every public photo has a shareable permanent link: opening a photo from the wall goes to its single photo page and the URL changes accordingly; opening the link directly shows the same page; a copy link button is provided (the Web Share API when the device supports it).
 - Opening or reloading a sub-path directly on GitHub Pages must work (handled with a 404.html redirect), with the site's base path set correctly.
+- Local preview with sample data (development only): `npm run demo` starts the site and `npm run demo:admin` the admin tool on generated synthetic photos (written to the git-ignored `.cache/demo/`), with resized image URLs pointing to https://placehold.co/ images of each photo's size, labelled with the photo's title or short id, so the wall and photo pages show images without S3. The placeholder images are an opt-in setting of the dev server only: they are never in a production build, in automated tests or in end-to-end specs, which stay offline.
 - Share previews for social and messaging apps (Open Graph title and image): a static page per public photo generated at build time (P1).
 
 **Acceptance criteria**
@@ -34,3 +35,4 @@
 - AC-8.30 (P1): The map view shows only photos with GPS; clicking a marker opens that photo; photos without GPS are not on the map.
 - AC-8.31 (P1): With the "recently added" sort, photos are ordered by uploadedAt, newest first, ties by takenAt newest first and then by id; a record whose uploadedAt is missing or invalid (built without the schema in the test) sorts last and does not throw.
 - AC-8.32 (P1): The "Filter" panel filters by year, camera and lens, combined with tag filters; conditions are written to the URL and restored after a reload.
+- AC-8.38: With the placeholder setting on, the image URL of a resized image is `https://placehold.co/<w>x<h>?text=<label>` with that size's width and height from `sizes` and the URL-encoded label (title, else the first 8 characters of the id); with it off (the default) the URL is the CDN URL as before. A production `vite build` of the site contains no `placehold.co` string in `dist/`, no unit, component or end-to-end test requests placehold.co, and `npm run demo` / `npm run demo:admin` generate their data under `.cache/demo/` only (tests for the URL function, a dist scan and a demo data script test).

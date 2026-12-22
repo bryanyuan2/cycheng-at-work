@@ -21,7 +21,7 @@ The layout follows [Tailkits UI Gallery 2 (masonry)](https://tailkits.com/ui/v2/
 - At phone width the tag bar scrolls horizontally without wrapping, the page itself has no horizontal scrollbar, and the sort menu stays at the right of the same row.
 - Sort options: date taken, newest first (default); date taken, oldest first; recently added (by uploadedAt, P1).
 - Tag selection and sort are synced to URL parameters, shareable and restored after a reload.
-- Thumbnails load lazily with space reserved from width and height; the screen update after filtering or sorting takes under 200 ms (measured as in AC-8.2).
+- Thumbnails load lazily with space reserved from width and height: only thumbnails inside the visible area or within one viewport height below it are requested; the rest keep their reserved space with no image request until scrolling brings them within that distance. The site decides this itself (an IntersectionObserver or the same position calculation), not the browser's `loading="lazy"`, and the rule is the same for any number of photos. The screen update after filtering or sorting takes under 200 ms (measured as in AC-8.2).
 - When no photo matches, an empty state shows the current conditions and a "Clear filters" button.
 - Tag chips and the sort menu are ui package components (FR-12), built with Tailwind CSS.
 
@@ -37,3 +37,5 @@ The layout follows [Tailkits UI Gallery 2 (masonry)](https://tailkits.com/ui/v2/
 - AC-8.20: Tag and sort state are written to the URL; opening that URL or reloading shows the same state.
 - AC-8.21: When nothing matches, an empty state with a clear filters button is shown; clicking it brings back all photos.
 - AC-8.22: The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a selected tag chip has `aria-pressed="true"` and a non-color marker (check icon or underline) that an unselected chip lacks, and the selected sort item has `aria-checked="true"` and a check icon.
+- AC-8.36: With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail requests after the first load are exactly those of photos whose box intersects 0 to 1600 px from the top of the photo area (the viewport plus one viewport height); after scrolling the photo area to position Y and waiting for loads, every thumbnail request made is for a photo intersecting Y to Y + 1600 px, and no request is made for a photo outside every range scrolled through (Playwright spec recording requests; positions from `data-photo-id` boxes).
+- AC-8.37: A photo whose thumbnail has not loaded yet already has its final size and position: the box of a chosen photo measured before its image loads equals the box measured after it loads, and the page height does not change when images load.

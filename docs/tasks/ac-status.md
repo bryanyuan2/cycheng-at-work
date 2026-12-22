@@ -14,7 +14,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-1.4 | Killing the program mid-upload and running it again completes the remaining phot | auto | w2-cli | auto-pass |
 | AC-1.5 | A single failed photo does not stop the batch; it is recorded as failed and can  | auto | w2-cli | auto-pass |
 | AC-1.6 | Unsupported formats (including video and GIF) are listed under "skipped as unsup | auto | w2-cli | auto-pass |
-| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli | auto-pass |
+| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-2.1 | Each supported format has at least one test file, and each produces all three si | auto | w2-cli | auto-pass |
 | AC-2.2 | For the committed synthetic fixture tests/fixtures/heic-display-p3.heic (Display | auto | w2-cli | auto-pass |
 | AC-2.5 | Checked with exiftool, the resized images of all three sizes contain no GPS and  | auto | w2-cli | auto-pass |
@@ -24,16 +24,16 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-3.2 | A photo deleted in the admin tool (status ignored) is not uploaded again when pu | auto | w2-cli | auto-pass |
 | AC-3.3 | The ledger contains no absolute local path. | auto | w2-cli | auto-pass |
 | AC-3.4 | Simulating an interruption after the S3 upload finished but before the ledger wa | auto | w2-cli | auto-pass |
-| AC-4.1 | The output EXIF object contains only the fields above; missing fields are omitte | auto | w2-cli | auto-pass |
-| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli | auto-pass |
-| AC-4.3 | A photo with a time zone offset keeps the full offset; one without stores local  | auto | w2-cli | auto-pass |
-| AC-4.4 | year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 | auto | w1-shared, w2-cli | auto-pass |
-| AC-4.5 | width and height are the actual size after rotation in the resizing pipeline. | auto | w2-cli | auto-pass |
-| AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli | auto-pass |
-| AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli | auto-pass |
-| AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli | auto-pass |
-| AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w4-exif-ui | todo |
-| AC-4.10 | A shooting value that is zero, negative (except exposureBias), not finite or a r | auto | w4-exif-ui, w5-verify | todo |
+| AC-4.1 | The output EXIF object contains only the fields above; missing fields are omitte | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.3 | A photo with a time zone offset keeps the full offset; one without stores local  | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.4 | year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 | auto | w1-shared, w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.5 | width and height are the actual size after rotation in the resizing pipeline. | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | todo |
+| AC-4.10 | A shooting value that is zero, negative (except exposureBias), not finite or a r | auto | w3.1-exif-cli, w5-verify | todo |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
@@ -60,12 +60,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui | auto-pass |
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core | auto-pass |
-| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w4-exif-ui | todo |
-| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w4-exif-ui | todo |
+| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui | todo |
+| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui | todo |
 | AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site | auto-pass |
-| AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site, w4-exif-ui | auto-pass |
+| AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site, w3.1-ui | auto-pass |
 | AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site | auto-pass |
 | AC-8.6 | On iOS Safari, Android Chrome and the main desktop browsers, all of these work w | manual | w3-site, w5-verify | todo |
 | AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site | auto-pass |
@@ -79,8 +79,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | auto-pass |
 | AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
-| AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site | auto-pass |
-| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site | auto-pass |
+| AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site, w3.1-ui | auto-pass |
+| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site, w3.1-ui | auto-pass |
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site | auto-pass |
 | AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site | auto-pass |
 | AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site | auto-pass |
@@ -96,7 +96,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
-| AC-8.35 | The shooting summary on the single photo page reads <focal> · <aperture> · <shut | auto | w4-exif-ui | todo |
+| AC-8.35 | The shooting summary on the single photo page reads <focal> · <aperture> · <shut | auto | w3.1-ui | todo |
+| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | todo |
+| AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | todo |
+| AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -111,14 +114,14 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.6 | Switching between light and dark themes changes the comment area theme too, and  | auto | w4-deploy-giscus-map | todo |
 | AC-11.7 | The Giscus script is not loaded before entering the single photo view, and the t | auto | w4-deploy-giscus-map | todo |
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
-| AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w4-exif-ui | auto-pass |
+| AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui | auto-pass |
 | AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site | auto-pass |
 | AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales | auto-pass |
-| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w4-exif-ui | auto-pass |
-| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w4-exif-ui | auto-pass |
+| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
+| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
-| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark;  | auto | w4-exif-ui | todo |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w4-exif-ui | todo |
+| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark;  | auto | w3.1-ui | todo |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui | todo |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
 | AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | auto-pass |
