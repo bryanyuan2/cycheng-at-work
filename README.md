@@ -1,0 +1,184 @@
+# Photo gallery
+
+A self-hosted photo gallery that replaces Flickr. Originals and resized images live in a private AWS S3
+bucket served through CloudFront; the public site is a static React app on GitHub Pages; all gallery
+data is JSON in this repository (`data/`), with no database.
+
+- Spec: `docs/spec/README.md` · plan: `docs/plan.md` · tasks: `docs/tasks/README.md`
+- Launch verification runbook and records: `docs/verification/w5/README.md`
+
+Items marked **(to be confirmed by the real run)** come from the code and templates but have not yet
+been exercised against real AWS and GitHub; the W5 run confirms or corrects them.
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `packages/shared` | Types, zod schemas and helpers shared by every app (`packages/shared/API.md`) |
+| `packages/cli` | `upload`, `sync` and `sync-downloads` commands; AWS templates in `packages/cli/aws/` |
+| `packages/admin` | Offline admin tool (local API on 127.0.0.1 plus React UI) |
+| `packages/site` | Public site (Vite, React); build settings in `packages/site/README.md` |
+| `packages/ui` | UI components shared by the site and the admin tool |
+| `locales` | `zh-TW.json` and `en.json`, every user-visible string |
+| `data` | Gallery data, committed: `photos-YYYY.json`, `index.json`, `config.json`, `aliases.json`, `ledger.jsonl`, `.sync-state.json` |
+| `e2e` | Playwright specs (run locally, not in CI) |
+
+Never committed (git-ignored): `.env`, `.cache/` (local thumbnails and demo data), `data/.backup/`
+(admin tool backups), `*.pem`.
+
+## Environment setup
+
+### Local machine
+
+1. Node.js LTS, then `npm ci` at the repo root. Its `prepare` step enables the git hooks in
+   `.githooks/` (the pre-push hook runs `npm run verify`).
+2. AWS CLI v2 for setup and checks; `exiftool` for verification.
+3. A signed-in `gh` CLI. Everything reaches `main` through a PR with a green `ci` check.
+
+### AWS (once)
+
+Templates with placeholders only are in `packages/cli/aws/` (see its `README.md`). Fill them in
+outside the repo and never commit the filled-in files. The step-by-step order, with the exact commands,
+is in `docs/verification/w5/README.md` (phase 1).
+
+1. Block Public Access on at account level and on the bucket (`public-access-block.json`).
+2. Create the bucket. Originals go to `originals/YYYY/MM/<md5>.<ext>`, private, storage class Glacier
+   Instant Retrieval. Only `thumb/`, `medium/`, `large/` and `downloads/` are public, and only through
+   CloudFront.
+3. Create a CloudFront distribution with Origin Access Control on the bucket. Resized images carry
+   `Cache-Control: public, max-age=31536000, immutable` and download copies
+   `public, max-age=300`, written by the CLI; a cache policy that honours origin headers
+   (`CachingOptimized`) keeps both. **(to be confirmed by the real run)**
+4. Apply `bucket-policy.template.json` with the bucket name and the distribution ARN.
+5. Create least-privilege CLI credentials with `iam-policy.template.json` (bucket name filled in). The
+   policy includes `s3:ListBucket`, which sync needs to tell a missing key (404) from a denied one.
+6. Create an AWS Budgets cost budget of USD 5 a month with an email alert.
+
+### Local `.env`
+
+Create `.env` at the repo root (git-ignored). The CLI loads it on start; the admin tool reads
+`VITE_CDN_BASE_URL` from it for thumbnails missing from `.cache/thumbs/`.
+
+```sh
+GALLERY_S3_BUCKET=<bucket>
+AWS_REGION=<region>
+AWS_PROFILE=<cli-profile>          # or AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
+VITE_CDN_BASE_URL=https://<distribution-domain>
+```
+
+Credentials come only from environment variables or an AWS profile, never from a file in the repo.
+
+### GitHub (once)
+
+1. Public repository; Settings, Pages, source "GitHub Actions".
+2. Enable Discussions, choose the comment category, install the Giscus GitHub App, and read the repo id
+   and category id on https://giscus.app.
+3. Repository variables (Settings, Secrets and variables, Actions, Variables), used by
+   `.github/workflows/deploy.yml` at build time:
+
+   | Variable | Example |
+   | --- | --- |
+   | `VITE_BASE_PATH` | `/<repo>/`, or `/` for a `<user>.github.io` repository |
+   | `VITE_CDN_BASE_URL` | `https://<distribution-domain>` (needs the CloudFront distribution first) |
+   | `VITE_SITE_URL` | `https://<user>.github.io` (origin only, no trailing slash) |
+   | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | from giscus.app |
+
+4. Branch protection on `main`: required check `ci`, branch up to date before merging, no direct or
+   force pushes.
+
+### Gallery settings (`data/config.json`)
+
+Write it by hand before the first upload:
+
+```json
+{
+  "defaultLicense": "by-nc-sa",
+  "creatorName": "bryanyuan2",
+  "creatorUrl": "https://bryanyuan2.github.io"
+}
+```
+
+Optional: `featuredTags` (tag bar order) and `featuredLimit` (default 8). `data/index.json` is derived
+from the photos and this file, and the site build fails when the two disagree, so after editing
+`config.json` by hand, save once in the admin tool (or run an upload) to recompute `index.json`.
+**(to be confirmed by the real run)**
+
+## Daily workflow
+
+1. **Copy new photos** into a local folder (`<folder>`; it can be the whole source folder, already
+   uploaded files are skipped by MD5).
+2. **Preview** what would happen: `npm run upload -- <folder> --dry-run`.
+3. **Upload**: `npm run upload -- <folder>` (optional `--tags <tag,...>` for the new photos). It
+   uploads originals and resized images, writes `data/photos-YYYY.json`, `data/index.json` and
+   `data/ledger.jsonl`, and prints a summary: added, skipped as duplicates, skipped as unsupported,
+   failed. It can be interrupted and rerun safely. Rerun failures with `--retry-failed`.
+4. **Organize** in the admin tool: `npm run admin` (opens the browser). Use the "no tags" filter for
+   new photos; edit titles, tags, dates, places, licenses, hidden and "original download"; save
+   (`Ctrl+S`). Saving writes the JSON atomically and keeps backups in `data/.backup/`. Deleting a photo
+   only marks it ignored; S3 is untouched until sync.
+5. **Sync to S3** when downloads, hidden state or deletions changed:
+   `npm run sync -- --dry-run`, then `npm run sync` (deletes are confirmed with y/N per batch; `--yes`
+   skips the prompt). `npm run sync-downloads` only adds and removes download copies. Title, tag,
+   license and place changes need no sync.
+6. **Publish**: commit `data/` on a branch, open a PR, merge after CI is green. The deploy workflow
+   validates `data/`, builds the site and publishes it to GitHub Pages (within about 10 minutes).
+
+Other upload options: `--force` (reprocess files, same S3 paths), `--regen-thumbs [--ids <id,...>]`
+(only regenerate resized images), `--refresh-meta [--ids <id,...>]` (only reread EXIF into read-only
+fields; manual edits are kept). Any invalid argument, for example `npm run upload -- --help`, prints
+the usage text with every option.
+
+## Development commands
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Every unit and component test (Vitest) |
+| `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
+| `npm run check:locales`, `npm run check:ac` | Locale key consistency, AC ownership |
+| `npm run verify -- --task <task>` | All of the above as one table |
+| `npm run e2e` | Playwright specs (Google Chrome, or `PW_CHANNEL=chromium`) |
+| `npm run dev`, `npm run build` | Site dev server and production build |
+| `npm run demo`, `npm run demo:admin` | Site and admin tool on synthetic data with placeholder images |
+
+## Restore
+
+Originals have two copies: the private S3 `originals/` prefix and the owner's local backup (kept
+separate from the upload source folder). The JSON data and the ledger are in git. The ledger
+(`data/ledger.jsonl`) records each original's MD5, file name, size and S3 key; a photo's
+`original.key` in `data/photos-YYYY.json` is the authoritative S3 path.
+
+### Restore drill (verify the backup)
+
+Run with admin credentials (the CLI policy does not grant `restore-drill/`); details and the record
+template are in `docs/verification/w5/restore-drill.md`.
+
+1. Pick 10 photos from `data/ledger.jsonl` (at least one file over 8 MB); note their ids and MD5s.
+2. `aws s3 cp <backup>/<file> s3://<bucket>/restore-drill/<file>` for each.
+3. Download each copy to a temp directory and compute its MD5 with `md5 -q` or `md5sum` (never the S3
+   ETag: multipart uploads have ETags that are not MD5s).
+4. Every MD5 must equal the ledger MD5.
+5. `aws s3 rm --recursive s3://<bucket>/restore-drill/` and check the prefix is empty.
+
+### Restore lost or damaged objects in S3 (to be confirmed by the real run)
+
+- **One original**: find its `original.key`, check `md5 -q <backup>/<file>` against the ledger, then
+  `aws s3 cp <backup>/<file> s3://<bucket>/<original.key> --storage-class GLACIER_IR`.
+- **Resized images**: `npm run upload -- <folder-with-the-originals> --regen-thumbs --ids <id,...>`
+  regenerates and uploads `thumb/`, `medium/` and `large/` for those photos (all photos in the folder
+  without `--ids`).
+- **Download copies**: delete `data/.sync-state.json` locally and run `npm run sync -- --dry-run`; with
+  no snapshot, sync compares `downloads/` with the JSON and recreates missing copies. Then run
+  `npm run sync` and commit the new snapshot.
+- **Whole bucket**: recreate the AWS setup above, restore every original to its `original.key` from the
+  backup (as for one original), then regenerate resized images with `--regen-thumbs` over the backup
+  folder, then recreate download copies as above. `npm run upload -- <backup>` alone adds nothing,
+  because the ledger already marks every file done.
+
+### Restore local data
+
+- `data/` and the ledger: from git (`git checkout -- data/` or a fresh clone).
+- A bad admin save: the previous versions are in `data/.backup/` (local only).
+- `.cache/thumbs/`: local only; when missing, the admin tool loads thumbnails from the CDN
+  (`VITE_CDN_BASE_URL` in `.env`), and `--regen-thumbs` refills it.
+- Comments and reactions live in GitHub Discussions; export them through the GitHub API
+  (`docs/verification/w5/comment-backup.md`).

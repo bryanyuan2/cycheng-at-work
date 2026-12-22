@@ -116,3 +116,35 @@ You run the list below yourself; the agent only organizes the records. Every ite
 
 - [ ] No changes outside "Editable directories"
 - [ ] No absolute local path, bucket name, account id or precise coordinate in any committed record
+
+## Preparation pass
+
+Done by the agent before the owner's real runs (owner decision). Nothing below has been run against
+real AWS, real devices or real GitHub, no `data/` file was created, and no Done criterion is ticked.
+
+Prepared:
+
+- `docs/verification/w5/README.md`: ordered runbook for the whole wave (AWS setup, CloudFront,
+  Budgets, GitHub Discussions, Giscus, repository variables, Pages, `data/config.json`, the 50-photo
+  batch, downloads and sync, the full upload, refresh-meta, deploy, manual checks, restore drill,
+  DoD C), each step linking its record.
+- One record template per deliverable under `docs/verification/w5/`: `batch-50.md`,
+  `full-upload.md`, `restore-drill.md`, `exif-comparison.md`, `two-copies.md`, `nfr.md`,
+  `secret-scan.md`, `p0-p1-status.md`, `locale-review.md`, `open-questions.md`, `comment-backup.md`,
+  `readme-update.md`, `dod-c.md`, plus `done-criteria.md` for every Done criterion. Result fields are
+  empty.
+- Root `README.md`: environment setup, daily workflow and restore steps from the code and templates;
+  unconfirmed items are marked "to be confirmed by the real run".
+
+Findings for the owner's runs:
+
+- The restore drill writes to `restore-drill/`, which `packages/cli/aws/iam-policy.template.json`
+  does not grant; run it with admin credentials (or a temporary statement).
+- No photo exists that was uploaded before W4, so the AC-1.7 / AC-4.10 refresh-meta run on the real
+  library is expected to give an empty `git diff -- data/`.
+- AC-9.2 needs a merged change on `main` that fails the deploy (the deploy runs only on pushes to
+  `main`, and CI does not run data validation or the build), followed by a revert PR.
+- The deploy fails until `data/index.json` exists (`scripts/validate-data.mjs`), so the first
+  successful deploy is the merge of the 50-photo batch.
+
+Pending: every real run and every result in the records, then the Done criteria above.
