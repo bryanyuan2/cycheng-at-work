@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@gallery/ui/styles/tokens.css";
+
+@source "./";
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

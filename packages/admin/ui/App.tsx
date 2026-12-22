@@ -1,0 +1,444 @@
+// The admin tool: filter, select, edit, preview and save. Edits go through the core's Undo/Redo store;
+// nothing is written until the owner confirms the diff preview.
+
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useStore } from "zustand";
+import { Button, Dropdown, LANGUAGES, Toast, formatDate, useLanguage, useTranslation } from "@gallery/ui";
+import type { Language } from "@gallery/ui";
+import { allTagCounts, createEditorStore, deletePhotos, EditError, editorDataFrom, photoList, setDownloadable, toSaveRequest } from "../core/index.ts";
+import type { Edit, EditorData, SavePreview } from "../core/index.ts";
+import { ApiError } from "./api.ts";
+import type { AdminApi } from "./api.ts";
+import type { UiConfig } from "./boot.ts";
+import { applyFilters, NO_FILTERS, yearsOf } from "./filters.ts";
+import type { Filters } from "./filters.ts";
+import { downloadGpsCount } from "./gps.ts";
+import { boxSelect, clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
+import type { Selection } from "./selection.ts";
+import { cdnThumbUrl, localThumbUrl } from "./thumbs.ts";
+import { BatchPanel } from "./components/BatchPanel.tsx";
+import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
+import { EditPanel } from "./components/EditPanel.tsx";
+import { FilterBar } from "./components/FilterBar.tsx";
+import { SaveDialog } from "./components/SaveDialog.tsx";
+import type { SaveErrorKind } from "./components/SaveDialog.tsx";
+import { SELECTION_TAG_INPUT_ID } from "./components/TagInput.tsx";
+import { TagManager } from "./components/TagManager.tsx";
+import { ThumbWall } from "./components/ThumbWall.tsx";
+
+export interface AppProps {
+  api: AdminApi;
+  config: UiConfig;
+  /** VITE_CDN_BASE_URL: thumbnails fall back to the CDN when the local cache has none. */
+  cdnBase?: string | undefined;
+}
+
+interface SaveState {
+  open: boolean;
+  busy: boolean;
+  preview?: SavePreview;
+  /** The data the preview was computed from; exactly this is saved. */
+  sent?: EditorData;
+  error?: { kind: SaveErrorKind; detail: string };
+}
+
+interface GpsConfirm {
+  ids: string[];
+  count: number;
+  single: boolean;
+}
+
+const CLOSED_SAVE: SaveState = { open: false, busy: false };
+
+/** Photos whose record differs from the saved state (edited or deleted). */
+function unsavedCount(saved: EditorData | null, data: EditorData | null): number {
+  if (!saved || !data || saved === data) return 0;
+  const ids = new Set([...Object.keys(saved.photos), ...Object.keys(data.photos)]);
+  let n = 0;
+  for (const id of ids) if (saved.photos[id] !== data.photos[id]) n++;
+  return n;
+}
+
+function saveErrorOf(err: unknown): { kind: SaveErrorKind; detail: string } {
+  if (err instanceof ApiError) {
+    if (err.status === 409) return { kind: "conflict", detail: err.message };
+    if (err.status === 400) return { kind: "invalid", detail: err.message };
+    if (err.status === 0) return { kind: "network", detail: err.message };
+    return { kind: "other", detail: err.message };
+  }
+  return { kind: "other", detail: err instanceof Error ? err.message : String(err) };
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
+export function App({ api, config, cdnBase }: AppProps) {
+  const { t } = useTranslation();
+  const { lang, setLanguage } = useLanguage();
+  const [store] = useState(() => createEditorStore());
+  const data = useStore(store, (s) => s.data);
+  const saved = useStore(store, (s) => s.saved);
+  const canUndo = useStore(store, (s) => s.past.length > 0);
+  const canRedo = useStore(store, (s) => s.future.length > 0);
+
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
+  const [current, setCurrent] = useState<string | null>(null);
+  const [failedThumbs, setFailedThumbs] = useState<ReadonlySet<string>>(new Set());
+  const [gpsConfirm, setGpsConfirm] = useState<GpsConfirm | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<string[] | null>(null);
+  const [tagManagerOpen, setTagManagerOpen] = useState(false);
+  const [save, setSave] = useState<SaveState>(CLOSED_SAVE);
+  const [toast, setToast] = useState<{ title: string; destructive: boolean; seq: number } | null>(null);
+
+  const fetchData = useCallback(async (): Promise<string | null> => {
+    try {
+      const loaded = await api.load();
+      store.getState().load(editorDataFrom(loaded.photos, loaded.aliases), loaded.revision);
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : String(err);
+    }
+  }, [api, store]);
+  const reload = async () => {
+    setLoadError(await fetchData());
+  };
+  useEffect(() => {
+    let cancelled = false;
+    void fetchData().then((error) => {
+      if (!cancelled) setLoadError(error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchData]);
+
+  const dirty = data !== saved;
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [dirty]);
+
+  const all = useMemo(() => (data ? photoList(data) : []), [data]);
+  const visible = useMemo(() => applyFilters(all, filters), [all, filters]);
+  const order = useMemo(() => visible.map((p) => p.id), [visible]);
+  const years = useMemo(() => yearsOf(all), [all]);
+  const tagNames = useMemo(() => (data ? allTagCounts(data).map((x) => x.tag) : []), [data]);
+  const selectedIds = useMemo(() => (data ? [...selection.ids].filter((id) => id in data.photos) : []), [data, selection]);
+  const selectedInOrder = useMemo(() => {
+    const shown = orderedSelection(selection, order);
+    return shown.length === selectedIds.length ? shown : [...shown, ...selectedIds.filter((id) => !order.includes(id))];
+  }, [selection, order, selectedIds]);
+
+  const showToast = (title: string, destructive = false) => {
+    setToast((prev) => ({ title, destructive, seq: (prev?.seq ?? 0) + 1 }));
+  };
+
+  /** Applies one undoable edit; edit errors become a message and leave the state unchanged. */
+  const apply = (edit: Edit): boolean => {
+    try {
+      store.getState().apply(edit);
+      return true;
+    } catch (err) {
+      if (err instanceof EditError) {
+        showToast(t(`admin.error.${err.code}`), true);
+        return false;
+      }
+      throw err;
+    }
+  };
+
+  const requestDownloadable = (ids: string[], on: boolean) => {
+    if (!data) return;
+    if (on) {
+      const count = downloadGpsCount(data, ids);
+      if (count > 0) {
+        setGpsConfirm({ ids, count, single: ids.length === 1 });
+        return;
+      }
+    }
+    apply(setDownloadable(ids, on));
+  };
+
+  const changeFilters = (next: Filters) => {
+    setFilters(next);
+    setSelection(EMPTY_SELECTION);
+    setCurrent(null);
+  };
+
+  const move = (delta: -1 | 1) => {
+    const next = stepFrom(order, current ?? selection.anchor, delta);
+    if (next === undefined) return;
+    setSelection(selectOnly(next));
+    setCurrent(next);
+  };
+
+  const openPreview = async () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    const state = store.getState();
+    const sent = state.data;
+    if (!sent) return;
+    setSave({ open: true, busy: true });
+    try {
+      const preview = await api.preview(toSaveRequest(sent, state.revision));
+      setSave({ open: true, busy: false, preview, sent });
+    } catch (err) {
+      setSave({ open: true, busy: false, error: saveErrorOf(err) });
+    }
+  };
+
+  const confirmSave = async () => {
+    const { sent, preview } = save;
+    if (!sent || !preview || save.busy) return;
+    setSave({ ...save, busy: true });
+    try {
+      const result = await api.save(toSaveRequest(sent, store.getState().revision));
+      store.getState().markSaved(result.data.revision, sent);
+      setSave(CLOSED_SAVE);
+      showToast(t("admin.save.saved"));
+    } catch (err) {
+      setSave({ ...save, busy: false, error: saveErrorOf(err) });
+    }
+  };
+
+  const reloadAfterConflict = async () => {
+    setSave(CLOSED_SAVE);
+    setSelection(EMPTY_SELECTION);
+    setCurrent(null);
+    await reload();
+  };
+
+  const otherDialogOpen = gpsConfirm !== null || deleteConfirm !== null || tagManagerOpen;
+
+  const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
+    const mod = e.ctrlKey || e.metaKey;
+    const key = e.key.toLowerCase();
+    if (mod && key === "s") {
+      e.preventDefault();
+      if (otherDialogOpen) return;
+      if (save.open) void confirmSave();
+      else void openPreview();
+      return;
+    }
+    if (otherDialogOpen || save.open || isTypingTarget(e.target)) return;
+    if (mod && key === "z") {
+      e.preventDefault();
+      if (e.shiftKey) store.getState().redo();
+      else store.getState().undo();
+      return;
+    }
+    if (mod && key === "y") {
+      e.preventDefault();
+      store.getState().redo();
+      return;
+    }
+    if (mod || e.altKey) return;
+    if (key === "t" && selectedIds.length > 0) {
+      const field = document.getElementById(SELECTION_TAG_INPUT_ID);
+      if (field) {
+        e.preventDefault();
+        field.focus();
+      }
+      return;
+    }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      move(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      onKeyDown(e);
+    };
+    window.addEventListener("keydown", handler);
+    return () => {
+      window.removeEventListener("keydown", handler);
+    };
+  }, []);
+
+  const thumbSrc = (id: string) => (failedThumbs.has(id) ? (cdnThumbUrl(id, cdnBase) ?? localThumbUrl(id)) : localThumbUrl(id));
+  const pending = unsavedCount(saved, data);
+  const single = selectedIds.length === 1 && data ? data.photos[selectedIds[0] as string] : undefined;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen">
+      <header role="toolbar" aria-label={t("admin.toolbar.label")} className="flex flex-wrap items-center gap-2 border-b border-border p-2">
+        <h1 className="mr-auto text-lg font-semibold">{t("admin.title")}</h1>
+        {pending > 0 ? <span className="text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
+        <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
+          {t("admin.history.undo")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
+          {t("admin.history.redo")}
+        </Button>
+        <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
+          {t("admin.tags.manage")}
+        </Button>
+        <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
+          {t("admin.save.save")}
+        </Button>
+        <Dropdown
+          aria-label={t("language.label")}
+          label={t(`language.${lang}`)}
+          options={LANGUAGES.map((l) => ({ value: l, label: t(`language.${l}`) }))}
+          value={lang}
+          onValueChange={(v) => void setLanguage(v as Language)}
+          className="h-8"
+        />
+      </header>
+
+      {!config.creatorNameSet ? (
+        <div role="status" className="border-b border-border bg-muted px-3 py-2 text-sm">
+          <p>{t("admin.validation.creatorMissing")}</p>
+          <p className="text-muted-foreground">{t("admin.creator.hint")}</p>
+        </div>
+      ) : null}
+
+      {loadError !== null ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-destructive px-3 py-2 text-sm">
+          <span>{t("admin.load.failed", { reason: loadError })}</span>
+          <Button size="sm" variant="outline" onClick={() => void reload()}>
+            {t("common.retry")}
+          </Button>
+        </div>
+      ) : null}
+
+      {data === null && loadError === null ? <p className="p-4 text-sm">{t("common.loading")}</p> : null}
+
+      {data !== null ? (
+        <>
+          <div className="border-b border-border p-2">
+            <FilterBar
+              filters={filters}
+              years={years}
+              tags={tagNames}
+              resultCount={visible.length}
+              selectedCount={selectedIds.length}
+              onChange={changeFilters}
+              onSelectAll={() => setSelection(selectAll(order))}
+              onClearSelection={() => setSelection(EMPTY_SELECTION)}
+            />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+            <main className="h-[60vh] min-w-0 lg:h-auto lg:flex-1">
+              <ThumbWall
+                photos={visible}
+                selected={selection.ids}
+                current={current}
+                lang={lang}
+                thumbSrc={thumbSrc}
+                onThumbError={(id) => setFailedThumbs((prev) => (prev.has(id) ? prev : new Set([...prev, id])))}
+                onClickThumb={(id, mods) => {
+                  setSelection((sel) => clickSelect(sel, id, mods, order));
+                  setCurrent(id);
+                }}
+                onBoxSelect={(ids, additive) => setSelection((sel) => boxSelect(sel, ids, additive))}
+              />
+            </main>
+            <aside
+              aria-label={t("admin.panel.label")}
+              className="w-full min-w-0 border-t border-border p-4 lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0"
+            >
+              {single ? (
+                <>
+                  <h2 className="mb-4 break-all text-base font-semibold">{single.title || formatDate(single.takenAt, lang)}</h2>
+                  <EditPanel
+                    photo={single}
+                    lang={lang}
+                    tagSuggestions={tagNames}
+                    apply={apply}
+                    onSetDownloadable={requestDownloadable}
+                    onDelete={setDeleteConfirm}
+                  />
+                </>
+              ) : selectedIds.length > 1 ? (
+                <>
+                  <h2 className="mb-4 text-base font-semibold">
+                    {t("admin.batch.title")}
+                    {" · "}
+                    {t("admin.selection.count", { count: selectedIds.length })}
+                  </h2>
+                  <BatchPanel
+                    data={data}
+                    ids={selectedInOrder}
+                    tagSuggestions={tagNames}
+                    apply={apply}
+                    onSetDownloadable={requestDownloadable}
+                    onDelete={setDeleteConfirm}
+                  />
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("admin.panel.empty")}</p>
+              )}
+            </aside>
+          </div>
+
+          <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} data={data} apply={apply} />
+        </>
+      ) : null}
+
+      <SaveDialog
+        open={save.open}
+        busy={save.busy}
+        preview={save.preview}
+        error={save.error}
+        onConfirm={() => void confirmSave()}
+        onClose={() => setSave(CLOSED_SAVE)}
+        onReload={() => void reloadAfterConflict()}
+      />
+
+      <ConfirmDialog
+        open={gpsConfirm !== null}
+        title={t("admin.download.gpsTitle")}
+        description={
+          gpsConfirm?.single ? t("admin.download.gpsWarning") : t("admin.download.gpsConfirm", { count: gpsConfirm?.count ?? 0 })
+        }
+        confirmLabel={t("admin.download.enable")}
+        onConfirm={() => {
+          if (gpsConfirm) apply(setDownloadable(gpsConfirm.ids, true));
+          setGpsConfirm(null);
+        }}
+        onCancel={() => setGpsConfirm(null)}
+      />
+
+      <ConfirmDialog
+        open={deleteConfirm !== null}
+        title={t("admin.photo.delete")}
+        description={
+          deleteConfirm !== null && deleteConfirm.length > 1
+            ? t("admin.photo.confirmDeleteMany", { count: deleteConfirm.length })
+            : t("admin.photo.confirmDelete")
+        }
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={() => {
+          if (deleteConfirm) apply(deletePhotos(deleteConfirm));
+          setDeleteConfirm(null);
+        }}
+        onCancel={() => setDeleteConfirm(null)}
+      />
+
+      {toast ? (
+        <Toast
+          key={toast.seq}
+          open
+          onOpenChange={(o) => {
+            if (!o) setToast(null);
+          }}
+          title={toast.title}
+          variant={toast.destructive ? "destructive" : "default"}
+        />
+      ) : null}
+    </div>
+  );
+}
+
