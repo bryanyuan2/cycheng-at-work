@@ -11,6 +11,7 @@
 //   - an open question without an owner decision affects an FR the wave reads
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { isRepoPath, section, testDirs, ticks } from "./editable-dirs.mjs";
 import { parseWave, waveOfTaskFile } from "./wave-number.mjs";
 
 const args = process.argv.slice(2);
@@ -24,10 +25,8 @@ if (Number.isNaN(wave)) {
 
 const SECTIONS = ["Goal", "Files to read", "Editable directories", "Do not modify", "Deliverables", "Done criteria", "Out of scope"];
 const read = (p) => readFileSync(join(root, p), "utf8");
-const section = (text, name) => text.split(`\n## ${name}\n`)[1]?.split(/\n## /)[0] ?? "";
-const ticks = (s) => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 // Paths in a section, ignoring parenthetical remarks such as "(see `x.md`)".
-const paths = (s) => ticks(s.replace(/\([^)]*\)/g, "")).filter((p) => /^(packages|docs|locales|tests|e2e|data|scripts|\.github)\/|^[\w.-]+\.md$/.test(p));
+const paths = (s) => ticks(s.replace(/\([^)]*\)/g, "")).filter(isRepoPath);
 
 // AC id -> verification kind (auto, manual, real-aws)
 const kind = new Map();
@@ -72,7 +71,8 @@ for (const f of readdirSync(join(root, "docs/tasks")).filter((n) => /^w\d.*\.md$
   }
 
   const editable = section(text, "Editable directories");
-  const dirs = paths(editable).filter((p) => p.endsWith("/") && p !== "locales/");
+  // Test directories of "(tests in packages/x/test/)" notes count too: two tasks writing there would collide.
+  const dirs = [...new Set([...paths(editable), ...testDirs(editable)])].filter((p) => p.endsWith("/") && p !== "locales/");
   const localeLine = editable.split("\n").find((l) => l.includes("`locales/`")) ?? "";
   const prefixes = ticks(localeLine).filter((p) => /^[a-z]+\.$/.test(p));
   tasks.push({ name, dirs, prefixes, toRead });

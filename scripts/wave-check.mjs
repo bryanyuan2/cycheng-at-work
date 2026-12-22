@@ -5,6 +5,7 @@
 // Usage: node scripts/wave-check.mjs <task, e.g. w2-cli> [--skip-verify]
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { editablePaths, isAllowed, section } from "./editable-dirs.mjs";
 
 const args = process.argv.slice(2);
 const task = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--wave");
@@ -27,13 +28,13 @@ const report = (title, ok, body = "") => {
 };
 
 // 1. Scope: changed paths must sit under the task file's allowed directories.
-const section = taskFile.split("## Editable directories")[1]?.split(/\n## /)[0] ?? "";
-const allowed = [...section.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+// Backticked paths plus test directories named in "(... tests in packages/x/test/)" notes.
+const allowed = editablePaths(section(taskFile, "Editable directories"));
 // package-lock.json is not allowed: a wave's dependencies are installed in a pre-wave PR (/wave-analyze).
 allowed.push(`docs/tasks/${task}.md`);
 const base = sh("git", ["merge-base", "origin/main", branch], root).out || "main";
 const changed = sh("git", ["diff", "--name-only", `${base}...${branch}`], root).out.split("\n").filter(Boolean);
-const outside = changed.filter((p) => !allowed.some((a) => (a.endsWith("/") ? p.startsWith(a) : p === a || p.startsWith(`${a}/`))));
+const outside = changed.filter((p) => !isAllowed(p, allowed));
 report(
   `scope (${changed.length} files changed)`,
   outside.length === 0,
