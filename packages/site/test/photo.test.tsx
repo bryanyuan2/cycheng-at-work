@@ -106,7 +106,7 @@ describe("single photo page", () => {
       r.unmount();
     }
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/nowhere" });
+    await renderSite(photos(), { url: "/map" });
     expect(await screen.findByRole("heading", { name: "找不到這個頁面" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "回到首頁" })).toHaveAttribute("href", "/");
   });
