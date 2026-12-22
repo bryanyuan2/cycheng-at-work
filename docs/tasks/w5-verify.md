@@ -41,7 +41,7 @@ The upload, sync and admin runs happen on the `task/w5-verify` branch. Their `da
 
 - `data/config.json` exists with `defaultLicense` `by-nc-sa`, `creatorName` `bryanyuan2` and `creatorUrl` `https://bryanyuan2.github.io` (FR-14; without it the upload applies the schema defaults and the author line is skipped).
 - `data/common-tags.json` exists with the owner's initial common tags (FR-5, FR-7; decided 2026-12-22), normalized: `hackathon`, `returning yahoo`, `snv trip`, `sports day`, `summer intern`, `when i was an intern`, `year end party`, `yahoo office`, `路上遇到系列`.
-- Waves 4.1 and 4.2 (UI changes, downloads on by default, common tags) are merged before the first upload: every upload is then downloadable by default (FR-8.2).
+- Waves 4.1, 4.2 and 4.3 (UI changes, downloads on by default, common tags, the EXIF table) are merged before the first upload: every upload is then downloadable by default (FR-8.2).
 - Originals use Glacier Instant Retrieval (FR-6). The upload's storage class constant (`ORIGINAL_STORAGE_CLASS` in `packages/cli/src/upload/store.ts`) must be `GLACIER_IR`; that code change lands in its own fix PR before W5, not in this task.
 - AWS Budgets alert at USD 5 a month (FR-6).
 - Giscus and GitHub Pages set up as in `docs/tasks/HANDOFF.md` "Before you start".
@@ -100,6 +100,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-9.1 (deployed within 10 minutes), AC-9.2 (a failed build does not overwrite the live version)
 - AC-11.1, AC-11.8 (real GitHub sign-in and comments)
 - Share preview pages on GitHub Pages: `/photo/<id>` redirects to `/photo/<id>/` and the photo page renders there; the copy link button still copies a working URL
+- EXIF table (AC-8.46 to 8.48) on a real phone (iOS Safari, Android Chrome) in both languages and both themes: readable, no horizontal scroll, values match the summary lines
 - Visual check of the English layout, visual color comparison, and site and admin side by side in light and dark themes
 
 **Overall**
