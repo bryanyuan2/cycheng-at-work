@@ -68,6 +68,31 @@ function bias(ev: number, t: TFunction): string | undefined {
   return t("photo.exif.bias", { value: `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toFixed(1)}` });
 }
 
+/** Focal length segment (with the 35 mm equivalent), or undefined when focalLength is missing. */
+export function focalLengthText(exif: ShootingSummaryInput, t: TFunction): string | undefined {
+  return positive(exif.focalLength) ? focal(exif.focalLength, exif.focalLength35, t) : undefined;
+}
+
+/** Aperture segment `f/2.8`, or undefined when missing. */
+export function apertureText(exif: ShootingSummaryInput, t: TFunction): string | undefined {
+  return positive(exif.fNumber) ? t("photo.exif.aperture", { value: oneDecimal(exif.fNumber) }) : undefined;
+}
+
+/** Shutter speed segment `1/250 s`, or undefined when missing. */
+export function shutterText(exif: ShootingSummaryInput, t: TFunction): string | undefined {
+  return positive(exif.exposureTime) ? shutter(exif.exposureTime, t) : undefined;
+}
+
+/** ISO segment `ISO 400`, or undefined when missing. */
+export function isoText(exif: ShootingSummaryInput, t: TFunction): string | undefined {
+  return positive(exif.iso) ? t("photo.exif.iso", { value: String(exif.iso) }) : undefined;
+}
+
+/** Exposure compensation segment `+0.7 EV`, or undefined when missing or rounding to 0. */
+export function biasText(exif: ShootingSummaryInput, t: TFunction): string | undefined {
+  return typeof exif.exposureBias === "number" && Number.isFinite(exif.exposureBias) ? bias(exif.exposureBias, t) : undefined;
+}
+
 /**
  * `<focal> · <aperture> · <shutter> · <ISO> · <bias>` (AC-8.35). A missing field is left out
  * with its separator; the 35 mm equivalent only qualifies a focal length, so it is not shown on
@@ -75,14 +100,7 @@ function bias(ev: number, t: TFunction): string | undefined {
  * piece of text, including the unit symbols (`photo.exif.*`).
  */
 export function shootingSummary(exif: ShootingSummaryInput, t: TFunction): string {
-  const parts: string[] = [];
-  if (positive(exif.focalLength)) parts.push(focal(exif.focalLength, exif.focalLength35, t));
-  if (positive(exif.fNumber)) parts.push(t("photo.exif.aperture", { value: oneDecimal(exif.fNumber) }));
-  if (positive(exif.exposureTime)) parts.push(shutter(exif.exposureTime, t));
-  if (positive(exif.iso)) parts.push(t("photo.exif.iso", { value: String(exif.iso) }));
-  if (typeof exif.exposureBias === "number" && Number.isFinite(exif.exposureBias)) {
-    const b = bias(exif.exposureBias, t);
-    if (b !== undefined) parts.push(b);
-  }
-  return parts.join(EXIF_SEPARATOR);
+  return [focalLengthText(exif, t), apertureText(exif, t), shutterText(exif, t), isoText(exif, t), biasText(exif, t)]
+    .filter((part): part is string => part !== undefined)
+    .join(EXIF_SEPARATOR);
 }

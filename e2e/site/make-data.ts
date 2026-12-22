@@ -9,6 +9,23 @@ rmSync(out, { recursive: true, force: true });
 const years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
 const photos = [
   ...syntheticPhotos(5000, 7, years),
+  // AC-8.48: every EXIF field and a long lens name, for the EXIF table layout spec.
+  makePhoto({
+    id: photoId("exif-table"),
+    takenAt: "2024-03-03T15:04:00+08:00",
+    width: 4032,
+    height: 3024,
+    exif: {
+      camera: "Fujifilm X-T5",
+      lens: "XF16-55mmF2.8 R LM WR Extra Long Professional Zoom Lens Name With Many Words",
+      focalLength: 35,
+      focalLength35: 52,
+      fNumber: 2.8,
+      exposureTime: 0.004,
+      iso: 400,
+      exposureBias: 0.67,
+    },
+  }),
   makePhoto({ id: photoId("hidden-1"), takenAt: "2024-03-03T10:00:00+08:00", hidden: true, tags: ["cat"] }),
 ];
 await writeDataDir(out, photos, { creatorName: "E2E Author", featuredLimit: 8 });

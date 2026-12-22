@@ -1,0 +1,46 @@
+import { expect, test } from "@playwright/test";
+import { photoId } from "../../packages/site/test/fixtures.ts";
+import { stubImages } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
+
+const VIEWPORTS = [
+  { name: "phone", width: 375, height: 812 },
+  { name: "desktop", width: 1280, height: 900 },
+] as const;
+
+for (const lang of ["zh-TW", "en"] as const) {
+  for (const v of VIEWPORTS) {
+    test(`AC-8.48: the EXIF table fits its container and the long lens name wraps (${lang}, ${v.name})`, async ({ page }) => {
+      await page.setViewportSize({ width: v.width, height: v.height });
+      await stubImages(page);
+      await page.goto(`./photo/${photoId("exif-table")}?lang=${lang}`);
+      const table = page.getByTestId("exif-table");
+      await table.waitFor();
+      const m = await page.evaluate(() => {
+        const t = document.querySelector<HTMLElement>('[data-testid="exif-table"]');
+        const parent = document.querySelector<HTMLElement>('[data-testid="photo-details"]');
+        const lens = t?.querySelector<HTMLElement>('tr[data-row="lens"] td');
+        if (!t || !parent || !lens) return null;
+        const root = document.documentElement;
+        return {
+          pageScroll: root.scrollWidth,
+          pageClient: root.clientWidth,
+          tableRight: t.getBoundingClientRect().right,
+          parentRight: parent.getBoundingClientRect().right,
+          tableScroll: t.scrollWidth,
+          tableClient: t.clientWidth,
+          lensHeight: lens.getBoundingClientRect().height,
+          lineHeight: parseFloat(getComputedStyle(lens).lineHeight),
+        };
+      });
+      expect(m).not.toBeNull();
+      if (!m) return;
+      expect(m.pageScroll).toBeLessThanOrEqual(m.pageClient);
+      expect(m.tableRight).toBeLessThanOrEqual(m.parentRight);
+      expect(m.tableScroll).toBeLessThanOrEqual(m.tableClient);
+      expect(m.lensHeight).toBeGreaterThan(m.lineHeight * 1.5);
+    });
+  }
+}

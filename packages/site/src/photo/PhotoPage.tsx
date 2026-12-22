@@ -23,6 +23,7 @@ import { applyFilters, parseFilters, serializeFilters, DEFAULT_FILTERS } from ".
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
+import { ExifTable } from "./ExifTable.tsx";
 import { CopyLinkButton, usePhotoUrl } from "./CopyLinkButton.tsx";
 import { imageObjectJsonLd, scriptSafeJson } from "./jsonld.ts";
 import { LicenseInfo } from "./LicenseInfo.tsx";
@@ -182,7 +183,7 @@ function PhotoView({ photo }: { photo: Photo }) {
           </>
         }
         details={
-          <div className="flex flex-col gap-4">
+          <div data-testid="photo-details" className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <h1 className="text-xl font-semibold break-words">{hasTitle ? photo.title : date}</h1>
               {summary ? (
@@ -212,6 +213,7 @@ function PhotoView({ photo }: { photo: Photo }) {
                 ))}
               </section>
             ) : null}
+            <ExifTable photo={photo} />
             <LicenseInfo license={photo.license} config={config} />
             <MapSlot photo={photo} />
             <DownloadSlot photo={photo} />

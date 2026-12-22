@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
-import { createI18n, shootingSummary, type Language, type ShootingSummaryInput } from "../src/index.ts";
+import { EXIF_SEPARATOR, apertureText, biasText, createI18n, focalLengthText, isoText, shootingSummary, shutterText, type Language, type ShootingSummaryInput } from "../src/index.ts";
 
 const ts = {} as Record<Language, TFunction>;
 beforeAll(async () => {
@@ -87,4 +87,27 @@ describe("shooting summary", () => {
     expect(b(-0.04)).toBe("");
     expect(shootingSummary({ iso: 100, exposureBias: -0.04 }, ts.en)).toBe("ISO 100");
   });
+});
+
+describe("per-field shooting formatters", () => {
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.47: the shooting summary equals the per-field cells joined with the separator (${lang})`, () => {
+      const cases: ShootingSummaryInput[] = [
+        ALL,
+        { ...ALL, focalLength35: undefined },
+        { ...ALL, focalLength: undefined },
+        { ...ALL, exposureBias: -0.02 },
+        { ...ALL, exposureTime: 2 },
+        { focalLength35: 52 },
+        {},
+      ];
+      for (const exif of cases) {
+        const t = ts[lang];
+        const cells = [focalLengthText(exif, t), apertureText(exif, t), shutterText(exif, t), isoText(exif, t), biasText(exif, t)];
+        expect(cells.filter((c) => c !== undefined).join(EXIF_SEPARATOR)).toBe(shootingSummary(exif, t));
+      }
+      expect(focalLengthText(ALL, ts[lang])).toBe(FOCAL[lang]);
+      expect(biasText({ exposureBias: -0.04 }, ts[lang])).toBeUndefined();
+    });
+  }
 });
