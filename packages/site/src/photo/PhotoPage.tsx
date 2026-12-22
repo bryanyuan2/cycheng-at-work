@@ -18,6 +18,7 @@ import { useGallery, useSiteConfig } from "../data/context.tsx";
 import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
+import { MapSlot } from "../features/map/MapSlot.tsx";
 import { applyFilters, parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
@@ -209,6 +210,7 @@ function PhotoView({ photo }: { photo: Photo }) {
               </section>
             ) : null}
             <LicenseInfo license={photo.license} config={config} />
+            <MapSlot photo={photo} />
             <DownloadSlot photo={photo} />
           </div>
         }

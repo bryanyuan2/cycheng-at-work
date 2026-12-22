@@ -1,0 +1,49 @@
+// Share previews (Open Graph title and image): one static page per public photo, made at build
+// time from the built index.html with the meta tags added. Node only.
+import { derivativeKey, type Photo } from "@gallery/shared";
+import { normalizeBase } from "../../base-path.ts";
+
+export interface PreviewOptions {
+  /** Site origin, for example https://user.github.io, no trailing slash. */
+  siteUrl: string;
+  /** CloudFront origin, no trailing slash. */
+  cdnUrl: string;
+  /** Site base path. */
+  base: string;
+}
+
+export function escapeAttr(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+export function previewTitle(photo: Pick<Photo, "title" | "takenAt">): string {
+  return photo.title.trim() !== "" ? photo.title : photo.takenAt.slice(0, 10);
+}
+
+/** Absolute page URL of a photo. */
+export function photoPageUrl(id: string, { siteUrl, base }: Pick<PreviewOptions, "siteUrl" | "base">): string {
+  return `${siteUrl}${normalizeBase(base)}photo/${id}`;
+}
+
+/** The meta tags of one photo's share page. All URLs are absolute and point at the CDN, never an original. */
+export function previewMeta(photo: Photo, options: PreviewOptions): string {
+  const large = photo.sizes.large;
+  const tags: [string, string][] = [
+    ["og:type", "website"],
+    ["og:title", previewTitle(photo)],
+    ["og:url", photoPageUrl(photo.id, options)],
+    ["og:image", `${options.cdnUrl}/${derivativeKey("large", photo.id)}`],
+    ["og:image:width", String(large.width)],
+    ["og:image:height", String(large.height)],
+    ["twitter:card", "summary_large_image"],
+  ];
+  return tags.map(([property, content]) => `    <meta property="${property}" content="${escapeAttr(content)}" />`).join("\n");
+}
+
+/** The built index.html with the photo's meta tags added to <head>. */
+export function sharePageHtml(indexHtml: string, photo: Photo, options: PreviewOptions): string {
+  const meta = `${previewMeta(photo, options)}\n`;
+  const at = indexHtml.search(/<\/head>/i);
+  if (at < 0) throw new Error("index.html has no </head>");
+  return `${indexHtml.slice(0, at)}${meta}  ${indexHtml.slice(at)}`;
+}
