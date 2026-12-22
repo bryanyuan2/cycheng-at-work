@@ -33,7 +33,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | todo |
-| AC-4.10 | A shooting value that is zero, negative (except exposureBias), not finite or a r | auto | w3.1-exif-cli, w5-verify | todo |
+| AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | todo |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared | auto-pass |
