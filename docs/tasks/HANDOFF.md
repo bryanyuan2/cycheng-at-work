@@ -7,7 +7,7 @@
 3. Read first: `CLAUDE.md`, `docs/plan.md`, `docs/tasks/README.md`.
 4. Make sure the open questions (`docs/spec/open-questions.md`) that block the current wave are resolved:
    - Before W2: component library (#11, decided: shadcn/ui) and HEIC decoding (decided: `heic-convert`; RAW is P2). Nothing open blocks W2.
-   - Before W5: default license, `creatorName`, `creatorUrl`, S3 storage class; Giscus: Discussions enabled on the public repo, the Giscus GitHub App installed, the Discussions category chosen, and the repository variables `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID`, `VITE_BASE_PATH`, `VITE_CDN_BASE_URL` and `VITE_SITE_URL` set; GitHub Pages source set to "GitHub Actions".
+   - Before W5: default license, `creatorName`, `creatorUrl`, S3 storage class and the Budgets threshold (decided 2026-12-22, see `open-questions.md`); the storage class constant changed to `GLACIER_IR` in its own fix PR; Giscus: Discussions enabled on the public repo, the Giscus GitHub App installed, the Discussions category chosen, and the repository variables `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID`, `VITE_BASE_PATH`, `VITE_CDN_BASE_URL` and `VITE_SITE_URL` set; GitHub Pages source set to "GitHub Actions".
 
 ## Tools
 
