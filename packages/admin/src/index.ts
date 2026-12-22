@@ -138,6 +138,11 @@ function openBrowser(url: string): void {
   }
 }
 
+/** A wrong command-line option of the admin start script. */
+export class CliUsageError extends Error {
+  override name = "CliUsageError";
+}
+
 export interface CliOptions {
   dataDir: string;
   cacheDir: string;
@@ -155,7 +160,7 @@ export function parseCliOptions(argv: readonly string[], cwd = process.cwd()): C
     const at = argv.indexOf(flag);
     if (at < 0) return undefined;
     const v = argv[at + 1];
-    if (v === undefined || v.startsWith("--")) throw new Error(`${flag} needs a directory`);
+    if (v === undefined || v.startsWith("--")) throw new CliUsageError(`${flag} needs a directory`);
     return resolve(cwd, v);
   };
   const distDir = value("--dist-dir");

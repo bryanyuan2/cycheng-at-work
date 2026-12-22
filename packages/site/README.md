@@ -8,6 +8,7 @@ React, React Router and Tailwind CSS, built with Vite as a static site for GitHu
 From the repo root:
 
 - `npm run dev`: development server; serves `data/` at `<base>data/`
+- `npm run demo`: local preview on synthetic data in `.cache/demo/site/data`, with placeholder images (`VITE_PLACEHOLDER_IMAGES=1`); `npm run demo:admin` does the same for the admin tool, in `.cache/demo/admin/`. The two can run at the same time and never touch `data/`.
 - `npm run build`: production build into `packages/site/dist/`
 - `npm run preview -w @gallery/site`: serves the build on port 4173
 - `npm run e2e`: Playwright specs in `e2e/site/` (builds with synthetic data, then runs `vite preview`)
@@ -20,6 +21,7 @@ All image and path settings come from environment variables at build time; `data
 | --- | --- | --- |
 | `VITE_BASE_PATH` | `/` | The site's base path, for example `/gallery/` for `https://<user>.github.io/gallery/`. Vite `base`, the router `basename` and the redirect target in `404.html` all come from it. |
 | `VITE_CDN_BASE_URL` | (none) | CloudFront origin, no trailing slash, for example `https://dxxxxxxxx.cloudfront.net`. Image URL = `VITE_CDN_BASE_URL + "/" + derivativeKey(size, id)` (`thumb/`, `medium/` or `large/`). Originals are never linked. |
+| `VITE_PLACEHOLDER_IMAGES` | (none) | `1` replaces every resized image URL with a https://placehold.co/ image of the same size, labelled with the title or short id. Honoured only when `import.meta.env.DEV` is true (the dev server), so a production build drops it; set only by `npm run demo`. Placeholder URLs send photo titles to placehold.co. |
 | `SITE_DATA_DIR` | `<repo>/data` | Data directory to publish (tests and e2e point it at synthetic data). |
 
 The deploy workflow (W4) must set `VITE_BASE_PATH` and `VITE_CDN_BASE_URL`.

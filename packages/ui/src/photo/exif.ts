@@ -50,38 +50,38 @@ function focal(focalLength: number, focalLength35: number | null | undefined, t:
   if (positive(focalLength35) && focalLength35 !== Math.round(focalLength)) {
     return t("photo.exif.focalEquiv", { focal: mm, equiv: String(focalLength35) });
   }
-  return `${mm} mm`;
+  return t("photo.exif.focal", { value: mm });
 }
 
-function shutter(seconds: number): string {
+function shutter(seconds: number, t: TFunction): string {
   if (seconds < 1) {
     const denominator = Math.round(1 / seconds);
-    return denominator === 1 ? "1 s" : `1/${denominator} s`;
+    return denominator === 1 ? t("photo.exif.shutterSeconds", { value: "1" }) : t("photo.exif.shutterFraction", { value: String(denominator) });
   }
-  return `${oneDecimal(seconds)} s`;
+  return t("photo.exif.shutterSeconds", { value: oneDecimal(seconds) });
 }
 
 /** Signed to one decimal; undefined when it rounds to zero (including -0). */
-function bias(ev: number): string | undefined {
+function bias(ev: number, t: TFunction): string | undefined {
   const rounded = Number(ev.toFixed(1));
   if (rounded === 0) return undefined;
-  return `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toFixed(1)} EV`;
+  return t("photo.exif.bias", { value: `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toFixed(1)}` });
 }
 
 /**
  * `<focal> · <aperture> · <shutter> · <ISO> · <bias>` (AC-8.35). A missing field is left out
  * with its separator; the 35 mm equivalent only qualifies a focal length, so it is not shown on
- * its own. Returns "" when nothing is known, and callers then render no line. `t` supplies the
- * localized wording of the 35 mm equivalent.
+ * its own. Returns "" when nothing is known, and callers then render no line. `t` supplies every
+ * piece of text, including the unit symbols (`photo.exif.*`).
  */
 export function shootingSummary(exif: ShootingSummaryInput, t: TFunction): string {
   const parts: string[] = [];
   if (positive(exif.focalLength)) parts.push(focal(exif.focalLength, exif.focalLength35, t));
-  if (positive(exif.fNumber)) parts.push(`f/${oneDecimal(exif.fNumber)}`);
-  if (positive(exif.exposureTime)) parts.push(shutter(exif.exposureTime));
-  if (positive(exif.iso)) parts.push(`ISO ${exif.iso}`);
+  if (positive(exif.fNumber)) parts.push(t("photo.exif.aperture", { value: oneDecimal(exif.fNumber) }));
+  if (positive(exif.exposureTime)) parts.push(shutter(exif.exposureTime, t));
+  if (positive(exif.iso)) parts.push(t("photo.exif.iso", { value: String(exif.iso) }));
   if (typeof exif.exposureBias === "number" && Number.isFinite(exif.exposureBias)) {
-    const b = bias(exif.exposureBias);
+    const b = bias(exif.exposureBias, t);
     if (b !== undefined) parts.push(b);
   }
   return parts.join(EXIF_SEPARATOR);

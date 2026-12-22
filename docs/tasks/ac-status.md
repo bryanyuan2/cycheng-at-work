@@ -32,7 +32,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.6 | GPS coordinates are rounded to 3 decimal places. | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.7 | When EXIF is corrupt or missing, the photo is still processed and does not fail  | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
-| AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | todo |
+| AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | auto-pass |
 | AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | todo |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
@@ -60,8 +60,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui | auto-pass |
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core | auto-pass |
-| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui | todo |
-| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui | todo |
+| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui | auto-pass |
+| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui | auto-pass |
 | AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site | auto-pass |
@@ -96,10 +96,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
-| AC-8.35 | The shooting summary on the single photo page reads <focal> · <aperture> · <shut | auto | w3.1-ui | todo |
-| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | todo |
-| AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | todo |
-| AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui | todo |
+| AC-8.35 | The shooting summary on the single photo page reads <focal> · <aperture> · <shut | auto | w3.1-ui | auto-pass |
+| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
+| AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
+| AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -120,8 +120,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
-| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark;  | auto | w3.1-ui | todo |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui | todo |
+| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark;  | auto | w3.1-ui | auto-pass |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
 | AC-13.3 | After switching language, all UI text updates immediately with no reload, and <h | auto | w2-ui-locales | auto-pass |
