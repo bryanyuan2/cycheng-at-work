@@ -4,13 +4,13 @@
 
 **Requirements**
 
-- Originals live in a private path and are never public. Storage class: Standard-IA or Glacier Instant Retrieval.
+- Originals live in a private path and are never public. Storage class: Glacier Instant Retrieval (`GLACIER_IR`, owner decision before W5).
 - Resized images are publicly readable, always served through CloudFront (confirmed by the owner). The bucket itself stays private with Block Public Access on. CloudFront reaches the bucket through Origin Access Control, and the bucket policy grants only the thumb/, medium/, large/ and downloads/ prefixes, never originals/.
 - Cross-origin (CORS): the site is on GitHub Pages and the images on the CloudFront domain. Loading images with `<img>` needs no CORS, and original downloads are links with `Content-Disposition: attachment`, so v1 sets no CORS. If `fetch`, reading pixels from a canvas or Service Worker caching of CloudFront content is needed later, add CORS in CloudFront's response headers policy, allowing only the owner's site domain (plus localhost during development), and update it when moving to a custom domain. CORS does not prevent hotlinking.
 - Resized images get `Cache-Control: public, max-age=31536000, immutable`.
 - The downloads/ path uses a shorter cache, `Cache-Control: public, max-age=300`, so a revoked download stops working within 5 minutes; resized images keep the long cache.
 - File names come from the MD5. The S3 path (including YYYY/MM) is written to the photo record's original.key on first upload (the ledger's key is a copy) and never changes afterwards. On a rerun after an interruption, the existing original.key or ledger key is reused first. When neither exists, the upload command lists `originals/` once per run (lazily, with ListObjectsV2), builds a map from MD5 to key out of keys ending in `/<md5>.<ext>`, and reuses a hit; only on a miss is the path computed from the local year and month of the date taken. Re-uploading, --force or changing the date taken never produces a new path.
-- AWS Budgets cost alerts are enabled.
+- AWS Budgets cost alerts are enabled, with a monthly threshold of USD 5 (owner decision before W5).
 - IAM credentials have least privilege, limited to this bucket, and never enter the repo.
 
 **Acceptance criteria**

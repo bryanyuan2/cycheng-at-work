@@ -6,7 +6,7 @@ Answered questions have been written back into their sections and removed from t
 | --- | --- | --- | --- | --- |
 | 9 | Whether share links show a thumbnail preview | Currently P1 (a static page per photo generated at build time); could become P0 or be dropped | FR-8 |  |
 | 14 | Default for original downloads | Off by default (current default; enabled per photo or per batch) or all on | FR-8.2 |  |
-| 19 | AWS Budgets alert threshold | Monthly amount set by the owner | FR-6 |  |
-| 20 | Author name and link | Attribution needs an author name (creatorName) and an optional link (creatorUrl), provided by the owner | FR-14 |  |
 
-These items keep their defaults and will be written into their sections once confirmed: the default license is by-nc-sa and must be confirmed before the first upload (FR-14); the initial featuredTags and alias lists come from the owner later (FR-8.1); the S3 storage class is Standard-IA or Glacier Instant Retrieval (FR-6); CloudFront uses no custom domain by default (FR-6).
+These items keep their defaults and will be written into their sections once confirmed: the initial featuredTags and alias lists come from the owner later (FR-8.1); CloudFront uses no custom domain by default (FR-6).
+
+Decided before W5 (2026-12-22) and written into their sections: Q19 Budgets threshold USD 5 a month (FR-6); Q20 `creatorName` `bryanyuan2`, `creatorUrl` `https://bryanyuan2.github.io` (FR-14); default license `by-nc-sa` confirmed (FR-14); originals use Glacier Instant Retrieval (FR-6).

@@ -14,7 +14,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-1.4 | Killing the program mid-upload and running it again completes the remaining phot | auto | w2-cli | auto-pass |
 | AC-1.5 | A single failed photo does not stop the batch; it is recorded as failed and can  | auto | w2-cli | auto-pass |
 | AC-1.6 | Unsupported formats (including video and GIF) are listed under "skipped as unsup | auto | w2-cli | auto-pass |
-| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-1.7 | Running --force, --regen-thumbs --ids and --refresh-meta once each: --force crea | auto | w2-cli, w3.1-exif-cli, w5-verify | auto-pass |
 | AC-2.1 | Each supported format has at least one test file, and each produces all three si | auto | w2-cli | auto-pass |
 | AC-2.2 | For the committed synthetic fixture tests/fixtures/heic-display-p3.heic (Display | auto | w2-cli | auto-pass |
 | AC-2.5 | Checked with exiftool, the resized images of all three sizes contain no GPS and  | auto | w2-cli | auto-pass |
@@ -63,7 +63,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui | auto-pass |
 | AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui | auto-pass |
 | AC-8.1 | The first load fetches only index.json (which already includes the featured tag  | auto | w3-site | auto-pass |
-| AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site | auto-pass |
+| AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site | auto-pass |
 | AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site, w3.1-ui | auto-pass |
 | AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site | auto-pass |
