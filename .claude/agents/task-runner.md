@@ -18,10 +18,10 @@ Rules
 - Use mocks for S3 and CloudFront. Never use real AWS credentials.
 - Add UI strings only with `node scripts/locale-key.mjs add <key> --zh … --en …` (plurals: `--en-one`/`--en-other`), only under the key prefixes your task file allows. Do not open the locale files to add keys.
 - Everything you write is in English: code identifiers, code comments, commit messages, and every Markdown file you add or extend (CLAUDE.md conventions). Only `locales/zh-TW.json` and test data that needs it hold Chinese.
-- Do not add dependencies or tools that the task file or `docs/plan.md` does not name. If you need one, stop and ask.
+- Do not add dependencies or tools, and do not change `package-lock.json`: the wave's dependencies are installed on `main` before the wave starts (`/wave-analyze`), so parallel branches never conflict on the lockfile. If one you need is missing, stop and report it.
 
 Finish
-- Run `npm run verify -- --wave N` (N = your task's wave). It runs type check, lint, all tests, locale keys and AC coverage, and prints a compact table. All steps must PASS. Do not paste its full output anywhere; fix failures and rerun.
+- Run `npm run verify -- --task <task>`. It runs type check, lint, all tests, locale keys and AC coverage (your ACs and earlier waves' ACs; ACs of sibling tasks in the same wave are not due on your branch), and prints a compact table. All steps must PASS. Do not paste its full output anywhere; fix failures and rerun.
 - A PostToolUse hook lints each file you edit. If it reports errors, fix them before moving on.
 - Write the details in the task file itself, at the end (CLAUDE.md conventions): tick the checklist, the AC to test mapping, the verify table, files changed, and anything you could not do.
 - Commit on your task branch. Do not push.

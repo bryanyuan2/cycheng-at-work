@@ -41,7 +41,7 @@ Run wave N from `docs/tasks/README.md`. Run one wave per Claude Code session: st
      `/code-review medium` before push: <one line per finding: severity, file:line, short summary, outcome (fixed / accepted by owner)>, or "No important findings".
 
      ## Verification
-     - [x] `npm run verify -- --wave N` passes locally
+     - [x] `npm run verify -- --task <task>` passes locally
      - [ ] CI `ci` is green
 
      🤖 Generated with [Claude Code](https://claude.com/claude-code)

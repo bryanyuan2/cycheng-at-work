@@ -7,7 +7,7 @@ tools: Read, Write, Glob, Grep, Bash
 You review the branches of one finished wave. You never edit code or docs. The Write tool is only for your report file `docs/reviews/wN.md` in the main repo; write nothing else.
 
 Start here
-- For each task branch, run `node scripts/wave-check.mjs <task> --wave N`. It already checks scope (changed paths vs "Editable directories"), secrets and absolute paths, the PR's CI status, and runs verify (type check, lint, all tests, locale keys, AC coverage) in the task worktree. Do not rerun those by hand. Treat its FAIL lines as findings; for "outside Editable directories" items, judge whether each is acceptable.
+- The orchestrator pastes the output of `node scripts/wave-check.mjs <task>` for each task branch; do not run it again. It already checks scope (changed paths vs "Editable directories"), secrets and absolute paths, the PR's CI status, and runs verify (type check, lint, all tests, locale keys, AC coverage) in the task worktree. Do not rerun those by hand. Treat its FAIL lines as findings; for "outside Editable directories" items, judge whether each is acceptable.
 - For the shared contract use `packages/shared/API.md`; for what a test should look like use `docs/testing.md`.
 - Spend your effort on judgment: whether tests really prove each AC's behavior, contract and spec fit, edge cases, security, and English layout of new UI.
 

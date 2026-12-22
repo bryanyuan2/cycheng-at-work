@@ -1,18 +1,18 @@
 // Deterministic pre-review checks for one task branch, so the reviewer only does judgment work.
 // Runs: verify (in the task worktree), scope check against the task file's "Editable directories",
-// secret / absolute-path grep on added lines, and the PR's CI status.
-// Usage: node scripts/wave-check.mjs <task, e.g. w2-cli> [--wave N] [--skip-verify]
+// secret / absolute-path grep on added lines, and the PR's CI status. verify runs with --task <task>,
+// so ACs of sibling tasks in the same wave are not required on this branch.
+// Usage: node scripts/wave-check.mjs <task, e.g. w2-cli> [--skip-verify]
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const task = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--wave");
+// --wave is still accepted for old command lines; verify always uses --task now.
 if (!task) {
-  console.error("usage: node scripts/wave-check.mjs <task> [--wave N] [--skip-verify]");
+  console.error("usage: node scripts/wave-check.mjs <task> [--skip-verify]");
   process.exit(2);
 }
-const waveIdx = args.indexOf("--wave");
-const wave = waveIdx > -1 ? args[waveIdx + 1] : task.match(/^w(\d+)/)?.[1];
 const branch = `task/${task}`;
 const sh = (cmd, argv, cwd) => {
   const r = spawnSync(cmd, argv, { cwd, encoding: "utf8" });
@@ -29,7 +29,8 @@ const report = (title, ok, body = "") => {
 // 1. Scope: changed paths must sit under the task file's allowed directories.
 const section = taskFile.split("## Editable directories")[1]?.split(/\n## /)[0] ?? "";
 const allowed = [...section.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-allowed.push(`docs/tasks/${task}.md`, "package-lock.json");
+// package-lock.json is not allowed: a wave's dependencies are installed in a pre-wave PR (/wave-analyze).
+allowed.push(`docs/tasks/${task}.md`);
 const base = sh("git", ["merge-base", "origin/main", branch], root).out || "main";
 const changed = sh("git", ["diff", "--name-only", `${base}...${branch}`], root).out.split("\n").filter(Boolean);
 const outside = changed.filter((p) => !allowed.some((a) => (a.endsWith("/") ? p.startsWith(a) : p === a || p.startsWith(`${a}/`))));
@@ -70,7 +71,7 @@ if (!args.includes("--skip-verify")) {
     .find((b) => b.includes(`branch refs/heads/${branch}`))?.match(/^worktree (.+)$/m)?.[1];
   if (!wt) report("verify", false, `no worktree checked out on ${branch}`);
   else {
-    const v = sh("node", [`${root}/scripts/verify.mjs`, ...(wave ? ["--wave", wave] : []), "--cwd", wt], wt);
+    const v = sh("node", [`${root}/scripts/verify.mjs`, "--task", task, "--cwd", wt], wt);
     report("verify", v.ok, v.out);
   }
 }

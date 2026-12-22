@@ -1,6 +1,6 @@
 // Checks that every AC in docs/spec/fr-*.md is owned by at least one task file,
 // and that task files only reference ACs that exist in the spec.
-// Usage: node scripts/check-ac-coverage.mjs
+// Usage: node scripts/check-ac-coverage.mjs [--wave N | --task <task>]
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -53,12 +53,38 @@ console.log("not in spec:", phantom.length ? phantom.join("; ") : "none");
 console.log("multiple owners (check they are intentional splits):\n  " + (multi.join("\n  ") || "none"));
 process.exitCode = missing.length || phantom.length ? 1 : 0;
 
-// --- Optional test check: node scripts/check-ac-coverage.mjs --wave N
-// For every `auto` AC in docs/tasks/ac-status.md whose owner tasks are all in waves <= N,
-// require at least one test file (*.test.* or *.spec.*) that mentions the AC id.
-const waveArg = process.argv.indexOf("--wave");
-if (waveArg > -1) {
-  const maxWave = Number(process.argv[waveArg + 1]);
+// --- Optional test check, for every `auto` AC in docs/tasks/ac-status.md that is due:
+//   --wave N       due when all its owner tasks are in waves <= N (use on main, after a wave merged)
+//   --task <task>  due when every owner is <task> itself or a task of an earlier wave
+//                  (use on a task branch: ACs of sibling tasks in the same wave are not due yet)
+// A due AC needs at least one test file (*.test.* or *.spec.*) that mentions its id.
+const argValue = (name) => {
+  const i = process.argv.indexOf(name);
+  return i > -1 ? process.argv[i + 1] : undefined;
+};
+const waveOpt = argValue("--wave");
+const taskOpt = argValue("--task");
+if (waveOpt !== undefined && taskOpt !== undefined) {
+  console.error("use either --wave or --task, not both");
+  process.exit(2);
+}
+if (waveOpt !== undefined || taskOpt !== undefined) {
+  const waveOf = (task) => Number(task.match(/^w(\d+)/)?.[1] ?? 99);
+  let isDue;
+  let label;
+  if (taskOpt !== undefined) {
+    if (!/^w\d+-/.test(taskOpt)) {
+      console.error(`not a task name: ${taskOpt}`);
+      process.exit(2);
+    }
+    const taskWave = waveOf(taskOpt);
+    isDue = (ownerTasks) => ownerTasks.every((t) => t === taskOpt || waveOf(t) < taskWave);
+    label = `task ${taskOpt}`;
+  } else {
+    const maxWave = Number(waveOpt);
+    isDue = (ownerTasks) => Math.max(...ownerTasks.map(waveOf)) <= maxWave;
+    label = `wave ${maxWave}`;
+  }
   const { readdirSync: ls, statSync } = await import("node:fs");
   const testFiles = [];
   const walk = (dir) => {
@@ -78,9 +104,9 @@ if (waveArg > -1) {
   const noTest = [];
   for (const m of status.matchAll(/^\| (AC-\d+\.\d+) \| .* \| (auto|manual|real-aws) \| (.*) \| \S+ \|$/gm)) {
     if (m[2] !== "auto") continue;
-    const waves = m[3].split(/,\s*/).map((t) => Number(t.match(/^w(\d)/)?.[1] ?? 99));
-    if (Math.max(...waves) <= maxWave && !mentioned.has(m[1])) noTest.push(m[1]);
+    const ownerTasks = m[3].split(/,\s*/).map((t) => t.trim());
+    if (isDue(ownerTasks) && !mentioned.has(m[1])) noTest.push(m[1]);
   }
-  console.log(`test files: ${testFiles.length}, auto ACs due by wave ${maxWave} without a test: ${noTest.length ? noTest.join(", ") : "none"}`);
+  console.log(`test files: ${testFiles.length}, auto ACs due by ${label} without a test: ${noTest.length ? noTest.join(", ") : "none"}`);
   if (noTest.length) process.exitCode = 1;
 }
