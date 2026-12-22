@@ -37,6 +37,7 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 
 - `npm ci`: install dependencies; its `prepare` step also enables the versioned git hooks in `.githooks/` (`core.hooksPath`)
 - `npm test`: Vitest runs every unit and component test in `packages/*` and `locales` at once
+- `npm run e2e`: Playwright specs in `e2e/` (browser layout); not run by CI, run locally before finishing a task that has them (`npx playwright install chromium` once)
 - `npm run lint`: ESLint (`typescript-eslint` strict-type-checked, `react-hooks`, `no-literal-string`)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency

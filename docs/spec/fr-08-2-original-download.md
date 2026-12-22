@@ -23,5 +23,5 @@ Originals can only be downloaded, never previewed on the site.
 - AC-8.26: For a photo that is not downloadable, its `downloads/` path gets 403 or 404; the `originals/` path still gets 403 for anonymous requests.
 - AC-8.27: After setting 30 photos downloadable in the admin tool, saving and running the sync command, `downloads/` has those 30 files; after turning download off again and syncing, the files are removed and can no longer be downloaded within 5 minutes.
 - AC-8.28: Hidden photos show no download button, and `downloads/` has no copy of them.
-- AC-8.29: Making a photo with GPS downloadable shows a privacy warning in the admin tool.
-- AC-8.33: When setting a batch downloadable and some selected photos have GPS, the admin tool asks to confirm "N of them have GPS" and writes only after confirmation.
+- AC-8.29: Making a photo with GPS (`geo` present; the public download keeps EXIF GPS, so `geoOverride` does not count) downloadable shows a privacy warning in the admin tool.
+- AC-8.33: When setting a batch downloadable and some selected photos have GPS, the admin tool asks to confirm "N of them have GPS" (a plural locale key, N from `countWithGps()`) and writes only after confirmation.

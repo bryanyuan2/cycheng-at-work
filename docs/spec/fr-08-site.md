@@ -17,13 +17,13 @@
 
 **Acceptance criteria**
 
-- AC-8.1: The first load fetches only index.json (which already includes the featured tag settings merged at build time) and the first year JSON in the sort direction; scrolling to the end loads the next year. With a tag filter or the "recently added" sort, all years are loaded (in parallel per year, with progress shown). Counts next to tags come from index.json (all years).
-- AC-8.2: With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95 screen update time is under 200 ms (measured with the Performance API).
-- AC-8.3: A URL with filter conditions can be shared, and the state is fully restored after a reload.
-- AC-8.4: The EXIF summary on the single photo page is formatted correctly; missing fields never show as blanks or undefined.
-- AC-8.5: The build output (dist) contains no data of hidden photos, and no ledger, backups or admin tool.
+- AC-8.1: The first load fetches only index.json (which already includes the featured tag settings merged at build time) and the first year JSON in the sort direction; scrolling to the end loads the next year. With a tag filter or the "recently added" sort, all years are loaded (in parallel per year, with progress shown). Counts next to tags come from index.json (all years). Precisely: date newest first loads the newest year in `photoYears`, oldest first the oldest year; a scroll sentinel coming into view loads the next year in that direction; a tag filter or "recently added" loads every year, one request per year in parallel.
+- AC-8.2: With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95 screen update time is under 200 ms (measured with the Performance API in a Playwright spec on the owner's machine; not asserted in CI). In addition, a unit test runs the filter-plus-sort function over 5000 synthetic photos for 20 changes in Node with p95 under 50 ms.
+- AC-8.3: A URL with filter conditions can be shared, and the state `{tags, sort, year, camera, lens}` is fully restored after a reload: rendering at that URL shows exactly the photo ids the filter result gives, also after a re-mount.
+- AC-8.4: The EXIF summary on the single photo page reads `<date> · <camera> · <lens>`, the date through `formatDate(takenAt, lang)`; a missing field is omitted together with its separator, never showing as a blank, an empty segment, `undefined` or `null` (all 8 present/absent combinations).
+- AC-8.5: The build output (dist) contains no data of hidden photos (no file under `dist/` contains a hidden photo's id), and none of `ledger.jsonl`, `.backup`, `.sync-state.json`, `.cache`, `aliases.json` or the admin tool. The only data files copied are `index.json`, `photos-YYYY.json` without hidden records, and `config.json`.
 - AC-8.6: On iOS Safari, Android Chrome and the main desktop browsers, all of these work with no console errors: open the thumbnail wall, apply a tag filter, open a single photo page from the wall, open a single photo link directly, switch language and theme.
-- AC-8.7: Opening a photo from the wall changes the URL to `/photo/<id>`; previous, next and the browser back button behave correctly, and going back keeps the earlier filters and scroll position.
+- AC-8.7: Opening a photo from the wall changes the URL to `/photo/<id>`; previous, next and the browser back button behave correctly, and going back keeps the earlier filters and scroll position (the filter query is restored and `window.scrollTo` is called with the `scrollY` saved before opening; the real scroll position is checked in a Playwright spec).
 - AC-8.8: Pasting a single photo link into a new tab or another device shows that photo and its EXIF summary directly, loading only index.json and that year's JSON.
 - AC-8.9: Reloading a single photo page shows the page normally, with no GitHub Pages 404.
 - AC-8.10: A link with an unknown id or to a hidden photo shows a friendly not-found page with a link back home.
@@ -31,5 +31,5 @@
 - AC-8.34: After changing a photo's date taken so that its year changes, the old single photo link still opens the same photo.
 - AC-8.12 (P1): Pasting a photo link into common messaging apps shows a preview with the photo's image and title.
 - AC-8.30 (P1): The map view shows only photos with GPS; clicking a marker opens that photo; photos without GPS are not on the map.
-- AC-8.31 (P1): With the "recently added" sort, photos are ordered by uploadedAt, newest first; photos without uploadedAt come last.
+- AC-8.31 (P1): With the "recently added" sort, photos are ordered by uploadedAt, newest first, ties by takenAt newest first and then by id; a record whose uploadedAt is missing or invalid (built without the schema in the test) sorts last and does not throw.
 - AC-8.32 (P1): The "Filter" panel filters by year, camera and lens, combined with tag filters; conditions are written to the URL and restored after a reload.

@@ -55,6 +55,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - Run record of the real 50-photo test batch
 - Record of the drill restoring originals from the local backup to S3 and comparing MD5s
 - Every item of Definition of Done C
+- `npm run e2e` passes on `main` (Playwright specs in `e2e/`, which CI does not run; needs `npx playwright install chromium` once)
 - Branch protection on `main` still on: required check `ci`, branch must be up to date before merging, no direct pushes or force pushes (screenshot)
 
 ## Out of scope
