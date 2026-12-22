@@ -1,0 +1,371 @@
+# W5 Done criteria record
+
+Every Done criterion of `docs/tasks/w5-verify.md`, with what to run, what to paste back and the pass
+condition. Runbook order: [README.md](README.md). Redact per the privacy rule (`<bucket>`,
+`<distribution-domain>`, `<account-id>`, `<source>`, no precise coordinates).
+
+Status: **template, not run**. Every "Result" field is empty; nothing has passed yet.
+
+Shorthand used below:
+
+```sh
+CDN=https://<distribution-domain>
+S3=https://<bucket>.s3.<region>.amazonaws.com
+```
+
+Pick `<id>` values from `data/photos-*.json`; `<original-key>` is that photo's `original.key`
+(`originals/YYYY/MM/<id>.<ext>`) and `<download-key>` the same path under `downloads/`.
+
+## real-aws
+
+### AC-6.1 anonymous requests to originals get 403
+
+Run (unsigned, no credentials), once before and once after any photo is made downloadable:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<original-key>"
+curl -sS -o /dev/null -w '%{http_code}\n' "$S3/<original-key>"
+```
+
+Paste back: the two status codes for each run, with the key redacted to `originals/YYYY/MM/<id>.<ext>`.
+
+Pass condition (AC-6.1): every code is 403, also for a photo whose `downloadable` is true.
+
+Result:
+
+### AC-6.2 resized images are public with the immutable cache header
+
+Run:
+
+```sh
+for size in thumb medium large; do curl -sS -D - -o /dev/null "$CDN/$size/<id>.webp" | grep -iE '^(HTTP|cache-control|content-type)'; done
+```
+
+Paste back: the three header blocks.
+
+Pass condition (AC-6.2): each is `200` with `cache-control: public, max-age=31536000, immutable`.
+
+Result:
+
+### AC-6.3 AWS Budgets alert
+
+Run:
+
+```sh
+aws budgets describe-budgets --account-id <account-id> --profile <admin-profile> \
+  --query 'Budgets[].{name:BudgetName,limit:BudgetLimit,unit:TimeUnit,type:BudgetType}'
+aws budgets describe-notifications-for-budget --account-id <account-id> --budget-name <budget-name> --profile <admin-profile>
+```
+
+Notification test: AWS Budgets has no "send test" button. Add a temporary second notification on the
+same budget with a threshold already exceeded (for example ACTUAL greater than 0.01 percent, or a
+temporary budget of USD 0.01), wait for the email (budgets are evaluated a few times a day), then
+remove the temporary notification or budget. An ACTUAL threshold fires only once the month's actual
+spend is above USD 0.00: check it in Cost Explorer first, and if it is still 0, use a FORECASTED
+threshold or wait until the first charges appear.
+
+Paste back: the budget name, limit `5.0 USD`, time unit `MONTHLY`, the notification list (email
+redacted to `<email>`), and the date and subject of the test email (no screenshot of the inbox needed;
+if one is taken, list its file name and SHA-256 only).
+
+Pass condition (AC-6.3): a monthly cost budget of USD 5 with an email notification exists, and one
+notification email was received.
+
+Result:
+
+### IAM policy attached before the first real sync
+
+Run:
+
+```sh
+aws iam list-attached-user-policies --user-name <cli-user> --profile <admin-profile>   # or list-attached-role-policies
+aws s3api head-object --bucket <bucket> --key downloads/does-not-exist.jpg --profile <cli-profile>; echo "exit $?"
+npm run sync -- --dry-run
+```
+
+Paste back: the attached policy name (ARN redacted), the `head-object` error line, and the dry-run
+output (keys redacted to `<id>`).
+
+Pass condition: the policy from `packages/cli/aws/iam-policy.template.json` is attached; `head-object`
+on a missing `downloads/` key reports 404 (Not Found), not 403; the dry run finishes without
+`AccessDenied`.
+
+Result:
+
+### AC-6.5, AC-8.25, AC-8.26, AC-8.27 download copies
+
+Steps:
+
+1. `npm run admin`; select 30 photos, set "original download" on, confirm the GPS prompt, save.
+2. `npm run sync -- --dry-run`, then `npm run sync`.
+3. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l`
+4. Commit, PR, merge; after the deploy open one of the 30 photo pages and click "Download original".
+   `md5 -q <downloaded-file>` and `md5 -q <source>/<file>`; note the file name the browser saved.
+5. For a photo that is not downloadable: `curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"`
+   and `curl ... "$CDN/<original-key>"`.
+6. In the admin tool turn the 30 off again, save, `npm run sync` (answer `y`), note the time, then
+   poll every 30 seconds until the CDN answers 403 or 404:
+   `while true; do date +%T; curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"; sleep 30; done`
+7. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l`
+
+Paste back: the sync summaries (`Processed photos`, `Added`, `Removed`), both object counts, the two
+MD5s and the saved file name, the status codes of step 5, and the poll log of step 6 (times and codes).
+
+Pass conditions:
+
+- AC-8.27: after the first sync `downloads/` holds exactly those 30 objects; after the revoke sync it
+  holds 0 and the URL stops working within 5 minutes.
+- AC-6.5: only downloadable photos have a `downloads/` object; another photo's `downloads/` URL is 403
+  or 404; a revoked one is 403 or 404 within 5 minutes.
+- AC-8.25: the downloaded file's MD5 equals the original's, its name is `original.name`, and the
+  browser saved it without opening a preview.
+- AC-8.26: a non-downloadable photo's `downloads/` URL is 403 or 404, and its `originals/` URL is 403.
+
+Result:
+
+### AC-6.6 direct S3 access gets 403
+
+Run:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' "$S3/thumb/<id>.webp"
+curl -sS -o /dev/null -w '%{http_code}\n' "$S3/<download-key>"      # while one download copy exists
+curl -sS -o /dev/null -w '%{http_code}\n' "$S3/<original-key>"
+aws s3api get-public-access-block --bucket <bucket> --profile <admin-profile>
+aws s3control get-public-access-block --account-id <account-id> --profile <admin-profile>
+```
+
+Paste back: the three codes and both Block Public Access outputs.
+
+Pass condition (AC-6.6): all three codes are 403, and all four Block Public Access flags are `true`
+at bucket and account level.
+
+Result:
+
+### AC-6.7 no CORS errors, downloads start directly
+
+Run: open the deployed site in desktop Chrome with DevTools Console open; browse the thumbnail wall,
+open a photo page, click "Download original" on a downloadable photo.
+
+Paste back: "Console: 0 CORS errors" (or the error lines), whether the download started without a
+preview tab, and the screenshot file name and SHA-256 (kept outside the repo).
+
+Pass condition (AC-6.7): no CORS error in the console; the click downloads the file directly.
+
+Result:
+
+### AC-10.1, AC-10.2 full upload in batches
+
+Run: see [batch-50.md](batch-50.md) (first batch) and [full-upload.md](full-upload.md) (full folder
+with one interruption and a rerun).
+
+Pass conditions:
+
+- AC-10.1: photos in the gallery = supported files in `<source>`; every unsupported file and failure is
+  listed in the summary.
+- AC-10.2: the upload ran in at least two batches; the rerun after the interruption finished the rest;
+  the full run skipped the 50 batch photos as duplicates (adds 0 of them); a final rerun adds 0.
+
+Result:
+
+### AC-10.3 no tags count
+
+Run: `npm run admin`, open the filter panel, turn on "no tags", read the result count. Then:
+
+```sh
+node -e 'const fs=require("fs");let n=0;for(const f of fs.readdirSync("data").filter(f=>/^photos-\d{4}\.json$/.test(f)))for(const p of JSON.parse(fs.readFileSync("data/"+f,"utf8")))if(p.tags.length===0)n++;console.log(n)'
+```
+
+Paste back: the admin count and the script's count.
+
+Pass condition (AC-10.3): the two numbers are equal.
+
+Result:
+
+### AC-1.7 and AC-4.10 refresh-meta on the real library
+
+Run on a clean working tree:
+
+```sh
+npm run upload -- <source> --refresh-meta
+git diff --stat -- data/
+git diff -U0 -- data/ | grep -E '^[+-] ' | grep -vE '"(focalLength|focalLength35|fNumber|exposureTime|iso|exposureBias|camera|lens)"' | head
+```
+
+Paste back: the summary (`Reprocessed`, `Skipped as not uploaded yet`), the diff stat, and the output of
+the last command (expected empty).
+
+Pass condition (AC-1.7, AC-4.10): the diff touches only keys inside `exif`; no `title`, `description`,
+`tags`, `license`, `hidden`, `downloadable` or `geoOverride` changes. Note: every photo is uploaded in
+W5 by code that already writes the six shooting fields, so no "photo uploaded before W4" exists; an
+empty diff is the expected result and also passes.
+
+Result:
+
+## manual
+
+### AC-7.2 admin scrolling at 50 fps
+
+Run: `npm run admin` with the full library (about 2000 photos; the 5000-photo DOM bound is covered by
+the automated test); in desktop Chrome DevTools Performance, record 10 seconds of continuous scrolling.
+In the Console: `document.querySelectorAll('[data-testid="thumb"]').length` at the top, middle and end.
+
+Paste back: the three counts, the frame rate read from the recording, the Chrome version.
+
+Pass condition (AC-7.2): at most 200 thumbs each time; 50 fps or more.
+
+Result:
+
+### AC-8.6 browsers and devices
+
+Run on iOS Safari, Android Chrome, desktop Chrome, Safari, Firefox and Edge: open the wall, apply a
+tag filter, open a photo from the wall, open a photo link directly, switch language, switch theme.
+Use remote debugging (Safari Web Inspector, `chrome://inspect`) for the phone consoles.
+
+Paste back: one row per browser (browser, version, device, each action OK or not, console errors).
+
+| Browser | Version | Device | Wall | Tag filter | Photo from wall | Direct link | Language | Theme | Console errors |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iOS Safari | | | | | | | | | |
+| Android Chrome | | | | | | | | | |
+| Chrome | | | | | | | | | |
+| Safari | | | | | | | | | |
+| Firefox | | | | | | | | | |
+| Edge | | | | | | | | | |
+
+Pass condition (AC-8.6): every action works in every row, with no console errors.
+
+Result:
+
+### AC-8.12 messaging app previews
+
+Run: paste `<site-url><base>photo/<id>/` into at least two messaging apps (for example LINE, Messenger,
+Slack, Telegram). Also check `curl -sS <site-url><base>photo/<id>/ | grep -E 'og:(title|image)'`.
+
+Paste back: the `og:` lines (CDN domain redacted), the apps tried and whether image and title showed;
+screenshots by file name and SHA-256 only.
+
+Pass condition (AC-8.12): each app shows the photo's image and title.
+
+Result:
+
+### Share preview pages on GitHub Pages
+
+Run:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "<site-url><base>photo/<id>"
+curl -sS -o /dev/null -w '%{http_code}\n' "<site-url><base>photo/<id>/"
+```
+
+Then open `<site-url><base>photo/<id>` in a browser and use the copy link button; open the copied URL
+in a new private window.
+
+Paste back: both lines, and whether the copied URL opened the same photo.
+
+Pass condition: `/photo/<id>` redirects (301) to `/photo/<id>/`, which answers 200 and renders the
+photo page; the copied link works.
+
+Result:
+
+### AC-9.1 deployed within 10 minutes
+
+Run: after a merge to `main`, `gh run list --workflow deploy.yml --limit 1` and
+`gh run view <run-id> --json createdAt,updatedAt,conclusion`; reload the site and confirm the change.
+
+Paste back: created and finished times, conclusion, what changed on the site.
+
+Pass condition (AC-9.1): the site shows the change within 10 minutes of the push.
+
+Result:
+
+### AC-9.2 a failed build keeps the live version
+
+The deploy workflow runs only on pushes to `main`, and CI does not run data validation or the site
+build, so the drill needs a merged change that breaks the deploy. Suggested: a PR that changes one
+`title` in `data/photos-<year>.json` to a number (CI stays green, `scripts/validate-data.mjs` fails),
+merge it, watch the deploy fail, check the live site, then merge the revert PR.
+
+Paste back: the failed run's id, the failing step and its error line, the live site's state during the
+failure, and the revert run's result.
+
+Pass condition (AC-9.2): the failed run stops before `deploy`, and the live site keeps the previous
+version.
+
+Result:
+
+### AC-11.1 Giscus comment and reaction
+
+Run: open a photo page on the deployed site, sign in with GitHub inside the comment area, post one
+comment and one reaction; check that a discussion titled with the photo id appeared in the chosen
+category.
+
+Paste back: photo id, discussion number, "comment OK", "reaction OK".
+
+Pass condition (AC-11.1): Giscus loads, and after sign-in a comment and a reaction work.
+
+Result:
+
+### AC-11.8 delete and lock on GitHub
+
+Run: delete the test comment on GitHub, reload the photo page; lock the discussion on GitHub, reload.
+
+Paste back: what the comment area showed after each reload.
+
+Pass condition (AC-11.8): the deleted comment is gone; the locked discussion is read-only with no
+new comment possible.
+
+Result:
+
+### English layout, colors and themes
+
+Run: view the site and the admin tool side by side in English and Traditional Chinese, light and dark
+themes, at phone and desktop widths.
+
+Paste back: the views checked and any layout break found (screenshots by file name and SHA-256).
+
+Pass condition: no clipped or overlapping text in English; site and admin colors match in both themes.
+
+Result:
+
+## Overall
+
+### Every deliverable under docs/verification/w5
+
+Pass condition: every record file listed in [README.md](README.md#record-files) holds its result.
+
+Result:
+
+### Every item of Definition of Done C
+
+Record: [dod-c.md](dod-c.md).
+
+Result:
+
+### npm run e2e on main
+
+Run on `main`, on the owner's machine, with `CI` unset:
+
+```sh
+git switch main && git pull
+env -u CI npm run e2e        # PW_CHANNEL=chromium if Google Chrome is not installed
+```
+
+Paste back: the Playwright summary line (passed, skipped, failed) and the line for
+`e2e/site/perf.spec.ts`.
+
+Pass condition: every spec passes, and `perf.spec.ts` ran (not skipped) and passed (AC-8.2).
+
+Result:
+
+### Branch protection on main
+
+Run: `gh api repos/<user>/<repo>/branches/main/protection --jq '{checks: .required_status_checks, force: .allow_force_pushes.enabled, admins: .enforce_admins.enabled}'`
+and a screenshot of the settings page (outside the repo).
+
+Paste back: the JSON output and the screenshot's file name and SHA-256.
+
+Pass condition: required check `ci`, `strict: true` (up to date before merging), force pushes off,
+direct pushes blocked.
+
+Result:

@@ -7,11 +7,11 @@ Every photo carries a Creative Commons license. The system default is CC BY-NC-S
 **Requirements**
 
 - Each photo has a `license` field with one of: `by`, `by-sa`, `by-nc`, `by-nc-sa` (default), `by-nd`, `by-nc-nd`, `cc0`, `arr` (all rights reserved).
-- The default license is `defaultLicense` in `data/config.json`, default `by-nc-sa`. A newly uploaded photo gets the default at that time in its `license` field; a later change to `defaultLicense` affects only new uploads, never existing photos.
+- The default license is `defaultLicense` in `data/config.json`, default `by-nc-sa` (confirmed by the owner before W5). A newly uploaded photo gets the default at that time in its `license` field; a later change to `defaultLicense` affects only new uploads, never existing photos.
 - All of the roughly 2000 photos in the first full upload get the default license automatically, with no per-photo setup.
 - The offline admin tool sets the license per photo or in batches (including "select all current filter results"); batch changes can be undone. Filtering photos by license is P1.
 - The info panel of the single photo page shows the license: short name (for example CC BY-NC-SA 4.0), full name, and a link to the official Creative Commons license deed, in the site's language (`deed.zh-hant` for Traditional Chinese, `deed.en` for English). `cc0` links to the public domain dedication page; `arr` shows text only, with no link.
-- Attribution needs author info: `creatorName` and the optional `creatorUrl` in `data/config.json`. The license area shows the author name, clickable when a link is set.
+- Attribution needs author info: `creatorName` and the optional `creatorUrl` in `data/config.json`. The owner's values: `creatorName` `bryanyuan2`, `creatorUrl` `https://bryanyuan2.github.io`. The license area shows the author name, clickable when a link is set.
 - Pages carry machine-readable markup: license links have `rel="license"`, and the single photo page's structured data (JSON-LD ImageObject) includes `license`, `creator` and `creditText`.
 - Thumbnails on the wall show no license. The download original button shows the license short name next to it; download copies keep the original's EXIF, with copyright fields unchanged.
 - License names and labels go to the locale files per FR-13; license short names (for example CC BY-NC-SA 4.0) are not translated.

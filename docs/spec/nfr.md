@@ -2,7 +2,7 @@
 
 | Category | Requirement |
 | --- | --- |
-| Cost | Target: a yearly total cost clearly below the Flickr fee. With 25 to 40 GB of originals, S3 storage is about 1 USD a month (check current AWS prices). A cost alert is required; the owner sets the threshold. |
+| Cost | Target: a yearly total cost clearly below the Flickr fee. With 25 to 40 GB of originals, S3 storage is about 1 USD a month (check current AWS prices). A cost alert is required, at USD 5 a month (owner decision). |
 | Performance | 5000 records of JSON at most 1 MB compressed; the thumbnail wall loads lazily; filtering under 200 ms (measured as in AC-8.2). The library has about 2000 photos; performance ACs keep 5000 as a safety margin. |
 | Reliability | Every file write is atomic; automatic backups; uploads can be interrupted and resumed; git keeps all JSON and the ledger. |
 | Backup | Originals are kept in two copies: S3, and a local backup the owner maintains separately from the upload source folder. Comment and like data (GitHub Discussions) is exported regularly through the GitHub API. There is no third cloud copy of the originals. |

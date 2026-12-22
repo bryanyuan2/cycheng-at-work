@@ -117,7 +117,8 @@
   },
   "map": {
     "title": "Photo map",
-    "empty": "No photos with location data yet."
+    "empty": "No photos with location data yet.",
+    "location": "Location"
   },
   "error": {
     "generic": "Something went wrong. Please try again later.",
@@ -343,5 +344,12 @@
       "title": "Page not found",
       "description": "There is nothing at this address."
     }
+  },
+  "download": {
+    "button": "Download original",
+    "details": "{{format}}, {{size}}"
+  },
+  "comments": {
+    "loadError": "Couldn't load the comments. Please try again later."
   }
 }

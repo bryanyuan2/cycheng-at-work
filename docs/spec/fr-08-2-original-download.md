@@ -17,11 +17,11 @@ Originals can only be downloaded, never previewed on the site.
 
 **Acceptance criteria**
 
-- AC-8.23: On any page, the browser's network panel shows only thumb, medium and large paths; originals are never requested.
-- AC-8.24: Downloadable photos show the button and file size; other photos show no button.
+- AC-8.23: Rendering the thumbnail wall, the single photo page and the download slot produces no `src`, `href` or fetch URL containing `originals/`; the only URL that is not a `thumb/`, `medium/` or `large/` path is the `downloads/` link of a downloadable photo, and it appears only on the single photo page.
+- AC-8.24: Downloadable photos show the button with format and file size (format: `original.ext` upper-cased, for example `JPG`; size: `original.bytes` in MB with one decimal through `Intl.NumberFormat`, for example `7.2 MB`), linking to `<CDN>/<downloadKey(original.key)>` with the `download` attribute; other photos show no button.
 - AC-8.25: The downloaded file has the same MD5 as the original and the original file name, and the browser downloads it directly instead of opening a preview.
 - AC-8.26: For a photo that is not downloadable, its `downloads/` path gets 403 or 404; the `originals/` path still gets 403 for anonymous requests.
 - AC-8.27: After setting 30 photos downloadable in the admin tool, saving and running the sync command, `downloads/` has those 30 files; after turning download off again and syncing, the files are removed and can no longer be downloaded within 5 minutes.
-- AC-8.28: Hidden photos show no download button, and `downloads/` has no copy of them.
+- AC-8.28: A photo with `hidden: true` given directly to the download slot renders no button, and sync leaves `downloads/` with no copy of a hidden photo.
 - AC-8.29: Making a photo with GPS (`geo` present; the public download keeps EXIF GPS, so `geoOverride` does not count) downloadable shows a privacy warning in the admin tool.
 - AC-8.33: When setting a batch downloadable and some selected photos have GPS, the admin tool asks to confirm "N of them have GPS" (a plural locale key, N from `countWithGps()`) and writes only after confirmation.

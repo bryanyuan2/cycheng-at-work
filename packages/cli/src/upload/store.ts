@@ -5,8 +5,8 @@ import type { DerivativeSize } from "@gallery/shared";
 
 /** Resized images never change under the same key (FR-6). */
 export const DERIVATIVE_CACHE_CONTROL = "public, max-age=31536000, immutable";
-/** Originals are rarely read; they live in the private originals/ prefix (FR-6). */
-export const ORIGINAL_STORAGE_CLASS = "STANDARD_IA";
+/** Originals are rarely read: Glacier Instant Retrieval, in the private originals/ prefix (FR-6). */
+export const ORIGINAL_STORAGE_CLASS = "GLACIER_IR";
 export const ORIGINALS_PREFIX = "originals/";
 
 const ORIGINAL_KEY = /^originals\/(?:.+\/)?([0-9a-f]{32})\.[a-z0-9]+$/;

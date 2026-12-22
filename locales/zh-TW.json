@@ -116,7 +116,8 @@
   },
   "map": {
     "title": "相片地圖",
-    "empty": "目前沒有帶有位置資訊的相片。"
+    "empty": "目前沒有帶有位置資訊的相片。",
+    "location": "拍攝地點"
   },
   "error": {
     "generic": "發生錯誤，請稍後再試。",
@@ -334,5 +335,12 @@
       "title": "找不到這個頁面",
       "description": "這個網址沒有對應的頁面。"
     }
+  },
+  "download": {
+    "button": "下載原始檔",
+    "details": "{{format}}，{{size}}"
+  },
+  "comments": {
+    "loadError": "留言區載入失敗，請稍後再試。"
   }
 }

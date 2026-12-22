@@ -458,7 +458,7 @@ describe("upload: S3 paths", () => {
       expect(object ? md5Bytes(object.body) : "").toBe(md5Bytes(local));
       expect(object?.metadata).toEqual({ md5: md5Bytes(local) });
       expect(object?.acl).toBeUndefined();
-      expect(object?.storageClass).toBe("STANDARD_IA");
+      expect(object?.storageClass).toBe("GLACIER_IR");
     }
   });
 });
