@@ -9,7 +9,7 @@
 | year | integer | No | Year in local time |
 | dateSource | exif, file, manual | No | Where the time came from |
 | width, height | integer | No | Size after rotation |
-| exif | object (camera, lens) | No | Reduced EXIF |
+| exif | object (camera, lens, focalLength, focalLength35, fNumber, exposureTime, iso, exposureBias) | No | Reduced EXIF; every field optional (FR-4) |
 | geo | object (lat, lng) | No | Coordinates from EXIF, already reduced in precision |
 | geoOverride | object (lat, lng) | Yes | Place corrected by the owner; shown in preference to geo; omitted when not corrected |
 | original | object (name, ext, mime, bytes, key) | No | Original file info; name is the original file name |

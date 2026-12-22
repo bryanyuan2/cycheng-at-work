@@ -72,7 +72,21 @@ export const photoSchema = z
     dateSource: z.enum(DATE_SOURCES),
     width: positiveInt,
     height: positiveInt,
-    exif: z.strictObject({ camera: z.string().min(1).optional(), lens: z.string().min(1).optional() }),
+    exif: z.strictObject({
+      camera: z.string().min(1).optional(),
+      lens: z.string().min(1).optional(),
+      /** Focal length in mm, rounded to 1 decimal (FR-4). */
+      focalLength: z.number().positive().optional(),
+      /** 35 mm equivalent focal length in mm. */
+      focalLength35: positiveInt.optional(),
+      /** Aperture f-number, rounded to 1 decimal. */
+      fNumber: z.number().positive().optional(),
+      /** Shutter speed in seconds. */
+      exposureTime: z.number().positive().optional(),
+      iso: positiveInt.optional(),
+      /** Exposure compensation in EV, rounded to 2 decimals; may be 0 or negative. */
+      exposureBias: z.number().optional(),
+    }),
     geo: geoSchema.optional(),
     geoOverride: geoSchema.optional(),
     original: z.strictObject({

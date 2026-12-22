@@ -121,7 +121,7 @@ Field types after parsing (`?` = optional). Constraints (formats, ranges, unique
 - `dateSource: "exif" | "file" | "manual"`
 - `width: number`
 - `height: number`
-- `exif: { camera?: string | undefined; lens?: string | undefined; }`
+- `exif: { camera?: string | undefined; lens?: string | undefined; focalLength?: number | undefined; focalLength35?: number | undefined; fNumber?: number | undefined; exposureTime?: number | undefined; iso?: number | undefined; exposureBias?: number | undefined; }`
 - `original: { name: string; ext: string; mime: string; bytes: number; key: string; }`
 - `source: "direct" | "heic-convert" | "raw-preview"`
 - `sizes: { thumb: { width: number; height: number; }; medium: { width: number; height: number; }; large: { width: number; height: number; }; }`
