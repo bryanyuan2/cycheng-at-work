@@ -1,6 +1,23 @@
 import type { GalleryIndex, Photo } from "@gallery/shared";
 import type { GallerySnapshot } from "../data/store.ts";
-import type { Filters } from "./filters.ts";
+import { UNKNOWN_YEAR, type Filters } from "./filters.ts";
+
+type YearIndex = Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
+
+/**
+ * The year row's choices (AC-8.52), from index.json only: every year with at least one dated
+ * public photo, newest first, with its dated count (the year's count minus its undatedYears
+ * count), and the total of photos without an EXIF date.
+ */
+export function yearChoices(index: YearIndex): { years: { year: number; count: number }[]; unknown: number } {
+  const undated = new Map((index.undatedYears ?? []).map((u) => [u.year, u.count]));
+  const years = index.years
+    .map((y) => ({ year: y.year, count: y.count - (undated.get(y.year) ?? 0) }))
+    .filter((y) => y.count > 0)
+    .sort((a, b) => b.year - a.year);
+  const unknown = [...undated.values()].reduce((sum, c) => sum + c, 0);
+  return { years, unknown };
+}
 
 /** Years with public photos, in the direction of the sort (oldest first only for "oldest"). */
 export function yearOrder(index: Pick<GalleryIndex, "years">, sort: Filters["sort"]): number[] {
@@ -16,13 +33,22 @@ export interface LoadPlan {
 }
 
 /**
- * Which years the wall needs (AC-8.1). A year filter needs only that year. A tag, camera,
+ * Which years the wall needs (AC-8.1, AC-8.53). A year filter needs only that year, and none
+ * when the year has no dated public photo; "unknown" needs only the years listed in
+ * undatedYears, in parallel. A tag, camera,
  * lens or license filter, or the "recently added" sort, needs every year. Otherwise years
  * load one by one in the sort direction.
  */
-export function loadPlan(index: Pick<GalleryIndex, "years">, f: Filters): LoadPlan {
+export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
   const order = yearOrder(index, f.sort);
-  if (f.year !== undefined) return { mode: "all", years: order.filter((y) => y === f.year) };
+  if (f.year === UNKNOWN_YEAR) {
+    const undated = new Set((index.undatedYears ?? []).filter((u) => u.count > 0).map((u) => u.year));
+    return { mode: "all", years: order.filter((y) => undated.has(y)) };
+  }
+  if (f.year !== undefined) {
+    const dated = new Set(yearChoices(index).years.map((y) => y.year));
+    return { mode: "all", years: order.filter((y) => y === f.year && dated.has(y)) };
+  }
   const needsAll = f.tags.length > 0 || f.sort === "added" || f.camera !== undefined || f.lens !== undefined || f.license !== undefined;
   return { mode: needsAll ? "all" : "progressive", years: order };
 }

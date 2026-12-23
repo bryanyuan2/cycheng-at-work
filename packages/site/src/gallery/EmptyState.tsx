@@ -1,5 +1,5 @@
 import { Button, useLanguage, useTranslation } from "@gallery/ui";
-import type { Filters } from "./filters.ts";
+import { UNKNOWN_YEAR, type Filters } from "./filters.ts";
 import { licenseLabel } from "./labels.ts";
 
 const LIST_LOCALE = { "zh-TW": "zh-TW", en: "en-US" } as const;
@@ -10,7 +10,7 @@ export function EmptyState({ filters, onClear }: { filters: Filters; onClear: ()
   const { lang } = useLanguage();
   const parts = [
     ...filters.tags,
-    ...(filters.year === undefined ? [] : [String(filters.year)]),
+    ...(filters.year === undefined ? [] : [filters.year === UNKNOWN_YEAR ? t("gallery.years.unknown") : String(filters.year)]),
     ...(filters.camera ? [filters.camera] : []),
     ...(filters.lens ? [filters.lens] : []),
     ...(filters.license ? [licenseLabel(t, filters.license)] : []),
