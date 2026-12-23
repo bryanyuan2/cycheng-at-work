@@ -1,0 +1,155 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 7 Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 1.8,
+      "focalLength": 4,
+      "focalLength35": 28,
+      "iso": 100,
+      "lens": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.022,
+      "lng": 121.535
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "49d4746b255a448f309f074b97c380ce",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2070704,
+      "ext": "jpg",
+      "key": "originals/2018/01/49d4746b255a448f309f074b97c380ce.jpg",
+      "mime": "image/jpeg",
+      "name": "54242308044_bd8efe403d_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2018-01-05T18:16:36",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:55.393Z",
+    "width": 4032,
+    "year": 2018
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 7 Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.2,
+      "fNumber": 1.8,
+      "focalLength": 4,
+      "focalLength35": 28,
+      "iso": 100,
+      "lens": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.022,
+      "lng": 121.535
+    },
+    "height": 4032,
+    "hidden": false,
+    "id": "008c7732d665bd5e879462697fe9c5a6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1620173,
+      "ext": "jpg",
+      "key": "originals/2018/01/008c7732d665bd5e879462697fe9c5a6.jpg",
+      "mime": "image/jpeg",
+      "name": "54242073566_135a680818_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2018-01-05T18:24:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:50.358Z",
+    "width": 3024,
+    "year": 2018
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 7 Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 4,
+      "focalLength35": 28,
+      "iso": 40,
+      "lens": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.022,
+      "lng": 121.535
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "26b3efdda6cec0edcc382a9834e9114d",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2573278,
+      "ext": "jpg",
+      "key": "originals/2018/01/26b3efdda6cec0edcc382a9834e9114d.jpg",
+      "mime": "image/jpeg",
+      "name": "54242306693_f50b3bb762_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2018-01-05T21:56:29",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:53.922Z",
+    "width": 4032,
+    "year": 2018
+  }
+]

@@ -1,0 +1,206 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone XR",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 4.3,
+      "focalLength35": 26,
+      "iso": 400,
+      "lens": "iPhone XR back camera 4.25mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.036,
+      "lng": 121.563
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "57bb8f5bbcdddbfa1bf2fc672adb2f29",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2550178,
+      "ext": "jpg",
+      "key": "originals/2021/03/57bb8f5bbcdddbfa1bf2fc672adb2f29.jpg",
+      "mime": "image/jpeg",
+      "name": "53520478295_141cf043ac_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2021-03-25T19:59:14+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:15.599Z",
+    "width": 4032,
+    "year": 2021
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 12",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.6,
+      "focalLength": 4.2,
+      "focalLength35": 26,
+      "iso": 320,
+      "lens": "iPhone 12 back dual wide camera 4.2mm f/1.6"
+    },
+    "geo": {
+      "lat": 25.03,
+      "lng": 121.558
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "283af4f460177fb4f075e289e8ad9ddc",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3720821,
+      "ext": "jpg",
+      "key": "originals/2021/11/283af4f460177fb4f075e289e8ad9ddc.jpg",
+      "mime": "image/jpeg",
+      "name": "54244112580_f11bb3da67_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2021-11-12T17:46:29+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:59.925Z",
+    "width": 4032,
+    "year": 2021
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 12",
+      "exposureBias": 0,
+      "exposureTime": 0.017241379310344827,
+      "fNumber": 2.4,
+      "focalLength": 1.6,
+      "focalLength35": 14,
+      "iso": 500,
+      "lens": "iPhone 12 back dual wide camera 1.55mm f/2.4"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "968e2de8b4c062141c808cd9906f3248",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2428945,
+      "ext": "jpg",
+      "key": "originals/2021/12/968e2de8b4c062141c808cd9906f3248.jpg",
+      "mime": "image/jpeg",
+      "name": "53547593942_53a273a6fc_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2021-12-22T14:17:27+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:18.793Z",
+    "width": 4032,
+    "year": 2021
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 12",
+      "exposureBias": 0,
+      "exposureTime": 0.011235955056179775,
+      "fNumber": 1.6,
+      "focalLength": 4.2,
+      "focalLength35": 26,
+      "iso": 125,
+      "lens": "iPhone 12 back dual wide camera 4.2mm f/1.6"
+    },
+    "geo": {
+      "lat": 24.987,
+      "lng": 121.543
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "5c3ae140b3fc62b4228c4bc36d8cfa36",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3865423,
+      "ext": "jpg",
+      "key": "originals/2021/12/5c3ae140b3fc62b4228c4bc36d8cfa36.jpg",
+      "mime": "image/jpeg",
+      "name": "53481179032_d70f6999da_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2021-12-29T12:36:47+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:57.726Z",
+    "width": 4032,
+    "year": 2021
+  }
+]

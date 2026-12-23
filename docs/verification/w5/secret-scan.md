@@ -1,6 +1,6 @@
 # Secret scan of the repo and its history
 
-Status: **template, not run**. Runbook steps 12 and 29 in [README.md](README.md).
+Status: **run 1 done 2026-12-23 (pass); run 2 pending**. Runbook steps 12 and 29 in [README.md](README.md).
 
 Covers: AC-6.4 and AC-6.8 on the real repository, DoD C "no credentials in the repo or its history",
 DoD A "no AWS keys, absolute local paths or precise home coordinates".
@@ -41,18 +41,20 @@ afterwards.
 
 ## Paste back
 
+Run 1 scanned `git log -p --all` plus the new, not yet committed `data/` files (66,581 lines).
+
 | Pattern | Hits | Explanation of each hit |
 | --- | --- | --- |
-| AWS access key id | | |
-| AWS secret or session token names | | |
-| 40-character base64 strings | | |
-| GitHub tokens | | |
-| Private keys | | |
-| Absolute home paths | | |
-| Real bucket name | | |
-| Real account id | | |
-| Real CloudFront domain | | |
-| Tracked `.env`, `.cache/`, `data/.backup/`, `*.pem` (`git ls-files`) | | |
+| AWS access key id | 0 | |
+| AWS secret or session token names | 6 | All are scan patterns or comments: this record's commands (2, in two commits of this file), the earlier runbook form of them (2), the `.env` comment in the runbook (`# or AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY`), a regular expression in a cli test and one in `scripts/wave-check.mjs`. No key values. |
+| 40-character base64 strings | 45 | All are file paths in diff headers that happen to be 40 characters long (for example `a/packages/admin/ui/components/FilterBar` before `.tsx`). |
+| GitHub tokens | 0 | |
+| Private keys | 0 | |
+| Absolute home paths | 3 | All are this record's own regular expression (`/Users/[^/ <]+`), in its current and earlier forms. |
+| Real bucket name | 0 | |
+| Real account id | 0 | |
+| Real CloudFront domain | n/a | No distribution exists yet; checked again in run 2. The Identity Center portal id was also searched: 0 hits. |
+| Tracked `.env`, `.cache/`, `data/.backup/`, `*.pem` (`git ls-files`) | none | `grep` exit status 1. |
 
 Hits is the count from the command above. Expected explained hits: documentation and tests that
 mention the patterns themselves (for example a test fixture with a fake key or this record's regular
@@ -66,6 +68,6 @@ hits of one kind (for example lock-file hashes) can be explained once as a group
 
 ## Result
 
-- Run 1 (before the first data push), date and outcome:
+- Run 1 (before the first data push), date and outcome: 2026-12-23, pass (every hit explained above).
 - Run 2 (final history), date and outcome:
 - Notes:

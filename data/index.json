@@ -1,0 +1,199 @@
+{
+  "cameras": [
+    {
+      "count": 13,
+      "name": "Apple iPhone 12"
+    },
+    {
+      "count": 6,
+      "name": "Apple iPhone 6s"
+    },
+    {
+      "count": 5,
+      "name": "Apple iPhone 7 Plus"
+    },
+    {
+      "count": 4,
+      "name": "Apple iPhone 16 Pro"
+    },
+    {
+      "count": 3,
+      "name": "Apple iPhone 5c"
+    },
+    {
+      "count": 2,
+      "name": "google Nexus One"
+    },
+    {
+      "count": 1,
+      "name": "Apple iPhone 13 Pro"
+    },
+    {
+      "count": 1,
+      "name": "Apple iPhone 16"
+    },
+    {
+      "count": 1,
+      "name": "Apple iPhone 6s Plus"
+    },
+    {
+      "count": 1,
+      "name": "Apple iPhone XR"
+    },
+    {
+      "count": 1,
+      "name": "samsung SM-N9860"
+    }
+  ],
+  "featuredLimit": 8,
+  "featuredTags": [],
+  "lenses": [
+    {
+      "count": 9,
+      "name": "iPhone 12 back dual wide camera 4.2mm f/1.6"
+    },
+    {
+      "count": 6,
+      "name": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    {
+      "count": 4,
+      "name": "iPhone 12 back dual wide camera 1.55mm f/2.4"
+    },
+    {
+      "count": 4,
+      "name": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
+    },
+    {
+      "count": 3,
+      "name": "iPhone 5c back camera 4.12mm f/2.4"
+    },
+    {
+      "count": 2,
+      "name": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    {
+      "count": 2,
+      "name": "iPhone 16 Pro front TrueDepth camera 2.69mm f/1.9"
+    },
+    {
+      "count": 1,
+      "name": "iPhone 13 Pro back triple camera 5.7mm f/1.5"
+    },
+    {
+      "count": 1,
+      "name": "iPhone 16 back dual wide camera 5.96mm f/1.6"
+    },
+    {
+      "count": 1,
+      "name": "iPhone 6s Plus back camera 4.15mm f/2.2"
+    },
+    {
+      "count": 1,
+      "name": "iPhone 7 Plus back camera 3.99mm f/1.8"
+    },
+    {
+      "count": 1,
+      "name": "iPhone XR back camera 4.25mm f/1.8"
+    }
+  ],
+  "photoYears": {
+    "008c7732d665bd5e879462697fe9c5a6": 2018,
+    "03120314cf762b831c2b026429a4baf6": 2022,
+    "0629bbb13891370bb19ea40a447b6e39": 2017,
+    "13225bf4dc11cf03f1f8440627da2bb2": 2026,
+    "13edcb56eb09079782c12babf1b165a7": 2023,
+    "156ed851c08e2bd1d04fc3806dbc3d15": 2016,
+    "1b72fa7d14dd0664c8925a43b1f87e67": 2024,
+    "1e85645e61cbaefe0d2ad007042f18b2": 2015,
+    "26b3efdda6cec0edcc382a9834e9114d": 2018,
+    "283af4f460177fb4f075e289e8ad9ddc": 2021,
+    "2b9200779d6ecfe869f04f31b4f8ed3f": 2016,
+    "2cf2aaa283e0f6c62df5029a63fac8fb": 2016,
+    "307cfb4a92a372a74e8d4dc5d8936734": 2026,
+    "34bd290ab8ff0e778b536a740733ddc2": 2012,
+    "37deff5d2e323f8bf6c68aec77a615c3": 2023,
+    "385a54fe2bd2dbc58dc3a8b7c6990fc1": 2025,
+    "3d36957f538bd04d968d3bb745f515b6": 2012,
+    "3d71e569e78a19961289e4bad48da108": 2026,
+    "42a5b19dff3c232a420d173c5010b0ac": 2015,
+    "49d4746b255a448f309f074b97c380ce": 2018,
+    "4fd9801d8d7f6d003b297a94556f8d70": 2026,
+    "5157dfa072dd1ec845b5343106cc566e": 2026,
+    "51b089c285cc39e86a5304ca0d3ce351": 2015,
+    "57bb8f5bbcdddbfa1bf2fc672adb2f29": 2021,
+    "5a2a3e58a452563ce1e9c6524b34cdf3": 2023,
+    "5c3ae140b3fc62b4228c4bc36d8cfa36": 2021,
+    "61a20e57ebc806302586d8fd02436a79": 2016,
+    "64af8c90ec915007bc3ebe3ba1a57818": 2023,
+    "678cea07ea7ecebf77411a6b31fb4cd6": 2026,
+    "72ed4c9ff15af7c915df1e32fb3ef0ce": 2023,
+    "73dbc94639beb271135b361d9d5b04ac": 2026,
+    "7e5de10e993ce070e518195c6d8cf07b": 2016,
+    "7faa4474bfd8266a3fb93c3d7c2b3cce": 2026,
+    "94de877585c478a67980996d2bbb031e": 2026,
+    "968e2de8b4c062141c808cd9906f3248": 2021,
+    "9d2933f0a4a23624727054bb80739fad": 2024,
+    "a135e7291cf3536a60e5571758232cad": 2024,
+    "a32ea191104b9fe66234433dfbe5d252": 2024,
+    "a62304aee63c0a91ebf20cc13e25e18c": 2016,
+    "bcbe96d18b873d8b27468c9f7a556f2f": 2017,
+    "c470637e49388a6ccda3aa9fef82b2e7": 2023,
+    "c7e711e6d85326f53071ba75b37f847c": 2026,
+    "d3436acd57a1c8cdcc71463ed401277a": 2023,
+    "d87d22c9764858030c59b89967c6299e": 2022,
+    "e15ba7feb32d162d08f210ba7075b09e": 2023,
+    "e2a1e1839685a873c8b2f7b92e4b5189": 2026,
+    "f26475e293309f33716da2eef4113d4f": 2026,
+    "f6e99b12dc57ddc3afa39f1acd7711bd": 2026,
+    "f899395a73d98c7a59fc5af46ccc8348": 2026,
+    "fc37b5160466a2549a1f78c61479e8de": 2015
+  },
+  "tags": [],
+  "years": [
+    {
+      "count": 14,
+      "year": 2026
+    },
+    {
+      "count": 1,
+      "year": 2025
+    },
+    {
+      "count": 4,
+      "year": 2024
+    },
+    {
+      "count": 8,
+      "year": 2023
+    },
+    {
+      "count": 2,
+      "year": 2022
+    },
+    {
+      "count": 4,
+      "year": 2021
+    },
+    {
+      "count": 3,
+      "year": 2018
+    },
+    {
+      "count": 2,
+      "year": 2017
+    },
+    {
+      "count": 6,
+      "year": 2016
+    },
+    {
+      "count": 4,
+      "year": 2015
+    },
+    {
+      "count": 2,
+      "year": 2012
+    }
+  ]
+}

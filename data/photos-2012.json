@@ -1,0 +1,90 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.059,
+      "lng": 121.55
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "34bd290ab8ff0e778b536a740733ddc2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1237477,
+      "ext": "jpg",
+      "key": "originals/2012/07/34bd290ab8ff0e778b536a740733ddc2.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-252520200405-1_9248041772_o_54242535414_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-25T20:05:02",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:22.970Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "3d36957f538bd04d968d3bb745f515b6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1274518,
+      "ext": "jpg",
+      "key": "originals/2012/07/3d36957f538bd04d968d3bb745f515b6.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520135151-1_9245263537_o_54242301751_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T13:52:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:24.573Z",
+    "width": 1600,
+    "year": 2012
+  }
+]
