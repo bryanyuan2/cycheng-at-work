@@ -423,7 +423,23 @@ failure, and the revert run's result.
 Pass condition (AC-9.2): the failed run stops before `deploy`, and the live site keeps the previous
 version.
 
-Result:
+Result: **pass** (2026-12-23, UTC).
+
+- Before: the live site came from Deploy run `51376629739` (`b1fea16`, PR #81). It served
+  `assets/index-C_ExkxHF.js` with `last-modified: 16:04:36 GMT`.
+- Break: PR #82 set the first `title` in `data/photos-2014.json` to `12345`. Its CI was green, and it
+  was merged at 16:09:45 (`4c9d9a6`).
+- Failed run `51377876166`: job `build` failed at step "Validate data", and job `deploy` was skipped.
+  Error lines (runner path shortened):
+  ```
+  data validation failed: Invalid data/photos-2014.json:
+    - [0].title: Invalid input: expected string, received number
+  ```
+- Live site during the failure (16:10:22): still `index-C_ExkxHF.js` with
+  `last-modified: 16:04:36 GMT`. The home page showed 31 images and 0 broken, and the broken photo's
+  page returned 200.
+- Revert: PR #83 was merged at 16:13:13 (`525fbdc`). Run `51378626341` succeeded (`build` and
+  `deploy` both pass), and the live site shows `last-modified: 16:14:01 GMT`.
 
 ### AC-11.1 Giscus comment and reaction
 
@@ -487,7 +503,16 @@ Paste back: the Playwright summary line (passed, skipped, failed) and the line f
 
 Pass condition: every spec passes, and `perf.spec.ts` ran (not skipped) and passed (AC-8.2).
 
-Result:
+Result: **pass** (2026-12-24, at `b1fea16`, the merge of PR #81 that is `main`, with `CI` unset,
+Playwright 1.66.1).
+
+```
+✓ e2e/site/perf.spec.ts:9:1 › AC-8.2: p95 screen update over 20 filter changes on 5000 photos is under 200 ms (873ms)
+AC-8.2 p95 filter update: 17.9 ms (5000 photos, 20 changes)
+43 passed (11.6s)
+```
+
+No spec skipped or failed.
 
 ### Branch protection on main
 
