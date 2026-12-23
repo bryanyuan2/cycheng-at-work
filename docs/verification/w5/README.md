@@ -59,6 +59,20 @@ Values for this repository (public, so they may appear in records): `<user>` = `
 - A signed-in `gh` CLI
 - Google Chrome for `npm run e2e` (or `npx playwright install chromium` and `PW_CHANNEL=chromium`)
 
+## Helper scripts
+
+`scripts/w5/*.mjs` wrap the repeated checks. Each reads `.env`, prints a few lines or a markdown table,
+and redacts `<source>`, `<bucket>`, `<distribution-domain>`, `<account-id>` and home paths, so the
+output can go into the records as is. An agent runs the steps with the `/w5-step` skill.
+
+| Script | Use | Steps |
+| --- | --- | --- |
+| `inventory.mjs <source> [--exif] [--md5] [--list]` | Files per extension, supported count, size; with `--exif` the GPS, no-date, no-camera, small and large counts; with `--md5` byte-identical copies and how many are already uploaded | 13, 17 |
+| `upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta] [--interrupt-after N]` | Runs the upload with the full log in `.cache/w5/`, prints progress every 100 photos and the summary with lists cut to 20 names; `--interrupt-after N` sends Ctrl+C after N photos | 13, 17, 19 |
+| `state.mjs [--s3]` | Records, ledger (latest per MD5) and sync snapshot agree; with `--s3` the object count per prefix and `downloads/` = the public downloadable photos | 13, 16, 17, 20 |
+| `cdn-check.mjs [--id <id>]` | AC-6.1, AC-6.2, AC-6.6, the download copy (attachment, MD5) or AC-8.26 for a non-downloadable photo, and no EXIF in the resized images | 14, 16 |
+| `exif-compare.mjs <source> [--sample 50] [--seed N]` | The rows of [exif-comparison.md](exif-comparison.md) from an independent `exiftool` read; places only as match or mismatch | 23 |
+
 ## Steps
 
 ### Phase 1: AWS setup

@@ -7,6 +7,8 @@ match the originals' EXIF"; real-library evidence for AC-4.2, AC-4.6, AC-4.9, AC
 
 ## Procedure
 
+Shortcut: `node scripts/w5/exif-compare.mjs <source> --sample 50` does steps 1, 3 and 4 and prints the table rows; step 2 (the site check) stays manual.
+
 1. Sample 50 public photo ids at random, spread over years, including some with GPS:
 
    ```sh
