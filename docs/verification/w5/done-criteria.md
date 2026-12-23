@@ -90,7 +90,20 @@ Pass condition: the policy from `packages/cli/aws/iam-policy.template.json` is a
 on a missing `downloads/` key reports 404 (Not Found), not 403; the dry run finishes without
 `AccessDenied`.
 
-Result:
+Result: pass, 2026-12-23.
+
+- The CLI identity is the IAM Identity Center permission set `GalleryCli` (a role, no long-term
+  keys, 12-hour sessions) with `packages/cli/aws/iam-policy.template.json` (`${BUCKET}` filled in,
+  kept outside the repo) as its inline policy, assigned to the owner's user on the account. So
+  `list-attached-user-policies` does not apply; `aws sso-admin get-inline-policy-for-permission-set`
+  shows the policy.
+- As `<cli-profile>`: `head-object` on `downloads/does-not-exist.jpg` gives
+  `An error occurred (404) when calling the HeadObject operation: Not Found`.
+- `npm run sync -- --dry-run` (after the 50-photo batch): `no sync snapshot: comparing S3 in full`,
+  `Dry run: nothing was changed.`, `Would add (50):` followed by `downloads/<yyyy>/<mm>/<id>.jpg`
+  keys; exit 0, no `AccessDenied`.
+- Extra checks as `<cli-profile>`: `PutObject` outside the five prefixes, `GetBucketPolicy` and
+  `ListBuckets` are all `AccessDenied`.
 
 ### AC-6.5, AC-8.25, AC-8.26, AC-8.27 download copies
 

@@ -1,0 +1,104 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 7 Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.0002289901534234028,
+      "fNumber": 1.8,
+      "focalLength": 4,
+      "focalLength35": 28,
+      "iso": 20,
+      "lens": "iPhone 7 Plus back camera 3.99mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.181,
+      "lng": 121.691
+    },
+    "height": 3858,
+    "hidden": false,
+    "id": "bcbe96d18b873d8b27468c9f7a556f2f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 11873964,
+      "ext": "jpg",
+      "key": "originals/2017/08/bcbe96d18b873d8b27468c9f7a556f2f.jpg",
+      "mime": "image/jpeg",
+      "name": "54241152012_bc765c2834_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 641,
+        "width": 2048
+      },
+      "medium": {
+        "height": 320,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 100,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2017-08-04T14:38:40",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:48.993Z",
+    "width": 12320,
+    "year": 2017
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 7 Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.058823529411764705,
+      "fNumber": 1.8,
+      "focalLength": 4,
+      "focalLength35": 28,
+      "iso": 40,
+      "lens": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
+    },
+    "geo": {
+      "lat": 25.181,
+      "lng": 121.69
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "0629bbb13891370bb19ea40a447b6e39",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2448258,
+      "ext": "jpg",
+      "key": "originals/2017/08/0629bbb13891370bb19ea40a447b6e39.jpg",
+      "mime": "image/jpeg",
+      "name": "54241151722_f651faf8f2_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2017-08-04T18:46:11",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:44.372Z",
+    "width": 4032,
+    "year": 2017
+  }
+]

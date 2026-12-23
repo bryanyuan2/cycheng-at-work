@@ -1,0 +1,308 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 64,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.614
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "2cf2aaa283e0f6c62df5029a63fac8fb",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1835400,
+      "ext": "jpg",
+      "key": "originals/2016/03/2cf2aaa283e0f6c62df5029a63fac8fb.jpg",
+      "mime": "image/jpeg",
+      "name": "29568854422_93fe26fe84_o_53552941276_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-03-02T15:49:35",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:44.820Z",
+    "width": 4032,
+    "year": 2016
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 200,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.035,
+      "lng": 121.542
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "156ed851c08e2bd1d04fc3806dbc3d15",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2107395,
+      "ext": "jpg",
+      "key": "originals/2016/04/156ed851c08e2bd1d04fc3806dbc3d15.jpg",
+      "mime": "image/jpeg",
+      "name": "29407464850_2bf4b73d6e_o_54244265614_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-04-30T20:33:02",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:41.819Z",
+    "width": 4032,
+    "year": 2016
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 160,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.614
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "2b9200779d6ecfe869f04f31b4f8ed3f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1509987,
+      "ext": "jpg",
+      "key": "originals/2016/06/2b9200779d6ecfe869f04f31b4f8ed3f.jpg",
+      "mime": "image/jpeg",
+      "name": "29053438154_47d1aaaff0_o_53552941356_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-06-01T10:04:09",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:33.150Z",
+    "width": 4032,
+    "year": 2016
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.0008058017727639,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 25,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.027,
+      "lng": 121.574
+    },
+    "height": 3650,
+    "hidden": false,
+    "id": "a62304aee63c0a91ebf20cc13e25e18c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 8343324,
+      "ext": "jpg",
+      "key": "originals/2016/07/a62304aee63c0a91ebf20cc13e25e18c.jpg",
+      "mime": "image/jpeg",
+      "name": "29069080823_08f67d2453_o_54244211689_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 848,
+        "width": 2048
+      },
+      "medium": {
+        "height": 424,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 133,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-07-29T10:13:18",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:39.583Z",
+    "width": 8814,
+    "year": 2016
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 125,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.071,
+      "lng": 121.578
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "61a20e57ebc806302586d8fd02436a79",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2274543,
+      "ext": "jpg",
+      "key": "originals/2016/07/61a20e57ebc806302586d8fd02436a79.jpg",
+      "mime": "image/jpeg",
+      "name": "29067430904_5809ed55cb_o_54244206518_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-07-29T15:53:39",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:36.016Z",
+    "width": 4032,
+    "year": 2016
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s Plus",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 40,
+      "lens": "iPhone 6s Plus back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.061,
+      "lng": 121.614
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "7e5de10e993ce070e518195c6d8cf07b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2269249,
+      "ext": "jpg",
+      "key": "originals/2016/12/7e5de10e993ce070e518195c6d8cf07b.jpg",
+      "mime": "image/jpeg",
+      "name": "53520396916_ce0380342e_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2016-12-19T17:32:28",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:13.274Z",
+    "width": 4032,
+    "year": 2016
+  }
+]

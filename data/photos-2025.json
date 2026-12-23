@@ -1,0 +1,49 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16",
+      "exposureBias": 0,
+      "exposureTime": 0.01020408163265306,
+      "fNumber": 1.6,
+      "focalLength": 6,
+      "focalLength35": 26,
+      "iso": 125,
+      "lens": "iPhone 16 back dual wide camera 5.96mm f/1.6"
+    },
+    "height": 5712,
+    "hidden": false,
+    "id": "385a54fe2bd2dbc58dc3a8b7c6990fc1",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 4641920,
+      "ext": "jpg",
+      "key": "originals/2025/11/385a54fe2bd2dbc58dc3a8b7c6990fc1.jpg",
+      "mime": "image/jpeg",
+      "name": "img_9047_54976839832_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2025-11-25T16:28:59+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:52:20.072Z",
+    "width": 4284,
+    "year": 2025
+  }
+]

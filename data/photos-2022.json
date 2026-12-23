@@ -1,0 +1,104 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 12",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.4,
+      "focalLength": 1.6,
+      "focalLength35": 21,
+      "iso": 250,
+      "lens": "iPhone 12 back dual wide camera 1.55mm f/2.4"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.614
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "03120314cf762b831c2b026429a4baf6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2625333,
+      "ext": "jpg",
+      "key": "originals/2022/10/03120314cf762b831c2b026429a4baf6.jpg",
+      "mime": "image/jpeg",
+      "name": "53488712120_f4b141b920_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2022-10-25T16:47:16+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:11.218Z",
+    "width": 4032,
+    "year": 2022
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 12",
+      "exposureBias": 0,
+      "exposureTime": 0.016129032258064516,
+      "fNumber": 1.6,
+      "focalLength": 4.2,
+      "focalLength35": 26,
+      "iso": 50,
+      "lens": "iPhone 12 back dual wide camera 4.2mm f/1.6"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "d87d22c9764858030c59b89967c6299e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3412288,
+      "ext": "jpg",
+      "key": "originals/2022/12/d87d22c9764858030c59b89967c6299e.jpg",
+      "mime": "image/jpeg",
+      "name": "53488709915_8dcd17cb11_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2022-12-01T09:33:09+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:51:08.021Z",
+    "width": 4032,
+    "year": 2022
+  }
+]

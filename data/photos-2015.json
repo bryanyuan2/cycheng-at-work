@@ -1,0 +1,206 @@
+[
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 5c",
+      "exposureBias": 0,
+      "exposureTime": 0.05,
+      "fNumber": 2.4,
+      "focalLength": 4.1,
+      "focalLength35": 33,
+      "iso": 50,
+      "lens": "iPhone 5c back camera 4.12mm f/2.4"
+    },
+    "geo": {
+      "lat": 25.063,
+      "lng": 121.577
+    },
+    "height": 2448,
+    "hidden": false,
+    "id": "51b089c285cc39e86a5304ca0d3ce351",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1459543,
+      "ext": "jpg",
+      "key": "originals/2015/02/51b089c285cc39e86a5304ca0d3ce351.jpg",
+      "mime": "image/jpeg",
+      "name": "img_1778_18974918022_o_54244151333_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2015-02-13T16:16:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:52:16.176Z",
+    "width": 3264,
+    "year": 2015
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 5c",
+      "exposureBias": 0,
+      "exposureTime": 0.00099601593625498,
+      "fNumber": 2.4,
+      "focalLength": 4.1,
+      "focalLength35": 33,
+      "iso": 50,
+      "lens": "iPhone 5c back camera 4.12mm f/2.4"
+    },
+    "geo": {
+      "lat": 37.376,
+      "lng": -122.03
+    },
+    "height": 2358,
+    "hidden": false,
+    "id": "fc37b5160466a2549a1f78c61479e8de",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 6481170,
+      "ext": "jpg",
+      "key": "originals/2015/03/fc37b5160466a2549a1f78c61479e8de.jpg",
+      "mime": "image/jpeg",
+      "name": "16951397596_58b224da8f_o_54242705945_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 447,
+        "width": 2048
+      },
+      "medium": {
+        "height": 223,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 70,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2015-03-14T14:55:10",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:18.411Z",
+    "width": 10800,
+    "year": 2015
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 5c",
+      "exposureBias": 0,
+      "exposureTime": 0.003048780487804878,
+      "fNumber": 2.4,
+      "focalLength": 4.1,
+      "focalLength35": 33,
+      "iso": 50,
+      "lens": "iPhone 5c back camera 4.12mm f/2.4"
+    },
+    "geo": {
+      "lat": 37.484,
+      "lng": -122.15
+    },
+    "height": 2448,
+    "hidden": false,
+    "id": "1e85645e61cbaefe0d2ad007042f18b2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2003642,
+      "ext": "jpg",
+      "key": "originals/2015/03/1e85645e61cbaefe0d2ad007042f18b2.jpg",
+      "mime": "image/jpeg",
+      "name": "16977360345_b9faf47a5d_o_54242704130_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2015-03-16T16:55:47",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:19.689Z",
+    "width": 3264,
+    "year": 2015
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 6s",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 4.2,
+      "focalLength35": 29,
+      "iso": 32,
+      "lens": "iPhone 6s back camera 4.15mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.614
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "42a5b19dff3c232a420d173c5010b0ac",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1676528,
+      "ext": "jpg",
+      "key": "originals/2015/12/42a5b19dff3c232a420d173c5010b0ac.jpg",
+      "mime": "image/jpeg",
+      "name": "29407744150_717e295fef_o_53553279854_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2015-12-21T16:08:44",
+    "title": "",
+    "uploadedAt": "2026-12-23T10:50:43.093Z",
+    "width": 4032,
+    "year": 2015
+  }
+]
