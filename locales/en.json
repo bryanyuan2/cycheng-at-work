@@ -51,7 +51,6 @@
       "conditions": "Current filters: {{conditions}}"
     },
     "photoAlt": "{{title}}, taken on {{date}}",
-    "untitled": "Untitled",
     "panel": {
       "open": "Filter",
       "title": "Filter photos",

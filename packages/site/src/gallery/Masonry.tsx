@@ -90,7 +90,8 @@ function Thumb({ photo, requested, onOpen }: { photo: Photo; requested: boolean;
   const { lang } = useLanguage();
   const href = useHref(`/photo/${photo.id}`);
   const date = formatDate(photo.takenAt, lang);
-  const title = photo.title.trim() === "" ? t("gallery.untitled") : photo.title;
+  // An untitled photo is labelled with the first 8 characters of its id (AC-8.49).
+  const title = photo.title.trim() === "" ? photo.id.slice(0, 8) : photo.title;
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!(e.target instanceof Element) || !e.target.closest("a")) return;

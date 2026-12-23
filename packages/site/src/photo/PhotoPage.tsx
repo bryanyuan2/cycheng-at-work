@@ -133,7 +133,8 @@ function PhotoView({ photo }: { photo: Photo }) {
 
   const date = formatDate(photo.takenAt, lang);
   const hasTitle = photo.title.trim() !== "";
-  const name = hasTitle ? photo.title : t("gallery.untitled");
+  // An untitled photo is labelled with its full id (AC-8.49).
+  const name = hasTitle ? photo.title : photo.id;
   const pageUrl = usePhotoUrl(photo.id);
   const src = imageUrl("large", photo);
   const jsonLd = imageObjectJsonLd({ name, contentUrl: src, pageUrl, license: photo.license, lang, config });
@@ -181,7 +182,7 @@ function PhotoView({ photo }: { photo: Photo }) {
         }
         details={
           <div data-testid="photo-details" className="flex flex-col gap-4">
-            <h1 className="text-xl font-semibold break-words">{hasTitle ? photo.title : date}</h1>
+            <h1 className="text-xl font-semibold break-words">{name}</h1>
             {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
             {photo.tags.length > 0 ? (
               <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">

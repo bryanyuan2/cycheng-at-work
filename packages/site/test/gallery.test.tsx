@@ -107,6 +107,31 @@ describe("thumbnail wall", () => {
     expect(cols).toEqual(assignColumns(ordered.map((p) => p.sizes.thumb), 4));
   });
 
+  it("AC-8.49: an untitled thumbnail shows the first 8 characters of its id in its hover text and alt text", async () => {
+    const untitled = photoId("untitled");
+    const titled = photoId("titled");
+    const list = [
+      makePhoto({ id: untitled, takenAt: "2024-05-02T09:00:00+08:00", title: "  " }),
+      makePhoto({ id: titled, takenAt: "2024-05-01T09:00:00+08:00", title: "Harbour 港口" }),
+    ];
+    for (const lang of ["zh-TW", "en"] as const) {
+      installIntersectionObserver();
+      const r = await renderSite(list, { lang });
+      await wallReady(2);
+      const card = document.querySelector<HTMLElement>(`[data-photo-id="${untitled}"]`);
+      expect(card).not.toBeNull();
+      const short = untitled.slice(0, 8);
+      expect(card?.textContent).toContain(short);
+      expect(card?.textContent).not.toContain(untitled);
+      expect(card?.textContent).not.toMatch(/未命名|Untitled/);
+      expect(card?.querySelector("img")?.getAttribute("alt")).toMatch(new RegExp(`^${short}\\b`));
+      const other = document.querySelector<HTMLElement>(`[data-photo-id="${titled}"]`);
+      expect(other?.textContent).toContain("Harbour 港口");
+      expect(other?.querySelector("img")?.getAttribute("alt")).toMatch(/^Harbour 港口/);
+      r.unmount();
+    }
+  });
+
   it("AC-8.18: thumbnails reserve space from width and height and are never cropped", async () => {
     installIntersectionObserver();
     await renderSite(photos());
