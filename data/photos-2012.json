@@ -6,6 +6,46 @@
     "exif": {
       "camera": "google Nexus One"
     },
+    "height": 1200,
+    "hidden": false,
+    "id": "728f09c8aa5103170b3b341b9f802be9",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 593467,
+      "ext": "jpg",
+      "key": "originals/2012/07/728f09c8aa5103170b3b341b9f802be9.jpg",
+      "mime": "image/jpeg",
+      "name": "c360_2012-07-19-17-49-20_org_9248036288_o_54242533883_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-19T17:49:20",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:14:53.845Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
     "geo": {
       "lat": 25.059,
       "lng": 121.55
@@ -56,6 +96,94 @@
     },
     "height": 1200,
     "hidden": false,
+    "id": "a6ca82eb252f33e8c49ad324d7eeac38",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1239995,
+      "ext": "jpg",
+      "key": "originals/2012/07/a6ca82eb252f33e8c49ad324d7eeac38.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520134926-1_9245258305_o_54241395712_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T13:49:42",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:05.374Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.057,
+      "lng": 121.614
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "c9769f7e176772dc38e471b812793f48",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1219024,
+      "ext": "jpg",
+      "key": "originals/2012/07/c9769f7e176772dc38e471b812793f48.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520135100-1_9248039598_o_54242716375_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T13:51:42",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:06.974Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
     "id": "3d36957f538bd04d968d3bb745f515b6",
     "license": "by-nc-sa",
     "original": {
@@ -85,6 +213,4768 @@
     "title": "",
     "uploadedAt": "2026-12-23T10:50:24.573Z",
     "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 973,
+    "hidden": false,
+    "id": "87de15526900c49631be39c77c012dc8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 869894,
+      "ext": "jpg",
+      "key": "originals/2012/07/87de15526900c49631be39c77c012dc8.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520160247-1_9245262313_o_54241397112_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 973,
+        "width": 1298
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T16:03:16",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:07.929Z",
+    "width": 1298,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "3362dff3f7ae0fc3c7734d9ccc28d078",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1102221,
+      "ext": "jpg",
+      "key": "originals/2012/07/3362dff3f7ae0fc3c7734d9ccc28d078.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520161017-1_9248043818_o_54241397127_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T16:10:50",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:09.305Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "690dabb065e3dca87363bcb994bd9d44",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1208780,
+      "ext": "jpg",
+      "key": "originals/2012/07/690dabb065e3dca87363bcb994bd9d44.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520161112-1_9248038554_o_54241395617_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T16:11:44",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:10.243Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.614
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "6089967871300439d7347b389032827a",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1414501,
+      "ext": "jpg",
+      "key": "originals/2012/07/6089967871300439d7347b389032827a.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520161316-1_9248042956_o_54241397087_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T16:13:59",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:29.401Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.614
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "637d3a0244b4589072db51ef91de5450",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1273795,
+      "ext": "jpg",
+      "key": "originals/2012/07/637d3a0244b4589072db51ef91de5450.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-272520181053-1_9245255017_o_54242535334_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-27T18:11:06",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:31.629Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "14405ceacc934bb898b82b7c6e3c58b9",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1298765,
+      "ext": "jpg",
+      "key": "originals/2012/07/14405ceacc934bb898b82b7c6e3c58b9.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-312520183234-1_9245253227_o_54242535329_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-31T18:36:00",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:33.336Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.613
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "7b69e08c72ff14b9cc5b8a30db9145f3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1502398,
+      "ext": "jpg",
+      "key": "originals/2012/07/7b69e08c72ff14b9cc5b8a30db9145f3.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-07-312520190243-1_9245252091_o_54242716315_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-07-31T19:02:54",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:35.171Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.614
+    },
+    "height": 1600,
+    "hidden": false,
+    "id": "7fd7789eb16ad2667dedd638b8123994",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1282020,
+      "ext": "jpg",
+      "key": "originals/2012/08/7fd7789eb16ad2667dedd638b8123994.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-08-012520135338-1_9245250737_o_54242535259_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1600,
+        "width": 1200
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-01T13:54:50",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:36.726Z",
+    "width": 1200,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.614
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "1f2cf361f17465572de70aa6fb21fb96",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1445729,
+      "ext": "jpg",
+      "key": "originals/2012/08/1f2cf361f17465572de70aa6fb21fb96.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-08-012520171422-1_9245249497_o_54241395582_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-01T17:14:30",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:38.314Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.186,
+      "lng": 121.693
+    },
+    "height": 1600,
+    "hidden": false,
+    "id": "058d4035eaab45a1c0a76101879ddf01",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1258820,
+      "ext": "jpg",
+      "key": "originals/2012/08/058d4035eaab45a1c0a76101879ddf01.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-08-102520145955-1_9245248155_o_54242535289_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1600,
+        "width": 1200
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-10T15:00:11",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:39.613Z",
+    "width": 1200,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "google Nexus One"
+    },
+    "geo": {
+      "lat": 25.189,
+      "lng": 121.686
+    },
+    "height": 1200,
+    "hidden": false,
+    "id": "ec8f2496a72cde963800d51cd82ed632",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1331463,
+      "ext": "jpg",
+      "key": "originals/2012/08/ec8f2496a72cde963800d51cd82ed632.jpg",
+      "mime": "image/jpeg",
+      "name": "2012-08-102520152035-1_9245246957_o_54242533913_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1200,
+        "width": 1600
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-10T15:20:44",
+    "title": "",
+    "uploadedAt": "2026-12-23T14:27:40.855Z",
+    "width": 1600,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "04b4657a4afab3d2dee1955c89609be3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3212829,
+      "ext": "jpg",
+      "key": "originals/2012/08/04b4657a4afab3d2dee1955c89609be3.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307154_9248290448_o_54242536979_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:46:56",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:44.116Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 2.8,
+      "focalLength": 16.6,
+      "focalLength35": 77,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "51916eea78dc83466e8461f602ff3dae",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2908376,
+      "ext": "jpg",
+      "key": "originals/2012/08/51916eea78dc83466e8461f602ff3dae.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307158_9245505325_o_54242301726_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:48:02",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:46.321Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "3267da4638f2a06e00974560da3cd7ed",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3673036,
+      "ext": "jpg",
+      "key": "originals/2012/08/3267da4638f2a06e00974560da3cd7ed.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307159_9245502395_o_54242536949_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:48:25",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:48.843Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "6e49c9b56dd1c621d9a50318f501398c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3097419,
+      "ext": "jpg",
+      "key": "originals/2012/08/6e49c9b56dd1c621d9a50318f501398c.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307160_9248281268_o_54242301696_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:48:47",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:50.808Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "4a919a0555f59ed518c4f852a4b5abe5",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3592493,
+      "ext": "jpg",
+      "key": "originals/2012/08/4a919a0555f59ed518c4f852a4b5abe5.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307163_9248278164_o_54242717680_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:49:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:53.011Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "0295cba228f6e73f87a23c08110728e4",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3645553,
+      "ext": "jpg",
+      "key": "originals/2012/08/0295cba228f6e73f87a23c08110728e4.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307164_9245492469_o_54242717670_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:49:21",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:56.881Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "359ba6f2862a66e6deb10983c2590a69",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3298699,
+      "ext": "jpg",
+      "key": "originals/2012/08/359ba6f2862a66e6deb10983c2590a69.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307165_9248270956_o_54242717650_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:49:26",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:33:59.520Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "9f5d783882dc19e11efe53967f85ebda",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3711437,
+      "ext": "jpg",
+      "key": "originals/2012/08/9f5d783882dc19e11efe53967f85ebda.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307167_9248267622_o_54242301651_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:49:46",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:02.014Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "66a2dedc96e2d1421983ad88bd003e9b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3069308,
+      "ext": "jpg",
+      "key": "originals/2012/08/66a2dedc96e2d1421983ad88bd003e9b.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307169_9245481891_o_54241396987_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T15:50:18",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:04.245Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "acd2d1055fcab7dd79369b987ff5f90a",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3220174,
+      "ext": "jpg",
+      "key": "originals/2012/08/acd2d1055fcab7dd79369b987ff5f90a.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307171_9245478937_o_54241396962_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T16:05:30",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:06.807Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "88aef15c05419860c53b31c0c9cb2801",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3248357,
+      "ext": "jpg",
+      "key": "originals/2012/08/88aef15c05419860c53b31c0c9cb2801.jpg",
+      "mime": "image/jpeg",
+      "name": "p8307172_9248257730_o_54242533873_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-30T16:05:34",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:09.071Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "6e083875a83b4e86936f2fffdd78c4a6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3353960,
+      "ext": "jpg",
+      "key": "originals/2012/08/6e083875a83b4e86936f2fffdd78c4a6.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317174_9245472705_o_54242535433_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:50:48",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:12.739Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "68c221df701b2cf9a4aa3cc11143509c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3344336,
+      "ext": "jpg",
+      "key": "originals/2012/08/68c221df701b2cf9a4aa3cc11143509c.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317175_9248251624_o_54241396932_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:51:02",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:15.993Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "76dc25fcf9c21e7a3c6f4b72c9628872",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3385296,
+      "ext": "jpg",
+      "key": "originals/2012/08/76dc25fcf9c21e7a3c6f4b72c9628872.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317176_9248248482_o_54241396917_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:51:16",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:18.189Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "f59e400b41e063c36c3ecb4865418a5b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3623796,
+      "ext": "jpg",
+      "key": "originals/2012/08/f59e400b41e063c36c3ecb4865418a5b.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317177_9245463007_o_54241396892_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:51:33",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:21.096Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ab0358dcb473b970cdde0309af2d6a27",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3633427,
+      "ext": "jpg",
+      "key": "originals/2012/08/ab0358dcb473b970cdde0309af2d6a27.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317178_9245459651_o_54242301521_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:51:40",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:23.568Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "8b86a7d55edd91f46aafa7f6912182ba",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3511669,
+      "ext": "jpg",
+      "key": "originals/2012/08/8b86a7d55edd91f46aafa7f6912182ba.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317179_9245456259_o_54242535273_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:51:51",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:25.625Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "b7ee486beade1b430349af5ebe9d377d",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3373373,
+      "ext": "jpg",
+      "key": "originals/2012/08/b7ee486beade1b430349af5ebe9d377d.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317180_9245452847_o_54242717435_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:52:01",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:27.539Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.5,
+      "focalLength": 24,
+      "focalLength35": 112,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "bb8fef8e46c8caa8ad9fa8a795c6de92",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3231805,
+      "ext": "jpg",
+      "key": "originals/2012/08/bb8fef8e46c8caa8ad9fa8a795c6de92.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317181_9245449741_o_54241396792_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:52:45",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:29.418Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2.4,
+      "focalLength": 19.8,
+      "focalLength35": 92,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "2bc2d6d065b2faa7676b78e92fd4c998",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2844572,
+      "ext": "jpg",
+      "key": "originals/2012/08/2bc2d6d065b2faa7676b78e92fd4c998.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317182_9245446723_o_54242301401_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:52:58",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:31.056Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "bd1fc1911cb5da366d58160a60d249c6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3154672,
+      "ext": "jpg",
+      "key": "originals/2012/08/bd1fc1911cb5da366d58160a60d249c6.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317183_9245443827_o_54242535178_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:53:16",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:33.019Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.02,
+      "fNumber": 2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "9ad3bee753160995b8d7fb4580f5bd14",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3487027,
+      "ext": "jpg",
+      "key": "originals/2012/08/9ad3bee753160995b8d7fb4580f5bd14.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317184_9248223254_o_54242717390_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:53:37",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:36.216Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.02,
+      "fNumber": 2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ec061c819f4bee3fdc5c508edbd4b351",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3453489,
+      "ext": "jpg",
+      "key": "originals/2012/08/ec061c819f4bee3fdc5c508edbd4b351.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317185_9248219940_o_54242536589_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:53:49",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:38.554Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5d826240f1463ecb476bc334fbd899b2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3317850,
+      "ext": "jpg",
+      "key": "originals/2012/08/5d826240f1463ecb476bc334fbd899b2.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317186_9248216472_o_54242535148_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:54:11",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:40.818Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "e526ddcad3fc00afd5d6e88e7d826ec4",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3376267,
+      "ext": "jpg",
+      "key": "originals/2012/08/e526ddcad3fc00afd5d6e88e7d826ec4.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317187_9245430735_o_54242301296_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:54:22",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:43.064Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "7e46c2fee2589d0385b9a996316fd2eb",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3337065,
+      "ext": "jpg",
+      "key": "originals/2012/08/7e46c2fee2589d0385b9a996316fd2eb.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317188_9245427527_o_54242535078_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:55:42",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:45.466Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "7adef790a7f2cbf243c80e1fbbabce60",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3360719,
+      "ext": "jpg",
+      "key": "originals/2012/08/7adef790a7f2cbf243c80e1fbbabce60.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317189_9248206258_o_54242536469_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:56:09",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:47.633Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "dd43bdb36acfa33e8919e014f61841bc",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3368986,
+      "ext": "jpg",
+      "key": "originals/2012/08/dd43bdb36acfa33e8919e014f61841bc.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317190_9245420707_o_54242301271_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:56:24",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:50.609Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ca3140e996fd9b94c49f61f6327b70b3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3344787,
+      "ext": "jpg",
+      "key": "originals/2012/08/ca3140e996fd9b94c49f61f6327b70b3.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317191_9248199338_o_54242717290_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:56:33",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:53.027Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5d72650f93cc5716b7d6c16b1bcf6c62",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3321491,
+      "ext": "jpg",
+      "key": "originals/2012/08/5d72650f93cc5716b7d6c16b1bcf6c62.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317192_9248195828_o_54242717265_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:56:50",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:55.288Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "4da4fa7f22a9f45bdb75844b3d956dec",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3306982,
+      "ext": "jpg",
+      "key": "originals/2012/08/4da4fa7f22a9f45bdb75844b3d956dec.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317193_9245410509_o_54242534988_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:57:04",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:34:58.218Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "43b7b9167f327a9956a3abb005c4d8ca",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3555960,
+      "ext": "jpg",
+      "key": "originals/2012/08/43b7b9167f327a9956a3abb005c4d8ca.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317194_9245407259_o_54241395452_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:57:13",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:00.485Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "85c753da8575349021d0ae830a945531",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3366855,
+      "ext": "jpg",
+      "key": "originals/2012/08/85c753da8575349021d0ae830a945531.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317195_9248185794_o_54242716155_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:57:37",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:02.648Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "dcf29b169f8ac0430f7b15642b458c09",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3536796,
+      "ext": "jpg",
+      "key": "originals/2012/08/dcf29b169f8ac0430f7b15642b458c09.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317196_9245400499_o_54242717250_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:57:55",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:05.098Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "441326ff4a619d9420166dffde43505e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3385344,
+      "ext": "jpg",
+      "key": "originals/2012/08/441326ff4a619d9420166dffde43505e.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317197_9245397051_o_54242536324_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:58:09",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:08.157Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.025,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "c6e81657bab57ec26fd381db3d2f45a0",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3339992,
+      "ext": "jpg",
+      "key": "originals/2012/08/c6e81657bab57ec26fd381db3d2f45a0.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317198_9248175604_o_54242534913_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:58:32",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:10.811Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5dc7c106a6f36cbca97adfdeb56a47f6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3291495,
+      "ext": "jpg",
+      "key": "originals/2012/08/5dc7c106a6f36cbca97adfdeb56a47f6.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317199_9245390605_o_54242717160_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:58:42",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:12.798Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "a9ff893b2e4bcf646804cc62e1463b51",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3472603,
+      "ext": "jpg",
+      "key": "originals/2012/08/a9ff893b2e4bcf646804cc62e1463b51.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317200_9248169296_o_54242300981_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:58:52",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:14.898Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "2d180525e2ccf09acb6ab7fd21687946",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3625375,
+      "ext": "jpg",
+      "key": "originals/2012/08/2d180525e2ccf09acb6ab7fd21687946.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317201_9248165886_o_54242533838_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:59:18",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:17.251Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "1e4292b53466d23df8e8c7fdb8f4fbf8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3552383,
+      "ext": "jpg",
+      "key": "originals/2012/08/1e4292b53466d23df8e8c7fdb8f4fbf8.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317202_9245380681_o_54242534878_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:59:26",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:19.154Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "87a19646b5fc36daf244d163cd4800cb",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3647709,
+      "ext": "jpg",
+      "key": "originals/2012/08/87a19646b5fc36daf244d163cd4800cb.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317203_9248159132_o_54242717105_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T17:59:34",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:21.872Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "c4dfceea7d83d84a06820512519dadc1",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3372993,
+      "ext": "jpg",
+      "key": "originals/2012/08/c4dfceea7d83d84a06820512519dadc1.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317204_9248155614_o_54242534808_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:00:34",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:24.328Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "861416ca82a6fcf09c038f8062ff6902",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3255981,
+      "ext": "jpg",
+      "key": "originals/2012/08/861416ca82a6fcf09c038f8062ff6902.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317205_9248152556_o_54242717095_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:00:45",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:26.593Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ea354ac2dfca4ab7f082a0f9566f8669",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3407668,
+      "ext": "jpg",
+      "key": "originals/2012/08/ea354ac2dfca4ab7f082a0f9566f8669.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317206_9248149422_o_54242300821_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:00:56",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:30.475Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "9ec144b92bec2326da3b17e725d1d1b0",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3440203,
+      "ext": "jpg",
+      "key": "originals/2012/08/9ec144b92bec2326da3b17e725d1d1b0.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317207_9245364187_o_54242717040_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:01:13",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:33.701Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "6cda9a2e35efec9d6779f81a2d68982d",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3421858,
+      "ext": "jpg",
+      "key": "originals/2012/08/6cda9a2e35efec9d6779f81a2d68982d.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317208_9248142692_o_54242536099_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:01:23",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:36.922Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ab95b526f0cb5d83374dcd0ae4656ed5",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3579394,
+      "ext": "jpg",
+      "key": "originals/2012/08/ab95b526f0cb5d83374dcd0ae4656ed5.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317209_9245357681_o_54242300796_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:01:34",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:39.062Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.025,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "327c7b2bd26d1144b0fdbee9d3e43f2e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2834879,
+      "ext": "jpg",
+      "key": "originals/2012/08/327c7b2bd26d1144b0fdbee9d3e43f2e.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317210_9248135718_o_54241396252_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:01:53",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:41.253Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5459eea805ba6c15bed6b795ffb13b34",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3335318,
+      "ext": "jpg",
+      "key": "originals/2012/08/5459eea805ba6c15bed6b795ffb13b34.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317211_9248133064_o_54241396237_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:02:03",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:43.198Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "bce497f2c01f0d6b63d1d29ecd6b41b8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3669471,
+      "ext": "jpg",
+      "key": "originals/2012/08/bce497f2c01f0d6b63d1d29ecd6b41b8.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317212_9245348443_o_54242300731_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:02:12",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:46.193Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "d4cbce9941420c1faafba0d634fac5d5",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3228944,
+      "ext": "jpg",
+      "key": "originals/2012/08/d4cbce9941420c1faafba0d634fac5d5.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317213_9248126304_o_54242300721_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:02:32",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:48.941Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5545bc3e686cc3080a3093f8aa71897f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3368427,
+      "ext": "jpg",
+      "key": "originals/2012/08/5545bc3e686cc3080a3093f8aa71897f.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317214_9248123352_o_54242716900_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:02:40",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:51.692Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.003125,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 800
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "a37adb0f2c615fab5b55c43d253cd775",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3291943,
+      "ext": "jpg",
+      "key": "originals/2012/08/a37adb0f2c615fab5b55c43d253cd775.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317215_9248119964_o_54242535939_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:03:54",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:53.553Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "39e1b175da1abd85da49f20a123779c6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3193519,
+      "ext": "jpg",
+      "key": "originals/2012/08/39e1b175da1abd85da49f20a123779c6.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317216_9248116814_o_54242534573_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:04:04",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:56.256Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "b6207d5ac90b0a3cfa27c60f868a3181",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3276889,
+      "ext": "jpg",
+      "key": "originals/2012/08/b6207d5ac90b0a3cfa27c60f868a3181.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317217_9245332505_o_54241396122_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:04:12",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:35:58.354Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "2b477c7b7e659f753b65ef4e90cd569b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2909448,
+      "ext": "jpg",
+      "key": "originals/2012/08/2b477c7b7e659f753b65ef4e90cd569b.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317218_9248110810_o_54241396087_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:04:20",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:00.460Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.004,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 800
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "b87a73deae4edf3a4ce6bba870ed3d6e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3615867,
+      "ext": "jpg",
+      "key": "originals/2012/08/b87a73deae4edf3a4ce6bba870ed3d6e.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317219_9245327035_o_54241396092_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:05:03",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:03.308Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5e4b4fd2d95dc05759d6e14e8f0b3343",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3555098,
+      "ext": "jpg",
+      "key": "originals/2012/08/5e4b4fd2d95dc05759d6e14e8f0b3343.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317220_9245323797_o_54242534473_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:05:09",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:05.946Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "32f3937bff504af667115764a0bf1e34",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3614219,
+      "ext": "jpg",
+      "key": "originals/2012/08/32f3937bff504af667115764a0bf1e34.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317221_9248102228_o_54242300556_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:07:46",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:09.026Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "9337474720361663f58c0146ea833623",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3755997,
+      "ext": "jpg",
+      "key": "originals/2012/08/9337474720361663f58c0146ea833623.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317225_9245317437_o_54241396037_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:10:15",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:11.609Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "401522f44525d9fcfe137e7d7466dabc",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3661038,
+      "ext": "jpg",
+      "key": "originals/2012/08/401522f44525d9fcfe137e7d7466dabc.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317226_9248095762_o_54242535744_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:10:22",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:13.487Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "65b4e672b88f624f6781964eabe80f92",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3438743,
+      "ext": "jpg",
+      "key": "originals/2012/08/65b4e672b88f624f6781964eabe80f92.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317227_9248092594_o_54242300451_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:11:02",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:16.829Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "02165b6beec3ee86e57e5fd91b30f949",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3455635,
+      "ext": "jpg",
+      "key": "originals/2012/08/02165b6beec3ee86e57e5fd91b30f949.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317228_9245307831_o_54242716735_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:11:07",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:19.015Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0025,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 800
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5ea15dbd629984955568a5d9e7d477a7",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3460862,
+      "ext": "jpg",
+      "key": "originals/2012/08/5ea15dbd629984955568a5d9e7d477a7.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317229_9248086592_o_54242716700_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:11:44",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:21.125Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5417bf4ab3431d189feb2634d0ed3a49",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3471224,
+      "ext": "jpg",
+      "key": "originals/2012/08/5417bf4ab3431d189feb2634d0ed3a49.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317230_9245301671_o_54242300396_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:11:58",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:23.806Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "de89ad22ff3c55df67b25d89ba673b00",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3648216,
+      "ext": "jpg",
+      "key": "originals/2012/08/de89ad22ff3c55df67b25d89ba673b00.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317231_9245298799_o_54241395952_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:12:04",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:26.551Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "169b674cdb6730b819101e1b85d8d7eb",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3655909,
+      "ext": "jpg",
+      "key": "originals/2012/08/169b674cdb6730b819101e1b85d8d7eb.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317232_9245295727_o_54242716635_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:12:55",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:29.207Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "0096ffb6a0d3fd461ae84a5c099f3aab",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3176989,
+      "ext": "jpg",
+      "key": "originals/2012/08/0096ffb6a0d3fd461ae84a5c099f3aab.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317233_9248075022_o_54241395892_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:16:29",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:32.006Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.003125,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 800
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "853fc71bdc2d89b065ef8459b0dc8211",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3737391,
+      "ext": "jpg",
+      "key": "originals/2012/08/853fc71bdc2d89b065ef8459b0dc8211.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317236_9245289795_o_54242535559_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:20:40",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:34.382Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "630e6cb613d5aafca50fe741dc1f525e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3659571,
+      "ext": "jpg",
+      "key": "originals/2012/08/630e6cb613d5aafca50fe741dc1f525e.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317237_9245286645_o_54242300286_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:21:21",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:37.182Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "1cb5c0d077465e086f4dbc9b8c39e787",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3502354,
+      "ext": "jpg",
+      "key": "originals/2012/08/1cb5c0d077465e086f4dbc9b8c39e787.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317238_9245283581_o_54242535509_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:28:15",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:40.494Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ea430cab316321897eee1c2328361976",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3617166,
+      "ext": "jpg",
+      "key": "originals/2012/08/ea430cab316321897eee1c2328361976.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317239_9248062990_o_54242716475_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:31:50",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:43.145Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "fcb0e44e1794544293f271f7e3d14c83",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3630642,
+      "ext": "jpg",
+      "key": "originals/2012/08/fcb0e44e1794544293f271f7e3d14c83.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317245_9245277393_o_54242300221_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:34:03",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:45.681Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "754a2f236ad5b3ab85406f0e5e9ad58f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3352959,
+      "ext": "jpg",
+      "key": "originals/2012/08/754a2f236ad5b3ab85406f0e5e9ad58f.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317248_9245274119_o_54241395387_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:43:54",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:48.120Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "436c193861c327f89c7921b6b6a67545",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3341815,
+      "ext": "jpg",
+      "key": "originals/2012/08/436c193861c327f89c7921b6b6a67545.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317249_9248053814_o_54242533768_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:44:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:50.488Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.05,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "83f832729efd21cd9860ba4049d06ea0",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3577844,
+      "ext": "jpg",
+      "key": "originals/2012/08/83f832729efd21cd9860ba4049d06ea0.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317251_9248051076_o_54242716100_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:44:20",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:52.563Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.03333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "a6736578632cf0ce1773dff35c96ffc2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2817607,
+      "ext": "jpg",
+      "key": "originals/2012/08/a6736578632cf0ce1773dff35c96ffc2.jpg",
+      "mime": "image/jpeg",
+      "name": "p8317255_9245265807_o_54242535024_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-08-31T18:45:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:54.550Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "7d3e8e595c2a5f95f7fe74e527ff6234",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3143819,
+      "ext": "jpg",
+      "key": "originals/2012/10/7d3e8e595c2a5f95f7fe74e527ff6234.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209036_9450025836_o_54244382975_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T09:12:27",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:56.946Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "06cc343bb341e0d2095ef7fb12d7f2ff",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2521519,
+      "ext": "jpg",
+      "key": "originals/2012/10/06cc343bb341e0d2095ef7fb12d7f2ff.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209040_9450030084_o_54244382955_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T09:13:39",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:36:58.907Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 125
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "3104b6ddd4f395ee044af3c4d733f041",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3265236,
+      "ext": "jpg",
+      "key": "originals/2012/10/3104b6ddd4f395ee044af3c4d733f041.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209041_9450034894_o_54244382920_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T09:21:44",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:01.282Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.01,
+      "fNumber": 2,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "209260feb660ee883b8c4214b79e7791",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3100179,
+      "ext": "jpg",
+      "key": "originals/2012/10/209260feb660ee883b8c4214b79e7791.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209042_9447256861_o_54244196338_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T09:21:54",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:03.303Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.9,
+      "focalLength": 6.5,
+      "focalLength35": 30,
+      "iso": 160
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5c20547a3b6c064b8354e081ee36c294",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3371776,
+      "ext": "jpg",
+      "key": "originals/2012/10/5c20547a3b6c064b8354e081ee36c294.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209047_9447261159_o_54244382840_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:45:57",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:05.429Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.0125,
+      "fNumber": 1.9,
+      "focalLength": 6.5,
+      "focalLength35": 30,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ea2d132d13ecefc95b97d4f6bc9bac57",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2894263,
+      "ext": "jpg",
+      "key": "originals/2012/10/ea2d132d13ecefc95b97d4f6bc9bac57.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209048_9447264977_o_54243057847_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:46:01",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:07.359Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.9,
+      "focalLength": 6.5,
+      "focalLength35": 30,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "756e362b5f1b3e47ec25b6504380e558",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3080206,
+      "ext": "jpg",
+      "key": "originals/2012/10/756e362b5f1b3e47ec25b6504380e558.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209051_9450051788_o_54243963481_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:46:21",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:09.812Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.9,
+      "focalLength": 6.5,
+      "focalLength35": 30,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "46cf083a0bb99645530091d9933ddb3f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3692069,
+      "ext": "jpg",
+      "key": "originals/2012/10/46cf083a0bb99645530091d9933ddb3f.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209052_9450056136_o_54244201374_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:47:11",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:12.829Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 1.9,
+      "focalLength": 6.5,
+      "focalLength35": 30,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "79331a8e5d45b4d2a92f8cab19eedc07",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3305414,
+      "ext": "jpg",
+      "key": "originals/2012/10/79331a8e5d45b4d2a92f8cab19eedc07.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209053_9447278173_o_54243963436_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:47:24",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:15.436Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.5,
+      "focalLength": 24,
+      "focalLength35": 112,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "651640f2da3a1a0fdf786d615f05a5d2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2831554,
+      "ext": "jpg",
+      "key": "originals/2012/10/651640f2da3a1a0fdf786d615f05a5d2.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209057_9450063938_o_54244382700_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T12:48:18",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:17.512Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "2dedd957d4862f2fafff273a658c59d6",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2805019,
+      "ext": "jpg",
+      "key": "originals/2012/10/2dedd957d4862f2fafff273a658c59d6.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209061_9447285831_o_54244196173_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T15:11:13",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:19.742Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.02,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "439ac7d3b3485581c5a03165b474c015",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2915808,
+      "ext": "jpg",
+      "key": "originals/2012/10/439ac7d3b3485581c5a03165b474c015.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209062_9450071306_o_54243963416_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T17:04:42",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:21.974Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 2,
+      "focalLength": 8.2,
+      "focalLength35": 38,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "ce0cc098a8c35af23fee15a36a49f8db",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3605289,
+      "ext": "jpg",
+      "key": "originals/2012/10/ce0cc098a8c35af23fee15a36a49f8db.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209065_9450076168_o_54244382545_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T19:22:21",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:24.390Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 2.1,
+      "focalLength": 10.8,
+      "focalLength35": 50,
+      "iso": 200
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "aa101e43377334998675eaef59ea3c84",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3564246,
+      "ext": "jpg",
+      "key": "originals/2012/10/aa101e43377334998675eaef59ea3c84.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209067_9447299071_o_54243963221_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T19:22:33",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:26.686Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "5fe531db96755369ba066107b8f87dc0",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3385206,
+      "ext": "jpg",
+      "key": "originals/2012/10/5fe531db96755369ba066107b8f87dc0.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209068_9450085366_o_54244382555_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T23:41:36",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:29.038Z",
+    "width": 3648,
+    "year": 2012
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "OLYMPUS IMAGING CORP. XZ-1",
+      "exposureBias": 0,
+      "exposureTime": 0.00625,
+      "fNumber": 2.5,
+      "focalLength": 6,
+      "focalLength35": 28,
+      "iso": 100
+    },
+    "height": 2056,
+    "hidden": false,
+    "id": "da10e59ffb9b9f9fa20d37a2ccd06409",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3537864,
+      "ext": "jpg",
+      "key": "originals/2012/10/da10e59ffb9b9f9fa20d37a2ccd06409.jpg",
+      "mime": "image/jpeg",
+      "name": "pa209071_9450021436_o_54244382550_o.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1154,
+        "width": 2048
+      },
+      "medium": {
+        "height": 577,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 180,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2012-10-20T23:42:05",
+    "title": "",
+    "uploadedAt": "2026-12-23T15:37:31.791Z",
+    "width": 3648,
     "year": 2012
   }
 ]
