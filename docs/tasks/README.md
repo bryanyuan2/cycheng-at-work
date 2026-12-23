@@ -13,6 +13,7 @@
 | 4.1 | `w4.1-shared`, `w4.1-ui`, `w4.1-cli` | Yes, up to 3 | strong for shared; medium for ui and cli | medium | M5 |
 | 4.2 | `w4.2-site`, `w4.2-admin` | Yes, up to 2 | strong | strong | M5 |
 | 4.3 | `w4.3-exif-table` | No | medium | medium | M5 |
+| 4.4 | `w4.4-untitled-id` | No | low | low | M5 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).

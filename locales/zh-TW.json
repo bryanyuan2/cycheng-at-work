@@ -50,7 +50,6 @@
       "conditions": "目前條件：{{conditions}}"
     },
     "photoAlt": "{{title}}，拍攝於 {{date}}",
-    "untitled": "未命名",
     "panel": {
       "open": "篩選",
       "title": "篩選相片",

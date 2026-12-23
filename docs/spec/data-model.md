@@ -55,7 +55,7 @@ Further definitions:
 - data/index.json is the summary file: years (year and count), photoYears (photo id to year), tags, cameras, lenses (name and count), featuredTags, featuredLimit. Hidden photos are not counted anywhere.
 - sizes: the actual output pixels (width, height) of thumb, medium and large; when the original is smaller, the original size.
 - companion: the other file of a RAW plus JPEG pair, with file name, extension, byte count and S3 path; it shares the photo id of the main file. RAW support is P2, so v1 never writes companion or source raw-preview; the fields stay in the schema for later.
-- An unset title is an empty string; display and alt text use the date taken instead, with the text from the locale key gallery.untitled.
+- An unset title is an empty string; the site then shows the photo id instead (AC-8.49): the first 8 characters on the gallery wall (hover text and thumbnail alt text), the full 32-character id on the single photo page (heading, image alt text, copy link and JSON-LD name). The share preview (AC-8.12) keeps using the date taken.
 - data/aliases.json is an object: keys are canonical tags, values are arrays of alias strings.
 - A corrected place is written to geoOverride (lat, lng). Display prefers geoOverride; the geo from EXIF stays unchanged.
 - original.key is the only authoritative source of the original's S3 path. It is written on first upload and never changes; the ledger's key is only a copy.

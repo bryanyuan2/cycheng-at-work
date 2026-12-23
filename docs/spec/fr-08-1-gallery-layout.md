@@ -14,7 +14,7 @@ The layout follows [Tailkits UI Gallery 2 (masonry)](https://tailkits.com/ui/v2/
 
 - The photo area uses a masonry layout that keeps each photo's original aspect ratio, with no cropping or distortion. Columns follow the width: 2 on phones, 3 on tablets, 4 or more on desktop.
 - Placement must follow the sort order: left to right, each photo going into the currently shortest column, instead of filling one column top to bottom, so the reading order stays right after the sort changes.
-- Each photo is a rounded thumbnail; on hover (always on touch devices) it shows the title and date taken; clicking it opens the single photo view.
+- Each photo is a rounded thumbnail; on hover (always on touch devices) it shows the title (for an untitled photo, the first 8 characters of its id, AC-8.49) and date taken; clicking it opens the single photo view.
 - The first tag bar item is "All", followed by featured tags, each with its photo count; the tag list and counts come from index.json.
 - Tags can be multi-selected; with several tags selected, only photos having all of them are shown.
 - Featured tags are ordered by usage, most used first, showing at most 8 by default (adjustable with featuredLimit). The owner can set the tags to show and their order in the featuredTags field of the site settings file (data/config.json); when set, it takes precedence, otherwise usage counts decide. Other tags go into a "More" menu (P1).

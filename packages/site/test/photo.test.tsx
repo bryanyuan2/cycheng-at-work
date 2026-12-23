@@ -195,6 +195,18 @@ describe("single photo page", () => {
     }
   });
 
+  it("AC-8.49: an untitled photo shows its full id as heading, image alt text and JSON-LD name", async () => {
+    for (const lang of ["zh-TW", "en"] as const) {
+      const r = await openPhoto(photos({ title: "  " }), { lang });
+      expect(ID).toHaveLength(32);
+      expect(screen.getByRole("heading", { level: 1, name: ID })).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: new RegExp(`^${ID}\\b`) })).toBeInTheDocument();
+      expect(jsonLd().name).toBe(ID);
+      expect(screen.queryByText(/未命名|Untitled/)).toBeNull();
+      r.unmount();
+    }
+  });
+
   it("guard: no URL in the rendered wall or photo page points to originals/", async () => {
     const r = await openPhoto();
     expect(document.documentElement.outerHTML).not.toMatch(/originals\//);
