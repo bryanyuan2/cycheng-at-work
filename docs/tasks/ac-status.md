@@ -72,7 +72,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.1 | With a date sort and no tag, camera, lens or license filter, the first load fetc | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site, w4.2-site | auto-pass |
-| AC-8.4 | The EXIF summary on the single photo page reads <date> · <camera> · <lens>, the  | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
+| AC-8.4 | The EXIF summary (exifSummary from @gallery/ui, shown in the admin's read-only E | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
 | AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.6 | On iOS Safari, Android Chrome and the main desktop browsers, all of these work w | manual | w3-site, w5-verify | todo |
 | AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site, w4.2-site | auto-pass |
@@ -103,7 +103,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
-| AC-8.35 | The shooting summary on the single photo page reads <focal> · <aperture> · <shut | auto | w3.1-ui, w4.3-exif-table | auto-pass |
+| AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
 | AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table | auto-pass |
@@ -117,6 +117,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.46 | Below the tags and above the license, the single photo page shows an EXIF table: | auto | w4.3-exif-table, w5-verify | auto-pass |
 | AC-8.47 | Table values: camera and lens as stored, trimmed. Focal length, aperture, shutte | auto | w4.3-exif-table, w5-verify | auto-pass |
 | AC-8.48 | At 375 px and desktop widths, in zh-TW and en, the single photo page with the EX | auto | w4.3-exif-table, w5-verify | auto-pass |
+| AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
