@@ -276,7 +276,13 @@ Paste back: the admin count and the script's count.
 
 Pass condition (AC-10.3): the two numbers are equal.
 
-Result:
+Result: **pass** (2026-12-24, `main` at the merge of PR #80, after the full upload).
+
+- Admin: with "無標籤" (no tags) checked in the filter panel (checkbox state confirmed `checked`), the
+  bulk select button reads "選取目前篩選結果全部（2155 張）".
+- Script: `2155` (of 2155 records).
+- No photo has been tagged yet, so the filter currently matches the whole library; it narrows as the
+  owner organizes photos.
 
 ### AC-1.7 and AC-4.10 refresh-meta on the real library
 

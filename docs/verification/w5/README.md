@@ -17,7 +17,7 @@ Status: **in progress** (2026-12-23).
   [done-criteria.md](done-criteria.md#real-aws), [nfr.md](nfr.md)); step 15 done: PR #76 merged, the
   first deploy passed AC-9.1.
 - Phase 4: step 16 done except the browser download click of AC-8.25 (left for Phase 6 with AC-6.7).
-- Phase 5: step 17 done (full upload, 2155 photos, AC-10.1 and AC-10.2 pass); step 19 done (refresh-meta, empty diff); steps 18 and 20 not started.
+- Phase 5: step 17 done (full upload, 2155 photos, AC-10.1 and AC-10.2 pass); step 18 done (no tags 2155 = 2155); step 19 done (refresh-meta, empty diff); step 20 is this PR.
 - Phases 6 and 7: not started.
 
 ## Ground rules
