@@ -4,6 +4,18 @@ import { CheckIcon, TagChip, useTranslation } from "@gallery/ui";
 import { UNKNOWN_YEAR, type YearFilter } from "./filters.ts";
 import { yearChoices } from "./loading.ts";
 
+/**
+ * The year row's own chip colors, kept apart from the tag bar (owner request): light grey
+ * chips, and a near-black selected chip with white text (inverted in the dark theme). Theme
+ * tokens only; passed through TagChip's className, which wins over its defaults (tailwind-merge).
+ */
+export const YEAR_CHIP_CLASS = {
+  idle: "border-transparent bg-muted text-foreground hover:bg-muted/70",
+  selected: "border-foreground bg-foreground text-background hover:bg-foreground",
+} as const;
+
+const chipClass = (selected: boolean) => (selected ? YEAR_CHIP_CLASS.selected : YEAR_CHIP_CLASS.idle);
+
 export interface YearBarProps {
   index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
   selected: YearFilter | undefined;
@@ -48,6 +60,7 @@ export function YearBar({ index, selected, onChange }: YearBarProps) {
       <TagChip
         label={t("gallery.years.all")}
         selected={selected === undefined}
+        className={chipClass(selected === undefined)}
         icon={<CheckIcon />}
         onClick={() => {
           onChange(undefined);
@@ -59,6 +72,7 @@ export function YearBar({ index, selected, onChange }: YearBarProps) {
           label={String(year)}
           count={count}
           selected={selected === year}
+          className={chipClass(selected === year)}
           icon={<CheckIcon />}
           onClick={() => {
             toggle(year);
@@ -70,6 +84,7 @@ export function YearBar({ index, selected, onChange }: YearBarProps) {
           label={t("gallery.years.unknown")}
           count={unknown}
           selected={selected === UNKNOWN_YEAR}
+          className={chipClass(selected === UNKNOWN_YEAR)}
           icon={<CheckIcon />}
           onClick={() => {
             toggle(UNKNOWN_YEAR);

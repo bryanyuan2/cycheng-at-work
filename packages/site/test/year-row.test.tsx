@@ -156,6 +156,28 @@ describe("year row", () => {
     });
   });
 
+  it("AC-8.52: year chips have their own grey colors, overriding the chip defaults; the tag bar keeps its own", async () => {
+    installIntersectionObserver();
+    await renderSite(photos(), { url: "/?tag=cat&year=2024" });
+    await waitFor(() => {
+      expect(within(yearRow()).getByRole("button", { name: /^2024/ })).toHaveAttribute("aria-pressed", "true");
+    });
+    const classes = (el: HTMLElement) => el.className.split(/\s+/);
+    const chosen = classes(within(yearRow()).getByRole("button", { name: /^2024/ }));
+    expect(chosen).toEqual(expect.arrayContaining(["bg-foreground", "text-background", "border-foreground"]));
+    expect(chosen).not.toEqual(expect.arrayContaining(["bg-primary"]));
+    expect(chosen).not.toContain("text-primary-foreground");
+    expect(chosen).not.toContain("border-primary");
+    const idle = classes(within(yearRow()).getByRole("button", { name: "所有年份" }));
+    expect(idle).toEqual(expect.arrayContaining(["bg-muted", "text-foreground", "border-transparent"]));
+    expect(idle).not.toContain("bg-background");
+    expect(idle).not.toContain("border-border");
+    // The tag bar is unchanged: its selected chip keeps the primary colors.
+    const tag = classes(screen.getByRole("button", { name: /^cat/ }));
+    expect(tag).toEqual(expect.arrayContaining(["bg-primary", "text-primary-foreground"]));
+    expect(tag).not.toContain("bg-foreground");
+  });
+
   it("AC-8.52: Left and Right move focus along the row", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
