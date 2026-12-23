@@ -5,15 +5,15 @@ machine. Each step names its record file; fill in the record while you run the s
 
 Status: **in progress** (2026-12-23).
 
-- Phase 1: steps 1, 2, 3 (budget created; the notification test waits for the first charges), 6 and
-  7 done. The CLI identity is an IAM Identity Center permission set (no long-term keys); the admin
-  profile is Identity Center `AdministratorAccess`. Step 4 is blocked: CloudFront refuses new
-  distributions until AWS Support verifies the account (the Origin Access Control already exists).
-  Step 5 and `VITE_CDN_BASE_URL` in `.env` wait for step 4.
-- Phase 2: not started.
-- Phase 3: steps 11, 12 (secret scan run 1) and 13 done
-  ([batch-50.md](batch-50.md)); the batch data PR is held unmerged until step 4, because merging
-  deploys the site. Step 14 waits for CloudFront.
+- Phase 1: steps 1 to 7 done, except the budget notification test of step 3 (it waits for the
+  first charges). The CLI identity is an IAM Identity Center permission set (no long-term keys); the
+  admin profile is Identity Center `AdministratorAccess`. CloudFront accepted the distribution once
+  AWS had verified the account; the bucket policy limits it to the four public prefixes.
+- Phase 2: not started; `VITE_CDN_BASE_URL` is set in the local `.env` only.
+- Phase 3: steps 11, 12 (secret scan run 1), 13 and 14 done ([batch-50.md](batch-50.md),
+  [done-criteria.md](done-criteria.md#real-aws), [nfr.md](nfr.md)); AC-6.1 run 2 and the download
+  row of AC-6.6 wait for the download copies of Phase 4. The batch data PR (step 15) waits for
+  Phase 2, because merging deploys the site.
 - Phases 4 to 7: not started; the sync dry run of the IAM check passed.
 
 ## Ground rules

@@ -4,7 +4,7 @@ Every Done criterion of `docs/tasks/w5-verify.md`, with what to run, what to pas
 condition. Runbook order: [README.md](README.md). Redact per the privacy rule (`<bucket>`,
 `<distribution-domain>`, `<account-id>`, `<source>`, no precise coordinates).
 
-Status: **template, not run**. Every "Result" field is empty; nothing has passed yet.
+Status: **in progress**. Results are filled in as each runbook step runs; an empty "Result" has not run yet.
 
 Shorthand used below:
 
@@ -31,7 +31,14 @@ Paste back: the two status codes for each run, with the key redacted to `origina
 
 Pass condition (AC-6.1): every code is 403, also for a photo whose `downloadable` is true.
 
-Result:
+Result: first run pass, 2026-12-23 (photo `2cf2aaa283e0f6c62df5029a63fac8fb`, `downloadable: true`, no download copy yet).
+
+```
+$CDN/originals/2016/03/<id>.jpg  403
+$S3/originals/2016/03/<id>.jpg   403
+```
+
+The second run, after `npm run sync` makes the download copies (Phase 4), is still to do.
 
 ### AC-6.2 resized images are public with the immutable cache header
 
@@ -45,7 +52,22 @@ Paste back: the three header blocks.
 
 Pass condition (AC-6.2): each is `200` with `cache-control: public, max-age=31536000, immutable`.
 
-Result:
+Result: pass, 2026-12-23 (photo `2cf2aaa283e0f6c62df5029a63fac8fb`).
+
+```
+-- thumb
+HTTP/2 200
+content-type: image/webp
+cache-control: public, max-age=31536000, immutable
+-- medium
+HTTP/2 200
+content-type: image/webp
+cache-control: public, max-age=31536000, immutable
+-- large
+HTTP/2 200
+content-type: image/webp
+cache-control: public, max-age=31536000, immutable
+```
 
 ### AC-6.3 AWS Budgets alert
 
@@ -160,7 +182,22 @@ Paste back: the three codes and both Block Public Access outputs.
 Pass condition (AC-6.6): all three codes are 403, and all four Block Public Access flags are `true`
 at bucket and account level.
 
-Result:
+Result: partial, 2026-12-23. Resized images and the original pass; the download copy row waits for Phase 4
+(no download copy exists yet).
+
+```
+$S3/thumb/<id>.webp            403   (also medium 403, large 403)
+$S3/<download-key>             not run: no download copy yet
+$S3/originals/2016/03/<id>.jpg 403
+$CDN/  (root)                  403
+$S3/?list-type=2  (listing)    403
+bucket  BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets: true, true, true, true
+account BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets: true, true, true, true
+```
+
+The bucket policy (`packages/cli/aws/bucket-policy.template.json`, filled in outside the repo) allows
+`s3:GetObject` to `cloudfront.amazonaws.com` on `thumb/`, `medium/`, `large/` and `downloads/` only,
+with `AWS:SourceArn` set to the gallery distribution.
 
 ### AC-6.7 no CORS errors, downloads start directly
 

@@ -1,6 +1,6 @@
 # NFR pass
 
-Status: **template, not run**. Runbook step 24 in [README.md](README.md).
+Status: **in progress**: section 2 done (2026-12-23); the rest runs at runbook step 24 in [README.md](README.md).
 
 Covers: `docs/spec/nfr.md` performance, security and privacy, compatibility rows; AC-8.2 timing.
 
@@ -36,6 +36,10 @@ Use a photo with GPS and camera EXIF for `<id>`.
 Paste back: the filtered output of each (expected empty), and the photo id.
 
 Pass condition: no EXIF, GPS, XMP or IPTC group in any of the three.
+
+Result: pass, 2026-12-23. Photo `2cf2aaa283e0f6c62df5029a63fac8fb` (original has GPS and camera EXIF,
+Apple iPhone 6s). Filtered output of thumb (15978 bytes), medium (73168 bytes) and large (187552 bytes):
+empty for all three.
 
 ## 3. Public GPS has at most 3 decimals
 
