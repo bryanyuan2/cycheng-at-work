@@ -425,4 +425,11 @@ Paste back: the JSON output and the screenshot's file name and SHA-256.
 Pass condition: required check `ci`, `strict: true` (up to date before merging), force pushes off,
 direct pushes blocked.
 
-Result:
+Result: pass, 2026-12-23 (read with `gh api`; the settings page screenshot was not taken).
+
+```json
+{"checks":{"strict":true,"contexts":["ci"]},"prRequired":true,"force":false,"admins":true,"deletions":false}
+```
+
+A pull request is required (0 approvals) and `enforce_admins` is on, so direct pushes to `main` are
+blocked for the owner as well.
