@@ -118,7 +118,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.47 | Table values: camera and lens as stored, trimmed. Focal length, aperture, shutte | auto | w4.3-exif-table, w5-verify | auto-pass |
 | AC-8.48 | At 375 px and desktop widths, in zh-TW and en, the single photo page with the EX | auto | w4.3-exif-table, w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
-| AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | todo |
+| AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
