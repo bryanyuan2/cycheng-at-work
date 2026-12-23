@@ -21,20 +21,25 @@ The demo servers run from the main checkout, so run this there, on the branch wh
 
 Anything else: say what it is and restart both. If the result is none, tell the owner in one line that no server needed a restart, and stop.
 
-## 2. Restart the site (port 5173)
+## 2. Restart the site (port 80)
 
-`preview_list`; `preview_stop` any running `gallery-demo`, then `preview_start {name: "gallery-demo"}` (from `.claude/launch.json`). If `gallery-demo-from-admin` (port 5175, the site on the admin demo's data) was running, restart it the same way.
+`npm run demo` always listens on `0.0.0.0:80` (macOS allows a port below 1024 only on all interfaces). `preview_start` rewrites the port, so do not use it for this one.
+
+1. Stop the old one: the background task you started for it, by its id; else the process listening on port 80 (`lsof -nP -iTCP:80 -sTCP:LISTEN`) if its command line is this repo's `vite` with `--port 80`. Anything else on port 80: say what holds it instead of killing it.
+2. `npm run demo -- --bypass-lock` with Bash `run_in_background` (`--bypass-lock` lets it run beside `gallery-demo-from-admin` and other Vite servers of this folder). Wait for the `Local:` line, then open `http://localhost/` in the browser pane.
+
+If `gallery-demo-from-admin` (port 5175, the site on the admin demo's data) was running, restart it with `preview_stop` and `preview_start {name: "gallery-demo-from-admin"}`.
 
 ## 3. Restart the admin
 
-`preview_start` cannot run it: it listens on a random port with a per-start token.
+`preview_start` cannot run it: its URL carries a per-start token. `demo:admin` always listens on port 4080.
 
-1. Stop the old one: the background task you started for it, by its id; else the process whose command line contains both `packages/admin/src/index.ts` and `.cache/demo/admin` (`pgrep -fl`, then `kill <pid>`). Never stop an admin without `.cache/demo/admin` in its command line: that is the owner's real admin on the real `data/`.
+1. Stop the old one: the background task you started for it, by its id; else the process whose command line contains both `packages/admin/src/index.ts` and `.cache/demo/admin` (`pgrep -fl`, then `kill <pid>`). If port 4080 is still taken by something else, say what holds it (`lsof -nP -iTCP:4080 -sTCP:LISTEN`) instead of killing it. Never stop an admin without `.cache/demo/admin` in its command line: that is the owner's real admin on the real `data/`.
 2. `npm run demo:admin -- --no-open` with Bash `run_in_background`. Wait for the `admin: <url>` line in its output (the UI build takes a few seconds), then open that URL in the browser pane.
 
 ## 4. Report
 
-One line per restarted server with its URL, for example `site: http://localhost:5173`, `admin: http://127.0.0.1:<port>/…`. If a start failed, show the error lines from its output instead.
+One line per restarted server with its URL, for example `site: http://localhost/`, `admin: http://127.0.0.1:4080/…`. If a start failed, show the error lines from its output instead.
 
 ## Never
 

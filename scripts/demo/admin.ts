@@ -3,13 +3,16 @@
 // packages/admin/dist and the repo's data/ are never touched.
 // Saved edits are kept across restarts (`npm run demo -- --from-admin` shows them on the site);
 // `npm run demo:admin -- --reset` starts again from fresh sample data.
+// It listens on port 4080 unless `--port <n>` is given.
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { build } from "vite";
 import { DEMO_ADMIN_CACHE_DIR, DEMO_ADMIN_DATA_DIR, DEMO_ADMIN_DIST, PLACEHOLDER_ENV, REPO_ROOT, assertDemoDir, ensureDemoData } from "./data.ts";
 
 const RESET_FLAG = "--reset";
+const DEFAULT_PORT = "4080";
 const args = process.argv.slice(2);
+if (!args.includes("--port")) args.push("--port", DEFAULT_PORT);
 const dataDir = await ensureDemoData(DEMO_ADMIN_DATA_DIR, { reset: args.includes(RESET_FLAG) });
 const cacheDir = assertDemoDir(DEMO_ADMIN_CACHE_DIR);
 const distDir = assertDemoDir(DEMO_ADMIN_DIST);

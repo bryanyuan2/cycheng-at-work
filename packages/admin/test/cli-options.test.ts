@@ -13,4 +13,12 @@ describe("admin start options", () => {
     expect(() => parseCliOptions(["--data-dir"])).toThrow(CliUsageError);
     expect(() => parseCliOptions(["--cache-dir", "--no-open"])).toThrow(/--cache-dir needs a directory/);
   });
+
+  it("reads --port as a fixed port and rejects a bad value", () => {
+    expect(parseCliOptions(["--port", "4080"]).port).toBe(4080);
+    expect(parseCliOptions([]).port).toBeUndefined();
+    expect(() => parseCliOptions(["--port"])).toThrow(/--port needs a number/);
+    expect(() => parseCliOptions(["--port", "abc"])).toThrow(CliUsageError);
+    expect(() => parseCliOptions(["--port", "70000"])).toThrow(CliUsageError);
+  });
 });
