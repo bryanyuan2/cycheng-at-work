@@ -80,7 +80,7 @@ The steps map to four commands: step 0 is `/wave-analyze N`, steps 1 to 3 (inclu
 
 1. Run only W0 and W1 first, to confirm the flow works, the CI gate and branch protection are in effect, and the `shared` contract has been reviewed by you and frozen.
 2. Then release the three parallel W2 tasks.
-3. W3, W3.1, W4, W4.1, W4.2, W4.3 and W4.5 follow in order; for `w4-sync` in W4, it is worth reading the tests yourself. W4.1 must be merged before W4.2 starts (W4.2 uses its common tags schema and ui additions).
+3. W3, W3.1, W4, W4.1, W4.2, W4.3, W4.4 and W4.5 follow in order; for `w4-sync` in W4, it is worth reading the tests yourself. W4.1 must be merged before W4.2 starts (W4.2 uses its common tags schema and ui additions).
 4. You run all of W5.
 
 ## When you find a spec problem
