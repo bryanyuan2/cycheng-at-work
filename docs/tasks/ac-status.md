@@ -39,7 +39,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared, w4.6-year-row | auto-pass |
 | AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
 | AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | auto-pass |
-| AC-5.6 | buildIndex writes undatedYears: for photos spread over several years with dateSo | auto | w4.6-year-row | todo |
+| AC-5.6 | buildIndex writes undatedYears: for photos spread over several years with dateSo | auto | w4.6-year-row | auto-pass |
 | AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
