@@ -130,26 +130,22 @@ describe("common tags row and filter panel", () => {
   });
 
   for (const lang of LANGS) {
-    it(`AC-7.20: the Filter side panel lists the same common tag chips, order and counts, on the same tag filter (${lang})`, async () => {
+    it(`AC-7.20: the common tags row is the only copy, there is no Filter button or dialog, and its chips share the tag filter (${lang})`, async () => {
       const list = photos();
       const { user } = await renderApp({ api: fakeApi(list, {}, COMMON), lang });
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.filter.open") }));
-      const panel = await screen.findByRole("dialog", { name: tr(lang, "admin.filter.title") });
-      const section = within(panel).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
-      expect(chipNames(section)).toEqual(chipNames(commonRow(lang)));
-      expect(chipNames(section)).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
+      expect(screen.getAllByRole("toolbar", { name: tr(lang, "admin.commonTags.title") })).toHaveLength(1);
+      expect(screen.queryByRole("button", { name: lang === "en" ? "Filter" : "篩選" })).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(chipNames(commonRow(lang))).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
 
-      await user.click(chip(section, "dog"));
+      await user.click(chip(commonRow(lang), "dog"));
       await waitFor(() => expect(thumbs()).toEqual([id(6), id(7)]));
-      expect(chip(section, "dog")).toHaveAttribute("aria-pressed", "true");
       expect(chip(commonRow(lang), "dog")).toHaveAttribute("aria-pressed", "true");
       expect(chip(tagBar(lang), "dog")).toHaveAttribute("aria-pressed", "true");
-      await user.click(chip(section, "dog"));
+      await user.click(chip(commonRow(lang), "dog"));
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
       expect(chip(commonRow(lang), "dog")).toHaveAttribute("aria-pressed", "false");
-      // The hidden filter keeps its wording.
-      expect(within(panel).getByRole("checkbox", { name: tr(lang, "admin.filter.hidden") })).toBeInTheDocument();
     });
   }
 });
@@ -353,11 +349,10 @@ describe("public checkbox", () => {
       expect(row2.textContent).toBe(
         `${tr(lang, "admin.diff.field.public")}${tr(lang, "admin.diff.no")}${tr(lang, "admin.diff.arrow")}${tr(lang, "admin.diff.yes")}`,
       );
-      // The side panel's hidden filter keeps its wording.
+      // The hidden filter keeps its wording.
       await user.click(within(again).getByRole("button", { name: tr(lang, "common.cancel") }));
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.filter.open") }));
-      const filter = await screen.findByRole("dialog", { name: tr(lang, "admin.filter.title") });
-      expect(within(filter).getByRole("checkbox", { name: tr(lang, "admin.filter.hidden") })).toBeInTheDocument();
+      const yearRow = screen.getByRole("toolbar", { name: tr(lang, "admin.years.label") });
+      expect(within(yearRow).getByRole("button", { name: tr(lang, "admin.filter.hidden") })).toBeInTheDocument();
       expect(tr(lang, "admin.filter.hidden")).toBe(lang === "en" ? "Hidden" : "已隱藏");
     });
   }

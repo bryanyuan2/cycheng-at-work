@@ -1,16 +1,13 @@
 // Filters, laid out like the site's (FR-7, FR-8.1): a tag bar of chips with counts and a "More"
-// menu, a "Filter" button on its right opening a side panel with year, no tags and hidden, and
-// the selection controls of the current results below. A second row lists the owner's common
-// tags on the same tag filter, ending with the "Add common tag" control; the side panel lists them too.
+// menu. A second row lists the owner's common tags on the same tag filter, ending with the "Add
+// common tag" control; a third is the year row (years, Untagged, Hidden); the selection controls
+// of the current results come last.
 
-import { useState } from "react";
-import { Button, CheckIcon, Checkbox, Dropdown, FilterIcon, SidePanel, TagChip, useTranslation } from "@gallery/ui";
-import { hasPanelFilters } from "../filters.ts";
-import type { Filters } from "../filters.ts";
+import { Button, CheckIcon, Dropdown, TagChip, useTranslation } from "@gallery/ui";
+import type { Filters, YearCounts } from "../filters.ts";
 import { CommonTagAdd, CommonTagFilterChips } from "./CommonTags.tsx";
 import type { CommonTagCount } from "./CommonTags.tsx";
-
-const ALL = "";
+import { YearRow } from "./YearRow.tsx";
 
 export interface TagCount {
   name: string;
@@ -19,7 +16,7 @@ export interface TagCount {
 
 export interface FilterBarProps {
   filters: Filters;
-  years: readonly number[];
+  years: YearCounts;
   /** Every tag with its photo count, most used first. */
   tagCounts: readonly TagCount[];
   /** Tags shown as chips; the rest go into "More". */
@@ -108,8 +105,6 @@ export function FilterBar({
   onClearSelection,
 }: FilterBarProps) {
   const { t } = useTranslation();
-  const [panelOpen, setPanelOpen] = useState(false);
-  const panelActive = hasPanelFilters(filters);
   const toggleTag = (tag: string) => {
     onChange({ ...filters, tags: filters.tags.includes(tag) ? filters.tags.filter((s) => s !== tag) : [...filters.tags, tag] });
   };
@@ -124,17 +119,6 @@ export function FilterBar({
             onChange({ ...filters, tags });
           }}
         />
-        <Button
-          variant={panelActive ? "default" : "outline"}
-          aria-label={t("admin.filter.open")}
-          className="shrink-0"
-          onClick={() => {
-            setPanelOpen(true);
-          }}
-        >
-          <FilterIcon />
-          <span className="hidden md:inline">{t("admin.filter.open")}</span>
-        </Button>
       </div>
       <div
         role="toolbar"
@@ -147,6 +131,7 @@ export function FilterBar({
         <CommonTagFilterChips items={commonTags} selected={filters.tags} onToggle={toggleTag} />
         <CommonTagAdd suggestions={tagSuggestions} onAdd={onAddCommonTag} />
       </div>
+      <YearRow filters={filters} counts={years} onChange={onChange} />
       <div role="group" aria-label={t("admin.selection.label")} className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={onSelectAll} disabled={resultCount === 0} className="h-auto min-h-8 whitespace-normal">
           {t("admin.selection.selectAllInFilter", { count: resultCount })}
@@ -162,54 +147,6 @@ export function FilterBar({
           </>
         ) : null}
       </div>
-      <SidePanel open={panelOpen} onOpenChange={setPanelOpen} title={t("admin.filter.title")}>
-        <div className="flex flex-col gap-4">
-          {commonTags.length > 0 ? (
-            <section aria-label={t("admin.commonTags.title")} className="flex flex-col gap-1">
-              <span className="text-sm font-medium">{t("admin.commonTags.title")}</span>
-              <div className="flex flex-wrap gap-2">
-                <CommonTagFilterChips items={commonTags} selected={filters.tags} onToggle={toggleTag} />
-              </div>
-            </section>
-          ) : null}
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium">{t("admin.filter.year")}</span>
-            <Dropdown
-              aria-label={t("admin.filter.year")}
-              className="w-full justify-between"
-              label={filters.year === null ? t("admin.filter.allYears") : String(filters.year)}
-              options={[{ value: ALL, label: t("admin.filter.allYears") }, ...years.map((y) => ({ value: String(y), label: String(y) }))]}
-              value={filters.year === null ? ALL : String(filters.year)}
-              onValueChange={(v) => {
-                onChange({ ...filters, year: v === ALL ? null : Number(v) });
-              }}
-            />
-          </div>
-          <Checkbox
-            checked={filters.untagged}
-            onCheckedChange={(v) => {
-              onChange({ ...filters, untagged: v });
-            }}
-            label={t("admin.filter.untagged")}
-          />
-          <Checkbox
-            checked={filters.hidden}
-            onCheckedChange={(v) => {
-              onChange({ ...filters, hidden: v });
-            }}
-            label={t("admin.filter.hidden")}
-          />
-          <Button
-            variant="outline"
-            disabled={!panelActive}
-            onClick={() => {
-              onChange({ ...filters, year: null, untagged: false, hidden: false });
-            }}
-          >
-            {t("admin.filter.clear")}
-          </Button>
-        </div>
-      </SidePanel>
     </div>
   );
 }

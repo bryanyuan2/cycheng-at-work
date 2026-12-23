@@ -9,7 +9,7 @@ import {
   selectAll,
   stepFrom,
 } from "../selection.ts";
-import { applyFilters, NO_FILTERS, yearsOf } from "../filters.ts";
+import { applyFilters, NO_FILTERS, yearCountsOf } from "../filters.ts";
 import { makePhoto } from "../../test/fixtures.ts";
 
 const order = ["a", "b", "c", "d", "e", "f"];
@@ -85,6 +85,6 @@ describe("filters", () => {
     expect(ids({ ...NO_FILTERS, hidden: true })).toEqual(["2"]);
     expect(ids({ ...NO_FILTERS, year: 2024, tags: ["cat"] })).toEqual(["2"]);
     expect(ids({ ...NO_FILTERS, tags: ["cat", "dog"] })).toEqual(["2"]);
-    expect(yearsOf(photos)).toEqual([2024, 2023]);
+    expect(yearCountsOf(photos)).toEqual({ years: [{ year: 2024, count: 2 }, { year: 2023, count: 1 }], unknown: 0 });
   });
 });

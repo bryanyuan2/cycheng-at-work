@@ -143,17 +143,9 @@
     "filter": {
       "untagged": "無標籤",
       "hidden": "已隱藏",
-      "year": "年份",
-      "tag": "標籤",
-      "place": "地點",
-      "allYears": "全部年份",
       "allTags": "全部標籤",
-      "label": "篩選",
       "tagBar": "依標籤篩選",
-      "more": "更多",
-      "open": "篩選",
-      "title": "篩選相片",
-      "clear": "清除篩選"
+      "more": "更多"
     },
     "selection": {
       "count_other": "已選取 {{count}} 張",
@@ -335,6 +327,11 @@
       "remove": "移除常用標籤「{{tag}}」",
       "removeAction": "移除",
       "empty": "還沒有常用標籤"
+    },
+    "years": {
+      "label": "拍攝年份",
+      "all": "所有年份",
+      "unknown": "未知年份"
     }
   },
   "ui": {
