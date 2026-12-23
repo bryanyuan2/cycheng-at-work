@@ -63,16 +63,17 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui, w4.2-admin, w4.3-exif-table | auto-pass |
-| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin | auto-pass |
+| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.15 | The admin header shows admin.title (「cycheng-at-work 工作相片管理」 in zh-TW, "cycheng- | auto | w4.2-admin | auto-pass |
-| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin | auto-pass |
+| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | auto-pass |
 | AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | auto-pass |
-| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin | auto-pass |
-| AC-7.20 | The admin "Filter" side panel has a Common tags section with the same chips, ord | auto | w4.2-admin | auto-pass |
-| AC-8.1 | With a date sort and no tag, camera, lens or license filter, the first load fetc | auto | w3-site, w4.2-site, w4.6-year-row | auto-pass |
+| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
+| AC-7.20 | The common tags appear only in the second row under the tag bar (and in the edit | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
+| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row | todo |
+| AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
-| AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year, cam | auto | w3-site, w4.2-site, w4.6-year-row | auto-pass |
+| AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.4 | The EXIF summary (exifSummary from @gallery/ui, shown in the admin's read-only E | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
 | AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.6 | On iOS Safari, Android Chrome and the main desktop browsers, all of these work w | manual | w3-site, w5-verify | todo |
@@ -83,15 +84,15 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
 | AC-8.13 | Header, tag bar and photo area are stacked top to bottom, with no other title or | auto | w3-site | auto-pass |
-| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site, w4.6-year-row | auto-pass |
+| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | auto-pass |
 | AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
 | AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site, w3.1-ui | auto-pass |
-| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site, w3.1-ui, w4.6-year-row | auto-pass |
+| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site, w3.1-ui, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site, w4.2-site | auto-pass |
-| AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site, w4.6-year-row | auto-pass |
-| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site, w4.1-ui, w4.6-year-row | auto-pass |
+| AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
+| AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site, w4.1-ui, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | auto-pass |
 | AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | auto-pass |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
@@ -101,7 +102,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map, w4.2-site | auto-pass |
 | AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site, w4.2-site | auto-pass |
-| AC-8.32 | The "Filter" panel filters by year, camera and lens, combined with tag filters;  | auto | w3-site, w4.2-site, w4.6-year-row | auto-pass |
+| AC-8.32 | The gallery wall has no "Filter" button and no side panel: no element named gall | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
@@ -113,7 +114,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.41 | The single photo page's return button has the text 「回主頁」 / "Back to gallery" and | auto | w4.2-site | auto-pass |
 | AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | auto-pass |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
-| AC-8.44 | The "Filter" panel shows a 常用標籤 / Common tags section listing the common tags th | auto | w4.2-site | auto-pass |
+| AC-8.44 | The site shows no common tags section, and the bundled site config (virtual:site | auto | w4.2-site, w4.7-site-no-panel | auto-pass |
 | AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | auto-pass |
 | AC-8.46 | Below the tags and above the license, the single photo page shows an EXIF table: | auto | w4.3-exif-table, w5-verify | auto-pass |
 | AC-8.47 | Table values: camera and lens as stored, trimmed. Focal length, aperture, shutte | auto | w4.3-exif-table, w5-verify | auto-pass |
@@ -121,9 +122,9 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
 | AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
-| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row | todo |
-| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row | todo |
-| AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row | todo |
+| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel | todo |
+| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel | todo |
+| AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
