@@ -61,7 +61,7 @@ export function orderedSelection(sel: Selection, order: readonly string[]): stri
   return order.filter((id) => sel.ids.has(id));
 }
 
-// ---- Grid geometry and box selection ---------------------------------------------------
+// ---- Grid geometry ---------------------------------------------------------------
 
 export interface GridLayout {
   columns: number;
@@ -90,45 +90,6 @@ export const rowCount = (count: number, layout: GridLayout): number => Math.ceil
 
 /** Height of one virtual row: a cell plus the gap below it. */
 export const rowHeight = (layout: GridLayout): number => layout.cell + layout.gap;
-
-export interface Box {
-  /** Corners in grid content coordinates (px from the top-left of the scrolled content). */
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-}
-
-/** Indices (display order) of the cells a drag box touches. */
-export function cellsInBox(box: Box, count: number, layout: GridLayout): number[] {
-  const left = Math.min(box.x1, box.x2);
-  const right = Math.max(box.x1, box.x2);
-  const top = Math.min(box.y1, box.y2);
-  const bottom = Math.max(box.y1, box.y2);
-  const step = layout.cell + layout.gap;
-  const out: number[] = [];
-  const rows = rowCount(count, layout);
-  const firstRow = Math.max(0, Math.floor((top - layout.padding) / step));
-  const lastRow = Math.min(rows - 1, Math.floor((bottom - layout.padding) / step));
-  for (let r = firstRow; r <= lastRow; r++) {
-    const cellTop = layout.padding + r * step;
-    if (cellTop > bottom || cellTop + layout.cell < top) continue;
-    for (let c = 0; c < layout.columns; c++) {
-      const index = r * layout.columns + c;
-      if (index >= count) break;
-      const cellLeft = layout.padding + c * step;
-      if (cellLeft > right || cellLeft + layout.cell < left) continue;
-      out.push(index);
-    }
-  }
-  return out;
-}
-
-/** Selection after a drag box: replaces the selection, or adds to it when toggle is held. */
-export function boxSelect(sel: Selection, idsInBox: readonly string[], additive: boolean): Selection {
-  const ids = additive ? new Set([...sel.ids, ...idsInBox]) : new Set(idsInBox);
-  return { ids, anchor: idsInBox[0] ?? sel.anchor };
-}
 
 /** Left and Right: the photo before or after the current one in display order. */
 export function stepFrom(order: readonly string[], current: string | null, delta: -1 | 1): string | undefined {

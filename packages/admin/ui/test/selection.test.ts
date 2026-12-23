@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  boxSelect,
-  cellsInBox,
   clickSelect,
   EMPTY_SELECTION,
   gridLayout,
@@ -59,20 +57,6 @@ describe("selection rules", () => {
     const l = gridLayout(1024);
     expect(l.columns * l.cell + (l.columns - 1) * l.gap).toBeLessThanOrEqual(1024 - 2 * l.padding);
     expect(rowCount(13, l)).toBe(3);
-  });
-
-  it("a drag box selects exactly the cells it touches", () => {
-    const l = { columns: 4, cell: 100, gap: 10, padding: 10 };
-    // Cells: column c spans [10 + 110c, 110 + 110c]; row r likewise.
-    expect(cellsInBox({ x1: 15, y1: 15, x2: 125, y2: 20 }, 10, l)).toEqual([0, 1]);
-    expect(cellsInBox({ x1: 230, y1: 230, x2: 120, y2: 120 }, 10, l)).toEqual([5, 6, 9]);
-    // A box inside the gap between cells touches nothing.
-    expect(cellsInBox({ x1: 112, y1: 15, x2: 118, y2: 90 }, 10, l)).toEqual([]);
-    // Past the last photo.
-    expect(cellsInBox({ x1: 0, y1: 0, x2: 2000, y2: 2000 }, 6, l)).toEqual([0, 1, 2, 3, 4, 5]);
-    const s = boxSelect(clickSelect(EMPTY_SELECTION, "f", none, order), ["a", "b"], true);
-    expect(orderedSelection(s, order)).toEqual(["a", "b", "f"]);
-    expect(orderedSelection(boxSelect(s, ["c"], false), order)).toEqual(["c"]);
   });
 
   it("Left and Right step through the display order and stop at the ends", () => {

@@ -51,7 +51,7 @@ describe("thumbnail wall", () => {
     expect(thumbOf(last.id)).toBeInTheDocument();
   });
 
-  it("wires click, Ctrl or Cmd, Shift, select all and drag box to the selection rules", async () => {
+  it("wires click, Ctrl or Cmd, Shift, and select all to the selection rules", async () => {
     const photos = manyPhotos(30);
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs().length).toBe(30));
@@ -78,13 +78,28 @@ describe("thumbnail wall", () => {
     expect(selected()).toHaveLength(30);
     expect(screen.getByText(tr("en", "admin.selection.count", { count: 30 }))).toBeInTheDocument();
 
+  });
+
+  it("regression: dragging across the wall no longer box-selects; Shift still selects a range", async () => {
+    const photos = manyPhotos(30);
+    const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
+    await waitFor(() => expect(thumbs().length).toBe(30));
+    const ids = [...thumbs()].map((el) => el.getAttribute("data-id") as string);
+    const selected = () => [...document.querySelectorAll('[data-testid="thumb"][aria-selected="true"]')].map((el) => el.getAttribute("data-id"));
+
+    await user.click(thumbButton(ids[1] as string));
     // Drag from inside the first cell to inside the second row's second cell (6 columns at 1024 px).
     const content = screen.getByRole("grid").firstElementChild as HTMLElement;
     fireEvent.mouseDown(content, { button: 0, clientX: 20, clientY: 20 });
     fireEvent.mouseMove(window, { clientX: 200, clientY: 200 });
     fireEvent.mouseUp(window, { clientX: 200, clientY: 200 });
-    fireEvent.click(content);
-    expect(selected()).toEqual([ids[0], ids[1], ids[6], ids[7]]);
+    expect(selected()).toEqual([ids[1]]);
+    expect(content.querySelector(".border-primary")).toBeNull();
+
+    await user.keyboard("{Shift>}");
+    await user.click(thumbButton(ids[8] as string));
+    await user.keyboard("{/Shift}");
+    expect(selected()).toEqual(ids.slice(1, 9));
   });
 
   it("loads thumbnails from the local cache and falls back to the CDN on error", async () => {
