@@ -148,12 +148,15 @@ export interface CliOptions {
   cacheDir: string;
   /** Set only with --dist-dir: a UI build made elsewhere (the local preview), never rebuilt here. */
   distDir?: string;
+  /** Set only with --port: a fixed port instead of a free one picked at start. */
+  port?: number;
   open: boolean;
 }
 
 /**
  * Command-line options. Without any, the real repo's data/ and .cache/ are used, as always;
- * `--data-dir`, `--cache-dir` and `--dist-dir` (used by `npm run demo:admin`) point elsewhere.
+ * `--data-dir`, `--cache-dir` and `--dist-dir` (used by `npm run demo:admin`) point elsewhere;
+ * `--port` listens on a fixed port.
  */
 export function parseCliOptions(argv: readonly string[], cwd = process.cwd()): CliOptions {
   const value = (flag: string): string | undefined => {
@@ -164,12 +167,23 @@ export function parseCliOptions(argv: readonly string[], cwd = process.cwd()): C
     return resolve(cwd, v);
   };
   const distDir = value("--dist-dir");
+  const port = portOption(argv);
   return {
     dataDir: value("--data-dir") ?? join(repoRoot, "data"),
     cacheDir: value("--cache-dir") ?? join(repoRoot, ".cache"),
     ...(distDir !== undefined ? { distDir } : {}),
+    ...(port !== undefined ? { port } : {}),
     open: !argv.includes("--no-open"),
   };
+}
+
+function portOption(argv: readonly string[]): number | undefined {
+  const at = argv.indexOf("--port");
+  if (at < 0) return undefined;
+  const v = argv[at + 1];
+  const port = Number(v);
+  if (v === undefined || !/^\d+$/.test(v) || port < 1 || port > 65535) throw new CliUsageError("--port needs a number from 1 to 65535");
+  return port;
 }
 
 async function main(argv: readonly string[]): Promise<void> {
@@ -180,6 +194,7 @@ async function main(argv: readonly string[]): Promise<void> {
     dataDir: options.dataDir,
     cacheDir: options.cacheDir,
     ...(options.distDir !== undefined ? { distDir: options.distDir } : {}),
+    ...(options.port !== undefined ? { port: options.port } : {}),
   });
   console.log(`admin: ${url}`);
   if (options.open) openBrowser(url);
