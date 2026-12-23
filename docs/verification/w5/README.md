@@ -11,7 +11,8 @@ Status: **in progress** (2026-12-23).
   AWS had verified the account; the bucket policy limits it to the four public prefixes.
 - Phase 2: Discussions on, the seven repository variables set (Giscus uses the default
   "Announcements" category), Pages source "GitHub Actions" (`github-pages` environment created),
-  branch protection checked. The Giscus GitHub App install is the owner's step in the browser.
+  branch protection checked, Giscus GitHub App installed on this repository only (giscus.app
+  returns the same repo id and category id as the variables).
 - Phase 3: steps 11, 12 (secret scan run 1), 13 and 14 done ([batch-50.md](batch-50.md),
   [done-criteria.md](done-criteria.md#real-aws), [nfr.md](nfr.md)); AC-6.1 run 2 and the download
   row of AC-6.6 wait for the download copies of Phase 4. The batch data PR (step 15) is next.
