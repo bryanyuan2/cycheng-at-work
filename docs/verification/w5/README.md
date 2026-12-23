@@ -59,6 +59,23 @@ Values for this repository (public, so they may appear in records): `<user>` = `
 - A signed-in `gh` CLI
 - Google Chrome for `npm run e2e` (or `npx playwright install chromium` and `PW_CHANNEL=chromium`)
 
+## Helper scripts
+
+The scripts in `scripts/photos/` (the same ones every later photo upload uses, see the root README
+"One command per batch") wrap the repeated checks. Each reads `.env`, prints a few lines or a markdown
+table, and redacts `<source>`, `<bucket>`, `<distribution-domain>`, account ids in ARNs and home
+paths, so the output can go into the records as is. An agent runs the steps with the `/w5-step`
+skill, which builds on `/upload-photos`.
+
+| Script | Use | Steps |
+| --- | --- | --- |
+| `batch.mjs <folder> [--dry-run]` | Inventory, dry run, upload, sync and the checks below in one run; not for step 17, which needs the planned interruption | later batches |
+| `inventory.mjs <source> [--exif] [--md5] [--list]` | Files per extension, supported count, size; with `--exif` the GPS, no-date, no-camera, small and large counts; with `--md5` byte-identical copies and how many are already uploaded | 13, 17 |
+| `upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta] [--interrupt-after N]` | Runs the upload with the full log in `.cache/upload-logs/`, prints progress every 100 photos and the summary with lists cut to 20 names; `--interrupt-after N` sends Ctrl+C after N photos | 13, 17, 19 |
+| `state.mjs [--s3]` | Records, ledger (latest per MD5) and sync snapshot agree; with `--s3` the object count per prefix and `downloads/` = the public downloadable photos | 13, 16, 17, 20 |
+| `cdn-check.mjs [--id <id>]` | AC-6.1, AC-6.2, AC-6.6, the download copy (attachment, MD5) or AC-8.26 for a non-downloadable photo, and no EXIF in the resized images | 14, 16 |
+| `exif-check.mjs <source> [--sample 50] [--seed N]` | The rows of [exif-comparison.md](exif-comparison.md) from an independent `exiftool` read; places only as match or mismatch | 23 |
+
 ## Steps
 
 ### Phase 1: AWS setup
