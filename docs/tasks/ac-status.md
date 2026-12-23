@@ -69,7 +69,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | auto-pass |
 | AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | auto-pass |
 | AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.20 | The common tags appear only in the second row under the tag bar (and in the edit | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
+| AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row | todo |
 | AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
@@ -102,7 +102,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map, w4.2-site | auto-pass |
 | AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site, w4.2-site | auto-pass |
-| AC-8.32 | The gallery wall has no "Filter" button and no side panel: no element named gall | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
+| AC-8.32 | The gallery wall has no "Filter" button and no side panel: rendered at 375 px an | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
