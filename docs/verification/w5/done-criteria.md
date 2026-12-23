@@ -255,7 +255,14 @@ Pass conditions:
 - AC-10.2: the upload ran in at least two batches; the rerun after the interruption finished the rest;
   the full run skipped the 50 batch photos as duplicates (adds 0 of them); a final rerun adds 0.
 
-Result:
+Result: **pass** (2026-12-23, details in [full-upload.md](full-upload.md)).
+
+- AC-10.1: 2155 photos = 2228 supported files - 73 byte-identical copies (same MD5, 72 groups).
+  The one unsupported file (a GIF) is listed by name; failures 0. Records, ledger done, `originals/`,
+  `thumb/`, `medium/`, `large/` and `downloads/` all hold 2155.
+- AC-10.2: three batches (the 50-photo batch, a run interrupted after 301, a rerun adding 1804). The
+  rerun skipped the 50 batch photos and the 301 as duplicates (424 duplicates in all, with the 73
+  copies). The final rerun added 0.
 
 ### AC-10.3 no tags count
 

@@ -101,8 +101,8 @@ export function run(cmd, args, { allowFail = false } = {}) {
 /** Number of objects under an S3 prefix, with the CLI profile from .env. */
 export function s3Count(prefix) {
   if (!env.bucket) die("GALLERY_S3_BUCKET is not set (.env)");
-  const out = run("aws", ["s3api", "list-objects-v2", "--bucket", env.bucket, "--prefix", prefix, "--query", "length(Contents || `[]`)", "--output", "text"]);
-  return Number(out.trim());
+  // The CLI paginates and applies --query per page, so count the keys instead.
+  return s3Keys(prefix).length;
 }
 
 /** Keys under an S3 prefix. */
