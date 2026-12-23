@@ -143,6 +143,7 @@ function PhotoView({ photo }: { photo: Photo }) {
     <>
       <PhotoFrame
         src={src}
+        placeholderSrc={imageUrl("thumb", photo)}
         alt={t("gallery.photoAlt", { title: name, date })}
         width={photo.sizes.large.width}
         height={photo.sizes.large.height}
