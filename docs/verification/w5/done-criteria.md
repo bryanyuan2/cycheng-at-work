@@ -334,7 +334,20 @@ Paste back: created and finished times, conclusion, what changed on the site.
 
 Pass condition (AC-9.1): the site shows the change within 10 minutes of the push.
 
-Result:
+Result: pass, 2026-12-23 (first deploy, merge of PR #76: the 50-photo batch).
+
+```
+merged     2026-12-23T13:31:37Z
+Deploy run created 2026-12-23T13:31:40Z, finished 2026-12-23T13:32:27Z, conclusion success
+  build  13:31:47Z to 13:32:07Z  success
+  deploy 13:32:16Z to 13:32:26Z  success
+```
+
+About 50 seconds from merge to live. Before, the Pages URL had no site (every earlier Deploy run
+failed at "Validate data"); after, the home page shows the batch thumbnails, all loaded from
+`<distribution-domain>` with none broken. A photo page opened by its deep link
+(`/cycheng-at-work/photo/<id>/`) shows the photo, its EXIF and license block and the Giscus comment
+box; `og:image` points at the `large/` copy on `<distribution-domain>`.
 
 ### AC-9.2 a failed build keeps the live version
 
