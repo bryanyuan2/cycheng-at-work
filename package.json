@@ -11,6 +11,7 @@
     "upload": "npm run start -w @gallery/cli -- upload",
     "sync": "npm run start -w @gallery/cli -- sync",
     "sync-downloads": "npm run start -w @gallery/cli -- sync-downloads",
+    "backup-env": "bash scripts/backup-env.sh",
     "admin": "npm run start -w @gallery/admin",
     "dev": "npm run dev -w @gallery/site",
     "build": "npm run build -w @gallery/site",
