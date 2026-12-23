@@ -39,13 +39,11 @@ export const DownloadSlot: (props: DownloadSlotProps) => ReactNode = ({ photo })
   if (!photo.downloadable || photo.hidden) return null;
   const details = t("download.details", { format: downloadFormat(photo), size: downloadSize(photo.original.bytes, lang) });
   return (
-    <div>
-      <Button asChild variant="outline" className="h-auto min-h-10 flex-wrap">
-        <a href={downloadUrl(photo)} download={photo.original.name}>
-          <span>{t("download.button")}</span>
-          <span className="text-muted-foreground">{details}</span>
-        </a>
-      </Button>
-    </div>
+    <Button asChild variant="outline" className="whitespace-nowrap">
+      <a href={downloadUrl(photo)} download={photo.original.name}>
+        <span>{t("download.button")}</span>
+        <span className="text-muted-foreground">{details}</span>
+      </a>
+    </Button>
   );
 };

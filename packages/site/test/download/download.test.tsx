@@ -142,6 +142,21 @@ describe("no page loads an original", () => {
     }
   });
 
+  it("AC-8.24: regression: the photo page puts the download button above the photo, right of the share button, at the same height", async () => {
+    installIntersectionObserver();
+    const photo = downloadable();
+    await renderSite(list(), { url: `/photo/${photo.id}` });
+    const link = await screen.findByRole("link", { name: /下載原始檔/ });
+    const share = screen.getByRole("button", { name: /^(分享|複製連結)$/ });
+    expect(within(screen.getByTestId("photo-details")).queryByRole("link", { name: /下載原始檔/ })).toBeNull();
+    expect(link.parentElement).toBe(share.parentElement);
+    expect(share.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(link.compareDocumentPosition(screen.getByRole("img", { name: /.+/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Same height as the share button: the default h-10 size, never grown by wrapped text.
+    expect(link).toHaveClass("h-10", "whitespace-nowrap");
+    expect(link).not.toHaveClass("h-auto");
+  });
+
   it("AC-6.7: the site never fetches CDN URLs (no CORS needed in v1)", () => {
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {
