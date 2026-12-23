@@ -7,7 +7,7 @@
 - `npm run admin` starts the local API (bound to 127.0.0.1 only) and the React UI together and opens the browser.
 - The local API must guard against requests that other pages in the browser send to localhost: each start generates a random token, every request must carry it, and the Host and Origin headers are checked; anything that does not match is refused. Only the tool's own page can obtain the token.
 - The thumbnail wall uses virtual scrolling. Thumbnails are read from the local `.cache/thumbs/` first, and from the CDN only when not cached, so the tool works offline.
-- Selection: click, Ctrl/Cmd to add, Shift for a range, drag to box-select, select all current filter results.
+- Selection: click, Ctrl/Cmd to add, Shift for a range, select all current filter results.
 - Filters: tags, year, no tags, hidden. Tags sit in a tag bar like the site's (FR-8.1): tag chips with counts, a "More" menu for the rest, several tags select photos that have all of them; year, no tags and hidden are in a "Filter" side panel opened from the right of the tag bar, as on the site.
 - Single edit: title, description, date taken (source recorded as manual; a changed photo moves to its new year's file), tags (with autocomplete), public or hidden (a checkbox labelled 公開 / Public, checked when the photo is public; since W4.2), original download on or off, license, place correction. EXIF is read-only and shows the EXIF summary and shooting summary lines (FR-8, AC-8.4 and AC-8.35), plus file name, size and GPS.
 - Batch edit: add tags, remove tags, replace tags, hide or show, set original download, set license, correct place. The batch panel lists every tag in the selected photos with counts (for example 12/30).

@@ -25,7 +25,7 @@ import type { UiConfig } from "./boot.ts";
 import { applyFilters, NO_FILTERS, yearsOf } from "./filters.ts";
 import type { Filters } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
-import { boxSelect, clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
+import { clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
 import type { Selection } from "./selection.ts";
 import { fallbackThumbUrl, localThumbUrl } from "./thumbs.ts";
 import { BatchPanel } from "./components/BatchPanel.tsx";
@@ -388,7 +388,6 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                   setSelection((sel) => clickSelect(sel, id, mods, order));
                   setCurrent(id);
                 }}
-                onBoxSelect={(ids, additive) => setSelection((sel) => boxSelect(sel, ids, additive))}
               />
             </main>
             <aside
