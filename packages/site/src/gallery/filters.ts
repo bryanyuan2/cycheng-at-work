@@ -4,11 +4,16 @@ import { LICENSES, compareTakenAt, type License, type Photo } from "@gallery/sha
 export const SORTS = ["added", "newest", "oldest"] as const;
 export type SortKey = (typeof SORTS)[number];
 
+/** The `year` value meaning "photos without an EXIF date" (`dateSource` "file"). */
+export const UNKNOWN_YEAR = "unknown";
+export type YearFilter = number | typeof UNKNOWN_YEAR;
+
 /** The wall's filter state; it lives in the URL so it can be shared and survives a reload. */
 export interface Filters {
   tags: string[];
   sort: SortKey;
-  year?: number;
+  /** A year taken (dated photos only), or "unknown" for photos without an EXIF date (W4.6). */
+  year?: YearFilter;
   camera?: string;
   lens?: string;
   license?: License;
@@ -41,6 +46,7 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const license = params.get(P.license);
   const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };
   if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
+  else if (year === UNKNOWN_YEAR) f.year = UNKNOWN_YEAR;
   if (camera) f.camera = camera;
   if (lens) f.lens = lens;
   if (isLicense(license)) f.license = license;
@@ -71,7 +77,9 @@ export function clearFilters(f: Filters): Filters {
 }
 
 export function matchesFilters(p: Photo, f: Filters): boolean {
-  if (f.year !== undefined && p.year !== f.year) return false;
+  if (f.year === UNKNOWN_YEAR) {
+    if (p.dateSource !== "file") return false;
+  } else if (f.year !== undefined && (p.year !== f.year || p.dateSource === "file")) return false;
   if (f.camera !== undefined && p.exif.camera !== f.camera) return false;
   if (f.lens !== undefined && p.exif.lens !== f.lens) return false;
   if (f.license !== undefined && p.license !== f.license) return false;

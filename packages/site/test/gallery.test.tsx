@@ -241,6 +241,8 @@ describe("thumbnail wall", () => {
     await user.click(screen.getByRole("button", { name: "篩選" }));
     const panel = await screen.findByRole("dialog", { name: "篩選相片" });
     await user.click(within(panel).getByRole("button", { name: "年份" }));
+    // Year choices match the year row (W4.6): dated years newest first; no "Unknown year" when every photo has an EXIF date.
+    expect((await screen.findAllByRole("menuitemradio")).map((o) => o.textContent.replace("✓", "").trim())).toEqual(["不限", "2024", "2023"]);
     await user.click(await screen.findByRole("menuitemradio", { name: "2024" }));
     await user.click(within(panel).getByRole("button", { name: "相機" }));
     await user.click(await screen.findByRole("menuitemradio", { name: "Sony ILCE-7M4" }));

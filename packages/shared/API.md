@@ -87,7 +87,7 @@ Browser-safe. Use from cli, admin and site.
 | `photosFileName` | `photosFileName(year: number): string` | File name of the per-year photo file, e.g. photos-2024.json. | src/canonical.ts |
 | `yearFromPhotosFileName` | `yearFromPhotosFileName(fileName: string): number \| undefined` | Year encoded in a photos-YYYY.json file name, or undefined for other names. | src/canonical.ts |
 | `JsonDocument` | `type JsonDocument = { schema: S; canonicalize: (value: output<S>) => output<S> }` | A JSON file type: its schema and how to put its arrays into canonical order. | src/canonical.ts |
-| `buildIndex` | `buildIndex(photos: readonly Photo[], config: Config \| ConfigInput = {}): GalleryIndex` | Builds index.json from all photo records. Hidden photos are excluded from photoYears and every count. Order is canonical: years descending; tags, cameras and l… | src/build-index.ts |
+| `buildIndex` | `buildIndex(photos: readonly Photo[], config: Config \| ConfigInput = {}): GalleryIndex` | Builds index.json from all photo records. Hidden photos are excluded from photoYears and every count. undatedYears counts public photos whose dateSource is "fi… | src/build-index.ts |
 | `effectiveFeaturedTags` | `effectiveFeaturedTags(index: Pick<GalleryIndex, "featuredTags" \| "featuredLimit" \| "tags">): string[]` | Tags to show in the tag bar: config.featuredTags in their order when set, otherwise the most used tags; at most featuredLimit either way. Tags with no visible … | src/build-index.ts |
 
 ## `@gallery/shared/node`
@@ -163,6 +163,7 @@ Field types after parsing (`?` = optional). Constraints (formats, ranges, unique
 
 - `years: { year: number; count: number; }[]`
 - `photoYears: Record<string, number>`
+- `undatedYears: { year: number; count: number; }[]`
 - `tags: { name: string; count: number; }[]`
 - `cameras: { name: string; count: number; }[]`
 - `lenses: { name: string; count: number; }[]`
