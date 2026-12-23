@@ -14,9 +14,10 @@ Status: **in progress** (2026-12-23).
   branch protection checked, Giscus GitHub App installed on this repository only (giscus.app
   returns the same repo id and category id as the variables).
 - Phase 3: steps 11, 12 (secret scan run 1), 13 and 14 done ([batch-50.md](batch-50.md),
-  [done-criteria.md](done-criteria.md#real-aws), [nfr.md](nfr.md)); AC-6.1 run 2 and the download
-  row of AC-6.6 wait for the download copies of Phase 4. The batch data PR (step 15) is next.
-- Phases 4 to 7: not started; the sync dry run of the IAM check passed.
+  [done-criteria.md](done-criteria.md#real-aws), [nfr.md](nfr.md)); step 15 done: PR #76 merged, the
+  first deploy passed AC-9.1.
+- Phase 4: step 16 done except the browser download click of AC-8.25 (left for Phase 6 with AC-6.7).
+- Phases 5 to 7: not started.
 
 ## Ground rules
 
@@ -183,7 +184,7 @@ left empty builds a site without it (no CDN images, no comments, no share previe
 ### Phase 4: downloads and sync
 
 16. **Download copies**: every upload is downloadable by default, so `npm run sync -- --dry-run`,
-    then `npm run sync` copies every public photo; merge; check AC-8.25, AC-6.7; turn 30 off, sync and
+    then `npm run sync` copies every public photo (deletes need `y`, or `--yes` without a terminal); merge; check AC-8.25, AC-6.7; turn 30 off, sync and
     check AC-6.5, AC-8.26, AC-8.27; turn them on again and sync. Record:
     [done-criteria.md](done-criteria.md#ac-65-ac-825-ac-826-ac-827-download-copies).
 
