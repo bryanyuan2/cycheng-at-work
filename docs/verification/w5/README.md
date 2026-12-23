@@ -3,8 +3,18 @@
 Ordered steps for the owner to run the whole of wave 5 (`docs/tasks/w5-verify.md`) on their own
 machine. Each step names its record file; fill in the record while you run the step.
 
-Status: **preparation only**. The record files are templates. No step below has been run, no AWS
-resource or `data/` file exists yet, and nothing is marked as passed.
+Status: **in progress** (2026-12-23).
+
+- Phase 1: steps 1, 2, 3 (budget created; the notification test waits for the first charges), 6 and
+  7 done. The CLI identity is an IAM Identity Center permission set (no long-term keys); the admin
+  profile is Identity Center `AdministratorAccess`. Step 4 is blocked: CloudFront refuses new
+  distributions until AWS Support verifies the account (the Origin Access Control already exists).
+  Step 5 and `VITE_CDN_BASE_URL` in `.env` wait for step 4.
+- Phase 2: not started.
+- Phase 3: steps 11, 12 (secret scan run 1) and 13 done
+  ([batch-50.md](batch-50.md)); the batch data PR is held unmerged until step 4, because merging
+  deploys the site. Step 14 waits for CloudFront.
+- Phases 4 to 7: not started; the sync dry run of the IAM check passed.
 
 ## Ground rules
 
