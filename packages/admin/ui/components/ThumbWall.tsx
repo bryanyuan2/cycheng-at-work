@@ -1,18 +1,16 @@
 // Virtual-scrolling thumbnail wall: only the rows near the viewport are in the DOM (AC-7.2).
 // Rows follow the container width; selection rules live in ../selection.ts.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent, RefObject, SyntheticEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject, SyntheticEvent } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ThumbnailCard, cn, formatDate, useTranslation } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import type { Photo } from "@gallery/shared";
-import { cellsInBox, gridLayout, rowCount, rowHeight } from "../selection.ts";
-import type { Box, ClickModifiers } from "../selection.ts";
+import { gridLayout, rowCount, rowHeight } from "../selection.ts";
+import type { ClickModifiers } from "../selection.ts";
 
 const CHECK_MARK = "\u2713";
-/** Pointer travel (px) before a press becomes a box drag instead of a click. */
-const DRAG_THRESHOLD = 4;
 
 export interface ThumbWallProps {
   /** Filtered photos in display order. */
@@ -24,7 +22,6 @@ export interface ThumbWallProps {
   thumbSrc: (photo: Photo) => string;
   onThumbError: (id: string) => void;
   onClickThumb: (id: string, mods: ClickModifiers) => void;
-  onBoxSelect: (ids: string[], additive: boolean) => void;
 }
 
 function useElementWidth(ref: RefObject<HTMLElement | null>): number {
@@ -45,10 +42,9 @@ function useElementWidth(ref: RefObject<HTMLElement | null>): number {
   return width;
 }
 
-export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbError, onClickThumb, onBoxSelect }: ThumbWallProps) {
+export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbError, onClickThumb }: ThumbWallProps) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(scrollRef);
   const layout = gridLayout(width);
   const rows = rowCount(photos.length, layout);
@@ -70,48 +66,6 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
   useEffect(() => {
     if (currentIndex >= 0) virtualizer.scrollToIndex(Math.floor(currentIndex / layout.columns), { align: "auto" });
   }, [virtualizer, currentIndex, layout.columns]);
-
-  // ---- Box selection ----
-  const [box, setBox] = useState<Box | null>(null);
-  const suppressClick = useRef(false);
-
-  const pointIn = useCallback((e: { clientX: number; clientY: number }) => {
-    const rect = contentRef.current?.getBoundingClientRect();
-    return { x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) };
-  }, []);
-
-  const onMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    const start = pointIn(e);
-    const additive = e.ctrlKey || e.metaKey;
-    let dragging = false;
-    let last: Box = { x1: start.x, y1: start.y, x2: start.x, y2: start.y };
-    const move = (ev: MouseEvent) => {
-      const p = pointIn(ev);
-      last = { x1: start.x, y1: start.y, x2: p.x, y2: p.y };
-      if (!dragging && Math.hypot(p.x - start.x, p.y - start.y) >= DRAG_THRESHOLD) dragging = true;
-      if (dragging) setBox(last);
-    };
-    const up = () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
-      setBox(null);
-      if (!dragging) return;
-      suppressClick.current = true;
-      const ids = cellsInBox(last, photos.length, layout).map((i) => photos[i]?.id).filter((id): id is string => id !== undefined);
-      onBoxSelect(ids, additive);
-    };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-  };
-
-  const onClickCapture = (e: ReactMouseEvent) => {
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      e.stopPropagation();
-      e.preventDefault();
-    }
-  };
 
   const onImgError = (id: string) => (e: SyntheticEvent) => {
     if (e.target instanceof HTMLImageElement) onThumbError(id);
@@ -137,13 +91,7 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
       aria-rowcount={rows}
       className="relative h-full w-full select-none overflow-y-auto overflow-x-hidden"
     >
-      <div
-        ref={contentRef}
-        className="relative w-full"
-        style={{ height: virtualizer.getTotalSize() }}
-        onMouseDown={onMouseDown}
-        onClickCapture={onClickCapture}
-      >
+      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
         {items.map((row) => {
           const start = row.index * layout.columns;
           const cells = photos.slice(start, start + layout.columns);
@@ -200,18 +148,6 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
             </div>
           );
         })}
-        {box ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute border border-primary bg-primary/20"
-            style={{
-              left: Math.min(box.x1, box.x2),
-              top: Math.min(box.y1, box.y2),
-              width: Math.abs(box.x2 - box.x1),
-              height: Math.abs(box.y2 - box.y1),
-            }}
-          />
-        ) : null}
       </div>
     </div>
   );
