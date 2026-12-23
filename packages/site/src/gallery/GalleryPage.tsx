@@ -11,6 +11,7 @@ import { loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.t
 import { Masonry } from "./Masonry.tsx";
 import { SortMenu } from "./SortMenu.tsx";
 import { TagBar } from "./TagBar.tsx";
+import { YearBar } from "./YearBar.tsx";
 
 /** Loads the next year when it scrolls into view. Re-keyed per year, so a short page keeps loading. */
 function Sentinel({ onVisible }: { onVisible: () => void }) {
@@ -141,6 +142,18 @@ export function GalleryPage() {
             }}
           />
         </div>
+      </div>
+      <div className="mx-auto flex w-full max-w-screen-2xl px-4 pb-2">
+        <YearBar
+          index={index}
+          selected={filters.year}
+          onChange={(year) => {
+            const next: Filters = { ...filters };
+            if (year === undefined) delete next.year;
+            else next.year = year;
+            setFilters(next);
+          }}
+        />
       </div>
       <section aria-label={t("gallery.photosRegion")} className="mx-auto w-full max-w-screen-2xl px-4 pb-8">
         {loadingAll ? (
