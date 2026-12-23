@@ -296,7 +296,23 @@ Pass condition (AC-1.7, AC-4.10): the diff touches only keys inside `exif`; no `
 W5 by code that already writes the six shooting fields, so no "photo uploaded before W4" exists; an
 empty diff is the expected result and also passes.
 
-Result:
+Result: **pass** (2026-12-23, `upload-run.mjs <source> --refresh-meta`, 0.3 min, on `main` at the
+merge of PR #80).
+
+```
+Skipped as unsupported:
+  <source>/img_2299-animation_28506059893_o_54242520688_o.gif (GIF is not supported)
+Summary:
+  Updated: 2155
+  Skipped as not uploaded yet: 0
+  Skipped as duplicates: 73
+  Skipped as unsupported: 1
+  Failed: 0
+```
+
+`git diff --stat -- data/`: empty (no file changed), so the filter command prints nothing. All 2155
+photos were read again and every record already matched, as expected for a library uploaded entirely
+by W5 code. The 73 duplicates are the byte-identical copies of the full upload.
 
 ## manual
 
