@@ -20,8 +20,53 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Unit and component tests
-        run: npm test
+        run: npm test -- --reporter=default --reporter=json --outputFile.json=test-results/vitest.json
       - name: Locale key consistency
         run: npm run check:locales
       - name: AC coverage
         run: node scripts/check-ac-coverage.mjs
+      - name: Keep the test results for the PR report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-results
+          path: test-results/vitest.json
+          retention-days: 7
+
+  # Runs only after `ci` is green; posts (or updates) one summary comment on the PR.
+  # Not part of the merge gate: a failure here never blocks a merge.
+  test-report:
+    needs: ci
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: actions/download-artifact@v4
+        with:
+          name: vitest-results
+          path: test-results
+      - name: Build the report
+        run: >
+          node scripts/test-report.mjs test-results/vitest.json
+          --sha "${{ github.event.pull_request.head.sha }}"
+          --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          > test-results/report.md
+      - name: Post or update the PR comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- unit-test-report -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@test-results/report.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file test-results/report.md
+          fi

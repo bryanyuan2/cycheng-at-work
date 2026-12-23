@@ -10,3 +10,4 @@ coverage/
 .vite/
 # temp files left by an interrupted atomic JSON write (shared json-io)
 data/.*.tmp
+test-results/
