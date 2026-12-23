@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// W5 CDN and bucket access checks for one photo, printed as a redacted record block.
+// CDN and bucket access checks for one photo, printed as a redacted table.
 //
-//   node scripts/w5/cdn-check.mjs [--id <photo id>]
+//   node scripts/photos/cdn-check.mjs [--id <photo id> | --since <ISO time>]
 //
-// Without --id it picks a public, downloadable photo with GPS and camera EXIF.
+// Without --id it picks a public, downloadable photo, preferring one with GPS and camera EXIF;
+// --since limits the pick to photos uploaded at or after that time (a fresh batch).
 // AC-6.1  original: 403 through the CDN and direct S3
 // AC-6.2  thumb/medium/large: 200, image/webp, cache-control public, max-age=31536000, immutable
 // AC-6.6  direct S3: resized, download copy (if the photo has one) and original all 403
@@ -16,12 +17,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { die, env, parseArgs, pass, probe, readPhotos, run, s3Url, say } from "./lib.mjs";
 
-const opts = parseArgs(process.argv.slice(2), ["id"]);
+const opts = parseArgs(process.argv.slice(2), ["id", "since"]);
 if (!env.cdn || !env.bucket || !env.region) die("set VITE_CDN_BASE_URL, GALLERY_S3_BUCKET and AWS_REGION in .env");
 const photos = readPhotos();
+const pool = photos.filter((p) => !opts.since || p.uploadedAt >= opts.since);
 const photo = opts.id
   ? photos.find((p) => p.id === opts.id)
-  : photos.find((p) => !p.hidden && p.downloadable && p.geo && p.exif?.camera);
+  : (pool.find((p) => !p.hidden && p.downloadable && p.geo && p.exif?.camera) ?? pool.find((p) => !p.hidden && p.downloadable));
 if (!photo) die("no matching photo");
 const key = photo.original.key;
 const dlKey = key.replace(/^originals\//, "downloads/");
@@ -37,7 +39,7 @@ const os = await probe(`${S3}/${key}`);
 check("AC-6.1 original via CDN", oc.status === 403, oc.status);
 check("AC-6.1 original via S3", os.status === 403, os.status);
 
-const tmp = mkdtempSync(join(tmpdir(), "w5-cdn-"));
+const tmp = mkdtempSync(join(tmpdir(), "photos-cdn-"));
 for (const size of ["thumb", "medium", "large"]) {
   const url = `${CDN}/${size}/${photo.id}.webp`;
   const res = await fetch(url);

@@ -2,22 +2,22 @@
 // Runs `npm run upload -- <source> [flags]`, keeps the full log out of the conversation and prints
 // only progress lines and the redacted summary.
 //
-//   node scripts/w5/upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta]
+//   node scripts/photos/upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta] [--tags a,b]
 //        [--interrupt-after N] [--every N] [--max-list N]
 //
 // --interrupt-after N  sends SIGINT (like Ctrl+C) to the upload once N photos were added by this run
 //                      (counted from data/ledger.jsonl), for the AC-10.2 interruption.
 // --every N            progress line every N added photos (default 100).
 // --max-list N         names shown per summary list (default 20); the full log has them all.
-// The full log goes to .cache/w5/upload-<time>.log (git-ignored). Exit code: the upload's.
+// The full log goes to .cache/upload-logs/upload-<time>.log (git-ignored). Exit code: the upload's.
 import { spawn } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { dataDir, logDir, parseArgs, say, setSource } from "./lib.mjs";
 
-const opts = parseArgs(process.argv.slice(2), ["interrupt-after", "every", "max-list"]);
+const opts = parseArgs(process.argv.slice(2), ["interrupt-after", "every", "max-list", "tags"]);
 if (opts._.length !== 1) {
-  console.error("usage: node scripts/w5/upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta] [--interrupt-after N] [--every N] [--max-list N]");
+  console.error("usage: node scripts/photos/upload-run.mjs <source> [--dry-run] [--retry-failed] [--refresh-meta] [--tags a,b] [--interrupt-after N] [--every N] [--max-list N]");
   process.exit(2);
 }
 const source = setSource(opts._[0]);
@@ -25,6 +25,7 @@ const interruptAfter = opts["interrupt-after"] ? Number(opts["interrupt-after"])
 const every = Number(opts.every ?? 100);
 const maxList = Number(opts["max-list"] ?? 20);
 const passThrough = ["dry-run", "retry-failed", "refresh-meta"].filter((f) => opts[f]).map((f) => `--${f}`);
+if (opts.tags) passThrough.push("--tags", opts.tags);
 
 mkdirSync(logDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -39,7 +40,7 @@ const failedSoFar = () => ledgerLines().slice(startLines).filter((l) => l.includ
 
 const t0 = Date.now();
 const mins = () => `${((Date.now() - t0) / 60000).toFixed(1)} min`;
-say(`upload ${["<source>", ...passThrough].join(" ")}  (log: .cache/w5/upload-${stamp}.log)`);
+say(`upload ${["<source>", ...passThrough].join(" ")}  (log: .cache/upload-logs/upload-${stamp}.log)`);
 
 // Own process group, so SIGINT reaches npm and node like Ctrl+C in a terminal.
 const child = spawn("npm", ["run", "upload", "--", source, ...passThrough], { cwd: join(dataDir, ".."), detached: true });

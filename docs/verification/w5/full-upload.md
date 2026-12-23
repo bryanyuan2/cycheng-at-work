@@ -12,7 +12,7 @@ once, with recorded results".
 
 ## Runs
 
-Shortcut: `node scripts/w5/inventory.mjs <source> --exif --md5` covers step 1, `node scripts/w5/upload-run.mjs <source> [--interrupt-after N]` steps 2 to 5 (add `--dry-run` for step 2), and `node scripts/w5/state.mjs --s3` step 6.
+Shortcut: `node scripts/photos/inventory.mjs <source> --exif --md5` covers step 1, `node scripts/photos/upload-run.mjs <source> [--interrupt-after N]` steps 2 to 5 (add `--dry-run` for step 2), and `node scripts/photos/state.mjs --s3` step 6.
 
 ```sh
 # 1. Count the files in the source per extension (expected total, about 2000 photos)

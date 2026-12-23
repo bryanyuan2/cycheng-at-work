@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// W5 state check: data/ records, ledger and sync snapshot, and (with --s3) the bucket, in one table.
+// State check: data/ records, ledger and sync snapshot, and (with --s3) the bucket, in one table.
 //
-//   node scripts/w5/state.mjs [--s3]
+//   node scripts/photos/state.mjs [--s3]
 //
 // Checks (PASS/FAIL):
 //   records = ledger `done` (latest line per MD5)

@@ -1,18 +1,21 @@
 #!/usr/bin/env node
-// W5 EXIF comparison (exif-comparison.md): sample public photos, read their originals in <source>
+// EXIF check: sample public photos, read their originals in <source>
 // with exiftool (independent of the upload's own EXIF reader) and compare with the records.
 //
-//   node scripts/w5/exif-compare.mjs <source> [--sample 50] [--seed 1]
+//   node scripts/photos/exif-check.mjs <source> [--sample 50] [--seed 1] [--since <ISO time>]
 //
+// --since samples only photos uploaded at or after that time (a fresh batch); photos whose original
+// is not in <source> are skipped then (they came from another folder).
 // Sampling is spread over years (round robin) and repeatable with --seed. Places are compared at
 // 3 decimals and printed only as match/mismatch/none, never as coordinates. Prints the markdown rows
-// of the record table and a final count; exit 1 on any mismatch.
+// of the record table (W5 exif-comparison.md) and a final count; exit 1 on any mismatch.
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs, readPhotos, run, say, setSource } from "./lib.mjs";
 
-const opts = parseArgs(process.argv.slice(2), ["sample", "seed"]);
+const opts = parseArgs(process.argv.slice(2), ["sample", "seed", "since"]);
 if (opts._.length !== 1) {
-  console.error("usage: node scripts/w5/exif-compare.mjs <source> [--sample 50] [--seed 1]");
+  console.error("usage: node scripts/photos/exif-check.mjs <source> [--sample 50] [--seed 1] [--since <ISO time>]");
   process.exit(2);
 }
 const source = setSource(opts._[0]);
@@ -22,7 +25,7 @@ const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 21474836
 
 // Round robin over years, shuffled within each year.
 const byYear = new Map();
-for (const p of readPhotos().filter((p) => !p.hidden)) byYear.set(p.year, [...(byYear.get(p.year) ?? []), p]);
+for (const p of readPhotos().filter((p) => !p.hidden && (!opts.since || (p.uploadedAt >= opts.since && existsSync(join(source, p.original.name)))))) byYear.set(p.year, [...(byYear.get(p.year) ?? []), p]);
 for (const list of byYear.values()) list.sort(() => rand() - 0.5);
 const sample = [];
 while (sample.length < want && [...byYear.values()].some((l) => l.length)) {

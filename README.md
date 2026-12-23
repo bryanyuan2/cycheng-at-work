@@ -145,6 +145,18 @@ adds nothing) or save a change in the admin tool to recompute `index.json`.
 6. **Publish**: commit `data/` on a branch, open a PR, merge after CI is green. The deploy workflow
    validates `data/`, builds the site and publishes it to GitHub Pages (within about 10 minutes).
 
+### One command per batch
+
+`node scripts/photos/batch.mjs <folder> --dry-run` shows what steps 1 and 2 would do: files per type,
+how many have GPS or no date, byte-identical copies, how many are new, and the upload dry run.
+Without `--dry-run` it also runs steps 3 and 5 and then checks the result: records, ledger, sync
+snapshot and S3 agree, one new photo is served correctly by CloudFront (and blocked on direct S3),
+and the new photos' EXIF matches `exiftool`. It never deletes in S3, and it leaves steps 4 and 6 to
+you. Output is short and redacts the folder path, bucket and CDN domain; the full upload log is in
+`.cache/upload-logs/`. Every step is also a script of its own in `scripts/photos/` (`inventory`,
+`upload-run`, `state`, `cdn-check`, `exif-check`), each documented at the top of its file. With
+Claude Code, `/upload-photos` runs the whole batch, including the data PR.
+
 Other upload options: `--force` (reprocess files, same S3 paths), `--regen-thumbs [--ids <id,...>]`
 (only regenerate resized images), `--refresh-meta [--ids <id,...>]` (only reread EXIF into read-only
 fields; manual edits are kept). Any invalid argument, for example `npm run upload -- --help`, prints

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// W5 source inventory: what an upload of <source> will meet, in a few lines.
+// Source inventory: what an upload of <source> will meet, in a few lines.
 //
-//   node scripts/w5/inventory.mjs <source> [--exif] [--md5]
+//   node scripts/photos/inventory.mjs <source> [--exif] [--md5]
 //
 // Always: files per extension, supported count, total size.
 // --exif: one exiftool pass over the folder; counts with GPS, without a date taken, without a
@@ -17,7 +17,7 @@ import { countBy, parseArgs, readLedger, run, say, setSource } from "./lib.mjs";
 const SUPPORTED = new Set(["jpg", "jpeg", "png", "webp", "tif", "tiff", "heic", "heif"]);
 const opts = parseArgs(process.argv.slice(2));
 if (opts._.length !== 1) {
-  console.error("usage: node scripts/w5/inventory.mjs <source> [--exif] [--md5] [--list]");
+  console.error("usage: node scripts/photos/inventory.mjs <source> [--exif] [--md5] [--list]");
   process.exit(2);
 }
 const source = setSource(opts._[0]);

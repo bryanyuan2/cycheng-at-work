@@ -1,6 +1,6 @@
-// Shared helpers for the W5 verification scripts (scripts/w5/*.mjs).
+// Shared helpers for the photo batch scripts (scripts/photos/*.mjs), used for every upload and for W5.
 // They read the git-ignored .env for the bucket, profile and CDN, and redact local paths and AWS
-// identifiers from everything they print, so their output can go straight into the public records.
+// identifiers from everything they print, so their output can go into PRs and public records as is.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const dataDir = join(repoRoot, "data");
-export const logDir = join(repoRoot, ".cache", "w5");
+export const logDir = join(repoRoot, ".cache", "upload-logs");
 
 const envFile = join(repoRoot, ".env");
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -57,7 +57,8 @@ export function redact(text) {
   out = out.replace(new RegExp(escape(homedir()), "g"), "~");
   if (env.cdn) out = out.replace(new RegExp(escape(new URL(env.cdn).host), "g"), "<distribution-domain>");
   if (env.bucket) out = out.replace(new RegExp(escape(env.bucket), "g"), "<bucket>");
-  return out.replace(/\b\d{12}\b/g, "<account-id>");
+  // Account ids only inside ARNs: 12-digit runs also occur in photo file names.
+  return out.replace(/(arn:aws:[a-z0-9-]*:[a-z0-9-]*:)\d{12}/g, "$1<account-id>");
 }
 
 export const say = (line = "") => console.log(redact(line));
