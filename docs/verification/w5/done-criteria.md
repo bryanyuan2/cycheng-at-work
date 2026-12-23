@@ -276,7 +276,13 @@ Paste back: the admin count and the script's count.
 
 Pass condition (AC-10.3): the two numbers are equal.
 
-Result:
+Result: **pass** (2026-12-24, `main` at the merge of PR #80, after the full upload).
+
+- Admin: with "無標籤" (no tags) checked in the filter panel (checkbox state confirmed `checked`), the
+  bulk select button reads "選取目前篩選結果全部（2155 張）".
+- Script: `2155` (of 2155 records).
+- No photo has been tagged yet, so the filter currently matches the whole library; it narrows as the
+  owner organizes photos.
 
 ### AC-1.7 and AC-4.10 refresh-meta on the real library
 
@@ -296,7 +302,23 @@ Pass condition (AC-1.7, AC-4.10): the diff touches only keys inside `exif`; no `
 W5 by code that already writes the six shooting fields, so no "photo uploaded before W4" exists; an
 empty diff is the expected result and also passes.
 
-Result:
+Result: **pass** (2026-12-23, `upload-run.mjs <source> --refresh-meta`, 0.3 min, on `main` at the
+merge of PR #80).
+
+```
+Skipped as unsupported:
+  <source>/img_2299-animation_28506059893_o_54242520688_o.gif (GIF is not supported)
+Summary:
+  Updated: 2155
+  Skipped as not uploaded yet: 0
+  Skipped as duplicates: 73
+  Skipped as unsupported: 1
+  Failed: 0
+```
+
+`git diff --stat -- data/`: empty (no file changed), so the filter command prints nothing. All 2155
+photos were read again and every record already matched, as expected for a library uploaded entirely
+by W5 code. The 73 duplicates are the byte-identical copies of the full upload.
 
 ## manual
 
