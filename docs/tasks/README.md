@@ -16,6 +16,7 @@
 | 4.4 | `w4.4-untitled-id` | No | low | low | M5 |
 | 4.5 | `w4.5-photo-progressive` | No | medium | medium | M5 |
 | 4.6 | `w4.6-year-row` | No | strong | medium | M5 |
+| 4.7 | `w4.7-site-no-panel`, `w4.7-admin-year-row` | Yes, up to 2 | medium | medium | M5 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).
