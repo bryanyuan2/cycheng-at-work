@@ -1,6 +1,6 @@
 # Comment and like backup
 
-Status: **template, not run**. Runbook step 28 in [README.md](README.md).
+Status: **pass** (option A, 2026-12-24). Runbook step 28 in [README.md](README.md).
 
 Covers: nfr.md "Backup": comment and like data (GitHub Discussions) is exported regularly through the
 GitHub API.
@@ -47,6 +47,11 @@ Paste back: the reason, the planned date or trigger, and where the reminder live
 
 ## Result
 
-- Option chosen:
-- Date:
-- Notes:
+- Option chosen: A (one export through the GitHub API).
+- Date: 2026-12-24.
+- Notes: the export holds 0 discussions and 0 comments, because no visitor has commented yet (the
+  AC-11.1 Giscus test of runbook step 22 has not been run), so no discussion has over 100
+  comments. File `discussions-2026-12-24.json`, SHA-256
+  `723d7a5260ae917dea554f93df4a22fc442e69091e9deafc3e9af1c7bcda2f70`, kept outside the repo. The
+  query works and returns the expected shape; once comments exist, the same command makes a backup
+  with content.

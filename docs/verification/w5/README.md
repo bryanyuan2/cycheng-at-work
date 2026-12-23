@@ -20,7 +20,8 @@ Status: **in progress** (2026-12-23).
 - Phase 5: step 17 done (full upload, 2155 photos, AC-10.1 and AC-10.2 pass); step 18 done (no tags 2155 = 2155); step 19 done (refresh-meta, empty diff); step 20 is this PR.
 - Phase 6: steps 21 (deploy failure drill), 23 (EXIF 50/50), 24 (NFR sections 1, 2, 3, 5) and 25
   (e2e on `main`) done; step 22 (devices) and NFR section 4 wait for the owner.
-- Phase 7: not started.
+- Phase 7: step 28 done (comment export, 0 discussions so far); step 26 S3 copy checked (2155,
+  `GLACIER_IR`); step 26 local backup and step 27 (restore drill) skipped for now by the owner.
 
 ## Ground rules
 

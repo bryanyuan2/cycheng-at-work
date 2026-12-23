@@ -384,7 +384,19 @@ Paste back: both lines, and whether the copied URL opened the same photo.
 Pass condition: `/photo/<id>` redirects (301) to `/photo/<id>/`, which answers 200 and renders the
 photo page; the copied link works.
 
-Result:
+Result: **pass** (2026-12-24, photo `8d7eedecec7d8ce94b5ce1f35092b062`).
+
+```
+301 <site-url><base>photo/8d7eedecec7d8ce94b5ce1f35092b062/
+200
+```
+
+- The page's `og:` tags: `og:title` `2024-08-14` (the photo has no title, so the date is used).
+  `og:image` `https://<distribution-domain>/large/8d7eedecec7d8ce94b5ce1f35092b062.webp`, 2048 x 1421,
+  which answers 200 `image/webp`. `twitter:card` is `summary_large_image`.
+- The copy link button showed "已複製" and copied `<site-url><base>photo/8d7eedecec7d8ce94b5ce1f35092b062`.
+  Opened in a new tab of a separate browser profile (not a private window), the copied URL redirected to the trailing-slash URL and
+  showed the same photo. Its `large/` image loaded, and so did its shooting values (1/105 s).
 
 ### AC-9.1 deployed within 10 minutes
 
