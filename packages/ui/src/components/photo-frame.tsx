@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface PhotoFrameProps {
   src: string;
@@ -25,9 +25,15 @@ interface ProgressiveProps {
 function ProgressiveImage({ src, alt, width, height, placeholderSrc }: ProgressiveProps) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [errorSrc, setErrorSrc] = useState<string | null>(null);
-  // A late load of an earlier source only records that source, so it never matches the current one.
+  const srcRef = useRef(src);
+  useLayoutEffect(() => {
+    srcRef.current = src;
+  }, [src]);
+  // A late load or decode of an earlier source is ignored, so it never overwrites the current one's state.
   const reveal = (img: HTMLImageElement, forSrc: string) => {
-    const done = () => setLoadedSrc(forSrc);
+    const done = () => {
+      if (srcRef.current === forSrc) setLoadedSrc(forSrc);
+    };
     if (typeof img.decode === "function") {
       img.decode().then(done, done);
     } else {
