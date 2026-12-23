@@ -288,25 +288,64 @@ describe("year filter on the wall", () => {
     });
   });
 
+  /**
+   * Opens the first wall photo, steps with "next" to the end and with "previous" back to the
+   * start, and returns every photo id visited; checks both buttons are disabled at their end.
+   */
+  async function stepThrough(user: ReturnType<typeof userEvent.setup>, order: readonly string[]): Promise<string[]> {
+    const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${order[0] ?? ""}"] a`);
+    expect(link).not.toBeNull();
+    await user.click(link as HTMLAnchorElement);
+    await screen.findByTestId("photo-details");
+    const visited = [location().replace("/photo/", "")];
+    expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
+    for (let i = 1; i < order.length; i++) {
+      await user.click(screen.getByRole("button", { name: "下一張" }));
+      await waitFor(() => {
+        expect(location()).toBe(`/photo/${order[i] ?? ""}`);
+      });
+      visited.push(location().replace("/photo/", ""));
+    }
+    expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+    for (let i = order.length - 2; i >= 0; i--) {
+      await user.click(screen.getByRole("button", { name: "上一張" }));
+      await waitFor(() => {
+        expect(location()).toBe(`/photo/${order[i] ?? ""}`);
+      });
+      visited.push(location().replace("/photo/", ""));
+    }
+    expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
+    return visited;
+  }
+
+  const backAndForth = (order: readonly string[]) => [...order, ...[...order].reverse().slice(1)];
+
   it("AC-8.53: previous and next on a photo opened from the wall with year=unknown stay among photos without an EXIF date", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?year=unknown&sort=newest" });
     await wallCount(5);
     const order = wallIds();
-    const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${order[0] ?? ""}"] a`);
-    expect(link).not.toBeNull();
-    await user.click(link as HTMLAnchorElement);
-    await screen.findByTestId("photo-details");
-    const seen = [location()];
-    for (let i = 1; i < order.length; i++) {
-      await user.click(screen.getByRole("button", { name: "下一張" }));
-      await waitFor(() => {
-        expect(location()).toBe(`/photo/${order[i] ?? ""}`);
-      });
-      seen.push(location());
-    }
-    expect(seen).toEqual(order.map((id) => `/photo/${id}`));
-    expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+    expect([...order].sort()).toEqual(ids(visible().filter((p) => p.dateSource === "file")));
+    expect(await stepThrough(user, order)).toEqual(backAndForth(order));
+  });
+
+  it("AC-8.53: previous and next on a photo opened from the wall with year=<YYYY> stay among that year's dated photos", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    // 2026 now has three dated photos (exif and manual) besides its three without an EXIF date.
+    const list = [
+      ...photos(),
+      makePhoto({ id: photoId("26-exif-2"), takenAt: "2026-07-01T10:00:00+08:00" }),
+      makePhoto({ id: photoId("26-manual"), takenAt: "2026-02-01T10:00:00+08:00", dateSource: "manual" }),
+    ];
+    await renderSite(list, { url: "/?year=2026&sort=newest" });
+    await wallCount(3);
+    const order = wallIds();
+    expect(order).toEqual([photoId("26-exif-2"), photoId("26-exif"), photoId("26-manual")]);
+    const visited = await stepThrough(user, order);
+    expect(visited).toEqual(backAndForth(order));
+    const undated = new Set(list.filter((p) => p.year === 2026 && p.dateSource === "file").map((p) => p.id));
+    expect(visited.some((id) => undated.has(id))).toBe(false);
   });
 });
