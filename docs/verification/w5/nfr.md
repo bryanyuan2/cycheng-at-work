@@ -1,6 +1,6 @@
 # NFR pass
 
-Status: **in progress**: section 2 done (2026-12-23); the rest runs at runbook step 24 in [README.md](README.md).
+Status: **in progress**: sections 1, 2, 3 and 5 pass; section 4 (browser matrix) waits for the device checks of runbook step 22.
 
 Covers: `docs/spec/nfr.md` performance, security and privacy, compatibility rows; AC-8.2 timing.
 
@@ -18,11 +18,28 @@ Paste back: one line per file and the compressed total.
 
 | File | Raw bytes | Gzip bytes |
 | --- | --- | --- |
-| `index.json` | | |
-| `photos-<year>.json` (one row per year) | | |
-| Total | | |
+| `index.json` | 105241 | 45918 |
+| `photos-2012.json` | 113470 | 7530 |
+| `photos-2013.json` | 24235 | 2183 |
+| `photos-2014.json` | 14380 | 1558 |
+| `photos-2015.json` | 412712 | 28196 |
+| `photos-2016.json` | 170221 | 11456 |
+| `photos-2017.json` | 90066 | 6339 |
+| `photos-2018.json` | 404068 | 24204 |
+| `photos-2019.json` | 199571 | 13358 |
+| `photos-2020.json` | 59936 | 4635 |
+| `photos-2021.json` | 121404 | 8241 |
+| `photos-2022.json` | 83393 | 5923 |
+| `photos-2023.json` | 154745 | 10219 |
+| `photos-2024.json` | 147670 | 9480 |
+| `photos-2025.json` | 112623 | 8166 |
+| `photos-2026.json` | 288097 | 21835 |
+| Total (one gzip stream) | 2501832 | 200413 |
 
 Pass condition: the compressed total is at most 1 MB scaled to the record count (and at most 1 MB).
+
+Result: pass, 2026-12-24, 2155 records: 200413 bytes compressed, against a scaled limit of
+1000000 x 2155 / 5000 = 431000 bytes (46%).
 
 ## 2. Resized images carry no EXIF
 
@@ -51,6 +68,8 @@ Paste back: the output object (counts only).
 
 Pass condition: `moreThan3Decimals` is 0.
 
+Result: pass, 2026-12-24: `{"withGeo":1624,"moreThan3Decimals":0}`.
+
 ## 4. Browser matrix
 
 From [done-criteria.md](done-criteria.md#ac-86-browsers-and-devices) (AC-8.6). Compatibility target:
@@ -69,8 +88,11 @@ Paste back: the spec's result line and the p95 it logs, if any.
 
 Pass condition: the perf spec ran (not skipped) and passed.
 
+Result: pass, 2026-12-24: `AC-8.2 p95 filter update: 17.9 ms (5000 photos, 20 changes)`, spec
+passed (see [done-criteria.md](done-criteria.md#npm-run-e2e-on-main)).
+
 ## Result
 
-- Date run:
-- Outcome per section (1 to 5):
+- Date run: 2026-12-23 (section 2), 2026-12-24 (sections 1, 3, 5).
+- Outcome per section (1 to 5): pass, pass, pass, pending (step 22), pass.
 - Notes:

@@ -487,7 +487,16 @@ Paste back: the Playwright summary line (passed, skipped, failed) and the line f
 
 Pass condition: every spec passes, and `perf.spec.ts` ran (not skipped) and passed (AC-8.2).
 
-Result:
+Result: **pass** (2026-12-24, at `b1fea16`, the merge of PR #81 that is `main`, with `CI` unset,
+Playwright 1.66.1).
+
+```
+✓ e2e/site/perf.spec.ts:9:1 › AC-8.2: p95 screen update over 20 filter changes on 5000 photos is under 200 ms (873ms)
+AC-8.2 p95 filter update: 17.9 ms (5000 photos, 20 changes)
+43 passed (11.6s)
+```
+
+No spec skipped or failed.
 
 ### Branch protection on main
 
