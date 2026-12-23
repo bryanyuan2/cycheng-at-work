@@ -35,6 +35,10 @@ resource or `data/` file exists yet, and nothing is marked as passed.
 | `<base>` | Site base path, for example `/<repo>/` (or `/` for a `<user>.github.io` repository) |
 | `<id>` | A 32-character photo id (MD5) |
 
+Values for this repository (public, so they may appear in records): `<user>` = `bryanyuan2`,
+`<repo>` = `cycheng-at-work`, `<site-url>` = `https://bryanyuan2.github.io`, `<base>` =
+`/cycheng-at-work/`. The live site is `https://bryanyuan2.github.io/cycheng-at-work/`.
+
 ## Tools needed once
 
 - Node.js LTS and `npm ci` at the repo root (also enables the git hooks)
@@ -83,6 +87,14 @@ resource or `data/` file exists yet, and nothing is marked as passed.
 
 ### Phase 2: GitHub setup
 
+State on 2026-12-23 (read with `gh`): Pages is not enabled (`gh api repos/bryanyuan2/cycheng-at-work/pages`
+returns 404), no repository variable is set, and every Deploy run on `main` fails at "Validate data"
+(no `data/index.json`). That failure is expected until step 15.
+
+Phase 2 can run together with Phase 1: only `VITE_CDN_BASE_URL` in step 9 waits for the CloudFront
+domain of step 4. Set every variable before step 15, the first deploy that can succeed; a variable
+left empty builds a site without it (no CDN images, no comments, no share previews).
+
 8. **Discussions and Giscus.** On the public repository: enable Discussions, create or choose the
    category for photo comments (an "Announcements" type category keeps new discussions to Giscus),
    install the Giscus GitHub App for this repository only, and read the repo id and category id from
@@ -91,10 +103,27 @@ resource or `data/` file exists yet, and nothing is marked as passed.
    `VITE_BASE_PATH=<base>`, `VITE_CDN_BASE_URL=https://<distribution-domain>` (needs step 4),
    `VITE_SITE_URL=<site-url>` (origin only, no base path, no trailing slash),
    `VITE_GISCUS_REPO=<user>/<repo>`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`,
-   `VITE_GISCUS_CATEGORY_ID` (need step 8).
-10. **Pages source** set to "GitHub Actions". Check branch protection on `main` (required check `ci`,
-    branch up to date before merging, no direct or force pushes). Record:
-    [done-criteria.md](done-criteria.md#branch-protection-on-main).
+   `VITE_GISCUS_CATEGORY_ID` (need step 8). `VITE_BASE_PATH` must keep both slashes: with `/` the
+   assets and routes of the project site break. With `gh`:
+
+   ```sh
+   gh variable set VITE_BASE_PATH --body "/cycheng-at-work/" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_SITE_URL --body "https://bryanyuan2.github.io" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_GISCUS_REPO --body "bryanyuan2/cycheng-at-work" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_GISCUS_REPO_ID --body "<repo id from giscus.app>" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_GISCUS_CATEGORY --body "<category name>" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_GISCUS_CATEGORY_ID --body "<category id from giscus.app>" -R bryanyuan2/cycheng-at-work
+   gh variable set VITE_CDN_BASE_URL --body "https://<distribution-domain>" -R bryanyuan2/cycheng-at-work
+   gh variable list -R bryanyuan2/cycheng-at-work
+   ```
+
+   The CloudFront domain is not a secret (every public image URL carries it), but records still
+   write it as `<distribution-domain>`.
+10. **Pages source** set to "GitHub Actions" (Settings, Pages, Build and deployment, Source); this
+    also creates the `github-pages` environment the deploy job uses. Check it with
+    `gh api repos/bryanyuan2/cycheng-at-work/pages -q .build_type` (expect `workflow`). Check branch
+    protection on `main` (required check `ci`, branch up to date before merging, no direct or force
+    pushes). Record: [done-criteria.md](done-criteria.md#branch-protection-on-main).
 
 ### Phase 3: data and the 50-photo batch
 
@@ -136,7 +165,8 @@ resource or `data/` file exists yet, and nothing is marked as passed.
     Records: [done-criteria.md](done-criteria.md#real-aws) and [nfr.md](nfr.md).
 15. **Commit the batch data, open the PR, merge after a green CI.** The deploy workflow runs
     `scripts/validate-data.mjs`, which needs `data/index.json`, so this is the first deploy that can
-    succeed. Record AC-9.1 here: [done-criteria.md](done-criteria.md#ac-91-deployed-within-10-minutes).
+    succeed. Before merging, `gh variable list` shows all seven variables of step 9 and Pages is on
+    (step 10). After the deploy, `https://bryanyuan2.github.io/cycheng-at-work/` shows the 50 photos. Record AC-9.1 here: [done-criteria.md](done-criteria.md#ac-91-deployed-within-10-minutes).
 
 ### Phase 4: downloads and sync
 
