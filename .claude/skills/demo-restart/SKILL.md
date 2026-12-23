@@ -1,6 +1,6 @@
 ---
 name: demo-restart
-description: Restart the local demo server(s) a change affects, so the owner sees it live (for example "/demo-restart", or as the last step of /bug-fix after the PR is opened or new commits are pushed to it). Decides site, admin, both or none from the branch's diff against main. Not for wave tasks: their PRs live in worktrees the demo servers do not run from.
+description: Restart the local demo server(s) a change affects, so the owner sees it live. Run it after opening any PR or pushing new commits to one (CLAUDE.md requires this for every PR), or when the owner types /demo-restart. Decides site, admin, both or none from the branch's diff against main, and restarts nothing for a branch that only lives in a worktree.
 ---
 
 # /demo-restart

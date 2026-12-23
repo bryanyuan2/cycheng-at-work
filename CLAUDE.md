@@ -30,6 +30,7 @@ Before any wave task, read only the FR files your task file lists, `docs/spec/da
 
 - Everything in the repo is written in English: every Markdown file (spec, plan, tasks, guides, reviews, READMEs, agent and skill definitions), code identifiers, code comments, commit messages, PR titles and PR descriptions. Any Markdown file you add or extend in the future must also be in English. The only Chinese text belongs in `locales/zh-TW.json` and in test data that needs it.
 - npm workspaces for package management.
+- After opening any PR, or pushing new commits to an open one, run `/demo-restart` without being asked, so the owner sees the change live. This holds for every PR (bug fixes, wave tasks, docs, CI, ad-hoc changes); the skill itself decides which demo server(s) to restart, possibly none. The session that opened the PR runs it; sub-agents do not.
 - When a task is done, tick its done criteria at the end of its task file and list the test results there. No long separate summary.
 
 ## Commands
