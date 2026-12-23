@@ -11,7 +11,7 @@
 | takenAt | Date and time taken; sorting, timeline, year filter |
 | year | Derived from takenAt; filtering and per-year files |
 | dateSource | Where the time came from: exif, file, manual |
-| camera | Display and filtering (make and model merged, duplicates removed) |
+| camera | Display (make and model merged, duplicates removed) |
 | lens | Display and filtering |
 | focalLength | Display: focal length in mm (EXIF FocalLength, 0x920A), rounded to 1 decimal |
 | focalLength35 | Display: 35 mm equivalent focal length in mm (EXIF FocalLengthIn35mmFilm, 0xA405), integer |
