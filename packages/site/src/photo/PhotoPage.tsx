@@ -151,7 +151,7 @@ function PhotoView({ photo }: { photo: Photo }) {
               <ArrowLeftIcon />
               <span>{t("photo.close")}</span>
             </Button>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Button
                 variant="outline"
                 size="icon"
@@ -175,6 +175,7 @@ function PhotoView({ photo }: { photo: Photo }) {
                 <ChevronRightIcon />
               </Button>
               <CopyLinkButton id={photo.id} title={name} />
+              <DownloadSlot photo={photo} />
             </div>
           </>
         }
@@ -200,7 +201,6 @@ function PhotoView({ photo }: { photo: Photo }) {
             <ExifTable photo={photo} />
             <LicenseInfo license={photo.license} config={config} />
             <MapSlot photo={photo} />
-            <DownloadSlot photo={photo} />
           </div>
         }
       />
