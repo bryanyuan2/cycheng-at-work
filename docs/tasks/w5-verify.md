@@ -101,6 +101,7 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-11.1, AC-11.8 (real GitHub sign-in and comments)
 - Share preview pages on GitHub Pages: `/photo/<id>` redirects to `/photo/<id>/` and the photo page renders there; the copy link button still copies a working URL
 - EXIF table (AC-8.46 to 8.48) on a real phone (iOS Safari, Android Chrome) in both languages and both themes: readable, no horizontal scroll, values match the summary lines
+- Progressive photo loading (AC-8.50, AC-8.51) on a real phone and in desktop Chrome with Slow 4G throttling: opened from the wall and from a direct link, the blurred small image shows at once, then the sharp large image with no visible jump
 - Visual check of the English layout, visual color comparison, and site and admin side by side in light and dark themes
 
 **Overall**
