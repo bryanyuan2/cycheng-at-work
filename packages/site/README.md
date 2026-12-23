@@ -1,6 +1,6 @@
 # @gallery/site
 
-The public gallery: thumbnail wall, tag bar, sort menu, filter panel and single photo pages.
+The public gallery: thumbnail wall, tag bar, year row, sort menu and single photo pages.
 React, React Router and Tailwind CSS, built with Vite as a static site for GitHub Pages.
 
 ## Commands
@@ -37,11 +37,10 @@ The Vite plugin in `src/build/vite-plugin.ts` runs the data step (`src/build/dat
 - writes only `index.json`, `config.json` and `photos-YYYY.json` (hidden records removed) to `dist/data/`.
   `ledger.jsonl`, `.backup/`, `.sync-state.json`, `.cache/` and `aliases.json` are never copied.
 
-`creatorName` and `creatorUrl` from `config.json`, and the owner's common tags from `common-tags.json`
-(parsed with `commonTagsDocument`; a missing file means none), are also compiled into the bundle
-(`virtual:site-config`), so a photo page needs only `index.json` and one year file and the "Filter" panel
-fetches nothing extra. `common-tags.json` is never copied to `dist/data/`. `scripts/validate-data.mjs`
-checks it before the build when it exists.
+`creatorName` and `creatorUrl` from `config.json` are also compiled into the bundle
+(`virtual:site-config`), so a photo page needs only `index.json` and one year file. The site shows no
+common tags: `common-tags.json` is neither bundled nor copied to `dist/data/` (the admin tool still uses it,
+and `scripts/validate-data.mjs` checks it before the build when it exists).
 
 ## GitHub Pages deep links
 
@@ -54,7 +53,7 @@ router starts, so reloading `/photo/<id>` shows the photo page.
 - The default sort is "recently added" (no `sort` parameter); the date sorts are `sort=newest` and `sort=oldest`.
 - With a date sort and no other filter, the first load is `index.json` plus the first year in the sort direction;
   scrolling to the end loads the next year.
-- A tag, camera, lens or license filter, or the "recently added" sort (so a plain visit to `/`), loads every
+- A tag filter or the "recently added" sort (so a plain visit to `/`), loads every
   year in parallel with progress; the wall appears once every year has answered, so it never reshuffles.
 - A year filter loads only that year.
 - `/photo/<id>` looks up `photoYears` in `index.json` and loads only that year.

@@ -18,6 +18,6 @@ interface ImportMetaEnv {
 
 declare module "virtual:site-config" {
   // Same shape as SiteConfig in src/data/source.ts (ambient modules cannot import relative paths).
-  const config: { creatorName?: string; creatorUrl?: string; commonTags?: string[] };
+  const config: { creatorName?: string; creatorUrl?: string };
   export default config;
 }

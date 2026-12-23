@@ -1,4 +1,4 @@
-import { LICENSES, compareTakenAt, type License, type Photo } from "@gallery/shared";
+import { compareTakenAt, type Photo } from "@gallery/shared";
 
 /** Sort options in menu order; "added" (recently added) is the default since W4.2. */
 export const SORTS = ["added", "newest", "oldest"] as const;
@@ -14,9 +14,6 @@ export interface Filters {
   sort: SortKey;
   /** A year taken (dated photos only), or "unknown" for photos without an EXIF date (W4.6). */
   year?: YearFilter;
-  camera?: string;
-  lens?: string;
-  license?: License;
 }
 
 /** The default sort; it is left out of the URL, so a URL without `sort` means recently added. */
@@ -25,15 +22,13 @@ export const DEFAULT_SORT: SortKey = "added";
 export const DEFAULT_FILTERS: Filters = { tags: [], sort: DEFAULT_SORT };
 
 /** URL parameter names. `tag` repeats once per selected tag. */
-const P = { tag: "tag", sort: "sort", year: "year", camera: "camera", lens: "lens", license: "license" } as const;
-const FILTER_PARAMS: readonly string[] = Object.values(P);
+const P = { tag: "tag", sort: "sort", year: "year" } as const;
+/** Parameters of filters that no longer exist (W4.7); dropped on the next filter change, not kept as foreign ones. */
+const LEGACY_PARAMS = ["camera", "lens", "license"] as const;
+const FILTER_PARAMS: readonly string[] = [...Object.values(P), ...LEGACY_PARAMS];
 
 function isSort(v: string | null): v is SortKey {
   return v !== null && (SORTS as readonly string[]).includes(v);
-}
-
-function isLicense(v: string | null): v is License {
-  return v !== null && (LICENSES as readonly string[]).includes(v);
 }
 
 export function parseFilters(search: string | URLSearchParams): Filters {
@@ -41,15 +36,9 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const tags = [...new Set(params.getAll(P.tag).filter((t) => t !== ""))].sort();
   const sort = params.get(P.sort);
   const year = params.get(P.year);
-  const camera = params.get(P.camera);
-  const lens = params.get(P.lens);
-  const license = params.get(P.license);
   const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };
   if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
   else if (year === UNKNOWN_YEAR) f.year = UNKNOWN_YEAR;
-  if (camera) f.camera = camera;
-  if (lens) f.lens = lens;
-  if (isLicense(license)) f.license = license;
   return f;
 }
 
@@ -60,15 +49,12 @@ export function serializeFilters(f: Filters, keep: URLSearchParams = new URLSear
   for (const t of [...new Set(f.tags)].sort()) out.append(P.tag, t);
   if (f.sort !== DEFAULT_SORT) out.set(P.sort, f.sort);
   if (f.year !== undefined) out.set(P.year, String(f.year));
-  if (f.camera) out.set(P.camera, f.camera);
-  if (f.lens) out.set(P.lens, f.lens);
-  if (f.license) out.set(P.license, f.license);
   return out;
 }
 
 /** True when any condition narrows the result (the sort alone does not). */
 export function hasActiveFilters(f: Filters): boolean {
-  return f.tags.length > 0 || f.year !== undefined || f.camera !== undefined || f.lens !== undefined || f.license !== undefined;
+  return f.tags.length > 0 || f.year !== undefined;
 }
 
 /** Drops every condition but keeps the sort. */
@@ -80,9 +66,6 @@ export function matchesFilters(p: Photo, f: Filters): boolean {
   if (f.year === UNKNOWN_YEAR) {
     if (p.dateSource !== "file") return false;
   } else if (f.year !== undefined && (p.year !== f.year || p.dateSource === "file")) return false;
-  if (f.camera !== undefined && p.exif.camera !== f.camera) return false;
-  if (f.lens !== undefined && p.exif.lens !== f.lens) return false;
-  if (f.license !== undefined && p.license !== f.license) return false;
   for (const t of f.tags) if (!p.tags.includes(t)) return false;
   return true;
 }

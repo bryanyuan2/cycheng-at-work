@@ -12,8 +12,8 @@ const WIDTHS = [
 ] as const;
 
 const TEXT = {
-  "zh-TW": { years: "拍攝年份", tags: "依標籤篩選", filter: "篩選", sort: "排序方式", photos: "相片" },
-  en: { years: "Year taken", tags: "Filter by tag", filter: "Filter", sort: "Sort by", photos: "Photos" },
+  "zh-TW": { years: "拍攝年份", tags: "依標籤篩選", sort: "排序方式", photos: "相片" },
+  en: { years: "Year taken", tags: "Filter by tag", sort: "Sort by", photos: "Photos" },
 } as const;
 
 for (const w of WIDTHS) {
@@ -44,19 +44,20 @@ for (const w of WIDTHS) {
       expect(new Set(m.chipTops).size).toBe(1);
       expect(m.pageScroll).toBeLessThanOrEqual(m.innerWidth);
 
-      // The Filter button and the sort menu keep the tag bar's row and stay in the viewport (AC-8.14).
+      // The sort menu keeps the tag bar's row and stay in the viewport (AC-8.14).
       const tags = await page.getByRole("toolbar", { name: text.tags }).boundingBox();
-      const filter = await page.getByRole("button", { name: text.filter, exact: true }).boundingBox();
       const sort = await page.getByRole("button", { name: text.sort }).boundingBox();
       const years = await row.boundingBox();
       const area = await page.getByRole("region", { name: text.photos }).boundingBox();
-      if (!tags || !filter || !sort || !years || !area) throw new Error("layout element missing");
-      for (const box of [filter, sort]) {
+      if (!tags || !sort || !years || !area) throw new Error("layout element missing");
+      for (const box of [sort]) {
         expect(box.y + box.height / 2).toBeGreaterThan(tags.y);
         expect(box.y + box.height / 2).toBeLessThan(tags.y + tags.height);
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(w.width);
       }
+      // No Filter button is rendered (AC-8.32), and the sort menu sits at the far right of the row.
+      await expect(page.getByRole("button", { name: lang === "en" ? "Filter" : "篩選", exact: true })).toHaveCount(0);
       // The year row sits below the tag bar row, and the photo area below the year row.
       expect(years.y).toBeGreaterThanOrEqual(tags.y + tags.height - 1);
       expect(area.y).toBeGreaterThanOrEqual(years.y + years.height - 1);
