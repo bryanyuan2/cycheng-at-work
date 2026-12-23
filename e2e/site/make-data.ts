@@ -1,5 +1,5 @@
 // Writes the synthetic data set the site e2e specs build against: 5000 public photos over
-// ten years plus a few hidden ones. Run by the webServer entry of playwright.config.ts.
+// ten years, a few without an EXIF date, plus a few hidden ones. Run by the webServer entry of playwright.config.ts.
 import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "../../packages/site/test/fixtures.ts";
@@ -27,6 +27,11 @@ const photos = [
     },
   }),
   makePhoto({ id: photoId("hidden-1"), takenAt: "2024-03-03T10:00:00+08:00", hidden: true, tags: ["cat"] }),
+  // AC-8.54: photos without an EXIF date, so the year row also has its "Unknown year" chip.
+  // An early uploadedAt keeps them last in the default "recently added" order.
+  ...[1, 2, 3].map((n) =>
+    makePhoto({ id: photoId(`undated-${n}`), takenAt: `2024-0${n}-05T09:00:00`, dateSource: "file", uploadedAt: "2025-01-01T00:00:00.000Z" }),
+  ),
 ];
 await writeDataDir(out, photos, { creatorName: "E2E Author", featuredLimit: 8 });
 console.log(`wrote ${photos.length} photos to ${out}`);

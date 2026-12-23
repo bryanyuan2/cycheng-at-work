@@ -61,7 +61,12 @@
       "commonTags": "常用標籤"
     },
     "photosRegion": "相片",
-    "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）"
+    "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）",
+    "years": {
+      "label": "拍攝年份",
+      "all": "所有年份",
+      "unknown": "未知年份"
+    }
   },
   "photo": {
     "prev": "上一張",

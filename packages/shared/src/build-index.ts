@@ -17,7 +17,8 @@ function bump(map: Map<string, number>, key: string | undefined): void {
 
 /**
  * Builds index.json from all photo records. Hidden photos are excluded from photoYears and
- * every count. Order is canonical: years descending; tags, cameras and lenses by count
+ * every count. undatedYears counts public photos whose dateSource is "file", per year.
+ * Order is canonical: years and undatedYears descending; tags, cameras and lenses by count
  * descending then name; featuredTags/featuredLimit copied from config as-is.
  * Throws SchemaValidationError for an invalid config, and Error when two records share an id.
  */
@@ -25,6 +26,7 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
   const cfg = parseWith(configSchema, config, "config");
   const seen = new Set<string>();
   const years = new Map<number, number>();
+  const undated = new Map<number, number>();
   const photoYears: Record<string, number> = {};
   const tags = new Map<string, number>();
   const cameras = new Map<string, number>();
@@ -35,6 +37,7 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
     seen.add(p.id);
     if (p.hidden) continue;
     years.set(p.year, (years.get(p.year) ?? 0) + 1);
+    if (p.dateSource === "file") undated.set(p.year, (undated.get(p.year) ?? 0) + 1);
     photoYears[p.id] = p.year;
     for (const t of new Set(p.tags)) bump(tags, t);
     bump(cameras, p.exif.camera);
@@ -47,6 +50,7 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
   return {
     years: [...years].sort(([a], [b]) => b - a).map(([year, count]) => ({ year, count })),
     photoYears: sortedPhotoYears,
+    undatedYears: [...undated].sort(([a], [b]) => b - a).map(([year, count]) => ({ year, count })),
     tags: toCounts(tags),
     cameras: toCounts(cameras),
     lenses: toCounts(lenses),

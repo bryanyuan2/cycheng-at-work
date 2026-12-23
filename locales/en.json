@@ -62,7 +62,12 @@
       "commonTags": "Common tags"
     },
     "photosRegion": "Photos",
-    "loadingProgress": "Loading photos ({{loaded}} of {{total}} years)"
+    "loadingProgress": "Loading photos ({{loaded}} of {{total}} years)",
+    "years": {
+      "label": "Year taken",
+      "all": "All years",
+      "unknown": "Unknown year"
+    }
   },
   "photo": {
     "prev": "Previous photo",

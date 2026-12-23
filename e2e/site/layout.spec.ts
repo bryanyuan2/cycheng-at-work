@@ -83,11 +83,11 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
   await openWall(page, "?tag=sunset", "en");
   await noHorizontalScroll(page);
   const toolbar = page.getByRole("toolbar", { name: "Filter by tag" });
-  // Buttons outside the scrollable tag strip are fully on screen and their text is not clipped.
+  // Buttons outside the scrollable strips (the tag bar and, since W4.6, the year row) are fully on screen and their text is not clipped.
   const clipped = await page.evaluate(() => {
-    const strip = document.querySelector('[role="toolbar"]');
+    const strips = [...document.querySelectorAll('[role="toolbar"]')];
     return [...document.querySelectorAll<HTMLElement>("button")]
-      .filter((b) => !strip?.contains(b) && b.offsetParent !== null)
+      .filter((b) => !strips.some((s) => s.contains(b)) && b.offsetParent !== null)
       .filter((b) => {
         const r = b.getBoundingClientRect();
         return r.left < 0 || r.right > window.innerWidth || b.scrollWidth > b.clientWidth + 1 || r.height > 48;

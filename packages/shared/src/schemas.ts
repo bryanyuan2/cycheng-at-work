@@ -245,6 +245,8 @@ export const galleryIndexSchema = z
   .strictObject({
     years: z.array(z.strictObject({ year: z.number().int(), count: positiveInt })),
     photoYears: z.record(md5Schema, z.number().int()),
+    /** Public photos per year whose dateSource is "file" (no EXIF date); years descending, counts above 0 (W4.6). */
+    undatedYears: z.array(z.strictObject({ year: z.number().int(), count: z.number().int() })).default([]),
     tags: z.array(countSchema),
     cameras: z.array(countSchema),
     lenses: z.array(countSchema),
@@ -257,6 +259,36 @@ export const galleryIndexSchema = z
     const listed = new Map(idx.years.map((y) => [y.year, y.count]));
     const same = expected.size === listed.size && [...expected].every(([y, c]) => listed.get(y) === c);
     if (!same) ctx.addIssue({ code: "custom", path: ["years"], message: "year counts must match photoYears" });
+
+    const seenUndated = new Set<number>();
+    idx.undatedYears.forEach((u, i) => {
+      const at = (field: string) => ["undatedYears", i, field];
+      if (u.count <= 0) {
+        ctx.addIssue({ code: "custom", path: at("count"), message: `undatedYears count for ${String(u.year)} must be above 0` });
+      }
+      if (seenUndated.has(u.year)) {
+        ctx.addIssue({ code: "custom", path: at("year"), message: `undatedYears lists year ${String(u.year)} more than once` });
+      }
+      seenUndated.add(u.year);
+      const prev = idx.undatedYears[i - 1];
+      if (prev !== undefined && prev.year < u.year) {
+        ctx.addIssue({
+          code: "custom",
+          path: at("year"),
+          message: `undatedYears must be in descending year order: ${String(u.year)} follows ${String(prev.year)}`,
+        });
+      }
+      const total = listed.get(u.year);
+      if (total === undefined) {
+        ctx.addIssue({ code: "custom", path: at("year"), message: `undatedYears year ${String(u.year)} is missing from years` });
+      } else if (u.count > total) {
+        ctx.addIssue({
+          code: "custom",
+          path: at("count"),
+          message: `undatedYears count for ${String(u.year)} (${String(u.count)}) is above its years count (${String(total)})`,
+        });
+      }
+    });
   });
 
 // ---------- .sync-state.json ----------
