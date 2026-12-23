@@ -20,7 +20,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Unit and component tests
-        run: npm test -- --reporter=default --reporter=json --outputFile.json=test-results/vitest.json
+        run: npm test -- --coverage.enabled --reporter=default --reporter=json --outputFile.json=test-results/vitest.json
       - name: Locale key consistency
         run: npm run check:locales
       - name: AC coverage
@@ -30,7 +30,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vitest-results
-          path: test-results/vitest.json
+          path: |
+            test-results/vitest.json
+            coverage/coverage-summary.json
           retention-days: 7
 
   # Runs only after `ci` is green; posts (or updates) one summary comment on the PR.
@@ -50,13 +52,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: vitest-results
-          path: test-results
       - name: Build the report
         run: >
           node scripts/test-report.mjs test-results/vitest.json
+          --coverage coverage/coverage-summary.json
           --sha "${{ github.event.pull_request.head.sha }}"
           --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          > test-results/report.md
+          > report.md
       - name: Post or update the PR comment
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,7 +68,7 @@ jobs:
           id=$(gh api --paginate "repos/$GH_REPO/issues/$PR/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- unit-test-report -->"))) | .id' | tail -n 1)
           if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@test-results/report.md > /dev/null
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@report.md > /dev/null
           else
-            gh pr comment "$PR" --body-file test-results/report.md
+            gh pr comment "$PR" --body-file report.md
           fi
