@@ -52,7 +52,8 @@ Site settings and tag aliases are maintained by the owner and shared by the admi
 
 Further definitions:
 
-- data/index.json is the summary file: years (year and count), photoYears (photo id to year), tags, cameras, lenses (name and count), featuredTags, featuredLimit. Hidden photos are not counted anywhere.
+- data/index.json is the summary file: years (year and count), photoYears (photo id to year), undatedYears (year and count), tags, cameras, lenses (name and count), featuredTags, featuredLimit. Hidden photos are not counted anywhere.
+- undatedYears (W4.6): for each year file, the number of public photos whose `dateSource` is `file` (no date in the EXIF, so `takenAt` is only the file's modification time and the year is not trusted). Years descending, only non-zero counts; a year listed there is also in `years` with a count at least as large. A photo whose date the owner set in the admin tool has `dateSource` `manual` and counts as dated. Missing in an older index.json, it parses as an empty list.
 - sizes: the actual output pixels (width, height) of thumb, medium and large; when the original is smaller, the original size.
 - companion: the other file of a RAW plus JPEG pair, with file name, extension, byte count and S3 path; it shares the photo id of the main file. RAW support is P2, so v1 never writes companion or source raw-preview; the fields stay in the schema for later.
 - An unset title is an empty string; the site then shows the photo id instead (AC-8.49): the first 8 characters on the gallery wall (hover text and thumbnail alt text), the full 32-character id on the single photo page (heading, image alt text, copy link and JSON-LD name). The share preview (AC-8.12) keeps using the date taken.
