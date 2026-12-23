@@ -38,7 +38,12 @@ $CDN/originals/2016/03/<id>.jpg  403
 $S3/originals/2016/03/<id>.jpg   403
 ```
 
-The second run, after `npm run sync` makes the download copies (Phase 4), is still to do.
+Second run pass, 2026-12-23, after the first sync (same photo, its download copy present):
+
+```
+$CDN/originals/2016/03/<id>.jpg  403
+$S3/originals/2016/03/<id>.jpg   403
+```
 
 ### AC-6.2 resized images are public with the immutable cache header
 
@@ -138,7 +143,7 @@ Steps:
 2. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l` (expected `<public>`).
 3. Commit, PR, merge; after the deploy open a photo page and click "Download original".
    `md5 -q <downloaded-file>` and `md5 -q <source>/<file>`; note the file name the browser saved.
-4. `npm run admin`; select 30 photos, set "original download" off, save, `npm run sync` (answer `y`),
+4. `npm run admin`; select 30 photos, set "original download" off, save, `npm run sync` (answer `y`; without a terminal, for example from an agent, pass `--yes`),
    note the time, then poll one of the 30 every 30 seconds until the CDN answers 403 or 404:
    `while true; do date +%T; curl -sS -o /dev/null -w '%{http_code}\n' "$CDN/<download-key>"; sleep 30; done`
 5. `aws s3 ls s3://<bucket>/downloads/ --recursive --profile <cli-profile> | wc -l` (expected
@@ -163,7 +168,35 @@ Pass conditions:
   browser saved it without opening a preview.
 - AC-8.26: a non-downloadable photo's `downloads/` URL is 403 or 404, and its `originals/` URL is 403.
 
-Result:
+Result: pass, 2026-12-23, except the browser part of AC-8.25 (see below). `<public>` = 50.
+
+| Step | Sync summary (`Processed photos`, `Added`, `Removed`) | `downloads/` objects |
+| --- | --- | --- |
+| 1. first sync (dry run: would add 50) | 50, 50, 0 | 50 |
+| 4. 30 turned off in the admin tool, saved, `sync --yes` | 30, 0, 30 | 20 |
+| 7. the 30 turned on again (GPS prompt: 29 with GPS, confirmed), saved, `sync --yes` | 30, 30, 0 | 50 |
+
+- After step 4 the 20 remaining keys equal the 20 downloadable photos (`diff` empty), and their
+  last-modified times are still those of the first sync: the other copies were untouched.
+- Step 4 poll of one revoked `<download-key>` (sync finished 21:36:53; the CDN had cached the copy at
+  21:36:34, `cache-control: public, max-age=300`):
+
+  ```
+  21:36:53 200 ... 21:41:25 200 (every 30 s)
+  21:41:56 403
+  ```
+
+  The cached copy expired at about 21:41:34, 4 min 41 s after the sync; the 30-second poll saw the
+  403 at 5 min 03 s. The upper bound is the 300-second max-age, so a revoked copy stops within
+  5 minutes of the sync by design.
+- Step 6, a revoked photo: `$CDN/<download-key>` 403, `$CDN/<original-key>` 403.
+- After step 7 the first revoked URL answers 200 again.
+- AC-8.25 with `curl` on photo `2cf2aaa283e0f6c62df5029a63fac8fb`: the CDN copy's MD5 equals the
+  source file's MD5 (both equal the photo id); headers `content-type: image/jpeg`,
+  `content-disposition: attachment; filename="<original.name>"; filename*=UTF-8''<original.name>`.
+  Still to do in a browser (Phase 6, with AC-6.7): click "Download original" and note that it saves
+  directly under `original.name`.
+- `data/.sync-state.json` (committed) holds the post-sync state; the photo files end unchanged.
 
 ### AC-6.6 direct S3 access gets 403
 
@@ -182,12 +215,11 @@ Paste back: the three codes and both Block Public Access outputs.
 Pass condition (AC-6.6): all three codes are 403, and all four Block Public Access flags are `true`
 at bucket and account level.
 
-Result: partial, 2026-12-23. Resized images and the original pass; the download copy row waits for Phase 4
-(no download copy exists yet).
+Result: pass, 2026-12-23. The download copy row ran after the first sync of Phase 4.
 
 ```
 $S3/thumb/<id>.webp            403   (also medium 403, large 403)
-$S3/<download-key>             not run: no download copy yet
+$S3/<download-key>             403   (download copy present, 200 through the CDN)
 $S3/originals/2016/03/<id>.jpg 403
 $CDN/  (root)                  403
 $S3/?list-type=2  (listing)    403
@@ -334,7 +366,20 @@ Paste back: created and finished times, conclusion, what changed on the site.
 
 Pass condition (AC-9.1): the site shows the change within 10 minutes of the push.
 
-Result:
+Result: pass, 2026-12-23 (first deploy, merge of PR #76: the 50-photo batch).
+
+```
+merged     2026-12-23T13:31:37Z
+Deploy run created 2026-12-23T13:31:40Z, finished 2026-12-23T13:32:27Z, conclusion success
+  build  13:31:47Z to 13:32:07Z  success
+  deploy 13:32:16Z to 13:32:26Z  success
+```
+
+About 50 seconds from merge to live. Before, the Pages URL had no site (every earlier Deploy run
+failed at "Validate data"); after, the home page shows the batch thumbnails, all loaded from
+`<distribution-domain>` with none broken. A photo page opened by its deep link
+(`/cycheng-at-work/photo/<id>/`) shows the photo, its EXIF and license block and the Giscus comment
+box; `og:image` points at the `large/` copy on `<distribution-domain>`.
 
 ### AC-9.2 a failed build keeps the live version
 
