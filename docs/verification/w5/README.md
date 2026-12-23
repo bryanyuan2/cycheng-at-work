@@ -18,7 +18,9 @@ Status: **in progress** (2026-12-23).
   first deploy passed AC-9.1.
 - Phase 4: step 16 done except the browser download click of AC-8.25 (left for Phase 6 with AC-6.7).
 - Phase 5: step 17 done (full upload, 2155 photos, AC-10.1 and AC-10.2 pass); step 18 done (no tags 2155 = 2155); step 19 done (refresh-meta, empty diff); step 20 is this PR.
-- Phases 6 and 7: not started.
+- Phase 6: steps 21 (deploy failure drill), 23 (EXIF 50/50), 24 (NFR sections 1, 2, 3, 5) and 25
+  (e2e on `main`) done; step 22 (devices) and NFR section 4 wait for the owner.
+- Phase 7: not started.
 
 ## Ground rules
 
