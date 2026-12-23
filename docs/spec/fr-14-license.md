@@ -9,7 +9,7 @@ Every photo carries a Creative Commons license. The system default is CC BY-NC-S
 - Each photo has a `license` field with one of: `by`, `by-sa`, `by-nc`, `by-nc-sa` (default), `by-nd`, `by-nc-nd`, `cc0`, `arr` (all rights reserved).
 - The default license is `defaultLicense` in `data/config.json`, default `by-nc-sa` (confirmed by the owner before W5). A newly uploaded photo gets the default at that time in its `license` field; a later change to `defaultLicense` affects only new uploads, never existing photos.
 - All of the roughly 2000 photos in the first full upload get the default license automatically, with no per-photo setup.
-- The offline admin tool sets the license per photo or in batches (including "select all current filter results"); batch changes can be undone. Filtering photos by license is P1.
+- The offline admin tool sets the license per photo or in batches (including "select all current filter results"); batch changes can be undone. The admin tool has no license filter, and since W4.7 (owner request, 2026-12-24) neither has the site; the license stays shown on each photo page.
 - The info panel of the single photo page shows the license: short name (for example CC BY-NC-SA 4.0), full name, and a link to the official Creative Commons license deed, in the site's language (`deed.zh-hant` for Traditional Chinese, `deed.en` for English). `cc0` links to the public domain dedication page; `arr` shows text only, with no link.
 - Attribution needs author info: `creatorName` and the optional `creatorUrl` in `data/config.json`. The owner's values: `creatorName` `bryanyuan2`, `creatorUrl` `https://bryanyuan2.github.io`. The license area shows the author name, clickable when a link is set.
 - Pages carry machine-readable markup: license links have `rel="license"`, and the single photo page's structured data (JSON-LD ImageObject) includes `license`, `creator` and `creditText`.
@@ -28,4 +28,4 @@ Every photo carries a Creative Commons license. The system default is CC BY-NC-S
 - AC-14.7: An `arr` photo shows only "All rights reserved", with no link.
 - AC-14.8: License name strings show correctly in Chinese and English, and short names are not translated.
 - AC-14.9: Without `creatorName`, the license area skips the author line, never showing a blank or undefined; the admin tool reminds the owner to set an author name.
-- AC-14.10 (P1): Filtering by license shows only photos with the chosen license, with the right result count.
+- AC-14.10: The site has no license filter (removed in W4.7 with the "Filter" panel, AC-8.32): a URL with `license=CC-BY-4.0` (or any other license value) shows exactly the same photo ids as the same URL without it, and the next tag, year or sort change drops the parameter from the URL (unit test).

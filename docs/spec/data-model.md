@@ -70,6 +70,6 @@ Further definitions:
 | data/aliases.json | canonical tag | string array | Lookup table: keys are canonical tags, values are alias lists. On upload and on save in the admin tool, aliases are turned into canonical tags. The initial list comes from the owner |
 | data/config.json | defaultLicense | license code | Default license of newly uploaded photos; default by-nc-sa; a change affects only later uploads |
 | data/config.json | creatorName, creatorUrl | string | Author name for attribution and an optional link |
-| data/common-tags.json | (whole file) | string array | The owner's common tags (UI: 常用標籤 / Common tags): canonical, normalized tags, no duplicates, stored sorted by name (`compareStrings`). Maintained in the admin tool and written on save; read by the admin tool and merged into the site bundle at build time. A missing file means an empty list. A tag may be listed before any photo uses it |
+| data/common-tags.json | (whole file) | string array | The owner's common tags (UI: 常用標籤 / Common tags): canonical, normalized tags, no duplicates, stored sorted by name (`compareStrings`). Maintained in the admin tool and written on save; read by the admin tool and validated by `scripts/validate-data.mjs`; the site does not use it (W4.7). A missing file means an empty list. A tag may be listed before any photo uses it |
 
 A single photo's link uses the full 32-character MD5 as its id, never shortened.

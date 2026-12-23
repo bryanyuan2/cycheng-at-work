@@ -171,7 +171,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-14.7 | An arr photo shows only "All rights reserved", with no link. | auto | w3-site | auto-pass |
 | AC-14.8 | License name strings show correctly in Chinese and English, and short names are  | auto | w3-site | auto-pass |
 | AC-14.9 | Without creatorName, the license area skips the author line, never showing a bla | auto | w3-admin-ui, w3-site | auto-pass |
-| AC-14.10 | Filtering by license shows only photos with the chosen license, with the right r | auto | w3-site | auto-pass |
+| AC-14.10 | The site has no license filter (removed in W4.7 with the "Filter" panel, AC-8.32 | auto | w3-site, w4.7-site-no-panel | auto-pass |
 | AC-15.1 | After batch-changing the tags of 30 photos in the admin tool, saving and running | auto | w4-sync | auto-pass |
 | AC-15.2 | After making 30 photos downloadable, saving and running sync, only those 30 are  | auto | w4-sync | auto-pass |
 | AC-15.3 | After turning 5 of them back to not downloadable and syncing, only those 5 downl | auto | w4-sync | auto-pass |
