@@ -68,6 +68,22 @@ VITE_CDN_BASE_URL=https://<distribution-domain>
 
 Credentials come only from environment variables or an AWS profile, never from a file in the repo.
 
+### Back up the local settings
+
+`.env` and the AWS CLI files (`~/.aws/config`, `~/.aws/credentials`, where the keys behind
+`AWS_PROFILE` live) are not in git. `scripts/backup-env.sh` packs them into one encrypted archive
+(AES-256, PBKDF2; openssl asks for the passphrase, or reads `BACKUP_ENV_PASSPHRASE`):
+
+```sh
+npm run backup-env -- backup <out-dir>               # <out-dir>/gallery-env-<timestamp>.tar.gz.enc
+npm run backup-env -- list <backup-file>             # repo/.env, aws/config, aws/credentials
+npm run backup-env -- restore <backup-file> <dir>    # decrypts into a new or empty <dir>
+```
+
+`<out-dir>` must be outside the repository (an external drive, a synced folder). Restore never
+overwrites anything: copy `repo/.env` to the repo root and `aws/*` to `~/.aws/` yourself. Keep the
+passphrase in a password manager, apart from the archive.
+
 ### GitHub (once)
 
 1. Public repository; Settings, Pages, source "GitHub Actions".
