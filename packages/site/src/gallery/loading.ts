@@ -19,6 +19,18 @@ export function yearChoices(index: YearIndex): { years: { year: number; count: n
   return { years, unknown };
 }
 
+/**
+ * The choices with the chosen year (AC-8.52, AC-8.53): a `year=<YYYY>` that has no chip (no
+ * dated public photo in index.json) gets one with count 0, in its place newest first, for as
+ * long as it is chosen.
+ */
+export function yearChoicesWith(index: YearIndex, selected: Filters["year"]): ReturnType<typeof yearChoices> {
+  const choices = yearChoices(index);
+  if (typeof selected !== "number" || choices.years.some((y) => y.year === selected)) return choices;
+  const years = [...choices.years, { year: selected, count: 0 }].sort((a, b) => b.year - a.year);
+  return { years, unknown: choices.unknown };
+}
+
 /** Years with public photos, in the direction of the sort (oldest first only for "oldest"). */
 export function yearOrder(index: Pick<GalleryIndex, "years">, sort: Filters["sort"]): number[] {
   const years = index.years.filter((y) => y.count > 0).map((y) => y.year);

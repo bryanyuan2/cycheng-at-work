@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent } from "react";
 import type { GalleryIndex } from "@gallery/shared";
 import { CheckIcon, TagChip, useTranslation } from "@gallery/ui";
 import { UNKNOWN_YEAR, type YearFilter } from "./filters.ts";
-import { yearChoices } from "./loading.ts";
+import { yearChoicesWith } from "./loading.ts";
 
 /**
  * The year row's own chip colors, kept apart from the tag bar (owner request): light grey
@@ -26,12 +26,13 @@ export interface YearBarProps {
  * The year row under the tag bar (AC-8.52): "All years", one chip per year with dated public
  * photos (newest first) and "Unknown year" for photos without an EXIF date. Counts come from
  * index.json only. Single selection; choosing the selected chip again clears it. Left and
- * Right move focus between chips, like the tag bar.
+ * Right move focus between chips, like the tag bar. A chosen year without dated photos shows
+ * as a pressed chip with count 0 until it is cleared.
  */
 export function YearBar({ index, selected, onChange }: YearBarProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
-  const { years, unknown } = yearChoices(index);
+  const { years, unknown } = yearChoicesWith(index, selected);
 
   const toggle = (year: YearFilter) => {
     onChange(selected === year ? undefined : year);

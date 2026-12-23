@@ -3,7 +3,7 @@ import { LICENSES, type GalleryIndex, type License } from "@gallery/shared";
 import { Button, CheckIcon, Dropdown, SidePanel, TagChip, useTranslation } from "@gallery/ui";
 import { commonTagEntries } from "./common-tags.ts";
 import { UNKNOWN_YEAR, clearFilters, type Filters } from "./filters.ts";
-import { yearChoices } from "./loading.ts";
+import { yearChoicesWith } from "./loading.ts";
 import { licenseLabel } from "./labels.ts";
 
 const ANY = "__any__";
@@ -56,8 +56,8 @@ export function FilterPanel({ open, onOpenChange, index, filters, onChange, comm
   const { t } = useTranslation();
   const common = commonTagEntries(commonTags, index);
   const commonHeading = useId();
-  const choices = yearChoices(index);
-  // The same choices as the year row (AC-8.53): years with dated photos, then "Unknown year".
+  const choices = yearChoicesWith(index, filters.year);
+  // The same choices as the year row (AC-8.53): years with dated photos (and a chosen year without any), then "Unknown year".
   const yearOptions = [
     ...choices.years.map((y) => ({ value: String(y.year), label: String(y.year) })),
     ...(choices.unknown > 0 ? [{ value: UNKNOWN_YEAR, label: t("gallery.years.unknown") }] : []),
