@@ -1,6 +1,6 @@
 # Two copies of the originals
 
-Status: **template, not run**. Runbook step 26 in [README.md](README.md).
+Status: **in progress**: the S3 copy is checked (2026-12-24); the local backup is skipped for now by the owner. Runbook step 26 in [README.md](README.md).
 
 Covers: nfr.md "Backup" and DoD C "originals are kept in at least two copies (S3 and the owner's local
 backup)" and "local originals have a separate backup".
@@ -25,11 +25,11 @@ du -sh <backup>
 
 | Copy | Location (no absolute path) | Files | Total size |
 | --- | --- | --- | --- |
-| S3 `originals/` | `s3://<bucket>/originals/`, storage class: | | |
-| Local backup | for example "external SSD, separate from the upload source" | | |
+| S3 `originals/` | `s3://<bucket>/originals/`, storage class: `GLACIER_IR` | 2155 | 5821108201 bytes (5.82 GB) |
+| Local backup | not yet made (skipped for now by the owner) | | |
 
-- Ledger `done` count:
-- Storage class counts of `originals/`:
+- Ledger `done` count: 2155
+- Storage class counts of `originals/`: `2155 GLACIER_IR`
 
 ## Pass conditions
 
@@ -39,6 +39,7 @@ du -sh <backup>
 
 ## Result
 
-- Date checked:
-- Outcome:
-- Notes:
+- Date checked: 2026-12-24.
+- Outcome: S3 part **pass** (2155 objects = ledger done, all `GLACIER_IR`). Local backup **open**.
+- Notes: the owner chose to skip the local backup for now. Until it exists, the only copies are the
+  upload source folder and S3, and the restore drill (step 27) also waits for it.
