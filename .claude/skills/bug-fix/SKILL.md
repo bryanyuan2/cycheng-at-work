@@ -15,7 +15,8 @@ Follow `docs/bugfix.md`; this is its checklist. Work in this session yourself; s
 5. Regression test first; run only it and confirm it fails for the right reason. Tell the owner the cause in one sentence.
 6. Smallest fix; rerun the test file, then `npx vitest run packages/<pkg> --reporter=dot`.
 7. Commit (`fix(<scope>): …`, Co-Authored-By line), `npm run verify` once, `/code-review low fix/<slug>` (`medium` for upload, sync, admin API, JSON writes or security). If `important` findings: show them to the owner and fix those they accept.
-8. Push and open the PR with the body in §5. Report to the owner: the PR link, the cause, the regression test name, and any follow-ups, in at most five lines.
+8. Push and open the PR with the body in §5.
+9. Run `/demo-restart` (also after pushing new commits to the PR). Report to the owner: the PR link, the cause, the regression test name, the restarted server URLs, and any follow-ups, in at most six lines.
 
 ## Never
 
