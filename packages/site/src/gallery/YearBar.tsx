@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { GalleryIndex } from "@gallery/shared";
-import { CheckIcon, TagChip, useTranslation } from "@gallery/ui";
+import { CheckIcon, formatDate, TagChip, useLanguage, useTranslation } from "@gallery/ui";
 import { UNKNOWN_YEAR, type YearFilter } from "./filters.ts";
 import { yearChoicesWith } from "./loading.ts";
 
@@ -20,6 +20,10 @@ export interface YearBarProps {
   index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
   selected: YearFilter | undefined;
   onChange: (year: YearFilter | undefined) => void;
+  /** The day chosen in the photo calendar (W4.8), shown as a pressed chip after the year chips. */
+  date?: string | undefined;
+  /** Removes the day filter, keeping the year. */
+  onClearDate?: () => void;
 }
 
 /**
@@ -27,10 +31,12 @@ export interface YearBarProps {
  * photos (newest first) and "Unknown year" for photos without an EXIF date. Counts come from
  * index.json only. Single selection; choosing the selected chip again clears it. Left and
  * Right move focus between chips, like the tag bar. A chosen year without dated photos shows
- * as a pressed chip with count 0 until it is cleared.
+ * as a pressed chip with count 0 until it is cleared. A chosen day (AC-8.58) shows as a pressed
+ * chip after the year chips; choosing it removes the day and keeps the year.
  */
-export function YearBar({ index, selected, onChange }: YearBarProps) {
+export function YearBar({ index, selected, onChange, date, onClearDate }: YearBarProps) {
   const { t } = useTranslation();
+  const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const { years, unknown } = yearChoicesWith(index, selected);
 
@@ -90,6 +96,16 @@ export function YearBar({ index, selected, onChange }: YearBarProps) {
           onClick={() => {
             toggle(UNKNOWN_YEAR);
           }}
+        />
+      ) : null}
+      {date !== undefined ? (
+        <TagChip
+          label={formatDate(date, lang)}
+          title={t("gallery.calendar.date")}
+          selected
+          className={chipClass(true)}
+          icon={<CheckIcon />}
+          onClick={onClearDate}
         />
       ) : null}
     </div>

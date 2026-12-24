@@ -55,6 +55,16 @@
       "label": "拍攝年份",
       "all": "所有年份",
       "unknown": "未知年份"
+    },
+    "calendar": {
+      "toggle": "年曆檢視",
+      "year": "選擇年份",
+      "title_other": "{{year}} 年共 {{count}} 張相片",
+      "day_other": "{{date}}：{{count}} 張相片",
+      "dayNone": "{{date}}：沒有相片",
+      "less": "Less",
+      "more": "More",
+      "date": "拍攝日期"
     }
   },
   "photo": {
