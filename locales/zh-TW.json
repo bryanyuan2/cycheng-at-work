@@ -68,7 +68,8 @@
       "dayNone": "{{date}}：沒有相片",
       "less": "Less",
       "more": "More",
-      "date": "拍攝日期"
+      "date": "拍攝日期",
+      "tip_other": "{{date}}, {{count}} 張照片"
     }
   },
   "photo": {
