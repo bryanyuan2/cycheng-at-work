@@ -84,7 +84,7 @@ for (const w of WIDTHS) {
         expect(camera.x).toBeGreaterThanOrEqual(0);
         expect(camera.y).toBeGreaterThanOrEqual(0);
         expect(camera.x + camera.width).toBeLessThanOrEqual(w.width);
-        expect(camera.y + camera.height).toBeLessThanOrEqual(w.height + 2000);
+        expect(camera.y + camera.height).toBeLessThanOrEqual(w.height);
         const fills = await page
           .getByTestId("pixel-camera")
           .locator("rect")

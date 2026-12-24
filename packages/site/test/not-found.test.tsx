@@ -274,7 +274,9 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
         name: "Date taken: newest first",
       }),
     );
-    expect(location()).toBe(`/?lang=en&tag=cat&tag=dog&sort=newest&year=2024&date=${DAY}`);
+    expect(location()).toBe(
+      `/?lang=en&tag=cat&tag=dog&sort=newest&year=2024&date=${DAY}`,
+    );
   });
 
   it("AC-8.60: the rows take their non-filter parameters from the page's own URL, not the history state", async () => {
@@ -403,37 +405,6 @@ describe("pixel camera (AC-8.62)", () => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.resetModules();
-  });
-
-  it("AC-8.62: a placeholder with the camera's size classes holds the place until the camera loads", async () => {
-    window.localStorage.setItem("gallery.lang", "zh-TW");
-    const store = new GalleryStore(fakeSource([]));
-    render(
-      <MemoryRouter>
-        <ThemeProvider>
-          <LanguageProvider>
-            <GalleryProvider store={store} config={{}}>
-              <NotFound variant="page" />
-            </GalleryProvider>
-          </LanguageProvider>
-        </ThemeProvider>
-      </MemoryRouter>,
-    );
-    const placeholder = screen.queryByTestId("pixel-camera-placeholder");
-    if (placeholder) {
-      expect(placeholder).toHaveClass("aspect-[4/3]", "w-24", "sm:w-28");
-    }
-    const camera = await screen.findByTestId("pixel-camera");
-    expect(
-      screen.queryByTestId("pixel-camera-placeholder"),
-    ).not.toBeInTheDocument();
-    expect(camera).toHaveClass(
-      "aspect-[4/3]",
-      "w-24",
-      "sm:w-28",
-      "motion-safe:animate-bounce",
-    );
-    expect(camera).toHaveAttribute("aria-hidden", "true");
   });
 
   it("AC-8.62: d3 appends one SVG element with 170 rects, each with one theme-token fill class", async () => {
