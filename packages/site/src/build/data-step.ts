@@ -1,21 +1,18 @@
 // The data step of the site build (AC-8.5). Node only: never import it from browser code.
 // Only an allowlist of data/ reaches the build: index.json, photos-YYYY.json without hidden
 // records, and config.json. ledger.jsonl, .backup, .sync-state.json, .cache and aliases.json never do.
-// common-tags.json is read and merged into the bundle (virtual:site-config), never copied.
+// common-tags.json is neither read nor copied: the site shows no common tags (AC-8.44).
 import { existsSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
-  COMMON_TAGS_FILE,
   buildIndex,
-  commonTagsDocument,
   configDocument,
   configSchema,
   indexDocument,
   photosDocumentFor,
   photosFileName,
   yearFromPhotosFileName,
-  type CommonTags,
   type Config,
   type GalleryIndex,
   type Photo,
@@ -26,8 +23,6 @@ import type { SiteConfig } from "../data/source.ts";
 export interface SiteData {
   index: GalleryIndex;
   config: Config;
-  /** The owner's common tags; empty when data/common-tags.json is missing. Bundled, not copied. */
-  commonTags: CommonTags;
   /** Output file name -> exact file text. */
   files: Map<string, string>;
 }
@@ -41,8 +36,6 @@ export async function prepareSiteData(dataDir: string): Promise<SiteData> {
   if (!existsSync(join(dataDir, "index.json"))) throw new DataStepError(`no index.json in ${dataDir}`);
   const configPath = join(dataDir, "config.json");
   const config = existsSync(configPath) ? await readJsonFile(configPath, configDocument) : configSchema.parse({});
-  const commonTagsPath = join(dataDir, COMMON_TAGS_FILE);
-  const commonTags = existsSync(commonTagsPath) ? await readJsonFile(commonTagsPath, commonTagsDocument) : [];
 
   const all: Photo[] = [];
   const years: number[] = [];
@@ -69,7 +62,7 @@ export async function prepareSiteData(dataDir: string): Promise<SiteData> {
     const records = visible.filter((p) => p.year === year);
     if (records.length > 0) files.set(photosFileName(year), serializeDocument(records, photosDocumentFor(year), photosFileName(year)));
   }
-  return { index, config, commonTags, files };
+  return { index, config, files };
 }
 
 /** Writes the prepared files into `<outDir>`, each atomically. */
@@ -80,12 +73,11 @@ export async function writeSiteData(data: SiteData, outDir: string): Promise<voi
 
 /**
  * The config fields the bundle needs (merged at build time, so a photo page fetches no config.json
- * and the "Filter" panel fetches no common-tags.json).
+ * and the site fetches no common-tags.json; AC-8.44).
  */
-export function siteConfigOf(config: Config, commonTags: readonly string[] = []): SiteConfig {
+export function siteConfigOf(config: Config): SiteConfig {
   const out: SiteConfig = {};
   if (config.creatorName) out.creatorName = config.creatorName;
   if (config.creatorUrl) out.creatorUrl = config.creatorUrl;
-  if (commonTags.length > 0) out.commonTags = [...commonTags];
   return out;
 }

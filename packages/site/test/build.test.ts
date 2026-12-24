@@ -144,17 +144,17 @@ describe("site build", () => {
     // The main build above ran on a data directory without the file.
     expect(walk(dist).some((f) => f.endsWith(".js"))).toBe(true);
     const data = await prepareSiteData(dataDir);
-    expect(data.commonTags).toEqual([]);
-    expect(siteConfigOf(data.config, data.commonTags)).toEqual({ creatorName: "Build Author" });
+    expect(data).not.toHaveProperty("commonTags");
+    expect(siteConfigOf(data.config)).toEqual({ creatorName: "Build Author" });
   });
 
-  it("AC-8.44: common-tags.json is merged into the bundle at build time and never copied to dist", async () => {
+  it("AC-8.44: with a common-tags.json the bundle still carries no common tags and the file is not copied", async () => {
     const withTags = join(dir, "with-common-tags");
     cpSync(dataDir, withTags, { recursive: true });
-    // A common tag may be listed before any photo uses it; the marker proves the list reached the bundle.
     await writeJsonFile(join(withTags, COMMON_TAGS_FILE), ["zz-common-marker", "cat"], commonTagsDocument);
     const data = await prepareSiteData(withTags);
-    expect(data.commonTags).toEqual(["cat", "zz-common-marker"]);
+    expect(data).not.toHaveProperty("commonTags");
+    expect(siteConfigOf(data.config)).toEqual({ creatorName: "Build Author" });
     expect([...data.files.keys()]).not.toContain(COMMON_TAGS_FILE);
     const previous = dataDir;
     dataDir = withTags;
@@ -168,6 +168,6 @@ describe("site build", () => {
     expect(files.some((f) => f.includes("common-tags"))).toBe(false);
     expect(files.filter((f) => f.startsWith("data/")).sort()).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json"]);
     const js = walk(out).filter((f) => f.endsWith(".js")).map((f) => readFileSync(f, "utf8")).join("");
-    expect(js).toContain("zz-common-marker");
+    expect(js).not.toContain("zz-common-marker");
   }, 120_000);
 });

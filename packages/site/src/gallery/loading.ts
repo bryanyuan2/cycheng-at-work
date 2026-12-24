@@ -47,8 +47,7 @@ export interface LoadPlan {
 /**
  * Which years the wall needs (AC-8.1, AC-8.53). A year filter needs only that year, and none
  * when the year has no dated public photo; "unknown" needs only the years listed in
- * undatedYears, in parallel. A tag, camera,
- * lens or license filter, or the "recently added" sort, needs every year. Otherwise years
+ * undatedYears, in parallel. A tag filter or the "recently added" sort needs every year. Otherwise years
  * load one by one in the sort direction.
  */
 export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
@@ -61,7 +60,7 @@ export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
     const dated = new Set(yearChoices(index).years.map((y) => y.year));
     return { mode: "all", years: order.filter((y) => y === f.year && dated.has(y)) };
   }
-  const needsAll = f.tags.length > 0 || f.sort === "added" || f.camera !== undefined || f.lens !== undefined || f.license !== undefined;
+  const needsAll = f.tags.length > 0 || f.sort === "added";
   return { mode: needsAll ? "all" : "progressive", years: order };
 }
 
