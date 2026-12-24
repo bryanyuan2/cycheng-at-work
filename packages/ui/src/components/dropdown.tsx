@@ -25,7 +25,7 @@ export function Dropdown({ label, options, value, onValueChange, className, ...r
       <Menu.Trigger
         aria-label={rest["aria-label"]}
         className={cn(
-          "inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 text-sm transition-colors hover:border-foreground/50 hover:bg-muted data-[state=open]:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           className,
         )}
       >

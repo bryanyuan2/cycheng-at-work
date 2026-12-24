@@ -22,7 +22,7 @@ export function SidePanel({ open, onOpenChange, title, children }: SidePanelProp
         >
           <D.Title className="text-lg font-semibold">{title}</D.Title>
           <div className="mt-4">{children}</div>
-          <D.Close aria-label={t("common.close")} className="absolute right-3 top-3 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          <D.Close aria-label={t("common.close")} className="absolute right-3 top-3 cursor-pointer rounded p-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
             {"×"}
           </D.Close>
         </D.Content>

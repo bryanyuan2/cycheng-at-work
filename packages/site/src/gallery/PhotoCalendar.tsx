@@ -183,7 +183,7 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
                       onClick={() => {
                         onSelectDate(c.date);
                       }}
-                      className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
+                      className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:opacity-100 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
                         selected ? "outline-2 outline-offset-1 outline-foreground" : ""
                       }`}
                       style={{ gridRow: row + 2, gridColumn: col + 2, background: levelVar(level), minWidth: CELL_MIN, minHeight: CELL_MIN }}

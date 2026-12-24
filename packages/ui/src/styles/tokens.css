@@ -5,6 +5,29 @@
 
 /* Apps reach this package through node_modules, which Tailwind skips: scan its sources. */
 @source "../";
+
+/*
+ * Pointer affordance (Tailwind v4 no longer gives buttons a pointer cursor): every enabled
+ * control shows the hand cursor, a disabled one shows "not allowed".
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitemradio"],
+  [role="menuitem"],
+  [role="checkbox"]:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
 :root {
   --background: #ffffff;
   --foreground: #18181b;
