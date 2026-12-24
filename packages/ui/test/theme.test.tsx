@@ -70,7 +70,7 @@ const PAIRS: [string, string][] = [
 ];
 
 describe("themes", () => {
-  it("AC-12.3: light and dark text and background pairs meet WCAG AA (4.5:1)", () => {
+  it("AC-12.3: light, dark and EVA text and background pairs meet WCAG AA (4.5:1)", () => {
     for (const [name, selector] of [["light", ":root"], ["dark", "\\.dark"], ["eva", "\\.eva"]] as const) {
       const t = tokens(selector);
       for (const [fg, bg] of PAIRS) {
@@ -102,7 +102,7 @@ describe("themes", () => {
     vi.unstubAllGlobals();
   });
 
-  it("EVA theme: keeps the dark base, adds the eva class, is remembered and defines the map tokens", () => {
+  it("AC-12.7: the EVA theme keeps the dark base, adds the eva class, is remembered and defines the map tokens", () => {
     mockSystem(false);
     function EvaProbe() {
       const { theme, resolvedTheme, setTheme } = useTheme();
