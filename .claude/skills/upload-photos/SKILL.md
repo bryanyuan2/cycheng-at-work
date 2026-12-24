@@ -51,7 +51,7 @@ Single steps, when only one is needed:
 ## 3. Organize (owner's choice)
 
 Tags, titles, places, hidden and download settings are the owner's call: offer `npm run admin` (the
-"no tags" filter finds the new photos) and leave it to them unless they ask you to edit. If you drive
+「未歸檔」 / "Unfiled" filter finds the new photos) and leave it to them unless they ask you to edit. If you drive
 the admin tool, start it with `npm run admin -- --no-open` in the background, use the browser pane,
 and stop it afterwards. A GPS privacy prompt ("N photos have GPS") is the owner's decision: stop and
 ask. After hidden, delete or download changes, run `npm run sync -- --dry-run` and show the result.
