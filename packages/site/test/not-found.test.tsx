@@ -409,7 +409,10 @@ describe("pixel camera (AC-8.62)", () => {
 
   it("AC-8.62: d3 appends one SVG element with 170 rects, each with one theme-token fill class", async () => {
     await renderDirect("/nope", "page");
-    const svg = screen.getByTestId("pixel-camera").querySelector("svg");
+    const camera = screen.getByTestId("pixel-camera");
+    expect(camera).toHaveAttribute("aria-hidden", "true");
+    expect(camera).toHaveClass("aspect-[4/3]", "w-24", "sm:w-28", "motion-safe:animate-bounce");
+    const svg = camera.querySelector("svg");
     expect(svg).not.toBeNull();
     expect(svg).toHaveAttribute("viewBox", "0 0 16 12");
     const rects = [...(svg?.querySelectorAll("rect") ?? [])];
