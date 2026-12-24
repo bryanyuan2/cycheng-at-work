@@ -54,7 +54,7 @@ function TagBar({ tagCounts, featured, selected, onChange }: TagBarProps) {
     <div
       role="toolbar"
       aria-label={t("admin.filter.tagBar")}
-      className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+      className="flex min-w-0 flex-1 items-center gap-2 overflow-x-scroll py-1 [scrollbar-width:thin]"
     >
       <TagChip
         label={t("admin.filter.allTags")}
@@ -123,7 +123,7 @@ export function FilterBar({
       <div
         role="toolbar"
         aria-label={t("admin.commonTags.title")}
-        className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+        className="flex min-w-0 items-center gap-2 overflow-x-scroll py-1 [scrollbar-width:thin]"
       >
         <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
           {t("admin.commonTags.title")}

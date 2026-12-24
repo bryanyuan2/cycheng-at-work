@@ -56,7 +56,7 @@ export function YearBar({ index, selected, onChange }: YearBarProps) {
       aria-label={t("gallery.years.label")}
       data-testid="year-bar"
       onKeyDown={onKeyDown}
-      className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+      className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-scroll py-1 [scrollbar-width:thin]"
     >
       <TagChip
         label={t("gallery.years.all")}

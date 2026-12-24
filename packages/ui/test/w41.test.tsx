@@ -40,6 +40,30 @@ describe("tag chip height", () => {
     expect(off.querySelector("svg")).toBeNull();
     expect(on).toHaveAttribute("aria-pressed", "true");
   });
+
+  it("AC-12.9: regression: a chip with an icon keeps its size when selected, so its row never grows", () => {
+    render(
+      <>
+        <TagChip label="a" count={3} selected icon={<CheckIcon />} />
+        <TagChip label="b" count={4} icon={<CheckIcon />} />
+      </>,
+    );
+    const on = screen.getByRole("button", { name: /^a\s*3$/ });
+    const off = screen.getByRole("button", { name: /^b\s*4$/ });
+    // The unselected chip pads the room the check icon (size-4) and its gap (gap-1) take: 12px + 10px a side.
+    expect(on.className.split(/\s+/)).toContain("px-3");
+    expect(off.className.split(/\s+/)).toContain("px-[1.375rem]");
+    // Label and count each reserve their bold width, so font-semibold does not widen the chip.
+    for (const chip of [on, off]) {
+      const ghosts = chip.querySelectorAll<HTMLElement>('[data-bold-width]');
+      expect([...ghosts].map((g) => g.dataset.boldWidth)).toEqual(chip === on ? ["a", "3"] : ["b", "4"]);
+      for (const g of ghosts) {
+        expect(g).toHaveAttribute("aria-hidden", "true");
+        expect(g.className.split(/\s+/)).toEqual(expect.arrayContaining(["invisible", "h-0", "font-semibold"]));
+      }
+    }
+    expect(on.textContent).toBe("a3");
+  });
 });
 
 describe("document title key", () => {

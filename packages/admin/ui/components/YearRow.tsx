@@ -38,7 +38,7 @@ export function YearRow({ filters, counts, onChange }: YearRowProps) {
       aria-label={t("admin.years.label")}
       data-year-row=""
       onKeyDown={onKeyDown}
-      className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+      className="flex min-w-0 items-center gap-2 overflow-x-scroll py-1 [scrollbar-width:thin]"
     >
       <TagChip
         label={t("admin.years.all")}

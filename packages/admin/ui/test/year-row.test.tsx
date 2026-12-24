@@ -142,3 +142,17 @@ describe("admin year row", () => {
     expect(selected().map((e) => (e as HTMLElement).dataset.id)).toEqual([id(0)]);
   });
 });
+
+describe("admin chip rows keep their height", () => {
+  it("AC-12.9: regression: the tag bar, common tags and year rows always reserve their scrollbar, so selecting a chip never grows them", async () => {
+    await setup();
+    const rows = ["admin.filter.tagBar", "admin.commonTags.title", "admin.years.label"].map((key) =>
+      screen.getByRole("toolbar", { name: tr("en", key) }),
+    );
+    for (const r of rows) {
+      const classes = r.className.split(/\s+/);
+      expect(classes).toContain("overflow-x-scroll");
+      expect(classes).not.toContain("overflow-x-auto");
+    }
+  });
+});
