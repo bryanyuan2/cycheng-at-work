@@ -35,7 +35,7 @@ export function Toast({ open, onOpenChange, title, description, variant = "defau
     >
       <T.Title className="text-sm font-semibold">{title}</T.Title>
       {description ? <T.Description className="mt-1 text-sm">{description}</T.Description> : null}
-      <T.Close aria-label={t("common.close")} className="absolute right-2 top-2 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <T.Close aria-label={t("common.close")} className="absolute right-2 top-2 cursor-pointer rounded p-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {"×"}
       </T.Close>
     </T.Root>

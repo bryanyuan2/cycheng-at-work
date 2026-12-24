@@ -12,5 +12,5 @@ const TITLE_FIT_CLASS = "min-w-0 shrink max-sm:leading-tight";
  * no navigation next to it (FR-8.1, W4.2).
  */
 export function Header() {
-  return <AppHeader renderTitle={({ className, children }) => <Link to="/" className={cn(className, TITLE_FIT_CLASS)}>{children}</Link>} />;
+  return <AppHeader renderTitle={({ className, children }) => <Link to="/" className={cn(className, TITLE_FIT_CLASS, "transition-opacity hover:opacity-75")}>{children}</Link>} />;
 }

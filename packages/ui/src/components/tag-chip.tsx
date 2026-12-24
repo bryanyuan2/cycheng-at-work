@@ -39,11 +39,11 @@ export function TagChip({ label, count, selected = false, icon, className, type 
       type={type}
       aria-pressed={selected}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border h-8 px-3 text-sm leading-5 [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "inline-flex shrink-0 cursor-pointer items-center gap-1 transition-colors whitespace-nowrap rounded-full border h-8 px-3 text-sm leading-5 [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         reserveIcon && "px-[1.375rem]",
         selected
-          ? "border-primary bg-primary text-primary-foreground font-semibold"
-          : "border-border bg-background text-foreground hover:bg-muted",
+          ? "border-primary bg-primary text-primary-foreground font-semibold hover:bg-primary/85"
+          : "border-border bg-background text-foreground hover:border-foreground/50 hover:bg-muted",
         className,
       )}
       {...props}
