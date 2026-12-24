@@ -2430,7 +2430,48 @@
     "ffc8e5c4cac77f2f4859316bd5e70be7": 2019,
     "ffc8fb05d4838edfc341d661c8d380a4": "unknown"
   },
-  "tags": [],
+  "tags": [
+    {
+      "count": 542,
+      "name": "snv trip"
+    },
+    {
+      "count": 156,
+      "name": "year end party"
+    },
+    {
+      "count": 117,
+      "name": "yahoo office"
+    },
+    {
+      "count": 93,
+      "name": "when i was an intern"
+    },
+    {
+      "count": 78,
+      "name": "summer party"
+    },
+    {
+      "count": 72,
+      "name": "team building"
+    },
+    {
+      "count": 27,
+      "name": "yahoo ny office"
+    },
+    {
+      "count": 25,
+      "name": "sports day"
+    },
+    {
+      "count": 22,
+      "name": "thanksgiving party"
+    },
+    {
+      "count": 17,
+      "name": "yahoo! hackday"
+    }
+  ],
   "undatedCount": 249,
   "years": [
     {

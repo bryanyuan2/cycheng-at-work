@@ -133,7 +133,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-09-04T15:49:26",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:20.707Z",
@@ -179,7 +181,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-09-04T15:49:37",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:21.865Z",
@@ -225,7 +229,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-09-05T16:31:40",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:23.982Z",
