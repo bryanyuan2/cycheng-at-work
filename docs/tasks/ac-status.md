@@ -145,8 +145,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.7 | Rendering the thumbnail wall adds no script[src*=giscus]; the Giscus script is a | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui, w4.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
-| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
-| AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales | auto-pass |
+| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.8-photo-calendar | auto-pass |
+| AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales, w4.8-photo-calendar | auto-pass |
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
