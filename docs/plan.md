@@ -11,6 +11,7 @@ This document explains "how"; the spec explains "what". The spec is in `docs/spe
 ├── data/            gallery data (JSON, public through git)
 │   ├── index.json   summary file generated at build time
 │   ├── photos-YYYY.json
+│   ├── photos-unknown.json   photos without an EXIF date (W4.91)
 │   ├── ledger.jsonl
 │   ├── config.json
 │   ├── aliases.json
