@@ -90,6 +90,25 @@ describe("app header", () => {
     expect(screen.getByRole("button", { name: "Language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Toggle theme" })).toBeInTheDocument();
   });
+
+  it("the header shows the tagline with the decorative Claude Code mascot under the app name, whatever title the app passes", async () => {
+    mockSystem(false);
+    window.localStorage.setItem("gallery.lang", "en");
+    render(
+      <ThemeProvider>
+        <LanguageProvider resources={{ "zh-TW": zh, en }}>
+          <AppHeader title="Admin" />
+        </LanguageProvider>
+      </ThemeProvider>,
+    );
+    const subtitle = await screen.findByTestId("app-subtitle");
+    expect(subtitle).toHaveTextContent(en.app.tagline);
+    const mascot = screen.getByTestId("clawd-mascot");
+    expect(subtitle).toContainElement(mascot);
+    expect(mascot).toHaveAttribute("aria-hidden", "true");
+    expect(mascot).toHaveAttribute("title", en.app.mascot);
+    expect(mascot.querySelectorAll("svg rect").length).toBeGreaterThan(0);
+  });
 });
 
 const packagesDir = resolve(import.meta.dirname, "../..");
