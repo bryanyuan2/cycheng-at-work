@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { useTranslation } from "@gallery/ui";
+import { Button, useTranslation } from "@gallery/ui";
 import { useGallery } from "../data/context.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
-import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFilters, type Filters } from "./filters.ts";
+import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFilters, yearOfDay, type Filters } from "./filters.ts";
 import { loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
+import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { SortMenu } from "./SortMenu.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { YearBar } from "./YearBar.tsx";
@@ -41,6 +42,9 @@ export function GalleryPage() {
   const filters = useMemo(() => parseFilters(params), [params]);
   const { index } = snapshot;
   const plan = useMemo(() => (index ? loadPlan(index, filters) : undefined), [index, filters]);
+  // The photo calendar is collapsed on every page load, except when the URL holds a day (AC-8.55).
+  const [calendarOpen, setCalendarOpen] = useState(() => filters.date !== undefined);
+  const calendarId = useId();
 
   useEffect(() => {
     if (!plan) return;
@@ -130,18 +134,55 @@ export function GalleryPage() {
           />
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-screen-2xl px-4 pb-2">
-        <YearBar
-          index={index}
-          selected={filters.year}
-          onChange={(year) => {
-            const next: Filters = { ...filters };
-            if (year === undefined) delete next.year;
-            else next.year = year;
-            setFilters(next);
-          }}
-        />
+      <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
+        <div data-testid="year-row" className="flex items-start gap-2">
+          <YearBar
+            index={index}
+            selected={filters.year}
+            date={filters.date}
+            onChange={(year) => {
+              // Any year chip or "All years" drops the day filter too (AC-8.58).
+              const next: Filters = { ...filters };
+              delete next.date;
+              if (year === undefined) delete next.year;
+              else next.year = year;
+              setFilters(next);
+            }}
+            onClearDate={() => {
+              const next: Filters = { ...filters };
+              delete next.date;
+              setFilters(next);
+            }}
+          />
+          {/* Outside the chips' scrolling strip, at the far right; mt-1 aligns it with the chips (py-1). */}
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={calendarOpen}
+            aria-controls={calendarId}
+            onClick={() => {
+              setCalendarOpen((o) => !o);
+            }}
+            className="mt-1 shrink-0 gap-1 rounded-full font-normal leading-5 whitespace-nowrap"
+          >
+            <CalendarChevron up={calendarOpen} />
+            {t("gallery.calendar.toggle")}
+          </Button>
+        </div>
       </div>
+      <PhotoCalendar
+        id={calendarId}
+        open={calendarOpen}
+        index={index}
+        filters={filters}
+        onSelectDate={(date) => {
+          // Choosing the chosen day again removes it and keeps its year (AC-8.58).
+          const next: Filters = { ...filters, year: yearOfDay(date) };
+          if (filters.date === date) delete next.date;
+          else next.date = date;
+          setFilters(next);
+        }}
+      />
       <section aria-label={t("gallery.photosRegion")} className="mx-auto w-full max-w-screen-2xl px-4 pb-8">
         {loadingAll ? (
           <div role="status" className="mb-3 flex items-center gap-3 text-sm text-muted-foreground">
