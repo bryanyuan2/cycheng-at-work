@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildIndex, type Photo } from "@gallery/shared";
 import { formatDate } from "@gallery/ui";
 import { buildWeeks } from "../src/gallery/calendar.ts";
@@ -478,5 +478,82 @@ describe("day filter", () => {
     expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
     expect(visited).toEqual(order);
     expect([...visited].sort()).toEqual(dayIds("2025-03-04"));
+  });
+});
+
+/** A source whose year files wait for `release(year)`, or fail the first `failFirst` times. */
+function controlledSource(list: readonly Photo[], options: { hold?: number[]; failFirst?: Record<number, number> } = {}) {
+  const calls: string[] = [];
+  const waiting = new Map<number, () => void>();
+  const failures = new Map(Object.entries(options.failFirst ?? {}).map(([y, n]) => [Number(y), n]));
+  const source: FakeSource = {
+    calls,
+    loadIndex() {
+      calls.push("index.json");
+      return Promise.resolve(buildIndex(list.filter((p) => !p.hidden)));
+    },
+    loadYear(year) {
+      calls.push(`photos-${String(year)}.json`);
+      const photos = list.filter((p) => p.year === year && !p.hidden);
+      const left = failures.get(year) ?? 0;
+      if (left > 0) {
+        failures.set(year, left - 1);
+        return Promise.reject(new Error("boom"));
+      }
+      if (!options.hold?.includes(year)) return Promise.resolve(photos);
+      return new Promise((resolve) => {
+        waiting.set(year, () => {
+          resolve(photos);
+        });
+      });
+    },
+  };
+  return {
+    source,
+    release: (year: number) => {
+      waiting.get(year)?.();
+    },
+  };
+}
+
+describe("calendar year loading", () => {
+  it("AC-8.57: shows a loading state while the shown year loads", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const { source, release } = controlledSource(photos(), { hold: [2025] });
+    await renderSite(photos(), { url: "/?sort=oldest", source });
+    await wallCount(2);
+    await openCalendar(user);
+    // Title and menu are there, but no grid of empty days: a loading status instead.
+    expect(title()).toHaveTextContent("2025 年共 106 張相片");
+    expect(within(box()).getByRole("status")).toHaveTextContent("載入中");
+    expect(dayCells()).toHaveLength(0);
+    expect(screen.queryByTestId("calendar-legend")).toBeNull();
+    release(2025);
+    await waitFor(() => {
+      expect(cell("2025-07-08")).toHaveAttribute("data-level", "4");
+    });
+    expect(within(box()).queryByRole("status")).toBeNull();
+    expect(dayCells()).toHaveLength(365);
+  });
+
+  it("AC-8.57: a failed year shows an error with retry, and retry loads it", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const { source } = controlledSource(photos(), { failFirst: { 2025: 1 } });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await renderSite(photos(), { url: "/?sort=oldest", source });
+    await wallCount(2);
+    await user.click(toggle());
+    const alert = await within(box()).findByRole("alert");
+    expect(dayCells()).toHaveLength(0);
+    expect(calls(source)).toEqual(["index.json", "photos-2023.json", "photos-2025.json"]);
+    await user.click(within(alert).getByRole("button", { name: "重試" }));
+    await waitFor(() => {
+      expect(cell("2025-07-08")).toHaveAttribute("data-level", "4");
+    });
+    expect(within(box()).queryByRole("alert")).toBeNull();
+    expect(calls(source)).toEqual(["index.json", "photos-2023.json", "photos-2025.json", "photos-2025.json"]);
+    quiet.mockRestore();
   });
 });

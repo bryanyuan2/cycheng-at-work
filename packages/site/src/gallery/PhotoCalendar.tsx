@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { GalleryIndex } from "@gallery/shared";
 import { Button, ChevronRightIcon, Dropdown, formatDate, useLanguage, useTranslation, type Language } from "@gallery/ui";
 import { useGallery } from "../data/context.tsx";
+import { Loading, LoadError } from "../layout/status.tsx";
 import { buildWeeks, calendarYear, calendarYears, dayCounts, LEVELS, levelOf, levelVar, monthColumns, type DayCell } from "./calendar.ts";
 import type { Filters } from "./filters.ts";
 
@@ -76,6 +77,10 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
   }, [store, shown, count]);
 
   const photos = shown === undefined ? undefined : snapshot.years.get(shown);
+  // A year with dated photos shows its grid only once its file is in: a loading state meanwhile,
+  // and an error with a retry when it failed (never a grid of empty days under a non-zero title).
+  const failed = shown !== undefined && count > 0 && photos === undefined && snapshot.failed.has(shown);
+  const ready = count === 0 || photos !== undefined;
   const weeks = useMemo(() => (shown === undefined ? [] : buildWeeks(shown, dayCounts(photos ?? [], shown))), [shown, photos]);
   const months = useMemo(() => (shown === undefined ? [] : monthColumns(shown)), [shown]);
   const monthText = useMemo(() => monthNames(lang), [lang]);
@@ -86,7 +91,7 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
-  }, [shown]);
+  }, [shown, ready]);
 
   if (shown === undefined) return null;
 
@@ -116,81 +121,93 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
           }}
         />
       </div>
-      <div ref={scroller} data-testid="calendar-grid" className="overflow-x-auto pb-1 [scrollbar-width:thin]">
-        <div
-          role="group"
-          aria-label={t("gallery.calendar.title", { year: shown, count })}
-          className="grid"
-          style={{
-            gridTemplateColumns: `auto repeat(${String(weeks.length)}, minmax(${String(CELL_MIN)}px, 1fr))`,
-            gap: GAP,
+      {failed ? (
+        <LoadError
+          onRetry={() => {
+            void store.ensureYears([shown]);
           }}
-        >
-          {/* Month row: each label in the column of the week holding that month's 1st. */}
-          {months.map((col, m) => (
-            <span
-              key={m}
-              data-testid="calendar-month"
-              data-col={col}
-              className="relative h-4 whitespace-nowrap text-xs leading-4 text-muted-foreground"
-              style={{ gridRow: 1, gridColumn: col + 2 }}
+        />
+      ) : !ready ? (
+        <Loading />
+      ) : (
+        <>
+          <div ref={scroller} data-testid="calendar-grid" className="overflow-x-auto pb-1 [scrollbar-width:thin]">
+            <div
+              role="group"
+              aria-label={t("gallery.calendar.title", { year: shown, count })}
+              className="grid"
+              style={{
+                gridTemplateColumns: `auto repeat(${String(weeks.length)}, minmax(${String(CELL_MIN)}px, 1fr))`,
+                gap: GAP,
+              }}
             >
-              <span className="absolute left-0">{monthText[m]}</span>
-            </span>
-          ))}
-          {Array.from({ length: 7 }, (_, row) => (
-            <span
-              key={`w${String(row)}`}
-              className="flex items-center justify-end pr-1 text-xs leading-none whitespace-nowrap text-muted-foreground"
-              style={{ gridRow: row + 2, gridColumn: 1 }}
-            >
-              {(LABELLED_WEEKDAYS as readonly number[]).includes(row) ? weekdayText[row] : null}
-            </span>
-          ))}
-          {weeks.flatMap((week, col) =>
-            week.map((c, row) => {
-              if (c === null) return null;
-              const level = levelOf(c.count);
-              const selected = filters.date === c.date;
-              const label = describe(c);
-              return (
-                <Button
-                  key={c.date}
-                  variant="ghost"
-                  data-date={c.date}
-                  data-level={level}
+              {/* Month row: each label in the column of the week holding that month's 1st. */}
+              {months.map((col, m) => (
+                <span
+                  key={m}
+                  data-testid="calendar-month"
                   data-col={col}
-                  data-row={row}
-                  aria-label={label}
-                  title={label}
-                  aria-pressed={selected}
-                  disabled={c.count === 0}
-                  onClick={() => {
-                    onSelectDate(c.date);
-                  }}
-                  className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
-                    selected ? "outline-2 outline-offset-1 outline-foreground" : ""
-                  }`}
-                  style={{ gridRow: row + 2, gridColumn: col + 2, background: levelVar(level), minWidth: CELL_MIN, minHeight: CELL_MIN }}
-                />
-              );
-            }),
-          )}
-        </div>
-      </div>
-      <div className="mt-2 flex items-center justify-end gap-1 text-xs text-muted-foreground" data-testid="calendar-legend">
-        <span>{t("gallery.calendar.less")}</span>
-        {LEVELS.map((level) => (
-          <span
-            key={level}
-            aria-hidden="true"
-            data-level={level}
-            className="inline-block rounded-[2px]"
-            style={{ width: CELL_MIN, height: CELL_MIN, background: levelVar(level) }}
-          />
-        ))}
-        <span>{t("gallery.calendar.more")}</span>
-      </div>
+                  className="relative h-4 whitespace-nowrap text-xs leading-4 text-muted-foreground"
+                  style={{ gridRow: 1, gridColumn: col + 2 }}
+                >
+                  <span className="absolute left-0">{monthText[m]}</span>
+                </span>
+              ))}
+              {Array.from({ length: 7 }, (_, row) => (
+                <span
+                  key={`w${String(row)}`}
+                  className="flex items-center justify-end pr-1 text-xs leading-none whitespace-nowrap text-muted-foreground"
+                  style={{ gridRow: row + 2, gridColumn: 1 }}
+                >
+                  {(LABELLED_WEEKDAYS as readonly number[]).includes(row) ? weekdayText[row] : null}
+                </span>
+              ))}
+              {weeks.flatMap((week, col) =>
+                week.map((c, row) => {
+                  if (c === null) return null;
+                  const level = levelOf(c.count);
+                  const selected = filters.date === c.date;
+                  const label = describe(c);
+                  return (
+                    <Button
+                      key={c.date}
+                      variant="ghost"
+                      data-date={c.date}
+                      data-level={level}
+                      data-col={col}
+                      data-row={row}
+                      aria-label={label}
+                      title={label}
+                      aria-pressed={selected}
+                      disabled={c.count === 0}
+                      onClick={() => {
+                        onSelectDate(c.date);
+                      }}
+                      className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
+                        selected ? "outline-2 outline-offset-1 outline-foreground" : ""
+                      }`}
+                      style={{ gridRow: row + 2, gridColumn: col + 2, background: levelVar(level), minWidth: CELL_MIN, minHeight: CELL_MIN }}
+                    />
+                  );
+                }),
+              )}
+            </div>
+          </div>
+          <div className="mt-2 flex items-center justify-end gap-1 text-xs text-muted-foreground" data-testid="calendar-legend">
+            <span>{t("gallery.calendar.less")}</span>
+            {LEVELS.map((level) => (
+              <span
+                key={level}
+                aria-hidden="true"
+                data-level={level}
+                className="inline-block rounded-[2px]"
+                style={{ width: CELL_MIN, height: CELL_MIN, background: levelVar(level) }}
+              />
+            ))}
+            <span>{t("gallery.calendar.more")}</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }
