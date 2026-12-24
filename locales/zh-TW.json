@@ -144,7 +144,6 @@
   "admin": {
     "title": "cycheng-at-work 工作相片管理",
     "filter": {
-      "untagged": "無標籤",
       "hidden": "已隱藏",
       "allTags": "全部標籤",
       "tagBar": "依標籤篩選",
@@ -335,6 +334,11 @@
       "label": "拍攝年份",
       "all": "所有年份",
       "unknown": "未知年份"
+    },
+    "filing": {
+      "unfiled": "未歸檔",
+      "filed": "已歸檔",
+      "progress": "已歸檔 {{filed}} / {{total}}"
     }
   },
   "ui": {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The admin year row (AC-7.21): year chips, Unknown year, the Untagged and Hidden toggles.
+// The admin year row (AC-7.21): year chips, Unknown year, the Unfiled and Filed chips (AC-7.24) and the Hidden toggle.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
@@ -28,6 +28,7 @@ function photos(): Photo[] {
 const row = () => screen.getByRole("toolbar", { name: tr("en", "admin.years.label") });
 const chips = () => within(row()).getAllByRole("button");
 const chipNamed = (re: RegExp | string) => within(row()).getByRole("button", { name: re });
+const UNFILED = new RegExp(`^${tr("en", "admin.filing.unfiled")}`);
 const hasCheck = (el: HTMLElement) => el.querySelector("svg") !== null;
 
 async function setup() {
@@ -38,14 +39,15 @@ async function setup() {
 }
 
 describe("admin year row", () => {
-  it("AC-7.21: holds All years, the dated years newest first with counts (hidden included), Unknown year, then Untagged and Hidden", async () => {
+  it("AC-7.21: holds All years, the dated years newest first with counts (hidden included), Unknown year, then Unfiled, Filed and Hidden", async () => {
     await setup();
     expect(chips().map((c) => c.textContent)).toEqual([
       tr("en", "admin.years.all"),
       "20243",
       "20232",
       `${tr("en", "admin.years.unknown")}2`,
-      tr("en", "admin.filter.untagged"),
+      `${tr("en", "admin.filing.unfiled")}3`,
+      `${tr("en", "admin.filing.filed")}4`,
       tr("en", "admin.filter.hidden"),
     ]);
     expect(chipNamed(tr("en", "admin.years.all"))).toHaveAttribute("aria-pressed", "true");
@@ -85,19 +87,19 @@ describe("admin year row", () => {
     expect(chipNamed(tr("en", "admin.years.all"))).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("AC-7.21: Untagged and Hidden toggle independently, combine with year and tags, and counts never change", async () => {
+  it("AC-7.21: Unfiled and Hidden toggle independently, combine with year and tags, and counts never change", async () => {
     const { user } = await setup();
-    const before = chips().slice(0, 4).map((c) => c.textContent);
-    await user.click(chipNamed(tr("en", "admin.filter.untagged")));
+    const before = chips().map((c) => c.textContent);
+    await user.click(chipNamed(UNFILED));
     await waitFor(() => expect(thumbs().sort()).toEqual([id(2), id(4), id(5)].sort()));
-    expect(chipNamed(tr("en", "admin.filter.untagged"))).toHaveAttribute("aria-pressed", "true");
-    expect(hasCheck(chipNamed(tr("en", "admin.filter.untagged")))).toBe(true);
+    expect(chipNamed(UNFILED)).toHaveAttribute("aria-pressed", "true");
+    expect(hasCheck(chipNamed(UNFILED))).toBe(true);
     expect(chipNamed(tr("en", "admin.filter.hidden"))).toHaveAttribute("aria-pressed", "false");
 
     await user.click(chipNamed(/^2023/));
     await waitFor(() => expect(thumbs()).toEqual([id(4)]));
     await user.click(chipNamed(/^2023/));
-    await user.click(chipNamed(tr("en", "admin.filter.untagged")));
+    await user.click(chipNamed(UNFILED));
     await user.click(chipNamed(tr("en", "admin.filter.hidden")));
     await waitFor(() => expect(thumbs().sort()).toEqual([id(1), id(6)].sort()));
 
@@ -105,9 +107,9 @@ describe("admin year row", () => {
     await user.click(screen.getByRole("button", { name: /^x/ }));
     await user.click(chipNamed(new RegExp(tr("en", "admin.years.unknown"))));
     await waitFor(() => expect(thumbs()).toEqual([id(6)]));
-    await user.click(chipNamed(tr("en", "admin.filter.untagged")));
+    await user.click(chipNamed(UNFILED));
     await waitFor(() => expect(thumbs()).toEqual([]));
-    expect(chips().slice(0, 4).map((c) => c.textContent)).toEqual(before);
+    expect(chips().map((c) => c.textContent)).toEqual(before);
     expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
   });
 

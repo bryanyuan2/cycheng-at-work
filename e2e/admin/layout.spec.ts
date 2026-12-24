@@ -85,6 +85,30 @@ for (const theme of ["light", "dark"] as const) {
         await expect(thumbs.first()).toBeVisible();
         await expectNoHorizontalOverflow(page, vp.width);
 
+        // Filing status (AC-7.24): the progress count fits the toolbar row on one line, and the
+        // Unfiled badge stays inside its thumbnail.
+        const progress = page.locator("[data-filing-progress]");
+        await expect(progress).toBeVisible();
+        const progressBox = await progress.boundingBox();
+        expect(progressBox).not.toBeNull();
+        if (progressBox) {
+          expect(progressBox.x).toBeGreaterThanOrEqual(0);
+          expect(progressBox.x + progressBox.width).toBeLessThanOrEqual(vp.width + 0.5);
+          expect(progressBox.height).toBeLessThan(32);
+        }
+        const badged = thumbs.filter({ has: page.locator("[data-unfiled-badge]") }).first();
+        await expect(badged).toBeVisible();
+        const cellBox = await badged.boundingBox();
+        const badgeBox = await badged.locator("[data-unfiled-badge]").boundingBox();
+        expect(cellBox).not.toBeNull();
+        expect(badgeBox).not.toBeNull();
+        if (cellBox && badgeBox) {
+          expect(badgeBox.x).toBeGreaterThanOrEqual(cellBox.x);
+          expect(badgeBox.y).toBeGreaterThanOrEqual(cellBox.y);
+          expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(cellBox.x + cellBox.width + 0.5);
+          expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(cellBox.y + cellBox.height + 0.5);
+        }
+
         // Single edit panel.
         await thumbs.first().locator("button").click();
         await expect(page.locator("aside input").first()).toBeVisible();

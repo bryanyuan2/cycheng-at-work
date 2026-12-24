@@ -20,6 +20,7 @@
 | 4.8 | `w4.8-photo-calendar` (after 4.7 is merged) | No | strong | medium | M5 |
 | 4.9 | `w4.9-not-found` (after 4.8 and the d3 dependency PR are merged) | No | medium | medium | M5 |
 | 4.91 | `w4.91-undated-file` (after 4.9 is merged; numbered 4.91 because 4.10 would read as 4.1) | No | strong | strong | M5 |
+| 4.92 | `w4.92-filed-status` (after 4.91 is merged) | No | medium | medium | M5 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).
