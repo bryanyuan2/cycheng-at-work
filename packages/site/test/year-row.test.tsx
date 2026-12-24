@@ -350,3 +350,15 @@ describe("year filter on the wall", () => {
     expect(visited.some((id) => undated.has(id))).toBe(false);
   });
 });
+
+describe("chip rows keep their height", () => {
+  it("AC-12.9: regression: the tag bar and the year row always reserve their scrollbar, so selecting a chip never grows them", async () => {
+    await renderSite(photos(), { lang: "en" });
+    await wallCount(visible().length);
+    for (const row of [screen.getByRole("toolbar", { name: "Filter by tag" }), yearRow("en")]) {
+      const classes = row.className.split(/\s+/);
+      expect(classes).toContain("overflow-x-scroll");
+      expect(classes).not.toContain("overflow-x-auto");
+    }
+  });
+});

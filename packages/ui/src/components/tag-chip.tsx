@@ -9,13 +9,38 @@ export interface TagChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
   icon?: ReactNode;
 }
 
+/**
+ * Text that takes the width of its bold form in both states, so a chip does not widen when it
+ * turns font-semibold. The hidden twin draws the same text through CSS, out of the accessible
+ * name and of textContent.
+ */
+function BoldWidth({ text, className }: { text: string; className?: string }) {
+  return (
+    <span className={cn("inline-flex flex-col", className)}>
+      <span>{text}</span>
+      <span
+        aria-hidden="true"
+        data-bold-width={text}
+        className="invisible h-0 overflow-hidden font-semibold before:content-[attr(data-bold-width)]"
+      />
+    </span>
+  );
+}
+
+/**
+ * A chip has the same size selected and unselected, so its row never grows or wraps when it
+ * is pressed: without the check icon it pads the room the icon (size-4) and its gap (gap-1)
+ * take, 10px a side on top of px-3.
+ */
 export function TagChip({ label, count, selected = false, icon, className, type = "button", ...props }: TagChipProps) {
+  const reserveIcon = icon !== undefined && icon !== null && !selected;
   return (
     <button
       type={type}
       aria-pressed={selected}
       className={cn(
         "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border h-8 px-3 text-sm leading-5 [&_svg]:size-4 [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        reserveIcon && "px-[1.375rem]",
         selected
           ? "border-primary bg-primary text-primary-foreground font-semibold"
           : "border-border bg-background text-foreground hover:bg-muted",
@@ -24,8 +49,8 @@ export function TagChip({ label, count, selected = false, icon, className, type 
       {...props}
     >
       {selected ? icon : null}
-      <span>{label}</span>
-      {count === undefined ? null : <span className="opacity-80">{count}</span>}
+      <BoldWidth text={label} />
+      {count === undefined ? null : <BoldWidth text={String(count)} className="opacity-80" />}
     </button>
   );
 }

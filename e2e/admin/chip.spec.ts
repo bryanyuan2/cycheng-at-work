@@ -59,6 +59,8 @@ for (const lang of ["zh-TW", "en"] as const) {
       expect(before).not.toBeNull();
       expect(after).not.toBeNull();
       expect(after?.height).toBe(before?.height);
+      // Regression: the chip does not widen either (check icon, bold text), so its row never grows or wraps.
+      expect(after?.width).toBeCloseTo(before?.width ?? 0, 1);
       await expect(chip.locator("svg")).toHaveCount(1);
       // The 0-photo chip has the same height as the others.
       const unused = await row.getByRole("button", { name: /^never used\s*0$/ }).boundingBox();

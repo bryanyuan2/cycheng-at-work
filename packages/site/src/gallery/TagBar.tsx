@@ -42,7 +42,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       role="toolbar"
       aria-label={t("gallery.filter.label")}
       onKeyDown={onKeyDown}
-      className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 [scrollbar-width:thin]"
+      className="flex min-w-0 flex-1 items-center gap-2 overflow-x-scroll py-1 [scrollbar-width:thin]"
     >
       <TagChip
         label={t("gallery.filter.all")}
