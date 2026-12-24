@@ -70,7 +70,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | auto-pass |
 | AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row | todo |
+| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row | auto-pass |
 | AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
@@ -122,9 +122,9 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
 | AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
-| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel | todo |
-| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel | todo |
-| AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel | todo |
+| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel | auto-pass |
+| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel | auto-pass |
+| AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
