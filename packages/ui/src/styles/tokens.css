@@ -41,6 +41,14 @@
   --calendar-level-3: #2da44e;
   /* Level 4: ten photos or more. */
   --calendar-level-4: #116329;
+
+  /* Photo calendar day tooltip: near-black with white text, rounded. */
+  /* Tooltip fill. */
+  --tooltip-background: #18181b;
+  /* Tooltip text. */
+  --tooltip-foreground: #ffffff;
+  /* Tooltip outline; the same as the fill, so none shows. */
+  --tooltip-border: #18181b;
 }
 
 .dark {
@@ -80,6 +88,14 @@
   --calendar-level-3: #2ea043;
   /* Level 4: ten photos or more. */
   --calendar-level-4: #56d364;
+
+  /* Day tooltip inverted for the dark theme: light grey with near-black text. */
+  /* Tooltip fill. */
+  --tooltip-background: #f4f4f5;
+  /* Tooltip text. */
+  --tooltip-foreground: #18181b;
+  /* Tooltip outline; the same as the fill, so none shows. */
+  --tooltip-border: #f4f4f5;
 }
 
 /*
@@ -125,6 +141,14 @@
   --calendar-level-3: #4fae1f;
   /* Level 4: ten photos or more. */
   --calendar-level-4: #8bf03c;
+
+  /* Day tooltip as a NERV terminal readout: neon green text on near-black, orange frame. */
+  /* Tooltip fill, darker than the page so it stands out. */
+  --tooltip-background: #0b0912;
+  /* Neon green text. */
+  --tooltip-foreground: #8bf03c;
+  /* Warning-orange frame. */
+  --tooltip-border: #ff7a1a;
 }
 
 @theme inline {

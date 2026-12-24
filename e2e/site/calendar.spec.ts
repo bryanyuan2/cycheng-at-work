@@ -100,3 +100,22 @@ for (const w of WIDTHS) {
     }
   }
 }
+
+// The ui Button turns pointer events off when disabled; a day without photos still needs its tooltip.
+test("regression: hovering a day without photos shows its tooltip, inside the calendar box", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openWall(page, "", "en");
+  await page.getByRole("button", { name: "Calendar view" }).click();
+  const empty = page.locator("button[data-date][disabled]").last();
+  await empty.scrollIntoViewIfNeeded();
+  await empty.hover();
+  const date = await empty.getAttribute("data-date");
+  const tip = page.getByTestId("calendar-tip");
+  await expect(tip).toHaveText(`${(date ?? "").replaceAll("-", "/")}, 0 photos`);
+  const box = await page.getByTestId("photo-calendar").boundingBox();
+  const t = await tip.boundingBox();
+  if (!box || !t) throw new Error("layout element missing");
+  expect(t.x).toBeGreaterThanOrEqual(box.x);
+  expect(t.x + t.width).toBeLessThanOrEqual(box.x + box.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});

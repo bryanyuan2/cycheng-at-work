@@ -82,12 +82,36 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
   const failed = shown !== undefined && count > 0 && photos === undefined && snapshot.failed.has(shown);
   const ready = count === 0 || photos !== undefined;
   const weeks = useMemo(() => (shown === undefined ? [] : buildWeeks(shown, dayCounts(photos ?? [], shown))), [shown, photos]);
+  const counts = useMemo(() => new Map(weeks.flat().flatMap((c) => (c ? [[c.date, c.count] as const] : []))), [weeks]);
   const months = useMemo(() => (shown === undefined ? [] : monthColumns(shown)), [shown]);
   const monthText = useMemo(() => monthNames(lang), [lang]);
   const weekdayText = useMemo(() => weekdayNames(lang), [lang]);
 
   // On narrow screens the grid scrolls inside its box; start at the latest weeks.
   const scroller = useRef<HTMLDivElement>(null);
+
+  // The day tooltip: one element for the whole grid, placed above the hovered or focused cell.
+  // Pointer events are taken from the grid (event delegation) so disabled days get one too.
+  const frame = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [tip, setTip] = useState<{ date: string; x: number; y: number } | null>(null);
+  const showTip = (target: EventTarget) => {
+    const cellEl = target instanceof Element ? target.closest<HTMLElement>("[data-date]") : null;
+    const box = frame.current;
+    const date = cellEl?.dataset.date;
+    if (!cellEl || !box || date === undefined) return;
+    const c = cellEl.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    setTip({ date, x: c.left + c.width / 2 - b.left, y: c.top - b.top });
+  };
+  // Keep the tooltip inside the box, so it never widens the page at phone width.
+  useLayoutEffect(() => {
+    const el = tipRef.current;
+    const box = frame.current;
+    if (!el || !box || !tip) return;
+    const half = el.offsetWidth / 2;
+    el.style.left = `${String(Math.min(Math.max(tip.x, half), box.clientWidth - half))}px`;
+  }, [tip]);
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollLeft = el.scrollWidth;
@@ -101,7 +125,7 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
   };
 
   return (
-    <div className="rounded-md border border-border px-4 pt-3 pb-2">
+    <div ref={frame} className="relative rounded-md border border-border px-4 pt-3 pb-2">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-base font-medium">
           {t("gallery.calendar.title", { year: shown, count })}
@@ -131,7 +155,26 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
         <Loading />
       ) : (
         <>
-          <div ref={scroller} data-testid="calendar-grid" className="overflow-x-auto pb-1 [scrollbar-width:thin]">
+          <div
+            ref={scroller}
+            data-testid="calendar-grid"
+            className="overflow-x-auto pb-1 [scrollbar-width:thin]"
+            onPointerOver={(e) => {
+              showTip(e.target);
+            }}
+            onPointerLeave={() => {
+              setTip(null);
+            }}
+            onFocus={(e) => {
+              showTip(e.target);
+            }}
+            onBlur={() => {
+              setTip(null);
+            }}
+            onScroll={() => {
+              setTip(null);
+            }}
+          >
             <div
               role="group"
               aria-label={t("gallery.calendar.title", { year: shown, count })}
@@ -177,13 +220,12 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
                       data-col={col}
                       data-row={row}
                       aria-label={label}
-                      title={label}
                       aria-pressed={selected}
                       disabled={c.count === 0}
                       onClick={() => {
                         onSelectDate(c.date);
                       }}
-                      className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
+                      className={`block aspect-square h-auto w-full rounded-[2px] p-0 transition-none disabled:pointer-events-auto disabled:cursor-default disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-foreground/60 ${
                         selected ? "outline-2 outline-offset-1 outline-foreground" : ""
                       }`}
                       style={{ gridRow: row + 2, gridColumn: col + 2, background: levelVar(level), minWidth: CELL_MIN, minHeight: CELL_MIN }}
@@ -193,6 +235,23 @@ function CalendarBody({ index, filters, onSelectDate }: Omit<PhotoCalendarProps,
               )}
             </div>
           </div>
+          {tip ? (
+            <div
+              ref={tipRef}
+              data-testid="calendar-tip"
+              aria-hidden="true"
+              className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-md"
+              style={{
+                left: tip.x,
+                top: tip.y - 6,
+                background: "var(--tooltip-background)",
+                color: "var(--tooltip-foreground)",
+                borderColor: "var(--tooltip-border)",
+              }}
+            >
+              {t("gallery.calendar.tip", { date: tip.date.replaceAll("-", "/"), count: counts.get(tip.date) ?? 0 })}
+            </div>
+          ) : null}
           <div className="mt-2 flex items-center justify-end gap-1 text-xs text-muted-foreground" data-testid="calendar-legend">
             <span>{t("gallery.calendar.less")}</span>
             {LEVELS.map((level) => (

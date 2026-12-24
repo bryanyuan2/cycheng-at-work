@@ -75,6 +75,20 @@ describe("calendar grid (unit)", () => {
     expect(levels(block(".dark"))).toEqual(["#151b23", "#033a16", "#196c2e", "#2ea043", "#56d364"]);
   });
 
+  it("regression: tokens.css defines the day tooltip colors for the light, dark and eva themes", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../../ui/src/styles/tokens.css"), "utf8");
+    const block = (selector: string) => {
+      const at = css.indexOf(`${selector} {`);
+      expect(at).toBeGreaterThanOrEqual(0);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    const tip = (text: string) =>
+      ["background", "foreground", "border"].map((k) => new RegExp(`--tooltip-${k}:\\s*(#[0-9a-f]{6});`).exec(text)?.[1]);
+    expect(tip(block(":root"))).toEqual(["#18181b", "#ffffff", "#18181b"]);
+    expect(tip(block(".dark"))).toEqual(["#f4f4f5", "#18181b", "#f4f4f5"]);
+    expect(tip(block(".eva"))).toEqual(["#0b0912", "#8bf03c", "#ff7a1a"]);
+  });
+
   it("AC-8.56: the legend words are the literal Less and More in both locale files", () => {
     for (const file of ["zh-TW.json", "en.json"]) {
       const json = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../locales", file), "utf8")) as Record<string, unknown>;

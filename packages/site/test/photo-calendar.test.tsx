@@ -557,3 +557,40 @@ describe("calendar year loading", () => {
     quiet.mockRestore();
   });
 });
+
+describe("day tooltip", () => {
+  const tip = () => document.querySelector<HTMLElement>('[data-testid="calendar-tip"]');
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`regression: hovering or focusing a day shows a tooltip "yyyy/mm/dd, n photos" (${lang})`, async () => {
+      installIntersectionObserver();
+      const user = userEvent.setup();
+      await renderSite(photos(), { url: "/?year=2025", lang });
+      await openCalendar(user, lang);
+      await waitFor(() => {
+        expect(cell("2025-07-08")).toHaveAttribute("data-level", "4");
+      });
+      expect(tip()).toBeNull();
+
+      await user.hover(cell("2025-07-08"));
+      expect(tip()).toHaveTextContent(lang === "en" ? "2025/07/08, 77 photos" : "2025/07/08, 77 張照片");
+      await user.hover(cell("2025-01-01"));
+      expect(tip()).toHaveTextContent(lang === "en" ? "2025/01/01, 1 photo" : "2025/01/01, 1 張照片");
+      // A day without photos (disabled) gets its tooltip too.
+      await user.hover(cell("2025-08-09"));
+      expect(tip()).toHaveTextContent(lang === "en" ? "2025/08/09, 0 photos" : "2025/08/09, 0 張照片");
+      await user.unhover(cell("2025-08-09"));
+      expect(tip()).toBeNull();
+
+      // Keyboard focus shows it as well; the native title tooltip is gone (no double tooltip).
+      cell("2025-02-03").focus();
+      await waitFor(() => {
+        expect(tip()).toHaveTextContent(lang === "en" ? "2025/02/03, 2 photos" : "2025/02/03, 2 張照片");
+      });
+      expect(cell("2025-02-03")).not.toHaveAttribute("title");
+      expect(tip()).toHaveAttribute("aria-hidden", "true");
+      expect(tip()?.style.background).toBe("var(--tooltip-background)");
+      expect(tip()?.style.color).toBe("var(--tooltip-foreground)");
+    });
+  }
+});
