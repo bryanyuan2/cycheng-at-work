@@ -32,6 +32,10 @@ const photos = [
   ...[1, 2, 3].map((n) =>
     makePhoto({ id: photoId(`undated-${n}`), takenAt: `2024-0${n}-05T09:00:00`, dateSource: "file", uploadedAt: "2025-01-01T00:00:00.000Z" }),
   ),
+  // AC-8.59: a busy day, so the photo calendar of the newest year has a day of every level (10+ photos).
+  ...Array.from({ length: 12 }, (_, n) =>
+    makePhoto({ id: photoId(`busy-day-${n}`), takenAt: `2024-12-20T${String(8 + n).padStart(2, "0")}:00:00+08:00`, uploadedAt: "2025-01-01T00:00:00.000Z" }),
+  ),
 ];
 await writeDataDir(out, photos, { creatorName: "E2E Author", featuredLimit: 8 });
 console.log(`wrote ${photos.length} photos to ${out}`);

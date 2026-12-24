@@ -56,6 +56,18 @@
       "label": "Year taken",
       "all": "All years",
       "unknown": "Unknown year"
+    },
+    "calendar": {
+      "toggle": "Calendar view",
+      "year": "Choose a year",
+      "title_one": "{{count}} photo in {{year}}",
+      "title_other": "{{count}} photos in {{year}}",
+      "day_one": "{{count}} photo on {{date}}",
+      "day_other": "{{count}} photos on {{date}}",
+      "dayNone": "No photos on {{date}}",
+      "less": "Less",
+      "more": "More",
+      "date": "Date taken"
     }
   },
   "photo": {

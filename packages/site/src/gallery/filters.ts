@@ -14,6 +14,8 @@ export interface Filters {
   sort: SortKey;
   /** A year taken (dated photos only), or "unknown" for photos without an EXIF date (W4.6). */
   year?: YearFilter;
+  /** A day taken (`YYYY-MM-DD`) chosen in the photo calendar (W4.8); `year` then always holds its year. */
+  date?: string;
 }
 
 /** The default sort; it is left out of the URL, so a URL without `sort` means recently added. */
@@ -22,13 +24,27 @@ export const DEFAULT_SORT: SortKey = "added";
 export const DEFAULT_FILTERS: Filters = { tags: [], sort: DEFAULT_SORT };
 
 /** URL parameter names. `tag` repeats once per selected tag. */
-const P = { tag: "tag", sort: "sort", year: "year" } as const;
+const P = { tag: "tag", sort: "sort", year: "year", date: "date" } as const;
 /** Parameters of filters that no longer exist (W4.7); dropped on the next filter change, not kept as foreign ones. */
 const LEGACY_PARAMS = ["camera", "lens", "license"] as const;
 const FILTER_PARAMS: readonly string[] = [...Object.values(P), ...LEGACY_PARAMS];
 
 function isSort(v: string | null): v is SortKey {
   return v !== null && (SORTS as readonly string[]).includes(v);
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True for a real calendar day `YYYY-MM-DD`: the shape, plus a UTC round trip (`2025-02-30` fails). */
+export function isCalendarDay(value: string | null | undefined): value is string {
+  if (typeof value !== "string" || !DAY.test(value)) return false;
+  const ms = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+
+/** The year of a `YYYY-MM-DD` day. */
+export function yearOfDay(date: string): number {
+  return Number(date.slice(0, 4));
 }
 
 export function parseFilters(search: string | URLSearchParams): Filters {
@@ -39,6 +55,12 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };
   if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
   else if (year === UNKNOWN_YEAR) f.year = UNKNOWN_YEAR;
+  // A valid day brings its own year, replacing a missing, different or "unknown" one (AC-8.58).
+  const date = params.get(P.date);
+  if (isCalendarDay(date)) {
+    f.date = date;
+    f.year = yearOfDay(date);
+  }
   return f;
 }
 
@@ -49,12 +71,13 @@ export function serializeFilters(f: Filters, keep: URLSearchParams = new URLSear
   for (const t of [...new Set(f.tags)].sort()) out.append(P.tag, t);
   if (f.sort !== DEFAULT_SORT) out.set(P.sort, f.sort);
   if (f.year !== undefined) out.set(P.year, String(f.year));
+  if (f.date !== undefined) out.set(P.date, f.date);
   return out;
 }
 
 /** True when any condition narrows the result (the sort alone does not). */
 export function hasActiveFilters(f: Filters): boolean {
-  return f.tags.length > 0 || f.year !== undefined;
+  return f.tags.length > 0 || f.year !== undefined || f.date !== undefined;
 }
 
 /** Drops every condition but keeps the sort. */
@@ -66,6 +89,7 @@ export function matchesFilters(p: Photo, f: Filters): boolean {
   if (f.year === UNKNOWN_YEAR) {
     if (p.dateSource !== "file") return false;
   } else if (f.year !== undefined && (p.year !== f.year || p.dateSource === "file")) return false;
+  if (f.date !== undefined && (p.dateSource === "file" || !p.takenAt.startsWith(f.date))) return false;
   for (const t of f.tags) if (!p.tags.includes(t)) return false;
   return true;
 }
