@@ -1,12 +1,14 @@
-// The app shell header shared by the site and the admin tool (FR-12): app name on the left, an
-// optional navigation, then the language menu and the theme menu on the right. Its look is the
-// site header's from before the move (AC-12.8).
+// The app shell header shared by the site and the admin tool (FR-12): app name on the left with
+// the tagline and the Claude Code mascot on a second line under it, an optional navigation, then
+// the language menu and the theme menu on the right. Its look is the site header's from before
+// the move (AC-12.8), plus that second line.
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "../components/dropdown.tsx";
 import { useLanguage } from "../i18n/useLanguage.tsx";
 import { LANGUAGES, isLanguage } from "../i18n/languages.ts";
 import { useTheme, type ThemeChoice } from "../theme/ThemeProvider.tsx";
+import { ClawdMascot } from "./ClawdMascot.tsx";
 import { EvaIcon, GlobeIcon, MoonIcon, SunIcon } from "./icons.tsx";
 
 export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark", "eva"];
@@ -76,7 +78,13 @@ export function AppHeader({ title, renderTitle, nav }: AppHeaderProps) {
   return (
     <header className="border-b border-border">
       <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3">
-        {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
+        <div className="flex min-w-0 flex-col">
+          {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
+          <div data-testid="app-subtitle" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+            <span className="min-w-0 truncate">{t("app.tagline")}</span>
+            <ClawdMascot />
+          </div>
+        </div>
         {nav === undefined ? null : (
           <nav aria-label={t("nav.label")} className="flex min-w-0 gap-3 text-sm">
             {nav}
