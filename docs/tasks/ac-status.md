@@ -80,11 +80,11 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site, w4.2-site, w4.5-photo-progressive | auto-pass |
 | AC-8.8 | Pasting a single photo link into a new tab or another device shows that photo an | auto | w3-site, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-8.9 | Reloading a single photo page shows the page normally, with no GitHub Pages 404. | auto | w3-site | auto-pass |
-| AC-8.10 | A link with an unknown id or to a hidden photo shows a friendly not-found page w | auto | w3-site | auto-pass |
+| AC-8.10 | A link with an unknown id or to a hidden photo shows a friendly not-found page w | auto | w3-site, w4.9-not-found | auto-pass |
 | AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
 | AC-8.13 | Header, tag bar and photo area are stacked top to bottom, with no other title or | auto | w3-site | auto-pass |
-| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found | auto-pass |
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | auto-pass |
 | AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
@@ -109,7 +109,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
-| AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site | auto-pass |
+| AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
 | AC-8.40 | The site header renders no <nav> element and no link other than the app name; th | auto | w4.2-site | auto-pass |
 | AC-8.41 | The single photo page's return button has the text 「回主頁」 / "Back to gallery" and | auto | w4.2-site | auto-pass |
 | AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | auto-pass |
@@ -122,7 +122,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
 | AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
-| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found | auto-pass |
 | AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.55 | The year row's last element, outside its scrolling chip strip, is a button named | auto | w4.8-photo-calendar | auto-pass |
@@ -130,6 +130,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.59 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.8-photo-calendar | auto-pass |
+| AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found | todo |
+| AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | todo |
+| AC-8.62 | The not-found page shows a pixel camera (data-testid="pixel-camera", aria-hidden | auto | w4.9-not-found | todo |
+| AC-8.63 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.9-not-found | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -140,18 +144,18 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.2 | Giscus is configured with data-mapping="specific" and data-term=<photo id>; the  | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.3 | The site never calls the GitHub API; the only Giscus configuration is specific m | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.4 | The embed has reactions enabled (data-reactions-enabled="1"), the comment slot s | auto | w4-deploy-giscus-map | auto-pass |
-| AC-11.5 | Hidden photos and the not-found page do not load the Giscus script. | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.5 | Hidden photos and the not-found page do not load the Giscus script. | auto | w4-deploy-giscus-map, w4.9-not-found | auto-pass |
 | AC-11.6 | The Giscus script element has data-lang="zh-TW"; switching the site theme sends  | auto | w4-deploy-giscus-map | auto-pass |
-| AC-11.7 | Rendering the thumbnail wall adds no script[src*=giscus]; the Giscus script is a | auto | w4-deploy-giscus-map | auto-pass |
+| AC-11.7 | Rendering the thumbnail wall adds no script[src*=giscus]; the Giscus script is a | auto | w4-deploy-giscus-map, w4.9-not-found | auto-pass |
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui, w4.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
-| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.8-photo-calendar | auto-pass |
+| AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.8-photo-calendar, w4.9-not-found | auto-pass |
 | AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales, w4.8-photo-calendar | auto-pass |
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-12.7 | In both site and admin the header has a theme menu with system, light and dark,  | auto | w3.1-ui, w4.1-ui | auto-pass |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site | auto-pass |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found | auto-pass |
 | AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
