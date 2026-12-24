@@ -62,17 +62,16 @@ describe("filter and sort", () => {
     expect(two.length).toBe(photos.filter((p) => p.tags.includes("cat") && p.tags.includes("street")).length);
   });
 
-  it("AC-14.10: filtering by license keeps exactly the photos with that license", () => {
+  it("AC-14.10: a license parameter is ignored and dropped on the next serialize", () => {
+    expect(parseFilters("?license=by&sort=oldest")).toEqual({ tags: [], sort: "oldest" });
     const photos = syntheticPhotos(300, 9);
-    for (const license of ["by", "by-nc-sa", "arr"] as const) {
-      const result = applyFilters(photos, { tags: [], sort: "newest", license });
-      expect(result.length).toBe(photos.filter((p) => p.license === license).length);
-      expect(result.every((p) => p.license === license)).toBe(true);
-    }
+    const base = applyFilters(photos, parseFilters("?sort=newest")).map((p) => p.id);
+    expect(applyFilters(photos, parseFilters("?sort=newest&license=CC-BY-4.0")).map((p) => p.id)).toEqual(base);
+    expect(serializeFilters({ tags: [], sort: "newest" }, new URLSearchParams("license=by&lang=en")).toString()).toBe("lang=en&sort=newest");
   });
 
-  it("AC-8.3: the filter state {tags, sort, year, camera, lens} round-trips through the URL", () => {
-    const f: Filters = { tags: ["台北", "cat"], sort: "oldest", year: 2021, camera: "Sony ILCE-7M4", lens: "FE 24-70mm F2.8 GM II", license: "by" };
+  it("AC-8.3: the filter state {tags, sort, year} round-trips through the URL", () => {
+    const f: Filters = { tags: ["台北", "cat"], sort: "oldest", year: 2021 };
     const params = serializeFilters(f, new URLSearchParams("lang=en"));
     expect(params.get("lang")).toBe("en");
     expect(parseFilters(`?${params.toString()}`)).toEqual({ ...f, tags: ["cat", "台北"] });
@@ -80,13 +79,13 @@ describe("filter and sort", () => {
     expect(clearFilters(f)).toEqual({ tags: [], sort: "oldest" });
   });
 
-  it("AC-8.32: year, camera and lens combine with tag filters", () => {
+  it("AC-8.32: camera and lens parameters are ignored and dropped on the next serialize", () => {
     const photos = syntheticPhotos(800, 11);
-    const f: Filters = { tags: ["cat"], sort: "newest", year: 2022, camera: "Fujifilm X-T5" };
-    const result = applyFilters(photos, f);
-    const expected = photos.filter((p) => p.tags.includes("cat") && p.year === 2022 && p.exif.camera === "Fujifilm X-T5");
-    expect(result.map((p) => p.id).sort()).toEqual(expected.map((p) => p.id).sort());
-    const withLens = applyFilters(photos, { ...f, lens: "XF35mmF1.4 R" });
-    expect(withLens.every((p) => p.exif.lens === "XF35mmF1.4 R")).toBe(true);
+    const f = parseFilters("?tag=cat&sort=newest&year=2022&camera=Fujifilm+X-T5&lens=XF35mmF1.4+R");
+    expect(f).toEqual({ tags: ["cat"], sort: "newest", year: 2022 });
+    const expected = photos.filter((p) => p.tags.includes("cat") && p.year === 2022);
+    expect(applyFilters(photos, f).map((p) => p.id).sort()).toEqual(expected.map((p) => p.id).sort());
+    const out = serializeFilters(f, new URLSearchParams("camera=Fujifilm+X-T5&lens=x&license=by&lang=en"));
+    expect(out.toString()).toBe("lang=en&tag=cat&sort=newest&year=2022");
   });
 });

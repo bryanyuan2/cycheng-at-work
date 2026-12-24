@@ -33,8 +33,7 @@
     "filter": {
       "label": "Filter by tag",
       "all": "All",
-      "more": "More",
-      "clear": "Clear filters"
+      "more": "More"
     },
     "sort": {
       "label": "Sort by",
@@ -51,16 +50,6 @@
       "conditions": "Current filters: {{conditions}}"
     },
     "photoAlt": "{{title}}, taken on {{date}}",
-    "panel": {
-      "open": "Filter",
-      "title": "Filter photos",
-      "year": "Year",
-      "camera": "Camera",
-      "lens": "Lens",
-      "license": "License",
-      "any": "Any",
-      "commonTags": "Common tags"
-    },
     "photosRegion": "Photos",
     "loadingProgress": "Loading photos ({{loaded}} of {{total}} years)",
     "years": {

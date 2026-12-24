@@ -33,8 +33,7 @@
     "filter": {
       "label": "依標籤篩選",
       "all": "全部",
-      "more": "更多",
-      "clear": "清除篩選"
+      "more": "更多"
     },
     "sort": {
       "label": "排序方式",
@@ -50,16 +49,6 @@
       "conditions": "目前條件：{{conditions}}"
     },
     "photoAlt": "{{title}}，拍攝於 {{date}}",
-    "panel": {
-      "open": "篩選",
-      "title": "篩選相片",
-      "year": "年份",
-      "camera": "相機",
-      "lens": "鏡頭",
-      "license": "授權",
-      "any": "不限",
-      "commonTags": "常用標籤"
-    },
     "photosRegion": "相片",
     "loadingProgress": "正在載入相片（{{loaded}}/{{total}} 個年份）",
     "years": {

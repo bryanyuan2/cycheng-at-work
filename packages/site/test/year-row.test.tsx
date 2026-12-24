@@ -289,56 +289,6 @@ describe("year filter on the wall", () => {
     });
   }
 
-  it("AC-8.53: the Filter panel's year field offers the same choices and shows the same selection as the row", async () => {
-    installIntersectionObserver();
-    const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?year=unknown" });
-    await wallCount(5);
-    await user.click(screen.getByRole("button", { name: "篩選" }));
-    const panel = await screen.findByRole("dialog", { name: "篩選相片" });
-    const yearField = within(panel).getByRole("button", { name: "年份" });
-    expect(yearField).toHaveTextContent("未知年份");
-    await user.click(yearField);
-    const options = await screen.findAllByRole("menuitemradio");
-    expect(options.map((o) => o.textContent.replace("✓", "").trim())).toEqual(["不限", "2026", "2024", "2020", "未知年份"]);
-    expect(screen.getByRole("menuitemradio", { name: /未知年份/ })).toHaveAttribute("aria-checked", "true");
-    await user.click(screen.getByRole("menuitemradio", { name: "2024" }));
-    await waitFor(() => {
-      expect(location()).toBe("/?year=2024");
-    });
-    // The panel is modal, so the row behind it is aria-hidden while it is open.
-    const row = screen.getByRole("toolbar", { name: "拍攝年份", hidden: true });
-    expect(within(row).getByRole("button", { name: /^2024/, hidden: true })).toHaveAttribute("aria-pressed", "true");
-    expect(within(panel).getByRole("button", { name: "年份" })).toHaveTextContent("2024");
-    await user.click(within(panel).getByRole("button", { name: "年份" }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "未知年份" }));
-    await waitFor(() => {
-      expect(location()).toBe("/?year=unknown");
-    });
-  });
-
-  it("AC-8.53: with year=2022 (no dated photo) the Filter panel offers and selects 2022 like the row's count-0 chip", async () => {
-    installIntersectionObserver();
-    const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?year=2022" });
-    await screen.findByText("沒有符合的相片");
-    await user.click(screen.getByRole("button", { name: "篩選" }));
-    const panel = await screen.findByRole("dialog", { name: "篩選相片" });
-    const yearField = within(panel).getByRole("button", { name: "年份" });
-    expect(yearField).toHaveTextContent("2022");
-    await user.click(yearField);
-    const options = await screen.findAllByRole("menuitemradio");
-    expect(options.map((o) => o.textContent.replace("✓", "").trim())).toEqual(["不限", "2026", "2024", "2022", "2020", "未知年份"]);
-    expect(screen.getByRole("menuitemradio", { name: /2022/ })).toHaveAttribute("aria-checked", "true");
-    await user.click(screen.getByRole("menuitemradio", { name: "不限" }));
-    await waitFor(() => {
-      expect(location()).toBe("/");
-    });
-    await user.click(within(panel).getByRole("button", { name: "年份" }));
-    const after = await screen.findAllByRole("menuitemradio");
-    expect(after.map((o) => o.textContent.replace("✓", "").trim())).toEqual(["不限", "2026", "2024", "2020", "未知年份"]);
-  });
-
   /**
    * Opens the first wall photo, steps with "next" to the end and with "previous" back to the
    * start, and returns every photo id visited; checks both buttons are disabled at their end.

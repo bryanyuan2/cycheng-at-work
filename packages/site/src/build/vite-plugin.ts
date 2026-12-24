@@ -16,7 +16,7 @@ export interface SiteDataPluginOptions {
 
 /**
  * - validates data/ before bundling (a stale index.json fails the build),
- * - provides `virtual:site-config` (creator name and link from config.json, common tags from common-tags.json),
+ * - provides `virtual:site-config` (creator name and link from config.json),
  * - writes the allowlisted data files to `<outDir>/data/` and the 404.html redirect,
  * - serves the same data files in `vite dev`.
  */
@@ -37,7 +37,7 @@ export function siteDataPlugin({ dataDir }: SiteDataPluginOptions): Plugin {
     load(id) {
       if (id !== RESOLVED_CONFIG) return undefined;
       if (!data) throw new Error("site data not prepared");
-      return `export default ${JSON.stringify(siteConfigOf(data.config, data.commonTags))};`;
+      return `export default ${JSON.stringify(siteConfigOf(data.config))};`;
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

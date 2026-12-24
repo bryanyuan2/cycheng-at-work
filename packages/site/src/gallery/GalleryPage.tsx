@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { Button, FilterIcon, useTranslation } from "@gallery/ui";
-import { useGallery, useSiteConfig } from "../data/context.tsx";
+import { useTranslation } from "@gallery/ui";
+import { useGallery } from "../data/context.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
-import { FilterPanel } from "./FilterPanel.tsx";
 import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFilters, type Filters } from "./filters.ts";
 import { loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
@@ -39,8 +38,6 @@ export function GalleryPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { store, snapshot } = useGallery();
-  const { commonTags } = useSiteConfig();
-  const [panelOpen, setPanelOpen] = useState(false);
   const filters = useMemo(() => parseFilters(params), [params]);
   const { index } = snapshot;
   const plan = useMemo(() => (index ? loadPlan(index, filters) : undefined), [index, filters]);
@@ -125,16 +122,6 @@ export function GalleryPage() {
           }}
         />
         <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="outline"
-            aria-label={t("gallery.panel.open")}
-            onClick={() => {
-              setPanelOpen(true);
-            }}
-          >
-            <FilterIcon />
-            <span className="hidden md:inline">{t("gallery.panel.open")}</span>
-          </Button>
           <SortMenu
             value={filters.sort}
             onChange={(sort) => {
@@ -189,14 +176,6 @@ export function GalleryPage() {
         ) : null}
         {next !== undefined && failed.length === 0 && years.size > 0 ? <Sentinel key={next} onVisible={loadNext} /> : null}
       </section>
-      <FilterPanel
-        open={panelOpen}
-        onOpenChange={setPanelOpen}
-        index={index}
-        filters={filters}
-        onChange={setFilters}
-        commonTags={commonTags}
-      />
     </>
   );
 }
