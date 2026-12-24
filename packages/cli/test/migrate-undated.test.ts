@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { S3Client } from "@aws-sdk/client-s3";
 import { mockClient } from "aws-sdk-client-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildIndex, deriveYear, indexDocument, photosDocumentFor, stableStringify, UNKNOWN_YEAR, type Photo } from "@gallery/shared";
-import { parseDocument, serializeDocument } from "@gallery/shared/node";
+import { buildIndex, deriveYear, indexDocument, photosDocumentFor, photoYearKey, stableStringify, UNKNOWN_YEAR, type Photo } from "@gallery/shared";
+import { parseDocument, serializeDocument, writeJsonFile } from "@gallery/shared/node";
 import { migrateUndated } from "../src/migrate/undated.ts";
 import { snapshotDir } from "./helpers/data.ts";
 import { makePhoto } from "./helpers/sync-fixtures.ts";
@@ -89,5 +89,41 @@ describe("migrate-undated", () => {
     const second = await migrateUndated(dataDir);
     expect(second).toEqual({ moved: [], written: [], deleted: [] });
     expect(snapshotDir(dataDir)).toEqual(before);
+  });
+
+  it("AC-5.7: interrupted after its first write, no record is lost and a rerun finishes like an uninterrupted run", async () => {
+    writeFixtures();
+    let writes = 0;
+    await expect(
+      migrateUndated(dataDir, {
+        writePhotos: async (path, photos, year) => {
+          if (writes++ > 0) throw new Error("simulated crash");
+          return writeJsonFile(path, photos, photosDocumentFor(year));
+        },
+      }),
+    ).rejects.toThrow("simulated crash");
+    // Every record is still in some photo file (the undated ones possibly twice).
+    const present = new Set<string>();
+    for (const name of readdirSync(dataDir).filter((n) => n.startsWith("photos-"))) {
+      for (const p of JSON.parse(readFileSync(join(dataDir, name), "utf8")) as { id: string }[]) present.add(p.id);
+    }
+    expect([...present].sort()).toEqual(Object.values(fixtures).map((p) => p.id).sort());
+
+    await migrateUndated(dataDir);
+    const interrupted = snapshotDir(dataDir);
+    rmSync(dataDir, { recursive: true, force: true });
+    mkdirSync(dataDir, { recursive: true });
+    writeFixtures();
+    await migrateUndated(dataDir);
+    expect(interrupted).toEqual(snapshotDir(dataDir));
+    const unknown = parseDocument(readFileSync(join(dataDir, "photos-unknown.json"), "utf8"), photosDocumentFor(UNKNOWN_YEAR));
+    expect(unknown.every((p) => photoYearKey(p) === UNKNOWN_YEAR)).toBe(true);
+  });
+
+  it("AC-5.7: a record in two files with different content stops the run", async () => {
+    writeFixtures();
+    const copy = { ...fixtures.undated2026a, title: "different" };
+    await writeJsonFile(join(dataDir, "photos-unknown.json"), [copy], photosDocumentFor(UNKNOWN_YEAR));
+    await expect(migrateUndated(dataDir)).rejects.toThrow(/more than one photo file/);
   });
 });

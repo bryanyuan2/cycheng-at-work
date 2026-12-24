@@ -63,13 +63,18 @@ export function redact(text) {
 
 export const say = (line = "") => console.log(redact(line));
 
-/** Every photo record in data/photos-YYYY.json. */
-export function readPhotos() {
+/** Every photo record in data/photos-YYYY.json and data/photos-unknown.json (undated photos, W4.91). */
+export function readPhotos(dir = dataDir) {
   const photos = [];
-  for (const f of readdirSync(dataDir).filter((f) => /^photos-\d{4}\.json$/.test(f)).sort()) {
-    photos.push(...JSON.parse(readFileSync(join(dataDir, f), "utf8")));
+  for (const f of readdirSync(dir).filter((f) => /^photos-(\d{4}|unknown)\.json$/.test(f)).sort()) {
+    photos.push(...JSON.parse(readFileSync(join(dir, f), "utf8")));
   }
   return photos;
+}
+
+/** A record's year, or "unknown" for an undated photo, which has no year since W4.91. */
+export function yearKeyOf(photo) {
+  return photo.year ?? "unknown";
 }
 
 /** The latest ledger entry per MD5 (the ledger is append-only; the last line wins). */

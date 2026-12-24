@@ -7,6 +7,7 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   buildIndex,
+  stableStringify,
   configDocument,
   configSchema,
   groupPhotosByYear,
@@ -15,6 +16,7 @@ import {
   photoSchema,
   photosDocumentFor,
   photosFileName,
+  UNKNOWN_YEAR,
   yearFromPhotosFileName,
 } from "@gallery/shared";
 import type { Photo, YearKey } from "@gallery/shared";
@@ -50,7 +52,21 @@ async function readLegacy(path: string): Promise<{ photos: Photo[]; moved: strin
   return { photos, moved };
 }
 
-export async function migrateUndated(dataDir: string): Promise<MigrateUndatedResult> {
+export interface MigrateUndatedDeps {
+  /** Writes one photo file; injectable so tests can interrupt the run. Defaults to writeJsonFile. */
+  writePhotos?: (path: string, photos: Photo[], year: YearKey) => Promise<{ written: boolean }>;
+}
+
+const defaultWritePhotos = (path: string, photos: Photo[], year: YearKey) => writeJsonFile(path, photos, photosDocumentFor(year));
+
+/**
+ * Moves undated records into photos-unknown.json. photos-unknown.json is written before any year
+ * file is rewritten, so an interrupted run leaves a record in two files, never in none. A rerun
+ * keeps one copy when both are the same record once the year is dropped, and refuses any other
+ * duplicate.
+ */
+export async function migrateUndated(dataDir: string, deps: MigrateUndatedDeps = {}): Promise<MigrateUndatedResult> {
+  const writePhotos = deps.writePhotos ?? defaultWritePhotos;
   const files = new Map<string, YearKey>();
   for (const name of (await readdir(dataDir)).sort()) {
     const year = yearFromPhotosFileName(name);
@@ -62,17 +78,23 @@ export async function migrateUndated(dataDir: string): Promise<MigrateUndatedRes
     const path = join(dataDir, name);
     const legacy = await readLegacy(path);
     for (const p of legacy.photos) {
-      if (all.has(p.id)) throw new Error(`photo ${p.id} is in more than one photo file; keep one copy and rerun`);
+      const previous = all.get(p.id);
+      // Left by an interrupted run: the same record in its old year file and in photos-unknown.json.
+      if (previous && stableStringify(previous) !== stableStringify(p)) {
+        throw new Error(`photo ${p.id} is in more than one photo file with different content; keep one copy and rerun`);
+      }
       all.set(p.id, p);
     }
     moved.push(...legacy.moved);
   }
 
   const groups = groupPhotosByYear([...all.values()]);
+  // photos-unknown.json first: the year files lose their undated records only once it holds them.
+  const order = [...groups.keys()].sort((a, b) => (a === UNKNOWN_YEAR ? -1 : b === UNKNOWN_YEAR ? 1 : 0));
   const written: string[] = [];
-  for (const [year, list] of groups) {
+  for (const year of order) {
     const name = photosFileName(year);
-    const result = await writeJsonFile(join(dataDir, name), list, photosDocumentFor(year));
+    const result = await writePhotos(join(dataDir, name), groups.get(year) ?? [], year);
     if (result.written) written.push(name);
   }
   const deleted: string[] = [];
@@ -86,5 +108,5 @@ export async function migrateUndated(dataDir: string): Promise<MigrateUndatedRes
   const config = existsSync(configPath) ? await readJsonFile(configPath, configDocument) : parseWith(configSchema, {}, configPath);
   await writeJsonFile(join(dataDir, INDEX_FILE), buildIndex([...all.values()], config), indexDocument);
 
-  return { moved: moved.sort(), written: written.sort(), deleted: deleted.sort() };
+  return { moved: [...new Set(moved)].sort(), written: written.sort(), deleted: deleted.sort() };
 }
