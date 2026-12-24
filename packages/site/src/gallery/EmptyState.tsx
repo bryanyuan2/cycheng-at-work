@@ -1,4 +1,4 @@
-import { Button, useLanguage, useTranslation } from "@gallery/ui";
+import { Button, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import { UNKNOWN_YEAR, type Filters } from "./filters.ts";
 
 const LIST_LOCALE = { "zh-TW": "zh-TW", en: "en-US" } as const;
@@ -7,10 +7,14 @@ const LIST_LOCALE = { "zh-TW": "zh-TW", en: "en-US" } as const;
 export function EmptyState({ filters, onClear }: { filters: Filters; onClear: () => void }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
-  const parts = [
-    ...filters.tags,
-    ...(filters.year === undefined ? [] : [filters.year === UNKNOWN_YEAR ? t("gallery.years.unknown") : String(filters.year)]),
-  ];
+  // A chosen day (W4.8) already names its year, so it stands in for the year.
+  const when =
+    filters.date !== undefined
+      ? [formatDate(filters.date, lang)]
+      : filters.year === undefined
+        ? []
+        : [filters.year === UNKNOWN_YEAR ? t("gallery.years.unknown") : String(filters.year)];
+  const parts = [...filters.tags, ...when];
   const conditions = new Intl.ListFormat(LIST_LOCALE[lang], { type: "conjunction" }).format(parts);
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-3 py-16 text-center">

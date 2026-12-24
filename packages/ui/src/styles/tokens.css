@@ -29,6 +29,18 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
+
+  /* Photo calendar levels (W4.8), lightest to darkest: photos per day 0, 1, 2-3, 4-9, 10+. */
+  /* Level 0: a day without photos. */
+  --calendar-level-0: #eff2f5;
+  /* Level 1: one photo. */
+  --calendar-level-1: #aceebb;
+  /* Level 2: two or three photos. */
+  --calendar-level-2: #4ac26b;
+  /* Level 3: four to nine photos. */
+  --calendar-level-3: #2da44e;
+  /* Level 4: ten photos or more. */
+  --calendar-level-4: #116329;
 }
 
 .dark {
@@ -56,6 +68,18 @@
   --map-accent: #ffb000;
   /* Thin amber-tinted frame around the map container. */
   --map-frame: #5c3d00;
+
+  /* Photo calendar levels for the dark theme, darkest (no photos) to brightest (10+). */
+  /* Level 0: a day without photos. */
+  --calendar-level-0: #151b23;
+  /* Level 1: one photo. */
+  --calendar-level-1: #033a16;
+  /* Level 2: two or three photos. */
+  --calendar-level-2: #196c2e;
+  /* Level 3: four to nine photos. */
+  --calendar-level-3: #2ea043;
+  /* Level 4: ten photos or more. */
+  --calendar-level-4: #56d364;
 }
 
 @theme inline {

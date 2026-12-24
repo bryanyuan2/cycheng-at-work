@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
-import { applyFilters, clearFilters, parseFilters, serializeFilters, type Filters } from "../src/gallery/filters.ts";
-import { makePhoto, photoId, syntheticPhotos } from "./fixtures.ts";
+import { applyFilters, clearFilters, hasActiveFilters, isCalendarDay, parseFilters, serializeFilters, type Filters } from "../src/gallery/filters.ts";
+import { loadPlan } from "../src/gallery/loading.ts";
+import { indexOf, makePhoto, photoId, syntheticPhotos } from "./fixtures.ts";
 
 describe("filter and sort", () => {
   it("AC-8.2: filter plus sort over 5000 synthetic photos stays under 50 ms at p95 over 20 changes", () => {
@@ -87,5 +88,49 @@ describe("filter and sort", () => {
     expect(applyFilters(photos, f).map((p) => p.id).sort()).toEqual(expected.map((p) => p.id).sort());
     const out = serializeFilters(f, new URLSearchParams("camera=Fujifilm+X-T5&lens=x&license=by&lang=en"));
     expect(out.toString()).toBe("lang=en&tag=cat&sort=newest&year=2022");
+  });
+});
+
+describe("day filter (W4.8)", () => {
+  it("AC-8.58: date accepts only a real YYYY-MM-DD day, checked by a UTC round trip", () => {
+    for (const ok of ["2016-07-06", "2024-02-29", "2025-12-31", "2025-01-01"]) expect(isCalendarDay(ok)).toBe(true);
+    for (const bad of ["2025-02-30", "2025-02-29", "2025-13-01", "2025-00-10", "2025-04-31", "2025-1-01", "20250101", "2025-01-01T00:00", "x", ""]) {
+      expect(isCalendarDay(bad)).toBe(false);
+      expect(parseFilters(`date=${bad}`).date).toBeUndefined();
+    }
+    expect(parseFilters("year=2024&date=2025-02-30")).toEqual({ tags: [], sort: "added", year: 2024 });
+  });
+
+  it("AC-8.58: a valid date replaces a missing, different or unknown year with its own year", () => {
+    expect(parseFilters("date=2016-07-06")).toEqual({ tags: [], sort: "added", year: 2016, date: "2016-07-06" });
+    expect(parseFilters("year=2020&date=2016-07-06").year).toBe(2016);
+    expect(parseFilters("year=unknown&date=2016-07-06")).toEqual({ tags: [], sort: "added", year: 2016, date: "2016-07-06" });
+    expect(serializeFilters(parseFilters("year=unknown&date=2016-07-06")).toString()).toBe("year=2016&date=2016-07-06");
+  });
+
+  it("AC-8.58: date is written after year, keeps tags and sort, and round-trips through the URL", () => {
+    const f: Filters = { tags: ["cat"], sort: "newest", year: 2016, date: "2016-07-06" };
+    const out = serializeFilters(f, new URLSearchParams("lang=en&date=2001-01-01"));
+    expect(out.toString()).toBe("lang=en&tag=cat&sort=newest&year=2016&date=2016-07-06");
+    expect(parseFilters(out)).toEqual(f);
+    expect(hasActiveFilters({ tags: [], sort: "added", year: 2016, date: "2016-07-06" })).toBe(true);
+    expect(clearFilters(f)).toEqual({ tags: [], sort: "newest" });
+  });
+
+  it("AC-8.58: the day filter keeps only dated public photos taken that day, combined with tags; it loads only its year", () => {
+    const p = (key: string, takenAt: string, extra: Partial<Photo> = {}) => makePhoto({ id: photoId(key), takenAt, ...extra });
+    const photos = [
+      p("a", "2016-07-06T08:00:00+08:00", { tags: ["cat"] }),
+      p("b", "2016-07-06T23:59:00-05:00"),
+      p("c", "2016-07-06T12:00:00", { dateSource: "manual", tags: ["cat"] }),
+      p("file", "2016-07-06T09:00:00", { dateSource: "file", tags: ["cat"] }),
+      p("other-day", "2016-07-07T00:00:00+08:00"),
+      p("other-year", "2017-07-06T10:00:00+08:00"),
+    ];
+    const f = parseFilters("date=2016-07-06");
+    expect(applyFilters(photos, f).map((x) => x.id).sort()).toEqual([photoId("a"), photoId("b"), photoId("c")].sort());
+    expect(applyFilters(photos, { ...f, tags: ["cat"] }).map((x) => x.id).sort()).toEqual([photoId("a"), photoId("c")].sort());
+    expect(loadPlan(indexOf(photos), f)).toEqual({ mode: "all", years: [2016] });
+    expect(loadPlan(indexOf(photos), { tags: [], sort: "added", date: "2017-07-06" })).toEqual({ mode: "all", years: [2017] });
   });
 });
