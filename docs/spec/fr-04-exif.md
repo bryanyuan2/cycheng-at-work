@@ -9,7 +9,7 @@
 | Field | Use |
 | --- | --- |
 | takenAt | Date and time taken; sorting, timeline, year filter |
-| year | Derived from takenAt; filtering and per-year files |
+| year | Derived from takenAt; filtering and per-year files; omitted when dateSource is file (W4.91) |
 | dateSource | Where the time came from: exif, file, manual |
 | camera | Display (make and model merged, duplicates removed) |
 | lens | Display and filtering |
@@ -36,3 +36,4 @@
 - AC-4.8: A photo with GPS records only the reduced coordinates (lat, lng); no external geocoding service is called, and no country or city fields are produced.
 - AC-4.9: For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber 2.8, ExposureTime 1/250, ISO 400 and ExposureBiasValue +2/3, the output EXIF object has `focalLength: 35`, `focalLength35: 52`, `fNumber: 2.8`, `exposureTime: 0.004`, `iso: 400` and `exposureBias: 0.67`; for a fixture without these tags none of the six fields is present.
 - AC-4.10: A shooting value that is not finite, that is ≤ 0 after rounding (any field but exposureBias) or that comes from a rational with a zero denominator is omitted, never written; a rational with a negative denominator is evaluated as numerator / denominator; ISO and FocalLengthIn35mmFilm use the first SHORT when the count is above 1, and an ISO of 65535 is kept as read; an exposureBias of exactly 0 is kept. `--refresh-meta` fills the six fields for photos uploaded before they existed and changes no manually edited field (see AC-1.7).
+- AC-4.11: A photo whose EXIF has neither DateTimeOriginal nor CreateDate is recorded with `dateSource: "file"`, `takenAt` from the file's modification time and no `year`, and is written to `data/photos-unknown.json`, not to a year file; a photo with an EXIF date gets its `year` and year file as before. Both cases in one upload run over fixtures (W4.91).
