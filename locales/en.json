@@ -147,7 +147,6 @@
   "admin": {
     "title": "cycheng-at-work admin",
     "filter": {
-      "untagged": "Untagged",
       "hidden": "Hidden",
       "allTags": "All tags",
       "tagBar": "Filter by tag",
@@ -346,6 +345,11 @@
       "label": "Year taken",
       "all": "All years",
       "unknown": "Unknown year"
+    },
+    "filing": {
+      "unfiled": "Unfiled",
+      "filed": "Filed",
+      "progress": "Filed {{filed}} / {{total}}"
     }
   },
   "ui": {

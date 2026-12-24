@@ -77,11 +77,13 @@ describe("filters", () => {
   ];
   const ids = (f: Parameters<typeof applyFilters>[1]) => applyFilters(photos, f).map((p) => p.id[0]);
 
-  it("filters by year, tag, no tags and hidden, and combines them", () => {
+  it("filters by year, tag, filing status and hidden, and combines them", () => {
     expect(ids(NO_FILTERS)).toEqual(["0", "1", "2"]);
     expect(ids({ ...NO_FILTERS, year: 2024 })).toEqual(["1", "2"]);
     expect(ids({ ...NO_FILTERS, tags: ["cat"] })).toEqual(["0", "2"]);
-    expect(ids({ ...NO_FILTERS, untagged: true })).toEqual(["1"]);
+    expect(ids({ ...NO_FILTERS, filing: "unfiled" })).toEqual(["1"]);
+    expect(ids({ ...NO_FILTERS, filing: "filed" })).toEqual(["0", "2"]);
+    expect(ids({ ...NO_FILTERS, filing: "filed", hidden: true })).toEqual(["2"]);
     expect(ids({ ...NO_FILTERS, hidden: true })).toEqual(["2"]);
     expect(ids({ ...NO_FILTERS, year: 2024, tags: ["cat"] })).toEqual(["2"]);
     expect(ids({ ...NO_FILTERS, tags: ["cat", "dog"] })).toEqual(["2"]);

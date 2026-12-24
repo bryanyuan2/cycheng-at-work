@@ -113,17 +113,17 @@ describe("thumbnail wall", () => {
     await waitFor(() => expect(thumbOf(id).querySelector("img")?.getAttribute("src")).toBe(`https://cdn.test/thumb/${id}.webp`));
   });
 
-  it("filters by year, tag, no tags and hidden", async () => {
+  it("filters by year, tag, filing status and hidden", async () => {
     const photos = manyPhotos(10);
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs().length).toBe(10));
     const row = screen.getByRole("toolbar", { name: tr("en", "admin.years.label") });
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.untagged") }));
+    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
     await waitFor(() => expect(thumbs().length).toBe(5));
     await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
     expect(screen.getByText(tr("en", "admin.wall.empty"))).toBeInTheDocument();
     await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.untagged") }));
+    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
     await waitFor(() => expect(thumbs().length).toBe(10));
     await user.click(screen.getByRole("button", { name: /^odd/ }));
     await waitFor(() => expect(thumbs().length).toBe(5));

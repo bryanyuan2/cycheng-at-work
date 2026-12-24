@@ -22,7 +22,7 @@ import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
 import type { AdminApi } from "./api.ts";
 import type { UiConfig } from "./boot.ts";
-import { applyFilters, NO_FILTERS, yearCountsOf } from "./filters.ts";
+import { applyFilters, filingCountsOf, NO_FILTERS, yearCountsOf } from "./filters.ts";
 import type { Filters } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
 import { clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
@@ -158,6 +158,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const visible = useMemo(() => applyFilters(all, filters), [all, filters]);
   const order = useMemo(() => visible.map((p) => p.id), [visible]);
   const years = useMemo(() => yearCountsOf(all), [all]);
+  const filing = useMemo(() => filingCountsOf(all), [all]);
   const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
   const commonCounts = useMemo(() => (data ? commonTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
@@ -323,7 +324,12 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
           aria-label={t("admin.toolbar.label")}
           className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-2 px-4 py-2"
         >
-          {pending > 0 ? <span className="mr-auto text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
+          {data !== null ? (
+            <span data-filing-progress="" className="mr-auto whitespace-nowrap text-sm">
+              {t("admin.filing.progress", { filed: filing.filed, total: all.length })}
+            </span>
+          ) : null}
+          {pending > 0 ? <span className="text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
           <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
             {t("admin.history.undo")}
           </Button>
@@ -364,6 +370,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
               <FilterBar
                 filters={filters}
                 years={years}
+                filing={filing}
                 tagCounts={tagCounts}
                 featured={featured}
                 commonTags={commonCounts}
