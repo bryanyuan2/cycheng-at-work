@@ -1,4 +1,4 @@
-// Single photo edit panel: title, description, date taken, tags, common tags, public, download, license, place.
+// Single photo edit panel: title, description, date taken, tags, most-used tags, public, download, license, place.
 // EXIF and file facts are read-only.
 
 import { useId } from "react";
@@ -13,13 +13,15 @@ import { hasExifGps } from "../gps.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
 import { SELECTION_TAG_INPUT_ID, TagInput } from "./TagInput.tsx";
+import type { TagSuggestion } from "./TagInput.tsx";
 
 export interface EditPanelProps {
   photo: Photo;
   lang: Language;
-  tagSuggestions: readonly string[];
-  /** Common tags in display order; each chip toggles its tag on the photo. */
-  commonTags: readonly string[];
+  /** Every tag, most-used first: the tag field's autocomplete. */
+  tagSuggestions: readonly TagSuggestion[];
+  /** The most-used tags (most photos first); each chip toggles its tag on the photo. */
+  topTags: readonly string[];
   /** Applies one undoable edit; false when it failed (the error is shown by the caller). */
   apply: (edit: Edit) => boolean;
   /**
@@ -40,7 +42,7 @@ function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
   if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
 }
 
-export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, fileTime, onSetDownloadable, onDelete }: EditPanelProps) {
+export function EditPanel({ photo, lang, tagSuggestions, topTags, apply, fileTime, onSetDownloadable, onDelete }: EditPanelProps) {
   const { t } = useTranslation();
   // An undated photo (dateSource "file", W4.91) has no date to show: the field starts empty and
   // the summary reads "Unknown".
@@ -53,7 +55,7 @@ export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, file
   const shooting = shootingSummary(photo.exif, t);
   const ids = [photo.id];
   const hintId = useId();
-  const commonId = useId();
+  const topId = useId();
   const commit = (current: string, make: (value: string) => Edit) => (e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = e.currentTarget.value;
     if (value !== current && !apply(make(value))) e.currentTarget.value = current;
@@ -121,13 +123,13 @@ export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, file
         />
       </fieldset>
 
-      {commonTags.length > 0 ? (
-        <section aria-labelledby={commonId} className="flex min-w-0 flex-col gap-2">
-          <h3 id={commonId} className="text-sm">
+      {topTags.length > 0 ? (
+        <section aria-labelledby={topId} className="flex min-w-0 flex-col gap-2">
+          <h3 id={topId} className="text-sm">
             {t("admin.commonTags.title")}
           </h3>
           <div className="flex flex-wrap gap-2">
-            {commonTags.map((tag) => (
+            {topTags.map((tag) => (
               <TagChip
                 key={tag}
                 label={tag}

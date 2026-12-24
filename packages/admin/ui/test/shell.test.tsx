@@ -73,7 +73,7 @@ describe("admin tag bar and filter panel", () => {
     expect(selected()).toHaveLength(1);
 
     // Changing a tag clears the selection.
-    await user.click(screen.getByRole("button", { name: /^a/ }));
+    await user.click(within(screen.getByRole("toolbar", { name: tr("en", "admin.filter.tagBar") })).getByRole("button", { name: /^a/ }));
     expect(selected()).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.allTags") }));
 

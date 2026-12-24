@@ -31,7 +31,8 @@ describe("batch panel", () => {
       const api = fakeApi(photos30());
       const { user } = await renderApp({ api, lang });
       await user.click(await screen.findByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 30 }) }));
-      const panel = screen.getByRole("complementary", { name: tr(lang, "admin.panel.label") });
+      // The selection's own tags (the most-used tags section below may repeat a chip).
+      const panel = within(screen.getByRole("complementary", { name: tr(lang, "admin.panel.label") })).getByRole("region", { name: tr(lang, "admin.edit.tags") });
       const cat = within(panel).getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "cat", have: 12, total: 30 }) });
       expect(cat).toHaveAttribute("aria-pressed", "false");
       expect(within(panel).getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "street", have: 30, total: 30 }) })).toHaveAttribute(
@@ -65,7 +66,7 @@ describe("batch panel", () => {
     await user.keyboard("{Shift>}");
     await user.click(buttons[14] as HTMLElement);
     await user.keyboard("{/Shift}");
-    const panel = screen.getByRole("complementary", { name: tr("en", "admin.panel.label") });
+    const panel = within(screen.getByRole("complementary", { name: tr("en", "admin.panel.label") })).getByRole("region", { name: tr("en", "admin.edit.tags") });
     expect(within(panel).getByRole("button", { name: tr("en", "admin.batch.tagCoverage", { tag: "cat", have: 2, total: 5 }) })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: tr("en", "admin.batch.tagCoverage", { tag: "street", have: 5, total: 5 }) })).toBeInTheDocument();
   });

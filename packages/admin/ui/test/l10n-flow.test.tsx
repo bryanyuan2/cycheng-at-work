@@ -98,8 +98,9 @@ describe("main admin flows in both languages", () => {
       expect(screen.getAllByText(tr(lang, "admin.selection.count", { count: 3 })).length).toBeGreaterThan(0);
 
       // Batch add tag.
-      await user.type(panel.getByLabelText(tr(lang, "admin.batch.tagInput")), "harbor{Enter}");
-      expect(panel.getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "harbor", have: 3, total: 3 }) })).toBeInTheDocument();
+      await user.type(panel.getByRole("combobox", { name: tr(lang, "admin.batch.tagInput") }), "harbor{Enter}");
+      const batchTags = within(panel.getByRole("region", { name: tr(lang, "admin.edit.tags") }));
+      expect(batchTags.getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "harbor", have: 3, total: 3 }) })).toBeInTheDocument();
       expect(screen.getByText(tr(lang, "admin.save.unsaved", { count: 3 }))).toBeInTheDocument();
       expectOnlyLocaleText(lang);
 
