@@ -181,6 +181,7 @@ describe("diff preview and keyboard shortcuts", () => {
     await user.keyboard("t");
     expect(document.activeElement.id).toBe(SELECTION_TAG_INPUT_ID);
     await user.keyboard("sea{Enter}");
-    expect(within(panel()).getByRole("button", { name: tr("zh-TW", "admin.batch.tagCoverage", { tag: "sea", have: 3, total: 3 }) })).toBeInTheDocument();
+    const tags = within(panel()).getByRole("region", { name: tr("zh-TW", "admin.edit.tags") });
+    expect(within(tags).getByRole("button", { name: tr("zh-TW", "admin.batch.tagCoverage", { tag: "sea", have: 3, total: 3 }) })).toBeInTheDocument();
   });
 });

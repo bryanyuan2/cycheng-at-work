@@ -17,6 +17,7 @@ import {
   photoList,
   setDownloadable,
   toSaveRequest,
+  TOP_TAG_LIMIT,
 } from "../core/index.ts";
 import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
@@ -162,7 +163,8 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
   const commonCounts = useMemo(() => (data ? commonTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
-  const commonNames = useMemo(() => commonCounts.map((x) => x.name), [commonCounts]);
+  // The edit panels offer the most-used tags; the tag field's autocomplete lists every tag in the same order.
+  const topTagNames = useMemo(() => tagNames.slice(0, TOP_TAG_LIMIT), [tagNames]);
   const featured = useMemo(() => effectiveFeaturedTags({ ...featuredConfig, tags: tagCounts }), [featuredConfig, tagCounts]);
   const selectedIds = useMemo(() => (data ? [...selection.ids].filter((id) => id in data.photos) : []), [data, selection]);
   const selectedInOrder = useMemo(() => {
@@ -412,7 +414,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                     photo={single}
                     lang={lang}
                     tagSuggestions={tagNames}
-                    commonTags={commonNames}
+                    topTags={topTagNames}
                     apply={apply}
                     fileTime={saved?.photos[single.id]?.dateSource === "file" ? saved.photos[single.id]?.takenAt : undefined}
                     onSetDownloadable={requestDownloadable}
@@ -430,7 +432,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                     data={data}
                     ids={selectedInOrder}
                     tagSuggestions={tagNames}
-                    commonTags={commonNames}
+                    topTags={topTagNames}
                     apply={apply}
                     onSetDownloadable={requestDownloadable}
                     onDelete={setDeleteConfirm}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// W4.2 admin requests (FR-7): the tab title, common tags (second row, filter panel, edit panels,
-// maintenance) and the public checkbox.
+// W4.2 admin requests (FR-7): the tab title, common tags (second row, filter panel, maintenance),
+// the most-used tags of the edit panels (owner decision 2026-12-24) and the public checkbox.
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -240,22 +240,23 @@ describe("common tag maintenance", () => {
   });
 });
 
-describe("common tags in the edit panels", () => {
+describe("most-used tags in the edit panels", () => {
   for (const lang of LANGS) {
-    it(`AC-7.18: in the single edit panel a common tag chip adds the tag and a second click removes it, one undo step each (${lang})`, async () => {
+    it(`AC-7.18: in the single edit panel a most-used tag chip adds the tag and a second click removes it, one undo step each (${lang})`, async () => {
       const list = photos();
       const api = fakeApi(list, {}, COMMON);
       const { user } = await renderApp({ api, lang });
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
       await user.click(thumbButton(id(8)));
       const section = within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
-      expect(chipNames(section)).toEqual(["sea", "cat", "dog", "zebra"]);
+      // Most-used tags, not the owner's common tag list: zebra (a common tag on no photo) is not offered.
+      expect(chipNames(section)).toEqual(["street", "sea", "cat", "dog"]);
       const dog = within(section).getByRole("button", { name: "dog" });
       expect(dog).toHaveAttribute("aria-pressed", "false");
       await user.click(dog);
       expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "true");
-      await user.click(within(section).getByRole("button", { name: "zebra" }));
-      expect(within(section).getByRole("button", { name: "zebra" })).toHaveAttribute("aria-pressed", "true");
+      await user.click(within(section).getByRole("button", { name: "cat" }));
+      expect(within(section).getByRole("button", { name: "cat" })).toHaveAttribute("aria-pressed", "true");
       await user.click(within(section).getByRole("button", { name: "dog" }));
       expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "false");
 
@@ -263,11 +264,44 @@ describe("common tags in the edit panels", () => {
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
       expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "true");
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-      expect(within(section).getByRole("button", { name: "zebra" })).toHaveAttribute("aria-pressed", "false");
+      expect(within(section).getByRole("button", { name: "cat" })).toHaveAttribute("aria-pressed", "false");
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.redo") }));
       await openPreview(user, lang);
       const req = api.preview.mock.calls.at(-1)?.[0 as never] as unknown as SaveRequest;
-      expect(req.photos.find((p) => p.id === id(8))?.tags).toEqual(["dog", "zebra"]);
+      expect(req.photos.find((p) => p.id === id(8))?.tags).toEqual(["cat", "dog"]);
+    });
+  }
+
+  for (const lang of LANGS) {
+    it(`AC-7.18: with 12 tags in use both panels offer exactly the 10 most-used (most photos first, ties by name) and the tag field suggests all 12 in that order (${lang})`, async () => {
+      // t01 on 12 photos, t02 on 11, ... t12 on 1; b10 and a10 tie with t03 (10 photos each).
+      const names = Array.from({ length: 12 }, (_, i) => `t${String(i + 1).padStart(2, "0")}`);
+      const list = Array.from({ length: 12 }, (_, i) =>
+        makePhoto({
+          id: md5Bytes(`top-${i}`),
+          takenAt: `2024-05-${String(1 + i).padStart(2, "0")}T10:00:00`,
+          tags: [...names.filter((_, k) => i < 12 - k), ...(i < 10 ? ["a10", "b10"] : [])],
+        }),
+      );
+      const api = fakeApi(list, {}, ["t12"]);
+      const { user } = await renderApp({ api, lang });
+      await waitFor(() => expect(thumbs()).toHaveLength(12));
+      const usage = ["t01", "t02", "a10", "b10", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12"];
+      const suggestions = () => [...document.querySelectorAll(`#${CSS.escape(screen.getByRole("combobox", { name: fieldName }).getAttribute("list") ?? "")} option`)].map((o) => o.getAttribute("value"));
+      const section = () => within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
+
+      // Single edit panel: the photo on 2 tags only still sees the global top 10.
+      let fieldName = tr(lang, "admin.edit.tags");
+      await user.click(thumbButton(md5Bytes("top-11")));
+      expect(chipNames(section())).toEqual(usage.slice(0, 10));
+      expect(suggestions()).toEqual(usage);
+
+      // Batch panel: the same 10, each with its coverage of the selection.
+      fieldName = tr(lang, "admin.batch.tagInput");
+      await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 12 }) }));
+      const have = [12, 11, 10, 10, 10, 9, 8, 7, 6, 5];
+      expect(chipNames(section())).toEqual(usage.slice(0, 10).map((tag, i) => tr(lang, "admin.batch.tagCoverage", { tag, have: have[i] ?? 0, total: 12 })));
+      expect(suggestions()).toEqual(usage);
     });
   }
 
@@ -276,7 +310,7 @@ describe("common tags in the edit panels", () => {
       const list = Array.from({ length: 30 }, (_, i) =>
         makePhoto({ id: md5Bytes(`batch-common-${i}`), takenAt: `2024-03-${String(1 + (i % 28)).padStart(2, "0")}T08:00:00`, tags: i < 12 ? ["cat"] : ["street"] }),
       );
-      const { user } = await realApp(lang, list, ["cat"]);
+      const { user } = await realApp(lang, list);
       const before = snapshot(join(dir, "data"));
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 30 }) }));
       const section = within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
@@ -285,7 +319,8 @@ describe("common tags in the edit panels", () => {
       await user.click(coverage(12));
       expect(coverage(30)).toHaveAttribute("aria-pressed", "true");
       await user.click(coverage(30));
-      expect(coverage(0)).toHaveAttribute("aria-pressed", "false");
+      // No photo has cat any more, so it is no longer among the most-used tags.
+      expect(within(section).queryByRole("button", { name: /^cat/ })).toBeNull();
       // Each click is one step.
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
       expect(coverage(30)).toHaveAttribute("aria-pressed", "true");

@@ -1,5 +1,5 @@
 // Batch edit panel: tag counts (12/30) that toggle on click, add, remove and replace tags,
-// common tag chips (12/30), hide or show, download, license and place for the whole selection.
+// most-used tag chips (12/30), hide or show, download, license and place for the whole selection.
 
 import { useId } from "react";
 import { Button, CheckIcon, Dropdown, TagChip, useTranslation } from "@gallery/ui";
@@ -27,9 +27,10 @@ export interface BatchPanelProps {
   data: EditorData;
   /** Selected ids in display order (two or more). */
   ids: string[];
+  /** Every tag, most-used first: the tag field's autocomplete. */
   tagSuggestions: readonly string[];
-  /** Common tags in display order; a chip adds its tag to all, or removes it from all when all have it. */
-  commonTags: readonly string[];
+  /** The most-used tags (most photos first); a chip adds its tag to all, or removes it from all when all have it. */
+  topTags: readonly string[];
   apply: (edit: Edit) => boolean;
   onSetDownloadable: (ids: string[], on: boolean) => void;
   onDelete: (ids: string[]) => void;
@@ -45,9 +46,10 @@ const splitTags = (text: string) =>
     .map((s) => s.trim())
     .filter((s) => s !== "");
 
-export function BatchPanel({ data, ids, tagSuggestions, commonTags, apply, onSetDownloadable, onDelete }: BatchPanelProps) {
+export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDownloadable, onDelete }: BatchPanelProps) {
   const { t } = useTranslation();
-  const commonId = useId();
+  const tagsId = useId();
+  const topId = useId();
   const counts = batchTagCounts(data, ids);
   const readTagField = () => (document.getElementById(SELECTION_TAG_INPUT_ID) as HTMLInputElement | null) ?? undefined;
   /** Runs a tag edit with the field's tags; only Replace accepts an empty field (clears the tags). */
@@ -62,8 +64,8 @@ export function BatchPanel({ data, ids, tagSuggestions, commonTags, apply, onSet
 
   return (
     <div className="flex flex-col gap-5">
-      <section className={sectionClass}>
-        <h3 className={headingClass}>
+      <section aria-labelledby={tagsId} className={sectionClass}>
+        <h3 id={tagsId} className={headingClass}>
           {t("admin.edit.tags")}
         </h3>
         {counts.length === 0 ? (
@@ -112,13 +114,13 @@ export function BatchPanel({ data, ids, tagSuggestions, commonTags, apply, onSet
         </div>
       </section>
 
-      {commonTags.length > 0 ? (
-        <section aria-labelledby={commonId} className={sectionClass}>
-          <h3 id={commonId} className={headingClass}>
+      {topTags.length > 0 ? (
+        <section aria-labelledby={topId} className={sectionClass}>
+          <h3 id={topId} className={headingClass}>
             {t("admin.commonTags.title")}
           </h3>
           <ul className="flex flex-wrap gap-2">
-            {commonTags.map((tag) => {
+            {topTags.map((tag) => {
               const have = countWithTag(data, ids, tag);
               const all = have === ids.length;
               return (

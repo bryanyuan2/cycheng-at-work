@@ -235,6 +235,9 @@ export function allTagCounts(data: EditorData): { tag: string; count: number }[]
   return batchTagCounts(data, Object.keys(data.photos)).map(({ tag, count }) => ({ tag, count }));
 }
 
+/** How many most-used tags the single and batch edit panels offer as chips. */
+export const TOP_TAG_LIMIT = 10;
+
 /**
  * Global rename. When the new name already exists this is a merge. The old tag's aliases move to the new name,
  * so afterwards no photo and no alias key carries the old tag.
