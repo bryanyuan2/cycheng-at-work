@@ -58,7 +58,7 @@ describe("admin tag bar and filter panel", () => {
     await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.tags.includes(tag)).map((p) => p.id)));
   });
 
-  it("AC-7.14: there is no Filter button or panel; year, untagged and hidden are chips, and changing filters clears the selection", async () => {
+  it("AC-7.14: there is no Filter button or panel; year, filing and hidden are chips, and changing filters clears the selection", async () => {
     const photos = taggedPhotos();
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(20));
@@ -86,7 +86,7 @@ describe("admin tag bar and filter panel", () => {
     await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
     await waitFor(() => expect(thumbs()).toEqual([id(18)]));
     await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.untagged") }));
+    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
     await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.year === 2023 && p.tags.length === 0).map((p) => p.id)));
   });
 });

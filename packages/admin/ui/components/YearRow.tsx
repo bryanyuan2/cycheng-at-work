@@ -1,23 +1,28 @@
 // The year row under the common tags row: "All years", one chip per dated year (newest first),
-// "Unknown year" for photos without an EXIF date, then the Untagged and Hidden toggles. Counts come
-// from all photos and do not change with the other filters. Left and Right move focus between chips.
+// "Unknown year" for photos without an EXIF date, then the Unfiled and Filed chips (W4.92) and the
+// Hidden toggle. Counts come from all photos and do not change with the other filters. Left and
+// Right move focus between chips.
 
 import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { CheckIcon, TagChip, useTranslation } from "@gallery/ui";
-import type { Filters, YearCounts } from "../filters.ts";
+import type { Filing, FilingCounts, Filters, YearCounts } from "../filters.ts";
 
 export interface YearRowProps {
   filters: Filters;
   counts: YearCounts;
+  filing: FilingCounts;
   onChange: (filters: Filters) => void;
 }
 
-export function YearRow({ filters, counts, onChange }: YearRowProps) {
+export function YearRow({ filters, counts, filing, onChange }: YearRowProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const pick = (year: Filters["year"]) => {
     onChange({ ...filters, year: filters.year === year ? null : year });
+  };
+  const pickFiling = (value: Filing) => {
+    onChange({ ...filters, filing: filters.filing === value ? null : value });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -72,11 +77,21 @@ export function YearRow({ filters, counts, onChange }: YearRowProps) {
         />
       ) : null}
       <TagChip
-        label={t("admin.filter.untagged")}
-        selected={filters.untagged}
+        label={t("admin.filing.unfiled")}
+        count={filing.unfiled}
+        selected={filters.filing === "unfiled"}
         icon={<CheckIcon />}
         onClick={() => {
-          onChange({ ...filters, untagged: !filters.untagged });
+          pickFiling("unfiled");
+        }}
+      />
+      <TagChip
+        label={t("admin.filing.filed")}
+        count={filing.filed}
+        selected={filters.filing === "filed"}
+        icon={<CheckIcon />}
+        onClick={() => {
+          pickFiling("filed");
         }}
       />
       <TagChip

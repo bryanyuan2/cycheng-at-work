@@ -1,10 +1,10 @@
 // Filters, laid out like the site's (FR-7, FR-8.1): a tag bar of chips with counts and a "More"
 // menu. A second row lists the owner's common tags on the same tag filter, ending with the "Add
-// common tag" control; a third is the year row (years, Untagged, Hidden); the selection controls
+// common tag" control; a third is the year row (years, Unfiled, Filed, Hidden); the selection controls
 // of the current results come last.
 
 import { Button, CheckIcon, Dropdown, TagChip, useTranslation } from "@gallery/ui";
-import type { Filters, YearCounts } from "../filters.ts";
+import type { FilingCounts, Filters, YearCounts } from "../filters.ts";
 import { CommonTagAdd, CommonTagFilterChips } from "./CommonTags.tsx";
 import type { CommonTagCount } from "./CommonTags.tsx";
 import { YearRow } from "./YearRow.tsx";
@@ -17,6 +17,8 @@ export interface TagCount {
 export interface FilterBarProps {
   filters: Filters;
   years: YearCounts;
+  /** Filed and unfiled counts over all photos (W4.92). */
+  filing: FilingCounts;
   /** Every tag with its photo count, most used first. */
   tagCounts: readonly TagCount[];
   /** Tags shown as chips; the rest go into "More". */
@@ -93,6 +95,7 @@ function TagBar({ tagCounts, featured, selected, onChange }: TagBarProps) {
 export function FilterBar({
   filters,
   years,
+  filing,
   tagCounts,
   featured,
   commonTags,
@@ -131,7 +134,7 @@ export function FilterBar({
         <CommonTagFilterChips items={commonTags} selected={filters.tags} onToggle={toggleTag} />
         <CommonTagAdd suggestions={tagSuggestions} onAdd={onAddCommonTag} />
       </div>
-      <YearRow filters={filters} counts={years} onChange={onChange} />
+      <YearRow filters={filters} counts={years} filing={filing} onChange={onChange} />
       <div role="group" aria-label={t("admin.selection.label")} className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" onClick={onSelectAll} disabled={resultCount === 0} className="h-auto min-h-8 whitespace-normal">
           {t("admin.selection.selectAllInFilter", { count: resultCount })}
