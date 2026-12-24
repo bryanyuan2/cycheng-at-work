@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildIndex, type GalleryIndex, type Photo } from "@gallery/shared";
+import { buildIndex, type GalleryIndex, type Photo, photoYearKey } from "@gallery/shared";
 import type { DataSource } from "../src/data/source.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, renderSite } from "./render.tsx";
@@ -31,7 +31,7 @@ function deferredSource(list: Photo[]): DataSource & { calls: string[]; release:
       calls.push(`photos-${year}.json`);
       return new Promise((resolve) => {
         waiting.push(() => {
-          resolve(list.filter((p) => p.year === year));
+          resolve(list.filter((p) => photoYearKey(p) === year));
         });
       });
     },

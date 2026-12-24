@@ -7,7 +7,7 @@ import { Button, CheckIcon, Checkbox, Dropdown, Input, TagChip, exifSummary, for
 import type { Language } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License, Photo } from "@gallery/shared";
-import { addTags, removeTags, setDescription, setGeoOverride, setHidden, setLicense, setTakenAt, setTitle, toggleBatchTag } from "../../core/index.ts";
+import { addTags, clearTakenAt, removeTags, setDescription, setGeoOverride, setHidden, setLicense, setTakenAt, setTitle, toggleBatchTag } from "../../core/index.ts";
 import type { Edit } from "../../core/index.ts";
 import { hasExifGps } from "../gps.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
@@ -22,6 +22,11 @@ export interface EditPanelProps {
   commonTags: readonly string[];
   /** Applies one undoable edit; false when it failed (the error is shown by the caller). */
   apply: (edit: Edit) => boolean;
+  /**
+   * The photo's file time when still known (its takenAt as loaded, while it was undated): clearing
+   * the date restores it (AC-7.23).
+   */
+  fileTime?: string | undefined;
   /** Download switch; the caller asks about GPS first. */
   onSetDownloadable: (ids: string[], on: boolean) => void;
   onDelete: (ids: string[]) => void;
@@ -35,9 +40,16 @@ function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
   if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
 }
 
-export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, onSetDownloadable, onDelete }: EditPanelProps) {
+export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, fileTime, onSetDownloadable, onDelete }: EditPanelProps) {
   const { t } = useTranslation();
-  const exif = exifSummary({ takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens }, lang);
+  // An undated photo (dateSource "file", W4.91) has no date to show: the field starts empty and
+  // the summary reads "Unknown".
+  const undated = photo.dateSource === "file";
+  const shownTakenAt = undated ? "" : photo.takenAt;
+  const exif = exifSummary(
+    { takenAt: photo.takenAt, camera: photo.exif.camera, lens: photo.exif.lens, dateText: undated ? t("common.dateUnknown") : undefined },
+    lang,
+  );
   const shooting = shootingSummary(photo.exif, t);
   const ids = [photo.id];
   const hintId = useId();
@@ -72,10 +84,12 @@ export function EditPanel({ photo, lang, tagSuggestions, commonTags, apply, onSe
         <label className={fieldClass}>
           {t("admin.edit.takenAt")}
           <Input
-            key={`taken-${photo.id}-${photo.takenAt}`}
-            defaultValue={photo.takenAt}
+            key={`taken-${photo.id}-${shownTakenAt}`}
+            defaultValue={shownTakenAt}
             aria-describedby={hintId}
-            onBlur={commit(photo.takenAt, (v) => setTakenAt(ids, v.trim()))}
+            onBlur={commit(shownTakenAt, (v) =>
+              v.trim() === "" ? clearTakenAt(ids, fileTime === undefined ? {} : { [photo.id]: fileTime }) : setTakenAt(ids, v.trim()),
+            )}
             onKeyDown={blurOnEnter}
           />
         </label>

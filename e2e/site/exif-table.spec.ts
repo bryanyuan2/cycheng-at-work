@@ -44,3 +44,36 @@ for (const lang of ["zh-TW", "en"] as const) {
     });
   }
 }
+
+const UNDATED_VIEWPORTS = [
+  { name: "phone", width: 375, height: 812 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "desktop", width: 1280, height: 900 },
+] as const;
+
+for (const lang of ["zh-TW", "en"] as const) {
+  for (const v of UNDATED_VIEWPORTS) {
+    test(`AC-8.64: an undated photo page reads Unknown as its date taken without breaking the layout (${lang}, ${v.name})`, async ({ page }) => {
+      await page.setViewportSize({ width: v.width, height: v.height });
+      await stubImages(page);
+      await page.goto(`./photo/${photoId("undated-1")}?lang=${lang}`);
+      const row = page.locator('[data-testid="exif-table"] tr[data-row="taken"] td');
+      await expect(row).toHaveText(lang === "en" ? "Unknown" : "未知");
+      const m = await page.evaluate(() => {
+        const t = document.querySelector<HTMLElement>('[data-testid="exif-table"]');
+        const parent = document.querySelector<HTMLElement>('[data-testid="photo-details"]');
+        if (!t || !parent) return null;
+        return {
+          pageScroll: document.documentElement.scrollWidth,
+          pageClient: document.documentElement.clientWidth,
+          tableRight: t.getBoundingClientRect().right,
+          parentRight: parent.getBoundingClientRect().right,
+        };
+      });
+      expect(m).not.toBeNull();
+      if (!m) return;
+      expect(m.pageScroll).toBeLessThanOrEqual(m.pageClient);
+      expect(m.tableRight).toBeLessThanOrEqual(m.parentRight);
+    });
+  }
+}

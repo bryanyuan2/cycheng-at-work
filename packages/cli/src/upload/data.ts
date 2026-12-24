@@ -11,9 +11,11 @@ import {
   photoSchema,
   photosDocumentFor,
   photosFileName,
+  photoYearKey,
+  UNKNOWN_YEAR,
   yearFromPhotosFileName,
 } from "@gallery/shared";
-import type { Aliases, Config, LedgerEntry, Photo } from "@gallery/shared";
+import type { Aliases, Config, LedgerEntry, Photo, YearKey } from "@gallery/shared";
 import { appendLedgerEntries, readJsonFile, readLedgerFile, writeFileAtomic, writeJsonFile } from "@gallery/shared/node";
 
 export const LEDGER_FILE = "ledger.jsonl";
@@ -30,7 +32,7 @@ export interface DataSnapshot {
   ledger: LedgerEntry[];
   photos: Map<string, Photo>;
   /** Ids found in more than one year file, with those years; `photos` holds the later file's copy. */
-  duplicates: Map<string, number[]>;
+  duplicates: Map<string, YearKey[]>;
 }
 
 export async function loadData(dataDir: string): Promise<DataSnapshot> {
@@ -42,23 +44,26 @@ export async function loadData(dataDir: string): Promise<DataSnapshot> {
   const aliases = existsSync(aliasesPath) ? await readJsonFile(aliasesPath, aliasesDocument) : {};
   const { entries } = await readLedgerFile(join(dataDir, LEDGER_FILE));
   const photos = new Map<string, Photo>();
-  const duplicates = new Map<string, number[]>();
+  const duplicates = new Map<string, YearKey[]>();
   const names = existsSync(dataDir) ? await readdir(dataDir) : [];
   for (const name of names.sort()) {
     const year = yearFromPhotosFileName(name);
     if (year === undefined) continue;
     for (const photo of await readJsonFile(join(dataDir, name), photosDocumentFor(year))) {
       const previous = photos.get(photo.id);
-      if (previous) duplicates.set(photo.id, [...(duplicates.get(photo.id) ?? [previous.year]), year]);
+      if (previous) duplicates.set(photo.id, [...(duplicates.get(photo.id) ?? [photoYearKey(previous)]), year]);
       photos.set(photo.id, photo);
     }
   }
   return { config, aliases, ledger: entries, photos, duplicates };
 }
 
-/** Rewrites photos-<year>.json from the in-memory records (atomic, canonical order). */
-export async function writeYear(dataDir: string, photos: ReadonlyMap<string, Photo>, year: number): Promise<void> {
-  const records = [...photos.values()].filter((p) => p.year === year);
+/**
+ * Rewrites photos-<year>.json (photos-unknown.json for UNKNOWN_YEAR) from the in-memory records
+ * (atomic, canonical order); deletes the file when no record is left in it.
+ */
+export async function writeYear(dataDir: string, photos: ReadonlyMap<string, Photo>, year: YearKey): Promise<void> {
+  const records = [...photos.values()].filter((p) => photoYearKey(p) === year);
   const path = join(dataDir, photosFileName(year));
   if (records.length === 0) {
     await rm(path, { force: true });
@@ -82,7 +87,7 @@ export async function writeIndex(dataDir: string, photos: ReadonlyMap<string, Ph
 /** A record moving to another year file: written before the two year files, removed after. */
 export interface PendingMove {
   photo: Photo;
-  fromYear: number;
+  fromYear: YearKey;
 }
 
 export async function writePendingMove(cacheDir: string, move: PendingMove): Promise<void> {
@@ -94,7 +99,9 @@ export async function readPendingMove(cacheDir: string): Promise<PendingMove | u
   const path = join(cacheDir, PENDING_MOVE_FILE);
   if (!existsSync(path)) return undefined;
   const raw = JSON.parse(await readFile(path, "utf8")) as { photo?: unknown; fromYear?: unknown };
-  if (typeof raw.fromYear !== "number" || !Number.isInteger(raw.fromYear)) throw new Error(`${path}: invalid fromYear`);
+  if (raw.fromYear !== UNKNOWN_YEAR && (typeof raw.fromYear !== "number" || !Number.isInteger(raw.fromYear))) {
+    throw new Error(`${path}: invalid fromYear`);
+  }
   return { photo: parseWith(photoSchema, raw.photo, path), fromYear: raw.fromYear };
 }
 

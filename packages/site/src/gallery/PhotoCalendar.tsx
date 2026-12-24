@@ -36,7 +36,7 @@ export interface PhotoCalendarProps {
   /** Id of the box, named by the toggle button's `aria-controls`. */
   id: string;
   open: boolean;
-  index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
+  index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedCount">>;
   filters: Pick<Filters, "year" | "date">;
   /** Called with the chosen day (`YYYY-MM-DD`); the page toggles the day filter. */
   onSelectDate: (date: string) => void;

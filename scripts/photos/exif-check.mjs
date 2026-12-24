@@ -11,7 +11,7 @@
 // of the record table (W5 exif-comparison.md) and a final count; exit 1 on any mismatch.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { parseArgs, readPhotos, run, say, setSource } from "./lib.mjs";
+import { parseArgs, readPhotos, run, say, setSource, yearKeyOf } from "./lib.mjs";
 
 const opts = parseArgs(process.argv.slice(2), ["sample", "seed", "since"]);
 if (opts._.length !== 1) {
@@ -25,7 +25,7 @@ const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 21474836
 
 // Round robin over years, shuffled within each year.
 const byYear = new Map();
-for (const p of readPhotos().filter((p) => !p.hidden && (!opts.since || (p.uploadedAt >= opts.since && existsSync(join(source, p.original.name)))))) byYear.set(p.year, [...(byYear.get(p.year) ?? []), p]);
+for (const p of readPhotos().filter((p) => !p.hidden && (!opts.since || (p.uploadedAt >= opts.since && existsSync(join(source, p.original.name)))))) byYear.set(yearKeyOf(p), [...(byYear.get(yearKeyOf(p)) ?? []), p]);
 for (const list of byYear.values()) list.sort(() => rand() - 0.5);
 const sample = [];
 while (sample.length < want && [...byYear.values()].some((l) => l.length)) {

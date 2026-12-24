@@ -52,6 +52,7 @@ describe("entry points", () => {
       "PHOTO_SOURCES",
       "SYNC_STATE_VERSION",
       "SchemaValidationError",
+      "UNKNOWN_YEAR",
       "aliasesDocument",
       "aliasesSchema",
       "buildIndex",
@@ -59,6 +60,7 @@ describe("entry points", () => {
       "commonTagsSchema",
       "comparePhotos",
       "compareTakenAt",
+      "compareYearKeys",
       "configDocument",
       "configSchema",
       "derivativeKey",
@@ -87,6 +89,7 @@ describe("entry points", () => {
       "originalKeySchema",
       "parseWith",
       "photoSchema",
+      "photoYearKey",
       "photosDocumentFor",
       "photosFileName",
       "photosFileSchema",
@@ -100,6 +103,8 @@ describe("entry points", () => {
       "syncStateSchema",
       "tagSchema",
       "takenAtSchema",
+      "withDerivedYear",
+      "yearFor",
       "yearFromPhotosFileName",
     ]);
     expect(Object.keys(nodeEntry).sort()).toEqual([

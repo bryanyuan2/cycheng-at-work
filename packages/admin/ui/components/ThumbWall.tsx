@@ -127,7 +127,7 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
                   >
                     <ThumbnailCard
                       src={thumbSrc(p)}
-                      alt={p.title || formatDate(p.takenAt, lang)}
+                      alt={p.title || (p.dateSource === "file" ? t("common.dateUnknown") : formatDate(p.takenAt, lang))}
                       width={p.sizes.thumb.width}
                       height={p.sizes.thumb.height}
                       className="h-full w-full [&>button]:h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover"

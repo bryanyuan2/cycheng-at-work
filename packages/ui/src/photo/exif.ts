@@ -8,6 +8,11 @@ export interface ExifSummaryInput {
   takenAt?: string | null | undefined;
   camera?: string | null | undefined;
   lens?: string | null | undefined;
+  /**
+   * Text shown in place of the formatted date, for a photo whose date is unknown (`dateSource`
+   * "file", W4.91): the caller passes `t("common.dateUnknown")`.
+   */
+  dateText?: string | null | undefined;
 }
 
 export const EXIF_SEPARATOR = " · ";
@@ -17,9 +22,10 @@ function present(v: string | null | undefined): v is string {
 }
 
 /** `<date> · <camera> · <lens>`; a missing field is left out together with its separator. */
-export function exifSummary({ takenAt, camera, lens }: ExifSummaryInput, lang: Language): string {
+export function exifSummary({ takenAt, camera, lens, dateText }: ExifSummaryInput, lang: Language): string {
   const parts: string[] = [];
-  if (present(takenAt)) parts.push(formatDate(takenAt, lang));
+  if (present(dateText)) parts.push(dateText.trim());
+  else if (present(takenAt)) parts.push(formatDate(takenAt, lang));
   if (present(camera)) parts.push(camera.trim());
   if (present(lens)) parts.push(lens.trim());
   return parts.join(EXIF_SEPARATOR);

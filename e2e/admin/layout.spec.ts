@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { build } from "vite";
-import { COMMON_TAGS_FILE, commonTagsDocument } from "@gallery/shared";
+import { COMMON_TAGS_FILE, commonTagsDocument, withDerivedYear } from "@gallery/shared";
 import { writeJsonFile } from "@gallery/shared/node";
 import { startAdmin } from "../../packages/admin/src/index.ts";
 import type { StartedAdmin } from "../../packages/admin/src/index.ts";
@@ -31,7 +31,7 @@ test.beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
   // No creatorName: the reminder banner is part of the layout under test.
   // One photo without an EXIF date so the Unknown year chip shows in the year row.
-  const photos = samplePhotos(80).map((p, i) => (i === 0 ? { ...p, dateSource: "file" as const } : p));
+  const photos = samplePhotos(80).map((p, i) => (i === 0 ? withDerivedYear({ ...p, dateSource: "file" as const }) : p));
   await writeDataDir(join(root, "data"), photos, { travel: ["trip"] }, {});
   // Enough common tags to overflow a phone row, which must scroll inside itself.
   const common = ["sunset", "family", "street", "night", "food", "sea", "a rather long common tag name", "never used yet"];

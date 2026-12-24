@@ -33,7 +33,9 @@ export {
   DEFAULT_FEATURED_LIMIT,
   SYNC_STATE_VERSION,
   COMMON_TAGS_FILE,
+  UNKNOWN_YEAR,
   // types
+  type YearKey,
   type DateSource,
   type PhotoSource,
   type LedgerStatus,
@@ -76,6 +78,10 @@ export {
   syncStateDocument,
   photosFileName,
   yearFromPhotosFileName,
+  photoYearKey,
+  yearFor,
+  withDerivedYear,
+  compareYearKeys,
   type JsonDocument,
 } from "./canonical.ts";
 export { buildIndex, effectiveFeaturedTags } from "./build-index.ts";

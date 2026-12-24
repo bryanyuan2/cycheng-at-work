@@ -8,8 +8,11 @@ import {
   isMd5,
   normalizeTags,
   originalKey,
+  photosFileName,
+  photoYearKey,
+  withDerivedYear,
 } from "@gallery/shared";
-import type { LedgerEntry, LedgerStatus, Photo } from "@gallery/shared";
+import type { LedgerEntry, LedgerStatus, Photo, YearKey } from "@gallery/shared";
 import { latestByMd5, md5Bytes } from "@gallery/shared/node";
 import { appendLedger, clearPendingMove, loadData, readPendingMove, writeIndex, writePendingMove, writeYear } from "./data.ts";
 import type { DataSnapshot } from "./data.ts";
@@ -46,7 +49,7 @@ export interface UploadOptions {
  * the S3 upload, the photo record and the ledger (AC-3.4, AC-6.10).
  */
 export interface UploadSteps {
-  writeYear: (dataDir: string, photos: ReadonlyMap<string, Photo>, year: number) => Promise<void>;
+  writeYear: (dataDir: string, photos: ReadonlyMap<string, Photo>, year: YearKey) => Promise<void>;
   appendLedger: (dataDir: string, entries: readonly LedgerEntry[]) => Promise<void>;
 }
 
@@ -123,7 +126,7 @@ function applyMeta(photo: Photo, meta: PhotoMeta): Photo {
   const dated =
     photo.dateSource === "manual"
       ? photo
-      : { ...photo, takenAt: meta.takenAt, year: deriveYear(meta.takenAt), dateSource: meta.dateSource };
+      : withDerivedYear({ ...photo, takenAt: meta.takenAt, dateSource: meta.dateSource });
   return withGeo({ ...dated, exif: meta.exif }, meta.geo);
 }
 
@@ -170,12 +173,13 @@ async function uploadDerivatives(store: PhotoStore, id: string, image: Processed
  * A year change touches two files, so it is first written to a pending-move journal in the
  * cache; a crash between the two writes is completed from that journal by the next run.
  */
-async function saveRecord(run: Run, photo: Photo, previousYear: number | undefined): Promise<void> {
+async function saveRecord(run: Run, photo: Photo, previousYear: YearKey | undefined): Promise<void> {
   const { dataDir, cacheDir } = run.options;
-  const moved = previousYear !== undefined && previousYear !== photo.year;
+  const year = photoYearKey(photo);
+  const moved = previousYear !== undefined && previousYear !== year;
   if (moved) await writePendingMove(cacheDir, { photo, fromYear: previousYear });
   run.data.photos.set(photo.id, photo);
-  await run.steps.writeYear(dataDir, run.data.photos, photo.year);
+  await run.steps.writeYear(dataDir, run.data.photos, year);
   if (moved) {
     await run.steps.writeYear(dataDir, run.data.photos, previousYear);
     await clearPendingMove(cacheDir);
@@ -194,17 +198,17 @@ async function repairMoves(run: Run, dryRun: boolean): Promise<void> {
     const years = data.duplicates.get(move.photo.id);
     // Only while the half-done move is still on disk: a later edit (admin tool) wins over the journal.
     if (years) {
-      run.log(`warning: completing an interrupted move of ${move.photo.id} to ${String(move.photo.year)}`);
+      run.log(`warning: completing an interrupted move of ${move.photo.id} to ${String(photoYearKey(move.photo))}`);
       data.photos.set(move.photo.id, move.photo);
       data.duplicates.delete(move.photo.id);
       if (!dryRun) {
-        for (const year of new Set([move.photo.year, move.fromYear, ...years])) await run.steps.writeYear(options.dataDir, data.photos, year);
+        for (const year of new Set([photoYearKey(move.photo), move.fromYear, ...years])) await run.steps.writeYear(options.dataDir, data.photos, year);
       }
     }
     if (!dryRun) await clearPendingMove(options.cacheDir);
   }
   if (data.duplicates.size > 0) {
-    const list = [...data.duplicates].map(([id, years]) => `${id} (${years.map((y) => `photos-${String(y)}.json`).join(", ")})`);
+    const list = [...data.duplicates].map(([id, years]) => `${id} (${years.map((y) => photosFileName(y)).join(", ")})`);
     throw new Error(`records found in more than one year file; keep one copy of each and rerun: ${list.join("; ")}`);
   }
 }
@@ -259,7 +263,8 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
       {
         id: c.md5,
         takenAt: meta.takenAt,
-        year: deriveYear(meta.takenAt),
+        // No year for a photo without an EXIF date: it goes to photos-unknown.json (AC-4.11).
+        ...(meta.dateSource === "file" ? {} : { year: deriveYear(meta.takenAt) }),
         dateSource: meta.dateSource,
         width: image.width,
         height: image.height,
@@ -292,7 +297,7 @@ async function addPhoto(run: Run, c: Candidate, latest: LedgerEntry | undefined)
   }
   // Commit: the record, then the ledger last as the "done" marker (FR-3). Local write errors
   // are not per-photo failures; they stop the run, and a rerun picks the photo up again.
-  await saveRecord(run, photo, existing?.year);
+  await saveRecord(run, photo, existing && photoYearKey(existing));
   await run.steps.appendLedger(run.options.dataDir, [ledgerEntry(run, c.md5, c.file, c.size, key, "done")]);
   (latest?.status === "done" ? result.updated : result.added).push({ file: c.file, id: c.md5 });
 }
@@ -321,7 +326,7 @@ async function updatePhoto(run: Run, c: Candidate, photo: Photo, mode: UploadMod
     run.result.failed.push({ file: c.file, id: c.md5, reason: message });
     return;
   }
-  await saveRecord(run, next, photo.year);
+  await saveRecord(run, next, photoYearKey(photo));
   run.result.updated.push({ file: c.file, id: c.md5 });
 }
 

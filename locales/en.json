@@ -30,7 +30,8 @@
     "edit": "Edit",
     "undo": "Undo",
     "redo": "Redo",
-    "search": "Search"
+    "search": "Search",
+    "dateUnknown": "Unknown"
   },
   "gallery": {
     "filter": {

@@ -10,12 +10,15 @@ import {
   photosFileSchema,
   photosFileSchemaFor,
   syncStateSchema,
+  UNKNOWN_YEAR,
   type Aliases,
   type CommonTags,
+  type DateSource,
   type Photo,
+  type YearKey,
 } from "./schemas.ts";
 import { compareStrings } from "./tags.ts";
-import { compareTakenAt } from "./time.ts";
+import { compareTakenAt, deriveYear } from "./time.ts";
 
 function sortKeysDeep(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
@@ -87,8 +90,8 @@ export const photosDocument: JsonDocument<typeof photosFileSchema> = {
   canonicalize: canonicalizePhotos,
 };
 
-/** photos-<year>.json, additionally checking every record's year. */
-export function photosDocumentFor(year: number): JsonDocument<ReturnType<typeof photosFileSchemaFor>> {
+/** photos-<year>.json (or photos-unknown.json for UNKNOWN_YEAR), additionally checking every record's year. */
+export function photosDocumentFor(year: YearKey): JsonDocument<ReturnType<typeof photosFileSchemaFor>> {
   return { schema: photosFileSchemaFor(year), canonicalize: canonicalizePhotos };
 }
 
@@ -117,24 +120,56 @@ export const syncStateDocument: JsonDocument<typeof syncStateSchema> = {
   canonicalize: identity,
 };
 
-/** File name of the per-year photo file, e.g. photos-2024.json. */
-export function photosFileName(year: number): string {
-  return `photos-${year}.json`;
+/** File name of the per-year photo file, e.g. photos-2024.json, or photos-unknown.json for UNKNOWN_YEAR. */
+export function photosFileName(year: YearKey): string {
+  return `photos-${String(year)}.json`;
 }
 
-/** Year encoded in a photos-YYYY.json file name, or undefined for other names. */
-export function yearFromPhotosFileName(fileName: string): number | undefined {
+/** Year key encoded in a photos-YYYY.json or photos-unknown.json file name, or undefined for other names. */
+export function yearFromPhotosFileName(fileName: string): YearKey | undefined {
+  if (fileName === photosFileName(UNKNOWN_YEAR)) return UNKNOWN_YEAR;
   const m = /^photos-(\d{4})\.json$/.exec(fileName);
   return m ? Number(m[1]) : undefined;
 }
 
-/** Groups photos by year (ascending years), each group in canonical order. */
-export function groupPhotosByYear(photos: readonly Photo[]): Map<number, Photo[]> {
-  const groups = new Map<number, Photo[]>();
+/** The year key of a photo record: its year, or UNKNOWN_YEAR when it has none. */
+export function photoYearKey(photo: Pick<Photo, "year">): YearKey {
+  return photo.year ?? UNKNOWN_YEAR;
+}
+
+/** The `year` a record with this takenAt and dateSource must carry: none for "file" (W4.91). */
+export function yearFor(takenAt: string, dateSource: DateSource): number | undefined {
+  return dateSource === "file" ? undefined : deriveYear(takenAt);
+}
+
+/**
+ * Returns the record with `year` set from takenAt and dateSource (removed for "file"), so a
+ * changed date or dateSource always lands in the right file.
+ */
+export function withDerivedYear<T extends Pick<Photo, "takenAt" | "dateSource" | "year">>(photo: T): T {
+  const out = { ...photo };
+  const year = yearFor(photo.takenAt, photo.dateSource);
+  if (year === undefined) delete out.year;
+  else out.year = year;
+  return out;
+}
+
+/** Year keys in file order: years ascending, UNKNOWN_YEAR last. */
+export function compareYearKeys(a: YearKey, b: YearKey): number {
+  if (a === b) return 0;
+  if (a === UNKNOWN_YEAR) return 1;
+  if (b === UNKNOWN_YEAR) return -1;
+  return a - b;
+}
+
+/** Groups photos by year key (ascending years, UNKNOWN_YEAR last), each group in canonical order. */
+export function groupPhotosByYear(photos: readonly Photo[]): Map<YearKey, Photo[]> {
+  const groups = new Map<YearKey, Photo[]>();
   for (const p of photos) {
-    const g = groups.get(p.year);
+    const key = photoYearKey(p);
+    const g = groups.get(key);
     if (g) g.push(p);
-    else groups.set(p.year, [p]);
+    else groups.set(key, [p]);
   }
-  return new Map([...groups].sort(([a], [b]) => a - b).map(([y, g]) => [y, canonicalizePhotos(g)]));
+  return new Map([...groups].sort(([a], [b]) => compareYearKeys(a, b)).map(([y, g]) => [y, canonicalizePhotos(g)]));
 }

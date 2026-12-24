@@ -42,7 +42,8 @@ export function yearCountsOf(photos: readonly Photo[]): YearCounts {
   const byYear = new Map<number, number>();
   let unknown = 0;
   for (const p of photos) {
-    if (p.dateSource === "file") unknown += 1;
+    // An undated photo (dateSource "file") has no year since W4.91.
+    if (p.dateSource === "file" || p.year === undefined) unknown += 1;
     else byYear.set(p.year, (byYear.get(p.year) ?? 0) + 1);
   }
   const years = [...byYear].map(([year, count]) => ({ year, count })).sort((a, b) => b.year - a.year);

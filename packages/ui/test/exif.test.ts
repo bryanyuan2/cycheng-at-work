@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
-import { EXIF_SEPARATOR, apertureText, biasText, createI18n, focalLengthText, isoText, shootingSummary, shutterText, type Language, type ShootingSummaryInput } from "../src/index.ts";
+import { EXIF_SEPARATOR, apertureText, exifSummary, biasText, createI18n, focalLengthText, isoText, shootingSummary, shutterText, type Language, type ShootingSummaryInput } from "../src/index.ts";
 
 const ts = {} as Record<Language, TFunction>;
 beforeAll(async () => {
@@ -108,6 +108,18 @@ describe("per-field shooting formatters", () => {
       }
       expect(focalLengthText(ALL, ts[lang])).toBe(FOCAL[lang]);
       expect(biasText({ exposureBias: -0.04 }, ts[lang])).toBeUndefined();
+    });
+  }
+});
+
+describe("EXIF summary of an undated photo", () => {
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.64: the date reads common.dateUnknown instead of a day, in ${lang}`, () => {
+      const unknown = ts[lang]("common.dateUnknown");
+      expect(unknown).toBe(lang === "en" ? "Unknown" : "未知");
+      const line = exifSummary({ takenAt: "2026-11-03T10:00:00", camera: "Acme", lens: "Zoom", dateText: unknown }, lang);
+      expect(line).toBe(`${unknown}${EXIF_SEPARATOR}Acme${EXIF_SEPARATOR}Zoom`);
+      expect(line).not.toContain("2026");
     });
   }
 });

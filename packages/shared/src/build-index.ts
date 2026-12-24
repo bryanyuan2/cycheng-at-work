@@ -1,7 +1,7 @@
 // data/index.json computation, shared by cli upload, admin save and the site build.
 
 import type { Config, ConfigInput, GalleryIndex, NameCount, Photo } from "./schemas.ts";
-import { configSchema } from "./schemas.ts";
+import { configSchema, UNKNOWN_YEAR } from "./schemas.ts";
 import { compareStrings } from "./tags.ts";
 import { parseWith } from "./validate.ts";
 
@@ -17,8 +17,9 @@ function bump(map: Map<string, number>, key: string | undefined): void {
 
 /**
  * Builds index.json from all photo records. Hidden photos are excluded from photoYears and
- * every count. undatedYears counts public photos whose dateSource is "file", per year.
- * Order is canonical: years and undatedYears descending; tags, cameras and lenses by count
+ * every count. Undated photos (no `year`, dateSource "file") are never counted under a year:
+ * photoYears maps them to "unknown" and undatedCount counts them (W4.91).
+ * Order is canonical: years descending; tags, cameras and lenses by count
  * descending then name; featuredTags/featuredLimit copied from config as-is.
  * Throws SchemaValidationError for an invalid config, and Error when two records share an id.
  */
@@ -26,8 +27,8 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
   const cfg = parseWith(configSchema, config, "config");
   const seen = new Set<string>();
   const years = new Map<number, number>();
-  const undated = new Map<number, number>();
-  const photoYears: Record<string, number> = {};
+  let undatedCount = 0;
+  const photoYears: Record<string, number | typeof UNKNOWN_YEAR> = {};
   const tags = new Map<string, number>();
   const cameras = new Map<string, number>();
   const lenses = new Map<string, number>();
@@ -36,21 +37,25 @@ export function buildIndex(photos: readonly Photo[], config: Config | ConfigInpu
     if (seen.has(p.id)) throw new Error(`Duplicate photo id ${p.id}`);
     seen.add(p.id);
     if (p.hidden) continue;
-    years.set(p.year, (years.get(p.year) ?? 0) + 1);
-    if (p.dateSource === "file") undated.set(p.year, (undated.get(p.year) ?? 0) + 1);
-    photoYears[p.id] = p.year;
+    if (p.year === undefined) {
+      undatedCount++;
+      photoYears[p.id] = UNKNOWN_YEAR;
+    } else {
+      years.set(p.year, (years.get(p.year) ?? 0) + 1);
+      photoYears[p.id] = p.year;
+    }
     for (const t of new Set(p.tags)) bump(tags, t);
     bump(cameras, p.exif.camera);
     bump(lenses, p.exif.lens);
   }
 
-  const sortedPhotoYears: Record<string, number> = {};
-  for (const id of Object.keys(photoYears).sort(compareStrings)) sortedPhotoYears[id] = photoYears[id] as number;
+  const sortedPhotoYears: Record<string, number | typeof UNKNOWN_YEAR> = {};
+  for (const id of Object.keys(photoYears).sort(compareStrings)) sortedPhotoYears[id] = photoYears[id] as number | typeof UNKNOWN_YEAR;
 
   return {
     years: [...years].sort(([a], [b]) => b - a).map(([year, count]) => ({ year, count })),
     photoYears: sortedPhotoYears,
-    undatedYears: [...undated].sort(([a], [b]) => b - a).map(([year, count]) => ({ year, count })),
+    undatedCount,
     tags: toCounts(tags),
     cameras: toCounts(cameras),
     lenses: toCounts(lenses),

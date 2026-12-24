@@ -17,7 +17,7 @@ export const YEAR_CHIP_CLASS = {
 const chipClass = (selected: boolean) => (selected ? YEAR_CHIP_CLASS.selected : YEAR_CHIP_CLASS.idle);
 
 export interface YearBarProps {
-  index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
+  index: Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedCount">>;
   selected: YearFilter | undefined;
   onChange: (year: YearFilter | undefined) => void;
   /** The day chosen in the photo calendar (W4.8), shown as a pressed chip after the year chips. */

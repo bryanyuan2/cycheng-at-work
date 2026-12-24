@@ -16,8 +16,13 @@ export function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export function previewTitle(photo: Pick<Photo, "title" | "takenAt">): string {
-  return photo.title.trim() !== "" ? photo.title : photo.takenAt.slice(0, 10);
+/**
+ * The share preview title: the photo's title, else its date taken; an untitled undated photo
+ * (`dateSource` "file") uses its full id, since its takenAt is only a file time (AC-8.64).
+ */
+export function previewTitle(photo: Pick<Photo, "title" | "takenAt" | "id" | "dateSource">): string {
+  if (photo.title.trim() !== "") return photo.title;
+  return photo.dateSource === "file" ? photo.id : photo.takenAt.slice(0, 10);
 }
 
 /** Absolute URL of a photo's share page; the trailing slash matches dist/photo/<id>/index.html, so GitHub Pages serves it without a redirect. */

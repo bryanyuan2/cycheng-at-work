@@ -24,11 +24,13 @@ export function syncPhotoId(n: number | string): string {
 export function makePhoto(n: number, overrides: Partial<Photo> = {}): Photo {
   const id = overrides.id ?? syncPhotoId(n);
   const takenAt = overrides.takenAt ?? `2024-0${1 + (n % 9)}-1${n % 10}T10:20:30+08:00`;
+  const dateSource = overrides.dateSource ?? "exif";
   return {
     id,
     takenAt,
-    year: deriveYear(takenAt),
-    dateSource: "exif",
+    // An undated photo (dateSource "file") has no year (W4.91).
+    ...(dateSource === "file" ? {} : { year: deriveYear(takenAt) }),
+    dateSource,
     width: 6000,
     height: 4000,
     exif: {},

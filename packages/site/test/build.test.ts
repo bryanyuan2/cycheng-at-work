@@ -14,7 +14,8 @@ import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "./fixtures.ts
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tokensPath = resolve(siteRoot, "../ui/src/styles/tokens.css");
-const HIDDEN = [photoId("hidden-1"), photoId("hidden-2")];
+const HIDDEN = [photoId("hidden-1"), photoId("hidden-2"), photoId("hidden-undated")];
+const UNDATED = photoId("undated");
 
 let dir: string;
 let dataDir: string;
@@ -58,6 +59,9 @@ beforeAll(async () => {
     makePhoto({ id: HIDDEN[0], takenAt: "2024-03-03T10:00:00+08:00", hidden: true, tags: ["secret"] }),
     // A year that holds only a hidden photo gets no file at all.
     makePhoto({ id: HIDDEN[1], takenAt: "2010-03-03T10:00:00+08:00", hidden: true }),
+    // Undated photos (W4.91) go to photos-unknown.json; the hidden one is not published.
+    makePhoto({ id: UNDATED, takenAt: "2026-11-02T09:00:00", dateSource: "file" }),
+    makePhoto({ id: HIDDEN[2], takenAt: "2026-11-03T09:00:00", dateSource: "file", hidden: true }),
   ];
   await writeDataDir(dataDir, photos, { creatorName: "Build Author" });
   // Files that must never be published.
@@ -80,20 +84,29 @@ afterAll(() => {
 const PLACEHOLDER_HOST = ["placehold", "co"].join(".");
 
 describe("site build", () => {
-  it("AC-8.5: dist holds no hidden photo data and only index.json, photos-YYYY.json and config.json", () => {
+  it("AC-8.5: dist holds no hidden photo data and only index.json, photos-YYYY.json, photos-unknown.json and config.json", () => {
     const files = walk(dist).map((f) => relative(dist, f));
     for (const f of walk(dist)) {
       const text = readFileSync(f, "utf8");
       for (const id of HIDDEN) expect(text.includes(id), `${relative(dist, f)} contains a hidden id`).toBe(false);
     }
     const data = files.filter((f) => f.startsWith("data/")).sort();
-    expect(data).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json"]);
+    expect(data).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json", "data/photos-unknown.json"]);
     for (const banned of ["ledger.jsonl", ".backup", ".sync-state.json", ".cache", "aliases.json", "admin"]) {
       expect(files.some((f) => f.includes(banned)), banned).toBe(false);
     }
     const published = JSON.parse(readFileSync(join(dist, "data/photos-2024.json"), "utf8")) as { hidden: boolean }[];
     expect(published.every((p) => !p.hidden)).toBe(true);
     expect(readFileSync(join(dist, "404.html"), "utf8")).toContain('"/gallery/"');
+  });
+
+  it("AC-8.64: the build copies photos-unknown.json like a year file, without hidden photos", () => {
+    const undated = JSON.parse(readFileSync(join(dist, "data/photos-unknown.json"), "utf8")) as { id: string; year?: number }[];
+    expect(undated.map((p) => p.id)).toEqual([UNDATED]);
+    expect(undated.every((p) => p.year === undefined)).toBe(true);
+    const index = JSON.parse(readFileSync(join(dist, "data/index.json"), "utf8")) as { undatedCount: number; photoYears: Record<string, unknown> };
+    expect(index.undatedCount).toBe(1);
+    expect(index.photoYears[UNDATED]).toBe("unknown");
   });
 
   it("AC-8.5: the data step fails when index.json differs from buildIndex() of the public photos", async () => {
@@ -166,7 +179,7 @@ describe("site build", () => {
     }
     const files = walk(out).map((f) => relative(out, f));
     expect(files.some((f) => f.includes("common-tags"))).toBe(false);
-    expect(files.filter((f) => f.startsWith("data/")).sort()).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json"]);
+    expect(files.filter((f) => f.startsWith("data/")).sort()).toEqual(["data/config.json", "data/index.json", "data/photos-2023.json", "data/photos-2024.json", "data/photos-unknown.json"]);
     const js = walk(out).filter((f) => f.endsWith(".js")).map((f) => readFileSync(f, "utf8")).join("");
     expect(js).not.toContain("zz-common-marker");
   }, 120_000);
