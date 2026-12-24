@@ -34,14 +34,14 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | auto-pass |
 | AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | auto-pass |
-| AC-4.11 | A photo whose EXIF has neither DateTimeOriginal nor CreateDate is recorded with  | auto | w4.91-undated-file | todo |
+| AC-4.11 | A photo whose EXIF has neither DateTimeOriginal nor CreateDate is recorded with  | auto | w4.91-undated-file | auto-pass |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
 | AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared, w4.91-undated-file | auto-pass |
 | AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared, w4.6-year-row, w4.91-undated-file | auto-pass |
 | AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
 | AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | auto-pass |
 | AC-5.6 | buildIndex writes undatedCount and counts undated photos under no year: for phot | auto | w4.6-year-row, w4.91-undated-file | auto-pass |
-| AC-5.7 | A one-off migration (the cli subcommand migrate-undated: npm run start -w @galle | auto | w4.91-undated-file | todo |
+| AC-5.7 | A one-off migration (the cli subcommand migrate-undated: npm run start -w @galle | auto | w4.91-undated-file | auto-pass |
 | AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
@@ -73,8 +73,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row, w4.91-undated-file | auto-pass |
-| AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file | todo |
-| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file | todo |
+| AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file | auto-pass |
+| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file | auto-pass |
 | AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
@@ -138,7 +138,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | auto-pass |
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
 | AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | auto-pass |
-| AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file | todo |
+| AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
