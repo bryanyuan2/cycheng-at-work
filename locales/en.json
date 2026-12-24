@@ -369,7 +369,9 @@
     "yearLoadFailed": "Some photos couldn't be loaded.",
     "notFound": {
       "title": "Page not found",
-      "description": "There is nothing at this address."
+      "description": "There is nothing at this address.",
+      "filters": "Current filters",
+      "filtersHint": "Tap a filter to remove it and go back to the gallery, or change the filters at the top."
     }
   },
   "download": {

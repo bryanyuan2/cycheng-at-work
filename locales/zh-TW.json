@@ -357,7 +357,9 @@
     "yearLoadFailed": "部分相片載入失敗。",
     "notFound": {
       "title": "找不到這個頁面",
-      "description": "這個網址沒有對應的頁面。"
+      "description": "這個網址沒有對應的頁面。",
+      "filters": "目前的篩選",
+      "filtersHint": "點一下篩選就會拿掉它並回到相簿，也可以直接在上方調整篩選。"
     }
   },
   "download": {
