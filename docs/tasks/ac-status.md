@@ -74,6 +74,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row, w4.91-undated-file | auto-pass |
 | AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file | todo |
+| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file | todo |
 | AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
