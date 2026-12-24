@@ -87,7 +87,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-03-17T13:38:43",
     "title": "",
     "uploadedAt": "2026-12-23T14:27:45.948Z",
@@ -325,7 +327,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-10-17T14:57:16",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:33.528Z",
@@ -372,7 +376,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "scrum 101"
+    ],
     "takenAt": "2014-11-03T16:47:16",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:38.342Z",
@@ -419,7 +425,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "scrum 101"
+    ],
     "takenAt": "2014-11-03T16:47:42",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:42.283Z",
@@ -470,7 +478,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-12-19T09:58:17",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:46.658Z",
@@ -521,7 +531,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-12-19T16:40:37",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:47.952Z",
@@ -572,7 +584,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-12-19T16:42:11",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:50.357Z",
@@ -623,7 +637,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-12-22T16:24:43",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:53.016Z",
