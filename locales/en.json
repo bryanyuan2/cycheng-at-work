@@ -71,7 +71,9 @@
       "dayNone": "No photos on {{date}}",
       "less": "Less",
       "more": "More",
-      "date": "Date taken"
+      "date": "Date taken",
+      "tip_one": "{{date}}, {{count}} photo",
+      "tip_other": "{{date}}, {{count}} photos"
     }
   },
   "photo": {
