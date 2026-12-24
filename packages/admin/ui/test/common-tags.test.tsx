@@ -287,23 +287,84 @@ describe("most-used tags in the edit panels", () => {
       const { user } = await renderApp({ api, lang });
       await waitFor(() => expect(thumbs()).toHaveLength(12));
       const usage = ["t01", "t02", "a10", "b10", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12"];
-      const suggestions = () => [...document.querySelectorAll(`#${CSS.escape(screen.getByRole("combobox", { name: fieldName }).getAttribute("list") ?? "")} option`)].map((o) => o.getAttribute("value"));
+      /** Focuses the tag field and reads its suggestion list (the tag name of each option, without its count). */
+      const suggestions = async () => {
+        const field = screen.getByRole("combobox", { name: fieldName });
+        await user.click(field);
+        const list = document.getElementById(field.getAttribute("aria-controls") ?? "");
+        return within(list as HTMLElement).getAllByRole("option").map((o) => o.firstElementChild?.textContent);
+      };
       const section = () => within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
 
       // Single edit panel: the photo on 2 tags only still sees the global top 10.
       let fieldName = tr(lang, "admin.edit.tags");
       await user.click(thumbButton(md5Bytes("top-11")));
       expect(chipNames(section())).toEqual(usage.slice(0, 10));
-      expect(suggestions()).toEqual(usage);
+      expect(await suggestions()).toEqual(usage);
 
       // Batch panel: the same 10, each with its coverage of the selection.
       fieldName = tr(lang, "admin.batch.tagInput");
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 12 }) }));
       const have = [12, 11, 10, 10, 10, 9, 8, 7, 6, 5];
       expect(chipNames(section())).toEqual(usage.slice(0, 10).map((tag, i) => tr(lang, "admin.batch.tagCoverage", { tag, have: have[i] ?? 0, total: 12 })));
-      expect(suggestions()).toEqual(usage);
+      expect(await suggestions()).toEqual(usage);
     });
   }
+
+  it("AC-7.18: the tag field's list sits under the field, filters by what is typed in usage order, and picks by keyboard or click", async () => {
+    const list = photos();
+    const api = fakeApi(list, {}, COMMON);
+    const { user } = await renderApp({ api, lang: "en" });
+    await waitFor(() => expect(thumbs()).toHaveLength(list.length));
+    await user.click(thumbButton(id(8)));
+    const field = screen.getByRole("combobox", { name: tr("en", "admin.edit.tags") });
+    const listbox = () => document.getElementById(field.getAttribute("aria-controls") ?? "") as HTMLElement;
+    const options = () => within(listbox()).queryAllByRole("option").map((o) => o.textContent);
+
+    // Focus opens it with every tag, most-used first, each with its count.
+    await user.click(field);
+    expect(field).toHaveAttribute("aria-expanded", "true");
+    expect(options()).toEqual(["street5", "sea4", "cat2", "dog2"]);
+    // Typing filters by substring (case ignored) and keeps the usage order.
+    await user.type(field, "T");
+    expect(options()).toEqual(["street5", "cat2"]);
+    // Escape closes the list and keeps the text; Down reopens it on the first option.
+    await user.keyboard("{Escape}");
+    expect(field).toHaveAttribute("aria-expanded", "false");
+    expect(listbox()).not.toBeVisible();
+    expect(field).toHaveValue("T");
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    const active = within(listbox()).getByRole("option", { selected: true });
+    expect(active.textContent).toBe("cat2");
+    expect(field).toHaveAttribute("aria-activedescendant", active.id);
+    // Enter on the active option adds that tag and clears the field.
+    await user.keyboard("{Enter}");
+    expect(field).toHaveValue("");
+    expect(within(screen.getByRole("complementary")).getByRole("button", { name: tr("en", "admin.edit.removeTag", { tag: "cat" }) })).toBeInTheDocument();
+    // A click on an option adds it too.
+    await user.type(field, "do");
+    await user.click(within(listbox()).getByRole("option", { name: /^dog/ }));
+    expect(within(screen.getByRole("complementary")).getByRole("button", { name: tr("en", "admin.edit.removeTag", { tag: "dog" }) })).toBeInTheDocument();
+    // Enter with no active option submits the typed text, a new tag included.
+    await user.type(field, "harbor{Enter}");
+    await openPreview(user, "en");
+    const req = api.preview.mock.calls.at(-1)?.[0 as never] as unknown as SaveRequest;
+    expect(req.photos.find((p) => p.id === id(8))?.tags).toEqual(["cat", "dog", "harbor"]);
+  });
+
+  it("AC-7.18: in the batch panel the list follows the last comma-separated item and a pick completes it", async () => {
+    const list = photos();
+    const { user } = await renderApp({ api: fakeApi(list, {}, COMMON), lang: "en" });
+    await waitFor(() => expect(thumbs()).toHaveLength(list.length));
+    await user.click(screen.getByRole("button", { name: tr("en", "admin.selection.selectAllInFilter", { count: list.length }) }));
+    const field = screen.getByRole("combobox", { name: tr("en", "admin.batch.tagInput") });
+    const listbox = () => document.getElementById(field.getAttribute("aria-controls") ?? "") as HTMLElement;
+    await user.type(field, "sea, do");
+    expect(within(listbox()).getAllByRole("option").map((o) => o.textContent)).toEqual(["dog2"]);
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(field).toHaveValue("sea, dog");
+    expect(field).toHaveAttribute("aria-expanded", "false");
+  });
 
   for (const lang of LANGS) {
     it(`AC-7.18: in the batch panel of 30 photos with 12 tagged the chip shows 12/30, one click gives all 30 the tag, the next removes it; saved records change only in tags (${lang})`, async () => {

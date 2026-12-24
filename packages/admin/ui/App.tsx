@@ -413,7 +413,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                   <EditPanel
                     photo={single}
                     lang={lang}
-                    tagSuggestions={tagNames}
+                    tagSuggestions={tagCounts}
                     topTags={topTagNames}
                     apply={apply}
                     fileTime={saved?.photos[single.id]?.dateSource === "file" ? saved.photos[single.id]?.takenAt : undefined}
@@ -431,7 +431,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                   <BatchPanel
                     data={data}
                     ids={selectedInOrder}
-                    tagSuggestions={tagNames}
+                    tagSuggestions={tagCounts}
                     topTags={topTagNames}
                     apply={apply}
                     onSetDownloadable={requestDownloadable}

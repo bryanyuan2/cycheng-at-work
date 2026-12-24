@@ -20,6 +20,7 @@ import type { Edit, EditorData } from "../../core/index.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
 import { SELECTION_TAG_INPUT_ID, TagInput } from "./TagInput.tsx";
+import type { TagSuggestion } from "./TagInput.tsx";
 
 const CHECK_MARK = "\u2713";
 
@@ -28,7 +29,7 @@ export interface BatchPanelProps {
   /** Selected ids in display order (two or more). */
   ids: string[];
   /** Every tag, most-used first: the tag field's autocomplete. */
-  tagSuggestions: readonly string[];
+  tagSuggestions: readonly TagSuggestion[];
   /** The most-used tags (most photos first); a chip adds its tag to all, or removes it from all when all have it. */
   topTags: readonly string[];
   apply: (edit: Edit) => boolean;
@@ -96,6 +97,7 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
           label={t("admin.batch.tagInput")}
           placeholder={t("admin.edit.tagsPlaceholder")}
           suggestions={tagSuggestions}
+          multiple
           onSubmit={(text) => {
             const tags = splitTags(text);
             return tags.length > 0 && apply(addTags(ids, tags));

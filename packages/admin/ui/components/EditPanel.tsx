@@ -13,12 +13,13 @@ import { hasExifGps } from "../gps.ts";
 import { LicenseText, licenseLabel } from "../license.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
 import { SELECTION_TAG_INPUT_ID, TagInput } from "./TagInput.tsx";
+import type { TagSuggestion } from "./TagInput.tsx";
 
 export interface EditPanelProps {
   photo: Photo;
   lang: Language;
   /** Every tag, most-used first: the tag field's autocomplete. */
-  tagSuggestions: readonly string[];
+  tagSuggestions: readonly TagSuggestion[];
   /** The most-used tags (most photos first); each chip toggles its tag on the photo. */
   topTags: readonly string[];
   /** Applies one undoable edit; false when it failed (the error is shown by the caller). */
