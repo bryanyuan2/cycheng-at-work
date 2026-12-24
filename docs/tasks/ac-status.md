@@ -40,12 +40,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
 | AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | auto-pass |
 | AC-5.6 | buildIndex writes undatedYears: for photos spread over several years with dateSo | auto | w4.6-year-row | auto-pass |
-| AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
-| AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
+| AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | manual-pass |
+| AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
 | AC-6.4 | No AWS key can be found in the repo or its commit history. | auto | w2-cli | auto-pass |
-| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w4-sync, w5-verify | todo |
-| AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | todo |
+| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w4-sync, w5-verify | manual-pass |
+| AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.7 | Browsing the thumbnail wall and a single photo page on the deployed site shows n | real-aws | w4-sync, w5-verify | todo |
 | AC-6.8 | .gitignore lists .cache/, data/.backup/, .env and credential files; git ls-files | auto | w2-cli | auto-pass |
 | AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli | auto-pass |
@@ -96,8 +96,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | auto-pass |
 | AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | auto-pass |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
-| AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | todo |
-| AC-8.27 | After an upload and a sync, downloads/ has one file per public photo (every new  | real-aws | w4-sync, w5-verify | todo |
+| AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | manual-pass |
+| AC-8.27 | After an upload and a sync, downloads/ has one file per public photo (every new  | real-aws | w4-sync, w5-verify | manual-pass |
 | AC-8.28 | A photo with hidden: true given directly to the download slot renders no button, | auto | w4-sync | auto-pass |
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map, w4.2-site | auto-pass |
@@ -134,12 +134,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | auto-pass |
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
 | AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | auto-pass |
-| AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
-| AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
+| AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
+| AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
-| AC-10.1 | After the upload, the number of photos in the gallery equals the number of suppo | real-aws | w5-verify | todo |
-| AC-10.2 | The upload can run in batches; after an interruption a rerun finishes the rest,  | real-aws | w5-verify | todo |
-| AC-10.3 | After the upload, the "no tags" filter in the offline admin tool shows every pho | real-aws | w5-verify | todo |
+| AC-10.1 | After the upload, the number of photos in the gallery equals the number of suppo | real-aws | w5-verify | manual-pass |
+| AC-10.2 | The upload can run in batches; after an interruption a rerun finishes the rest,  | real-aws | w5-verify | manual-pass |
+| AC-10.3 | After the upload, the "no tags" filter in the offline admin tool shows every pho | real-aws | w5-verify | manual-pass |
 | AC-11.1 | Opening a photo loads Giscus in the comment area; after signing in with GitHub,  | manual | w5-verify | todo |
 | AC-11.2 | Giscus is configured with data-mapping="specific" and data-term=<photo id>; the  | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.3 | The site never calls the GitHub API; the only Giscus configuration is specific m | auto | w4-deploy-giscus-map | auto-pass |
