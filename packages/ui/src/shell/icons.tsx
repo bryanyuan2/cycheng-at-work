@@ -75,6 +75,16 @@ export function MoonIcon(props: IconProps) {
   );
 }
 
+/** EVA theme: a hexagon (an AT field) with a lightning bolt. */
+export function EvaIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" />
+      <path d="M13 6l-4 7h4l-2 5" />
+    </Svg>
+  );
+}
+
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <Svg {...props}>

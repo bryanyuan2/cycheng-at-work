@@ -70,8 +70,8 @@ const PAIRS: [string, string][] = [
 ];
 
 describe("themes", () => {
-  it("AC-12.3: light and dark text and background pairs meet WCAG AA (4.5:1)", () => {
-    for (const [name, selector] of [["light", ":root"], ["dark", "\\.dark"]] as const) {
+  it("AC-12.3: light, dark and EVA text and background pairs meet WCAG AA (4.5:1)", () => {
+    for (const [name, selector] of [["light", ":root"], ["dark", "\\.dark"], ["eva", "\\.eva"]] as const) {
       const t = tokens(selector);
       for (const [fg, bg] of PAIRS) {
         const ratio = contrast(t[fg] ?? "", t[bg] ?? "");
@@ -99,6 +99,54 @@ describe("themes", () => {
     });
     expect(screen.getByRole("button")).toHaveTextContent("dark:dark");
     expect(document.documentElement).toHaveClass("dark");
+    vi.unstubAllGlobals();
+  });
+
+  it("AC-12.7: the EVA theme keeps the dark base, adds the eva class, is remembered and defines the map tokens", () => {
+    mockSystem(false);
+    function EvaProbe() {
+      const { theme, resolvedTheme, setTheme } = useTheme();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setTheme("eva");
+          }}
+        >
+          {theme}:{resolvedTheme}
+        </button>
+      );
+    }
+    const { unmount } = render(
+      <ThemeProvider>
+        <EvaProbe />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement).not.toHaveClass("eva");
+    act(() => {
+      screen.getByRole("button").click();
+    });
+    expect(screen.getByRole("button")).toHaveTextContent("eva:dark");
+    expect(document.documentElement).toHaveClass("dark");
+    expect(document.documentElement).toHaveClass("eva");
+    unmount();
+    render(
+      <ThemeProvider>
+        <EvaProbe />
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole("button")).toHaveTextContent("eva:dark");
+    const t = tokens("\\.eva");
+    for (const name of ["map-base", "map-marker", "map-marker-stroke", "map-accent", "map-frame"]) expect(t[name], name).toMatch(/^#/);
+    expect(contrast(t["border"] ?? "", t["background"] ?? "")).toBeGreaterThanOrEqual(3);
+    // Photo calendar (W4.8): five levels, each brighter than the one before and than the page.
+    const levels = [0, 1, 2, 3, 4].map((l) => t[`calendar-level-${String(l)}`] ?? "");
+    for (const hex of levels) expect(hex).toMatch(/^#/);
+    for (const [i, hex] of levels.entries()) {
+      const below = i === 0 ? (t["background"] ?? "") : (levels[i - 1] ?? "");
+      expect(luminance(hex), `level ${String(i)}`).toBeGreaterThan(luminance(below));
+    }
+    localStorage.clear();
     vi.unstubAllGlobals();
   });
 });

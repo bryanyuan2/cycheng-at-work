@@ -82,6 +82,51 @@
   --calendar-level-4: #56d364;
 }
 
+/*
+ * EVA theme: a high-contrast palette after Evangelion Unit-01 (deep purple, neon green, orange).
+ * <html> carries both `dark` and `eva`; this block comes after `.dark` so its tokens win.
+ */
+.eva {
+  /* Deep purple-black base. */
+  --background: #120f1c;
+  --foreground: #f4f1fb;
+  --card: #1d1830;
+  --card-foreground: #f4f1fb;
+  --muted: #2a2342;
+  /* Lavender secondary text. */
+  --muted-foreground: #c4b0f0;
+  /* Neon green accent. */
+  --primary: #8bf03c;
+  --primary-foreground: #120f1c;
+  /* Warning orange. */
+  --destructive: #ff7a1a;
+  --destructive-foreground: #120f1c;
+  /* Unit-01 purple frames. */
+  --border: #9a63e8;
+  --ring: #8bf03c;
+
+  --map-base: #0b0912;
+  --map-marker: #ff7a1a;
+  --map-marker-stroke: #2a0a02;
+  --map-accent: #8bf03c;
+  --map-frame: #6b3fb0;
+
+  /*
+   * Photo calendar levels: Unit-01 purple rising to neon green. Luminance rises at every level,
+   * so the count still reads from dark to bright.
+   */
+  /* Level 0: a day without photos. */
+  --calendar-level-0: #251d3b;
+  /* Level 1: one photo. */
+  --calendar-level-1: #44287f;
+  /* Level 2: two or three photos. */
+  --calendar-level-2: #7a42d4;
+  /* Level 3: four to nine photos. */
+  --calendar-level-3: #4fae1f;
+  /* Level 4: ten photos or more. */
+  --calendar-level-4: #8bf03c;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
