@@ -58,10 +58,17 @@ describe("admin tag bar and filter panel", () => {
     await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.tags.includes(tag)).map((p) => p.id)));
   });
 
-  it("AC-7.14: year, no tags and hidden sit in a side panel opened by Filter, and changing filters clears the selection", async () => {
+  it("AC-7.14: there is no Filter button or panel; year, untagged and hidden are chips, and changing filters clears the selection", async () => {
     const photos = taggedPhotos();
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(20));
+    expect(screen.queryByRole("button", { name: "Filter" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Filter photos" })).toBeNull();
+    for (const lang of ["zh-TW", "en"] as const) {
+      const bundle = bundles[lang] as { admin: { filter: Record<string, string> } };
+      expect(bundle.admin.filter).not.toHaveProperty("open");
+      expect(bundle.admin.filter).not.toHaveProperty("title");
+    }
     await user.click(thumbButton(id(0)));
     expect(selected()).toHaveLength(1);
 
@@ -70,19 +77,16 @@ describe("admin tag bar and filter panel", () => {
     expect(selected()).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.allTags") }));
 
+    const row = screen.getByRole("toolbar", { name: tr("en", "admin.years.label") });
     await user.click(thumbButton(id(1)));
     expect(selected()).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.open") }));
-    const panel = await screen.findByRole("dialog", { name: tr("en", "admin.filter.title") });
-    expect(within(panel).getByRole("button", { name: tr("en", "admin.filter.year") })).toBeInTheDocument();
-    await user.click(within(panel).getByRole("button", { name: tr("en", "admin.filter.year") }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "2023" }));
+    await user.click(within(row).getByRole("button", { name: /^2023/ }));
     await waitFor(() => expect(thumbs().sort()).toEqual(photos.filter((p) => p.year === 2023).map((p) => p.id).sort()));
     expect(selected()).toHaveLength(0);
-    await user.click(within(panel).getByRole("checkbox", { name: tr("en", "admin.filter.hidden") }));
+    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
     await waitFor(() => expect(thumbs()).toEqual([id(18)]));
-    await user.click(within(panel).getByRole("checkbox", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(within(panel).getByRole("checkbox", { name: tr("en", "admin.filter.untagged") }));
+    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
+    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.untagged") }));
     await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.year === 2023 && p.tags.length === 0).map((p) => p.id)));
   });
 });

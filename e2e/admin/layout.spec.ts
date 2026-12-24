@@ -30,7 +30,9 @@ test.beforeAll(async () => {
   await build({ configFile: join(import.meta.dirname, "../../packages/admin/vite.config.ts"), logLevel: "warn" });
   root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
   // No creatorName: the reminder banner is part of the layout under test.
-  await writeDataDir(join(root, "data"), samplePhotos(80), { travel: ["trip"] }, {});
+  // One photo without an EXIF date so the Unknown year chip shows in the year row.
+  const photos = samplePhotos(80).map((p, i) => (i === 0 ? { ...p, dateSource: "file" as const } : p));
+  await writeDataDir(join(root, "data"), photos, { travel: ["trip"] }, {});
   // Enough common tags to overflow a phone row, which must scroll inside itself.
   const common = ["sunset", "family", "street", "night", "food", "sea", "a rather long common tag name", "never used yet"];
   await writeJsonFile(join(root, "data", COMMON_TAGS_FILE), common, commonTagsDocument);
@@ -50,6 +52,15 @@ async function expectNoHorizontalOverflow(page: Page, width: number) {
   }));
   expect(sizes.doc).toBeLessThanOrEqual(sizes.inner);
   expect(sizes.body).toBeLessThanOrEqual(sizes.inner);
+  // The year row is a toolbar of its own (its name differs per language), found by its All years chip.
+  const yearRow = page.locator('[data-year-row]');
+  await expect(yearRow).toBeVisible();
+  const yearBox = await yearRow.boundingBox();
+  expect(yearBox).not.toBeNull();
+  if (yearBox) {
+    expect(yearBox.x).toBeGreaterThanOrEqual(0);
+    expect(yearBox.x + yearBox.width).toBeLessThanOrEqual(width + 0.5);
+  }
   for (const selector of ['[role="grid"]', "aside", '[role="toolbar"]', '[role="toolbar"]:has(input)', '[role="group"]']) {
     const box = await page.locator(selector).first().boundingBox();
     expect(box, selector).not.toBeNull();

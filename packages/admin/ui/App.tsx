@@ -22,7 +22,7 @@ import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
 import type { AdminApi } from "./api.ts";
 import type { UiConfig } from "./boot.ts";
-import { applyFilters, NO_FILTERS, yearsOf } from "./filters.ts";
+import { applyFilters, NO_FILTERS, yearCountsOf } from "./filters.ts";
 import type { Filters } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
 import { clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
@@ -157,7 +157,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const all = useMemo(() => (data ? photoList(data) : []), [data]);
   const visible = useMemo(() => applyFilters(all, filters), [all, filters]);
   const order = useMemo(() => visible.map((p) => p.id), [visible]);
-  const years = useMemo(() => yearsOf(all), [all]);
+  const years = useMemo(() => yearCountsOf(all), [all]);
   const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
   const commonCounts = useMemo(() => (data ? commonTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
@@ -289,6 +289,8 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
       return;
     }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      // The year row moves focus between its chips with these keys.
+      if (e.target instanceof Element && e.target.closest("[data-year-row]")) return;
       e.preventDefault();
       move(e.key === "ArrowLeft" ? -1 : 1);
     }
