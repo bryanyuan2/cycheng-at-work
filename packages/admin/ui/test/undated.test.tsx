@@ -6,6 +6,7 @@ import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
 import type { Language } from "@gallery/ui";
 import { makePhoto } from "../../test/fixtures.ts";
+import type { SaveRequest } from "../../core/index.ts";
 import { fakeApi, renderApp, thumbButton, tr } from "./helpers.tsx";
 
 const id = (n: number) => md5Bytes(`admin-undated-${String(n)}`);
@@ -72,6 +73,30 @@ describe("admin: undated photos", () => {
       await user.keyboard("{Enter}");
       expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`, tr(lang, "admin.filter.untagged"), tr(lang, "admin.filter.hidden")]);
       expect(screen.queryByText(tr(lang, "admin.save.unsaved", { count: 1 }))).toBeNull();
+    });
+
+    it(`AC-7.23: dating an undated photo and clearing it again before saving restores its file time (${lang})`, async () => {
+      const list = photos();
+      const api = fakeApi(list);
+      const { user } = await renderApp({ api, lang });
+      await waitFor(() => expect(thumbs()).toHaveLength(list.length));
+      const unknown = tr(lang, "admin.years.unknown");
+      await user.click(thumbButton(id(1)));
+      await user.click(dateField(lang));
+      await user.type(dateField(lang), "2019-07-08T09:10:11{Enter}");
+      await waitFor(() => expect(dateField(lang)).toHaveValue("2019-07-08T09:10:11"));
+      await user.clear(dateField(lang));
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`, tr(lang, "admin.filter.untagged"), tr(lang, "admin.filter.hidden")]));
+      expect(dateField(lang)).toHaveValue("");
+      expect(panel(lang).getByTestId("exif-summary").textContent).toBe(`${tr(lang, "common.dateUnknown")} · Acme`);
+
+      // The record sent with the save preview is the original undated record again.
+      (document.activeElement as HTMLElement | null)?.blur();
+      await user.keyboard("{Control>}s{/Control}");
+      await waitFor(() => expect(api.preview).toHaveBeenCalled());
+      const request = (api.preview.mock.calls[0] as unknown as [SaveRequest])[0];
+      expect(request.photos.find((p) => p.id === id(1))).toEqual(list[1]);
     });
   }
 });

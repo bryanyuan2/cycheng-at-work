@@ -130,7 +130,9 @@ describe("admin: undated photos (photos-unknown.json)", () => {
     const store = await openStore();
     store.getState().apply(setTakenAt([undatedA.id], "2019-07-08T09:10:11"));
     await save(store);
-    // The data as loaded at the start still knows the file time; a fresh load does not.
+    // clearTakenAt restores whatever file time its caller passes. The admin UI passes one only
+    // while the save that dated the photo has not happened (from its saved baseline); after that
+    // save it passes none and takenAt is kept as stored.
     store.getState().apply(clearTakenAt([undatedA.id], { [undatedA.id]: undatedA.takenAt }));
     await save(store);
     const unknown = parseDocument(readFileSync(join(dir, "photos-unknown.json"), "utf8"), photosDocumentFor(UNKNOWN_YEAR));
