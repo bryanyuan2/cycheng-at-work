@@ -1,7 +1,7 @@
 // Field-level diffs for the preview before saving. Browser-safe.
 
 import { stableStringify } from "@gallery/shared";
-import type { LedgerEntry } from "@gallery/shared";
+import type { LedgerEntry, YearKey } from "@gallery/shared";
 
 export interface FieldChange {
   /** Top-level field name, for example `tags` or `geoOverride`. */
@@ -15,10 +15,10 @@ export interface FieldChange {
 export interface PhotoChange {
   id: string;
   kind: "modified" | "deleted";
-  /** Year file the record was in before the save. */
-  fromYear: number;
+  /** Year file the record was in before the save ("unknown" for photos-unknown.json). */
+  fromYear: YearKey;
   /** Year file the record is in after the save; absent for deleted photos. */
-  toYear?: number;
+  toYear?: YearKey;
   /** Changed fields; empty for deleted photos. */
   fields: FieldChange[];
 }

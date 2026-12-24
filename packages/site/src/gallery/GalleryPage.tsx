@@ -6,7 +6,7 @@ import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.t
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFilters, yearOfDay, type Filters } from "./filters.ts";
-import { loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
+import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { SortMenu } from "./SortMenu.tsx";
@@ -48,8 +48,7 @@ export function GalleryPage() {
 
   useEffect(() => {
     if (!plan) return;
-    if (plan.mode === "all") void store.ensureYears(plan.years);
-    else if (plan.years[0] !== undefined) void store.ensureYears([plan.years[0]]);
+    void store.ensureYears(initialYears(plan));
   }, [plan, store]);
 
   const years = snapshot.years;

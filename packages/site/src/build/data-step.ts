@@ -1,6 +1,6 @@
 // The data step of the site build (AC-8.5). Node only: never import it from browser code.
-// Only an allowlist of data/ reaches the build: index.json, photos-YYYY.json without hidden
-// records, and config.json. ledger.jsonl, .backup, .sync-state.json, .cache and aliases.json never do.
+// Only an allowlist of data/ reaches the build: index.json, photos-YYYY.json and
+// photos-unknown.json without hidden records, and config.json. ledger.jsonl, .backup, .sync-state.json, .cache and aliases.json never do.
 // common-tags.json is neither read nor copied: the site shows no common tags (AC-8.44).
 import { existsSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
@@ -12,10 +12,12 @@ import {
   indexDocument,
   photosDocumentFor,
   photosFileName,
+  photoYearKey,
   yearFromPhotosFileName,
   type Config,
   type GalleryIndex,
   type Photo,
+  type YearKey,
 } from "@gallery/shared";
 import { readJsonFile, serializeDocument, writeFileAtomic } from "@gallery/shared/node";
 import type { SiteConfig } from "../data/source.ts";
@@ -38,7 +40,8 @@ export async function prepareSiteData(dataDir: string): Promise<SiteData> {
   const config = existsSync(configPath) ? await readJsonFile(configPath, configDocument) : configSchema.parse({});
 
   const all: Photo[] = [];
-  const years: number[] = [];
+  // Year files and photos-unknown.json (undated photos, W4.91), copied the same way.
+  const years: YearKey[] = [];
   for (const name of (await readdir(dataDir)).sort()) {
     const year = yearFromPhotosFileName(name);
     if (year === undefined) continue;
@@ -59,7 +62,7 @@ export async function prepareSiteData(dataDir: string): Promise<SiteData> {
   files.set("index.json", actual);
   files.set("config.json", serializeDocument(config, configDocument, "config.json"));
   for (const year of years) {
-    const records = visible.filter((p) => p.year === year);
+    const records = visible.filter((p) => photoYearKey(p) === year);
     if (records.length > 0) files.set(photosFileName(year), serializeDocument(records, photosDocumentFor(year), photosFileName(year)));
   }
   return { index, config, files };

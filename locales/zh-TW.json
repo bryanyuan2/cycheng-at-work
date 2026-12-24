@@ -30,7 +30,8 @@
     "edit": "編輯",
     "undo": "還原",
     "redo": "重做",
-    "search": "搜尋"
+    "search": "搜尋",
+    "dateUnknown": "未知"
   },
   "gallery": {
     "filter": {

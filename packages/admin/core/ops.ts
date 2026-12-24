@@ -4,13 +4,13 @@
 import {
   aliasesSchema,
   commonTagsDocument,
-  deriveYear,
   isTakenAt,
   LICENSES,
   normalizeTag,
   normalizeTags,
   resolveTag,
   stableStringify,
+  withDerivedYear,
 } from "@gallery/shared";
 import type { Aliases, LatLng, License, Photo } from "@gallery/shared";
 import type { EditorData } from "./editor-data.ts";
@@ -155,14 +155,32 @@ export const setLicense =
     return updatePhotos(data, ids, (p) => ({ ...p, license }));
   };
 
-/** Manual date taken: the source becomes `manual` and the year follows the new local date, which moves the photo to that year's file on save. */
+/**
+ * Manual date taken: the source becomes `manual` and the year follows the new local date, which
+ * moves the photo to that year's file on save (an undated photo leaves photos-unknown.json).
+ */
 export const setTakenAt =
   (ids: readonly string[], takenAt: string): Edit =>
   (data) => {
     if (!isTakenAt(takenAt)) throw new EditError("invalid-taken-at", `invalid takenAt ${takenAt}`);
-    const year = deriveYear(takenAt);
-    return updatePhotos(data, ids, (p) => ({ ...p, takenAt, year, dateSource: "manual" }));
+    return updatePhotos(data, ids, (p) => withDerivedYear({ ...p, takenAt, dateSource: "manual" }));
   };
+
+/**
+ * Clears the date taken (AC-7.23): the photo becomes undated again (`dateSource` "file", no
+ * `year`), which moves it to photos-unknown.json on save. `takenAt` goes back to the file time
+ * in `fileTimes` (the time it had before a manual date, when still known, for example from the
+ * data as loaded), otherwise it is kept as stored. An undated photo is left unchanged.
+ */
+export const clearTakenAt =
+  (ids: readonly string[], fileTimes: Readonly<Record<string, string>> = {}): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => {
+      if (p.dateSource === "file") return p;
+      const fileTime = fileTimes[p.id];
+      const takenAt = fileTime !== undefined && isTakenAt(fileTime) ? fileTime : p.takenAt;
+      return withDerivedYear({ ...p, takenAt, dateSource: "file" });
+    });
 
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 

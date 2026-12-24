@@ -89,7 +89,8 @@ function Thumb({ photo, requested, onOpen }: { photo: Photo; requested: boolean;
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const href = useHref(`/photo/${photo.id}`);
-  const date = formatDate(photo.takenAt, lang);
+  // An undated photo's date is never shown as a day (AC-8.64).
+  const date = photo.dateSource === "file" ? t("common.dateUnknown") : formatDate(photo.takenAt, lang);
   // An untitled photo is labelled with the first 8 characters of its id (AC-8.49).
   const title = photo.title.trim() === "" ? photo.id.slice(0, 8) : photo.title;
   const onClick = (e: MouseEvent<HTMLDivElement>) => {

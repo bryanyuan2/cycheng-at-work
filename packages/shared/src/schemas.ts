@@ -59,16 +59,26 @@ export const geoSchema = z.strictObject({
 
 export const dimensionsSchema = z.strictObject({ width: positiveInt, height: positiveInt });
 
-// ---------- photo record (photos-YYYY.json) ----------
+// ---------- photo record (photos-YYYY.json, photos-unknown.json) ----------
 
 export const DATE_SOURCES = ["exif", "file", "manual"] as const;
+
+/**
+ * Year key of an undated photo (`dateSource` "file", no `year`): its file is photos-unknown.json
+ * and index.json's photoYears maps it to this value (W4.91).
+ */
+export const UNKNOWN_YEAR = "unknown";
+
+/** A photo file's year: a four-digit year, or UNKNOWN_YEAR for photos without an EXIF date. */
+export type YearKey = number | typeof UNKNOWN_YEAR;
 export const PHOTO_SOURCES = ["direct", "heic-convert", "raw-preview"] as const;
 
 export const photoSchema = z
   .strictObject({
     id: md5Schema,
     takenAt: takenAtSchema,
-    year: z.number().int(),
+    /** Local year of takenAt; omitted exactly when dateSource is "file" (W4.91). */
+    year: z.number().int().optional(),
     dateSource: z.enum(DATE_SOURCES),
     width: positiveInt,
     height: positiveInt,
@@ -117,7 +127,13 @@ export const photoSchema = z
     license: licenseSchema,
   })
   .superRefine((p, ctx) => {
-    if (isTakenAt(p.takenAt) && p.year !== deriveYear(p.takenAt)) {
+    if (p.dateSource === "file") {
+      if (p.year !== undefined) {
+        ctx.addIssue({ code: "custom", path: ["year"], message: 'must be omitted when dateSource is "file" (no EXIF date)' });
+      }
+    } else if (p.year === undefined) {
+      ctx.addIssue({ code: "custom", path: ["year"], message: `is required when dateSource is "${p.dateSource}"` });
+    } else if (isTakenAt(p.takenAt) && p.year !== deriveYear(p.takenAt)) {
       ctx.addIssue({ code: "custom", path: ["year"], message: `must equal the local year of takenAt (${deriveYear(p.takenAt)})` });
     }
     const checkKey = (key: string, ext: string, path: (string | number)[]) => {
@@ -138,7 +154,12 @@ export const photoSchema = z
     }
   });
 
-/** Content of one photos-YYYY.json: an array of photos with unique ids, all from the same year. */
+const yearLabel = (year: number | undefined): string => (year === undefined ? "no year" : `year ${String(year)}`);
+
+/**
+ * Content of one photos-YYYY.json or photos-unknown.json: an array of photos with unique ids,
+ * all from the same year (or all without a year).
+ */
 export const photosFileSchema = z.array(photoSchema).superRefine((photos, ctx) => {
   const seen = new Set<string>();
   const first = photos[0];
@@ -146,16 +167,25 @@ export const photosFileSchema = z.array(photoSchema).superRefine((photos, ctx) =
     if (seen.has(p.id)) ctx.addIssue({ code: "custom", path: [i, "id"], message: `duplicate photo id ${p.id}` });
     seen.add(p.id);
     if (first && p.year !== first.year) {
-      ctx.addIssue({ code: "custom", path: [i, "year"], message: `all photos in one file must share year ${first.year}` });
+      ctx.addIssue({ code: "custom", path: [i, "year"], message: `all photos in one file must share ${yearLabel(first.year)}` });
     }
   });
 });
 
-/** Schema for photos-<year>.json that also checks every record belongs to that year. */
-export function photosFileSchemaFor(year: number) {
+/**
+ * Schema for photos-<year>.json that also checks every record belongs to that year; for
+ * UNKNOWN_YEAR (photos-unknown.json) every record must have no year.
+ */
+export function photosFileSchemaFor(year: YearKey) {
   return photosFileSchema.superRefine((photos, ctx) => {
     photos.forEach((p, i) => {
-      if (p.year !== year) ctx.addIssue({ code: "custom", path: [i, "year"], message: `must be ${year} in photos-${year}.json` });
+      if (year === UNKNOWN_YEAR) {
+        if (p.year !== undefined) {
+          ctx.addIssue({ code: "custom", path: [i, "year"], message: "must be omitted in photos-unknown.json" });
+        }
+      } else if (p.year !== year) {
+        ctx.addIssue({ code: "custom", path: [i, "year"], message: `must be ${String(year)} in photos-${String(year)}.json` });
+      }
     });
   });
 }
@@ -243,10 +273,12 @@ const countSchema = z.strictObject({ name: z.string().min(1), count: positiveInt
 
 export const galleryIndexSchema = z
   .strictObject({
+    /** Public photos per year, dated photos only; years descending. */
     years: z.array(z.strictObject({ year: z.number().int(), count: positiveInt })),
-    photoYears: z.record(md5Schema, z.number().int()),
-    /** Public photos per year whose dateSource is "file" (no EXIF date); years descending, counts above 0 (W4.6). */
-    undatedYears: z.array(z.strictObject({ year: z.number().int(), count: z.number().int() })).default([]),
+    /** Public photo id -> its year, or UNKNOWN_YEAR for an undated photo (W4.91). */
+    photoYears: z.record(md5Schema, z.union([z.number().int(), z.literal(UNKNOWN_YEAR)])),
+    /** Number of public undated photos (photos-unknown.json); 0 when absent (W4.91). */
+    undatedCount: z.number().int().nonnegative().default(0),
     tags: z.array(countSchema),
     cameras: z.array(countSchema),
     lenses: z.array(countSchema),
@@ -255,40 +287,21 @@ export const galleryIndexSchema = z
   })
   .superRefine((idx, ctx) => {
     const expected = new Map<number, number>();
-    for (const y of Object.values(idx.photoYears)) expected.set(y, (expected.get(y) ?? 0) + 1);
+    let unknown = 0;
+    for (const y of Object.values(idx.photoYears)) {
+      if (y === UNKNOWN_YEAR) unknown++;
+      else expected.set(y, (expected.get(y) ?? 0) + 1);
+    }
     const listed = new Map(idx.years.map((y) => [y.year, y.count]));
     const same = expected.size === listed.size && [...expected].every(([y, c]) => listed.get(y) === c);
     if (!same) ctx.addIssue({ code: "custom", path: ["years"], message: "year counts must match photoYears" });
-
-    const seenUndated = new Set<number>();
-    idx.undatedYears.forEach((u, i) => {
-      const at = (field: string) => ["undatedYears", i, field];
-      if (u.count <= 0) {
-        ctx.addIssue({ code: "custom", path: at("count"), message: `undatedYears count for ${String(u.year)} must be above 0` });
-      }
-      if (seenUndated.has(u.year)) {
-        ctx.addIssue({ code: "custom", path: at("year"), message: `undatedYears lists year ${String(u.year)} more than once` });
-      }
-      seenUndated.add(u.year);
-      const prev = idx.undatedYears[i - 1];
-      if (prev !== undefined && prev.year < u.year) {
-        ctx.addIssue({
-          code: "custom",
-          path: at("year"),
-          message: `undatedYears must be in descending year order: ${String(u.year)} follows ${String(prev.year)}`,
-        });
-      }
-      const total = listed.get(u.year);
-      if (total === undefined) {
-        ctx.addIssue({ code: "custom", path: at("year"), message: `undatedYears year ${String(u.year)} is missing from years` });
-      } else if (u.count > total) {
-        ctx.addIssue({
-          code: "custom",
-          path: at("count"),
-          message: `undatedYears count for ${String(u.year)} (${String(u.count)}) is above its years count (${String(total)})`,
-        });
-      }
-    });
+    if (unknown !== idx.undatedCount) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["undatedCount"],
+        message: `undatedCount (${String(idx.undatedCount)}) must equal the number of "unknown" entries in photoYears (${String(unknown)})`,
+      });
+    }
   });
 
 // ---------- .sync-state.json ----------

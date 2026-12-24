@@ -398,13 +398,16 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
             >
               {single ? (
                 <>
-                  <h2 className="mb-4 break-all text-base font-semibold">{single.title || formatDate(single.takenAt, lang)}</h2>
+                  <h2 className="mb-4 break-all text-base font-semibold">
+                    {single.title || (single.dateSource === "file" ? t("common.dateUnknown") : formatDate(single.takenAt, lang))}
+                  </h2>
                   <EditPanel
                     photo={single}
                     lang={lang}
                     tagSuggestions={tagNames}
                     commonTags={commonNames}
                     apply={apply}
+                    fileTime={saved?.photos[single.id]?.dateSource === "file" ? saved.photos[single.id]?.takenAt : undefined}
                     onSetDownloadable={requestDownloadable}
                     onDelete={setDeleteConfirm}
                   />

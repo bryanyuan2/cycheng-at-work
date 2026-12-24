@@ -21,11 +21,13 @@ import { appendLedgerEntries, md5Bytes, writeJsonFile } from "@gallery/shared/no
 export function makePhoto(overrides: Partial<Photo> = {}): Photo {
   const id = overrides.id ?? md5Bytes("photo-0");
   const takenAt = overrides.takenAt ?? "2024-05-01T10:20:30+08:00";
+  const dateSource = overrides.dateSource ?? "exif";
   return {
     id,
     takenAt,
-    year: deriveYear(takenAt),
-    dateSource: "exif",
+    // An undated photo (dateSource "file") has no year (W4.91).
+    ...(dateSource === "file" ? {} : { year: deriveYear(takenAt) }),
+    dateSource,
     width: 6000,
     height: 4000,
     exif: { camera: "Fujifilm X-T5", lens: "XF16-55mmF2.8 R LM WR" },

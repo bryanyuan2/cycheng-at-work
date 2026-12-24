@@ -10,11 +10,14 @@ import { terminalConfirm } from "./sync/confirm.ts";
 import type { SyncScope } from "./sync/plan.ts";
 import { formatSyncSummary } from "./sync/report.ts";
 import { runSync, syncExitCode } from "./sync/sync.ts";
+import { migrateUndated } from "./migrate/undated.ts";
 
 export { runUpload, UsageError } from "./upload/upload.ts";
 export type { UploadDeps, UploadOptions, UploadResult, UploadSteps } from "./upload/upload.ts";
 export { runSync } from "./sync/sync.ts";
 export type { SyncDeps, SyncOptions, SyncResult } from "./sync/sync.ts";
+export { migrateUndated } from "./migrate/undated.ts";
+export type { MigrateUndatedResult } from "./migrate/undated.ts";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -56,17 +59,29 @@ async function sync(argv: readonly string[], scope: SyncScope): Promise<number> 
   return syncExitCode(result);
 }
 
+/** One-off W4.91 migration: undated photos out of the year files into photos-unknown.json (AC-5.7). */
+async function migrate(argv: readonly string[]): Promise<number> {
+  if (argv.length > 0) throw new UsageError(`migrate-undated takes no arguments: ${argv.join(" ")}`);
+  const result = await migrateUndated(join(repoRoot, "data"));
+  console.log(`moved ${String(result.moved.length)} undated photo(s) to photos-unknown.json`);
+  for (const file of result.written) console.log(`written: ${file}`);
+  for (const file of result.deleted) console.log(`deleted: ${file}`);
+  return 0;
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   const [command, ...rest] = argv;
   try {
     if (command === "upload") return await upload(rest);
     if (command === "sync") return await sync(rest, "all");
     if (command === "sync-downloads") return await sync(rest, "downloads");
+    if (command === "migrate-undated") return await migrate(rest);
     console.error(`unknown command: ${command ?? "(none)"}`);
     return 2;
   } catch (error) {
     if (error instanceof UsageError) {
-      console.error(`${error.message}\n\n${command === "upload" ? UPLOAD_USAGE : SYNC_USAGE}`);
+      const usage = command === "upload" ? UPLOAD_USAGE : command === "migrate-undated" ? "usage: migrate-undated" : SYNC_USAGE;
+      console.error(`${error.message}\n\n${usage}`);
       return 2;
     }
     throw error;

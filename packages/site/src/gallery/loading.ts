@@ -1,22 +1,20 @@
-import type { GalleryIndex, Photo } from "@gallery/shared";
+import type { GalleryIndex, Photo, YearKey } from "@gallery/shared";
 import type { GallerySnapshot } from "../data/store.ts";
 import { UNKNOWN_YEAR, yearOfDay, type Filters } from "./filters.ts";
 
-type YearIndex = Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
+export type YearIndex = Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedCount">>;
 
 /**
  * The year row's choices (AC-8.52), from index.json only: every year with at least one dated
- * public photo, newest first, with its dated count (the year's count minus its undatedYears
- * count), and the total of photos without an EXIF date.
+ * public photo, newest first, with its count (`years` counts dated photos only since W4.91),
+ * and the number of photos without an EXIF date (`undatedCount`).
  */
 export function yearChoices(index: YearIndex): { years: { year: number; count: number }[]; unknown: number } {
-  const undated = new Map((index.undatedYears ?? []).map((u) => [u.year, u.count]));
   const years = index.years
-    .map((y) => ({ year: y.year, count: y.count - (undated.get(y.year) ?? 0) }))
     .filter((y) => y.count > 0)
+    .map((y) => ({ year: y.year, count: y.count }))
     .sort((a, b) => b.year - a.year);
-  const unknown = [...undated.values()].reduce((sum, c) => sum + c, 0);
-  return { years, unknown };
+  return { years, unknown: index.undatedCount ?? 0 };
 }
 
 /**
@@ -40,33 +38,43 @@ export function yearOrder(index: Pick<GalleryIndex, "years">, sort: Filters["sor
 export interface LoadPlan {
   /** "all": every needed year at once, in parallel; "progressive": one year at a time on scroll. */
   mode: "all" | "progressive";
-  /** Needed years in display order. */
-  years: number[];
+  /** Needed year files in display order; "unknown" (photos-unknown.json) comes first. */
+  years: YearKey[];
 }
 
 /**
- * Which years the wall needs (AC-8.1, AC-8.53). A year filter needs only that year, and none
- * when the year has no dated public photo; "unknown" needs only the years listed in
- * undatedYears, in parallel. A tag filter or the "recently added" sort needs every year. Otherwise years
- * load one by one in the sort direction. A day filter (W4.8) is treated like its year.
+ * Which year files the wall needs (AC-8.1, AC-8.53, AC-8.64). A year filter needs only that
+ * year, and none when the year has no dated public photo; "unknown" needs only
+ * photos-unknown.json, and nothing when undatedCount is 0. A tag filter or the "recently
+ * added" sort needs every year file. Otherwise the files load one by one in the sort direction,
+ * photos-unknown.json first because undated photos lead both date sorts (see `initialYears`).
+ * A day filter (W4.8) is treated like its year.
  */
 export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
   const order = yearOrder(index, f.sort);
+  const undated: YearKey[] = (index.undatedCount ?? 0) > 0 ? [UNKNOWN_YEAR] : [];
   const year = f.date !== undefined ? yearOfDay(f.date) : f.year;
-  if (year === UNKNOWN_YEAR) {
-    const undated = new Set((index.undatedYears ?? []).filter((u) => u.count > 0).map((u) => u.year));
-    return { mode: "all", years: order.filter((y) => undated.has(y)) };
-  }
+  if (year === UNKNOWN_YEAR) return { mode: "all", years: undated };
   if (year !== undefined) {
     const dated = new Set(yearChoices(index).years.map((y) => y.year));
     return { mode: "all", years: order.filter((y) => y === year && dated.has(y)) };
   }
   const needsAll = f.tags.length > 0 || f.sort === "added";
-  return { mode: needsAll ? "all" : "progressive", years: order };
+  return { mode: needsAll ? "all" : "progressive", years: [...undated, ...order] };
+}
+
+/**
+ * The files to request on the first load: every file of an "all" plan; for a progressive plan
+ * photos-unknown.json (when needed) together with the first year file, in parallel (AC-8.1).
+ */
+export function initialYears(plan: LoadPlan): YearKey[] {
+  if (plan.mode === "all") return plan.years;
+  const firstYear = plan.years.findIndex((y) => y !== UNKNOWN_YEAR);
+  return plan.years.slice(0, firstYear === -1 ? plan.years.length : firstYear + 1);
 }
 
 /** In progressive mode: the first needed year not loaded yet, which the scroll sentinel loads next. */
-export function nextYearToLoad(plan: LoadPlan, loaded: ReadonlyMap<number, unknown>): number | undefined {
+export function nextYearToLoad(plan: LoadPlan, loaded: ReadonlyMap<YearKey, unknown>): YearKey | undefined {
   return plan.years.find((y) => !loaded.has(y));
 }
 
@@ -88,6 +96,6 @@ export function shownPhotos(plan: LoadPlan, snapshot: Pick<GallerySnapshot, "yea
 }
 
 /** True when every needed year has loaded (counts and the empty state are final). */
-export function planComplete(plan: LoadPlan, loaded: ReadonlyMap<number, unknown>): boolean {
+export function planComplete(plan: LoadPlan, loaded: ReadonlyMap<YearKey, unknown>): boolean {
   return plan.years.every((y) => loaded.has(y));
 }
