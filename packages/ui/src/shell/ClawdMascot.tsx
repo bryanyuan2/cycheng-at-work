@@ -25,8 +25,9 @@ const PART: Record<string, string> = {
 };
 
 /**
- * The red Claude Code mascot, next to the tagline under the app name. The hop, blink, wave and
- * leg tapping are CSS keyframes in styles.css, which stay still under prefers-reduced-motion.
+ * The red Claude Code mascot, next to the tagline under the app name in both apps. The hop,
+ * blink, wave and leg tapping are CSS keyframes in styles/mascot.css, which stay still under
+ * prefers-reduced-motion.
  */
 export function ClawdMascot() {
   const { t } = useTranslation();
@@ -35,8 +36,8 @@ export function ClawdMascot() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Built with DOM calls, not JSX: an illustration, not an icon (AC-12.8), and without d3,
-    // which only the lazily loaded PixelCamera may pull in (AC-8.62).
+    // Built with DOM calls: an illustration, not one of the shell icons, and without d3, which
+    // only the site's lazily loaded PixelCamera may pull in (AC-8.62).
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 15 7");
     svg.setAttribute("shape-rendering", "crispEdges");
@@ -67,4 +68,3 @@ export function ClawdMascot() {
   return <div ref={ref} aria-hidden="true" title={t("app.mascot")} data-testid="clawd-mascot" className="clawd w-8 shrink-0 sm:w-9" />;
 }
 
-export default ClawdMascot;
