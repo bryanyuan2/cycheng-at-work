@@ -7,9 +7,9 @@ import { Dropdown } from "../components/dropdown.tsx";
 import { useLanguage } from "../i18n/useLanguage.tsx";
 import { LANGUAGES, isLanguage } from "../i18n/languages.ts";
 import { useTheme, type ThemeChoice } from "../theme/ThemeProvider.tsx";
-import { GlobeIcon, MoonIcon, SunIcon } from "./icons.tsx";
+import { EvaIcon, GlobeIcon, MoonIcon, SunIcon } from "./icons.tsx";
 
-export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark"];
+export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark", "eva"];
 
 export function isThemeChoice(v: string): v is ThemeChoice {
   return (THEME_CHOICES as readonly string[]).includes(v);
@@ -40,14 +40,14 @@ export function LanguageMenu() {
   );
 }
 
-/** Theme menu: system, light and dark; the icon shows the theme in use. */
+/** Theme menu: system, light, dark and EVA; the icon shows the theme in use. */
 export function ThemeMenu() {
   const { t } = useTranslation();
   const { theme, resolvedTheme, setTheme } = useTheme();
   return (
     <Dropdown
       aria-label={t("theme.toggle")}
-      label={resolvedTheme === "dark" ? <MoonIcon /> : <SunIcon />}
+      label={theme === "eva" ? <EvaIcon /> : resolvedTheme === "dark" ? <MoonIcon /> : <SunIcon />}
       options={THEME_CHOICES.map((v) => ({ value: v, label: t(`theme.${v}`) }))}
       value={theme}
       onValueChange={(v) => {

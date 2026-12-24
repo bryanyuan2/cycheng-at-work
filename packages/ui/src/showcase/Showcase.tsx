@@ -14,7 +14,7 @@ import { LANGUAGES, formatDate, formatNumber } from "../i18n/index.ts";
 import { useLanguage } from "../i18n/useLanguage.tsx";
 import { useTheme, type ThemeChoice } from "../theme/ThemeProvider.tsx";
 
-const THEMES: ThemeChoice[] = ["system", "light", "dark"];
+const THEMES: ThemeChoice[] = ["system", "light", "dark", "eva"];
 const SAMPLE = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='300' height='200' fill='%23888'/></svg>";
 
 /** Template page: confirm the layout here before applying it to the real features. */

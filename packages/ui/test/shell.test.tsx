@@ -44,12 +44,12 @@ async function renderHeader() {
 const dark = () => document.documentElement.classList.contains("dark");
 
 describe("app header", () => {
-  it("AC-12.7: the theme menu offers system, light and dark, applies the choice at once and keeps it after a reload", async () => {
+  it("AC-12.7: the theme menu offers system, light, dark and EVA, applies the choice at once and keeps it after a reload", async () => {
     mockSystem(false);
     const user = userEvent.setup();
     const first = await renderHeader();
     await user.click(screen.getByRole("button", { name: "Toggle theme" }));
-    expect((await screen.findAllByRole("menuitemradio")).map((el) => el.textContent)).toEqual(["✓System", "Light", "Dark"]);
+    expect((await screen.findAllByRole("menuitemradio")).map((el) => el.textContent)).toEqual(["✓System", "Light", "Dark", "EVA Unit-01"]);
     await user.click(screen.getByRole("menuitemradio", { name: "Dark" }));
     expect(dark()).toBe(true);
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");

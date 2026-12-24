@@ -1,7 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { readStorage, writeStorage } from "../lib/storage.ts";
 
-export type ThemeChoice = "system" | "light" | "dark";
+/**
+ * "eva" is a high-contrast palette inspired by Evangelion Unit-01 (purple, neon green, orange).
+ * It is a dark theme: it keeps the `dark` class (so the dark map style and dark Giscus apply)
+ * and adds the `eva` class, whose tokens override the dark ones.
+ */
+export type ThemeChoice = "system" | "light" | "dark" | "eva";
+/** Light or dark base of what is shown; "eva" resolves to "dark". */
 export type ResolvedTheme = "light" | "dark";
 export const THEME_STORAGE_KEY = "gallery.theme";
 const QUERY = "(prefers-color-scheme: dark)";
@@ -22,7 +28,7 @@ function systemTheme(): ResolvedTheme {
 
 function storedChoice(): ThemeChoice {
   const v = readStorage(THEME_STORAGE_KEY);
-  return v === "light" || v === "dark" ? v : "system";
+  return v === "light" || v === "dark" || v === "eva" ? v : "system";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -40,11 +46,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const resolvedTheme = theme === "system" ? system : theme;
+  const resolvedTheme: ResolvedTheme = theme === "system" ? system : theme === "light" ? "light" : "dark";
+  const eva = theme === "eva";
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
-  }, [resolvedTheme]);
+    const root = document.documentElement.classList;
+    root.toggle("dark", resolvedTheme === "dark");
+    root.toggle("eva", eva);
+  }, [resolvedTheme, eva]);
 
   const setTheme = useCallback((next: ThemeChoice) => {
     setThemeState(next);
