@@ -132,8 +132,8 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.59 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found | todo |
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | todo |
-| AC-8.62 | The not-found page shows a pixel camera (data-testid="pixel-camera", aria-hidden | auto | w4.9-not-found | todo |
-| AC-8.63 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.9-not-found | todo |
+| AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | todo |
+| AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -150,11 +150,11 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-11.8 | After deleting a comment or locking a discussion on GitHub and reloading the pho | manual | w5-verify | todo |
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui, w4.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.8-photo-calendar, w4.9-not-found | auto-pass |
-| AC-12.3 | Both light and dark themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales, w4.8-photo-calendar | auto-pass |
+| AC-12.3 | The light, dark and EVA themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales, w4.8-photo-calendar | auto-pass |
 | AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
-| AC-12.7 | In both site and admin the header has a theme menu with system, light and dark,  | auto | w3.1-ui, w4.1-ui | auto-pass |
+| AC-12.7 | In both site and admin the header has a theme menu with system, light, dark and  | auto | w3.1-ui, w4.1-ui | auto-pass |
 | AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found | auto-pass |
 | AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
