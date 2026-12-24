@@ -52,10 +52,12 @@ describe("hover affordance", () => {
     expect(cls).toContain("hover:bg-muted");
   });
 
-  it("regression: a ThumbnailCard outlines itself on hover", () => {
+  it("regression: a ThumbnailCard outlines itself in gray on hover", () => {
     render(<ThumbnailCard alt="p" width={4} height={3} onClick={() => undefined} />);
     const cls = screen.getByRole("button").className;
     expect(cls).toContain("cursor-pointer");
     expect(cls).toContain("hover:ring-2");
+    expect(cls).toContain("hover:ring-zinc-400");
+    expect(cls).not.toContain("hover:ring-primary");
   });
 });
