@@ -67,16 +67,27 @@ export interface AppHeaderProps {
   renderTitle?: (props: { className: string; children: ReactNode }) => ReactNode;
   /** Links of the main navigation; the `<nav>` is left out when not given. */
   nav?: ReactNode;
+  /** A second line under the app name, such as a tagline. */
+  subtitle?: ReactNode;
 }
 
-export function AppHeader({ title, renderTitle, nav }: AppHeaderProps) {
+export function AppHeader({ title, renderTitle, nav, subtitle }: AppHeaderProps) {
   const { t } = useTranslation();
   const name = title ?? t("app.name");
   const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
   return (
     <header className="border-b border-border">
       <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3">
-        {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
+        {subtitle === undefined ? (
+          renderTitle ? renderTitle(titleProps) : <span {...titleProps} />
+        ) : (
+          <div className="flex min-w-0 flex-col">
+            {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
+            <div data-testid="app-subtitle" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+              {subtitle}
+            </div>
+          </div>
+        )}
         {nav === undefined ? null : (
           <nav aria-label={t("nav.label")} className="flex min-w-0 gap-3 text-sm">
             {nav}

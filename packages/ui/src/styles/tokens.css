@@ -29,6 +29,9 @@
   }
 }
 :root {
+  /* Claude Code mascot (site header); the same in every theme. */
+  --mascot: #d97757;
+  --mascot-eye: #141413;
   --background: #ffffff;
   --foreground: #18181b;
   --card: #ffffff;
