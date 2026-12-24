@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "cycheng-at-work"
+    "name": "cycheng-at-work",
+    "tagline": "An Alternative to the cycheng-at-work Flickr Account, Built by cycheng with Claude Code",
+    "mascot": "Claude Code mascot"
   },
   "theme": {
     "toggle": "Toggle theme",
@@ -28,7 +30,8 @@
     "edit": "Edit",
     "undo": "Undo",
     "redo": "Redo",
-    "search": "Search"
+    "search": "Search",
+    "dateUnknown": "Unknown"
   },
   "gallery": {
     "filter": {
@@ -146,7 +149,6 @@
   "admin": {
     "title": "cycheng-at-work admin",
     "filter": {
-      "untagged": "Untagged",
       "hidden": "Hidden",
       "allTags": "All tags",
       "tagBar": "Filter by tag",
@@ -345,6 +347,11 @@
       "label": "Year taken",
       "all": "All years",
       "unknown": "Unknown year"
+    },
+    "filing": {
+      "unfiled": "Unfiled",
+      "filed": "Filed",
+      "progress": "Filed {{filed}} / {{total}}"
     }
   },
   "ui": {
@@ -369,7 +376,9 @@
     "yearLoadFailed": "Some photos couldn't be loaded.",
     "notFound": {
       "title": "Page not found",
-      "description": "There is nothing at this address."
+      "description": "There is nothing at this address.",
+      "filters": "Current filters",
+      "filtersHint": "Tap a filter to remove it and go back to the gallery, or change the filters at the top."
     }
   },
   "download": {

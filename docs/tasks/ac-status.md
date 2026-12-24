@@ -25,7 +25,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-3.3 | The ledger contains no absolute local path. | auto | w2-cli | auto-pass |
 | AC-3.4 | Simulating an interruption after the S3 upload finished but before the ledger wa | auto | w2-cli | auto-pass |
 | AC-4.1 | The output EXIF object contains only the fields above; missing fields are omitte | auto | w2-cli, w3.1-exif-cli | auto-pass |
-| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli, w3.1-exif-cli | auto-pass |
+| AC-4.2 | The date taken is read in the order DateTimeOriginal, CreateDate, file modificat | auto | w2-cli, w3.1-exif-cli, w4.91-undated-file | auto-pass |
 | AC-4.3 | A photo with a time zone offset keeps the full offset; one without stores local  | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.4 | year is the year in local time. Test case: the year of 2024-12-31T23:30:00-05:00 | auto | w1-shared, w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.5 | width and height are the actual size after rotation in the resizing pipeline. | auto | w2-cli, w3.1-exif-cli | auto-pass |
@@ -34,21 +34,23 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-4.8 | A photo with GPS records only the reduced coordinates (lat, lng); no external ge | auto | w2-cli, w3.1-exif-cli | auto-pass |
 | AC-4.9 | For a fixture whose EXIF holds FocalLength 35, FocalLengthIn35mmFilm 52, FNumber | auto | w3.1-exif-cli | auto-pass |
 | AC-4.10 | A shooting value that is not finite, that is ≤ 0 after rounding (any field but e | auto | w3.1-exif-cli, w5-verify | auto-pass |
+| AC-4.11 | A photo whose EXIF has neither DateTimeOriginal nor CreateDate is recorded with  | auto | w4.91-undated-file | auto-pass |
 | AC-5.1 | With 5000 records, data/index.json and data/photos-\*.json together are at most  | auto | w1-shared | auto-pass |
-| AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared | auto-pass |
-| AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared, w4.6-year-row | auto-pass |
+| AC-5.2 | A photo that was not changed produces an empty git diff after saving again. | auto | w1-shared, w4.91-undated-file | auto-pass |
+| AC-5.3 | Data that does not match the schema is refused with a clear error message. | auto | w1-shared, w4.6-year-row, w4.91-undated-file | auto-pass |
 | AC-5.4 | With data that mixes values with and without time zone offsets, the sort order s | auto | w1-shared | auto-pass |
 | AC-5.5 | commonTagsSchema accepts an array of normalized tags without duplicates and reje | auto | w4.1-shared | auto-pass |
-| AC-5.6 | buildIndex writes undatedYears: for photos spread over several years with dateSo | auto | w4.6-year-row | auto-pass |
-| AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | todo |
-| AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | todo |
+| AC-5.6 | buildIndex writes undatedCount and counts undated photos under no year: for phot | auto | w4.6-year-row, w4.91-undated-file | auto-pass |
+| AC-5.7 | A one-off migration (the cli subcommand migrate-undated: npm run start -w @galle | auto | w4.91-undated-file | auto-pass |
+| AC-6.1 | An anonymous, unsigned request for an original's URL (the originals/ path) gets  | real-aws | w2-cli, w5-verify | manual-pass |
+| AC-6.2 | Resized image URLs can be fetched anonymously, and the response headers carry th | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.3 | An AWS Budgets alert exists and one notification test has been done. | real-aws | w5-verify | todo |
 | AC-6.4 | No AWS key can be found in the repo or its commit history. | auto | w2-cli | auto-pass |
-| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w4-sync, w5-verify | todo |
-| AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | todo |
+| AC-6.5 | The downloads/ path holds only photos whose downloadable is true; the downloads/ | real-aws | w4-sync, w5-verify | manual-pass |
+| AC-6.6 | Accessing a resized image, a download copy or an original directly through the S | real-aws | w2-cli, w5-verify | manual-pass |
 | AC-6.7 | Browsing the thumbnail wall and a single photo page on the deployed site shows n | real-aws | w4-sync, w5-verify | todo |
 | AC-6.8 | .gitignore lists .cache/, data/.backup/, .env and credential files; git ls-files | auto | w2-cli | auto-pass |
-| AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli | auto-pass |
+| AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli, w4.91-undated-file | auto-pass |
 | AC-6.10 | Simulating an interruption after the S3 upload succeeded but before the photo re | auto | w2-cli | auto-pass |
 | AC-7.1 | The service binds only to 127.0.0.1; other machines on the same network cannot c | auto | w2-admin-core | auto-pass |
 | AC-7.2 | With 5000 photos loaded, the DOM holds at most 200 elements matching [data-testi | manual | w3-admin-ui, w5-verify | todo |
@@ -63,19 +65,22 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui, w4.2-admin, w4.3-exif-table | auto-pass |
-| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin, w4.7-admin-year-row | auto-pass |
+| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin, w4.7-admin-year-row, w4.92-filed-status | auto-pass |
 | AC-7.15 | The admin header shows admin.title (「cycheng-at-work 工作相片管理」 in zh-TW, "cycheng- | auto | w4.2-admin | auto-pass |
 | AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | auto-pass |
 | AC-7.18 | In the single edit panel, clicking a common tag chip adds the tag to the photo a | auto | w4.2-admin | auto-pass |
 | AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
 | AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row | auto-pass |
-| AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row, w4.91-undated-file, w4.92-filed-status | auto-pass |
+| AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file | auto-pass |
+| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file | auto-pass |
+| AC-7.24 | Filing status (W4.92). With fixture photos of which some have tags and some have | auto | w4.92-filed-status | auto-pass |
+| AC-8.1 | With a date sort and no tag filter, the first load fetches only index.json (whic | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.4 | The EXIF summary (exifSummary from @gallery/ui, shown in the admin's read-only E | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
-| AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site, w4.2-site | auto-pass |
+| AC-8.5 | The build output (dist) contains no data of hidden photos (no file under dist/ c | auto | w3-site, w4.2-site, w4.91-undated-file | auto-pass |
 | AC-8.6 | On iOS Safari, Android Chrome and the main desktop browsers, all of these work w | manual | w3-site, w5-verify | todo |
 | AC-8.7 | Opening a photo from the wall changes the URL to /photo/<id>; previous, next and | auto | w3-site, w4.2-site, w4.5-photo-progressive | auto-pass |
 | AC-8.8 | Pasting a single photo link into a new tab or another device shows that photo an | auto | w3-site, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
@@ -96,15 +101,15 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.23 | Rendering the thumbnail wall, the single photo page and the download slot produc | auto | w4-sync | auto-pass |
 | AC-8.24 | Downloadable photos show the button with format and file size (format: original. | auto | w4-sync | auto-pass |
 | AC-8.25 | The downloaded file has the same MD5 as the original and the original file name, | real-aws | w4-sync, w5-verify | todo |
-| AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | todo |
-| AC-8.27 | After an upload and a sync, downloads/ has one file per public photo (every new  | real-aws | w4-sync, w5-verify | todo |
+| AC-8.26 | For a photo that is not downloadable, its downloads/ path gets 403 or 404; the o | real-aws | w4-sync, w5-verify | manual-pass |
+| AC-8.27 | After an upload and a sync, downloads/ has one file per public photo (every new  | real-aws | w4-sync, w5-verify | manual-pass |
 | AC-8.28 | A photo with hidden: true given directly to the download slot renders no button, | auto | w4-sync | auto-pass |
 | AC-8.29 | Making a photo with GPS (geo present; the public download keeps EXIF GPS, so geo | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.30 | The single photo page shows a location map (Leaflet plus OpenStreetMap) with exa | auto | w4-deploy-giscus-map, w4.2-site | auto-pass |
-| AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site, w4.2-site | auto-pass |
+| AC-8.31 | With the "recently added" sort, photos are ordered by uploadedAt, newest first,  | auto | w3-site, w4.2-site, w4.91-undated-file | auto-pass |
 | AC-8.32 | The gallery wall has no "Filter" button and no side panel: rendered at 375 px an | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel | auto-pass |
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
-| AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site | auto-pass |
+| AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site, w4.91-undated-file | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
 | AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
@@ -122,24 +127,25 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.49 | A photo whose title is empty or only whitespace is labelled with its id, never w | auto | w4.4-untitled-id | auto-pass |
 | AC-8.50 | On the single photo page the photo box holds the small image (imageUrl("thumb",  | auto | w4.5-photo-progressive, w5-verify | auto-pass |
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
-| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found | auto-pass |
-| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.91-undated-file | auto-pass |
+| AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.55 | The year row's last element, outside its scrolling chip strip, is a button named | auto | w4.8-photo-calendar | auto-pass |
-| AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar | auto-pass |
-| AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar | auto-pass |
+| AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
+| AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.59 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.8-photo-calendar | auto-pass |
-| AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found | todo |
-| AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | todo |
-| AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | todo |
-| AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | todo |
-| AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | todo |
-| AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | todo |
+| AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found | auto-pass |
+| AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | auto-pass |
+| AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
+| AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | auto-pass |
+| AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file | auto-pass |
+| AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
+| AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
-| AC-10.1 | After the upload, the number of photos in the gallery equals the number of suppo | real-aws | w5-verify | todo |
-| AC-10.2 | The upload can run in batches; after an interruption a rerun finishes the rest,  | real-aws | w5-verify | todo |
-| AC-10.3 | After the upload, the "no tags" filter in the offline admin tool shows every pho | real-aws | w5-verify | todo |
+| AC-10.1 | After the upload, the number of photos in the gallery equals the number of suppo | real-aws | w5-verify | manual-pass |
+| AC-10.2 | The upload can run in batches; after an interruption a rerun finishes the rest,  | real-aws | w5-verify | manual-pass |
+| AC-10.3 | After the upload, the 「未歸檔」 / "Unfiled" filter (W4.92; formerly "no tags") in th | real-aws | w5-verify | manual-pass |
 | AC-11.1 | Opening a photo loads Giscus in the comment area; after signing in with GitHub,  | manual | w5-verify | todo |
 | AC-11.2 | Giscus is configured with data-mapping="specific" and data-term=<photo id>; the  | auto | w4-deploy-giscus-map | auto-pass |
 | AC-11.3 | The site never calls the GitHub API; the only Giscus configuration is specific m | auto | w4-deploy-giscus-map | auto-pass |

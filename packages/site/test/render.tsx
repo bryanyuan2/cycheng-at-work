@@ -1,16 +1,16 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
-import { buildIndex, type ConfigInput, type Photo } from "@gallery/shared";
+import { buildIndex, photoYearKey, type ConfigInput, type Photo, type YearKey } from "@gallery/shared";
 import { SiteApp } from "../src/App.tsx";
 import type { DataSource, SiteConfig } from "../src/data/source.ts";
 
 export interface FakeSource extends DataSource {
-  /** Every request in order: "index.json" or "photos-YYYY.json". */
+  /** Every request in order: "index.json", "photos-YYYY.json" or "photos-unknown.json". */
   calls: string[];
 }
 
 /** In-memory data source with the same content the build publishes (hidden photos removed). */
-export function fakeSource(photos: readonly Photo[], config: ConfigInput = {}, options: { failYears?: number[] } = {}): FakeSource {
+export function fakeSource(photos: readonly Photo[], config: ConfigInput = {}, options: { failYears?: YearKey[] } = {}): FakeSource {
   const visible = photos.filter((p) => !p.hidden);
   const calls: string[] = [];
   return {
@@ -22,7 +22,7 @@ export function fakeSource(photos: readonly Photo[], config: ConfigInput = {}, o
     loadYear(year) {
       calls.push(`photos-${year}.json`);
       if (options.failYears?.includes(year)) return Promise.reject(new Error("boom"));
-      return Promise.resolve(visible.filter((p) => p.year === year));
+      return Promise.resolve(visible.filter((p) => photoYearKey(p) === year));
     },
   };
 }

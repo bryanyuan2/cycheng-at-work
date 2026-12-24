@@ -44,7 +44,7 @@ export function ThumbnailCard({ src, loading = "lazy", alt, width, height, title
     </>
   );
   const cls =
-    "group relative block w-full overflow-hidden rounded-md bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+    "group relative block w-full cursor-pointer overflow-hidden rounded-md bg-muted transition-shadow hover:ring-2 hover:ring-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
   // The overlay (for example a selection checkbox) is a sibling of the link or button, never
   // inside it: interactive content must not nest, and its clicks must not open the photo.
   return (

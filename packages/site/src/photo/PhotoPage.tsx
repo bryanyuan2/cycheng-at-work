@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { isMd5, type Photo } from "@gallery/shared";
+import { isMd5, photoYearKey, type Photo } from "@gallery/shared";
 import {
   ArrowLeftIcon,
   Button,
@@ -31,7 +31,10 @@ function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-/** `/photo/<id>`: looks the year up in index.json, then loads only that year's JSON. */
+/**
+ * `/photo/<id>`: looks the year up in index.json, then loads only that year's JSON
+ * (photos-unknown.json for an undated photo, `photoYears` "unknown").
+ */
 export function PhotoPage() {
   const { id = "" } = useParams();
   const { store, snapshot } = useGallery();
@@ -87,10 +90,10 @@ function PhotoView({ photo }: { photo: Photo }) {
     const filters = wallFilters;
     const loaded = [...snapshot.years.values()].flat();
     let list = applyFilters(loaded, filters);
-    if (!list.some((p) => p.id === photo.id)) list = applyFilters(snapshot.years.get(photo.year) ?? [], { ...DEFAULT_FILTERS, sort: filters.sort });
+    if (!list.some((p) => p.id === photo.id)) list = applyFilters(snapshot.years.get(photoYearKey(photo)) ?? [], { ...DEFAULT_FILTERS, sort: filters.sort });
     const at = list.findIndex((p) => p.id === photo.id);
     return { prev: at > 0 ? list[at - 1] : undefined, next: at >= 0 ? list[at + 1] : undefined };
-  }, [wallFilters, snapshot.years, photo.id, photo.year]);
+  }, [wallFilters, snapshot.years, photo]);
 
   const go = useCallback(
     (target: Photo | undefined) => {
@@ -131,7 +134,8 @@ function PhotoView({ photo }: { photo: Photo }) {
     };
   }, []);
 
-  const date = formatDate(photo.takenAt, lang);
+  // An undated photo's date is never shown as a day (AC-8.64).
+  const date = photo.dateSource === "file" ? t("common.dateUnknown") : formatDate(photo.takenAt, lang);
   const hasTitle = photo.title.trim() !== "";
   // An untitled photo is labelled with its full id (AC-8.49).
   const name = hasTitle ? photo.title : photo.id;

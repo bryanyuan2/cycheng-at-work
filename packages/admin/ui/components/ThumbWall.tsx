@@ -7,6 +7,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ThumbnailCard, cn, formatDate, useTranslation } from "@gallery/ui";
 import type { Language } from "@gallery/ui";
 import type { Photo } from "@gallery/shared";
+import { isFiled } from "../filters.ts";
 import { gridLayout, rowCount, rowHeight } from "../selection.ts";
 import type { ClickModifiers } from "../selection.ts";
 
@@ -127,19 +128,29 @@ export function ThumbWall({ photos, selected, current, lang, thumbSrc, onThumbEr
                   >
                     <ThumbnailCard
                       src={thumbSrc(p)}
-                      alt={p.title || formatDate(p.takenAt, lang)}
+                      alt={p.title || (p.dateSource === "file" ? t("common.dateUnknown") : formatDate(p.takenAt, lang))}
                       width={p.sizes.thumb.width}
                       height={p.sizes.thumb.height}
                       className="h-full w-full [&>button]:h-full [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
                       overlay={
-                        isSelected ? (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground"
-                          >
-                            {CHECK_MARK}
-                          </span>
-                        ) : null
+                        <>
+                          {isSelected ? (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground"
+                            >
+                              {CHECK_MARK}
+                            </span>
+                          ) : null}
+                          {isFiled(p) ? null : (
+                            <span
+                              data-unfiled-badge=""
+                              className="pointer-events-none absolute bottom-1 left-1 max-w-[calc(100%-0.5rem)] truncate rounded bg-background/85 px-1.5 py-0.5 text-xs leading-tight text-foreground shadow-sm"
+                            >
+                              {t("admin.filing.unfiled")}
+                            </span>
+                          )}
+                        </>
                       }
                     />
                   </div>

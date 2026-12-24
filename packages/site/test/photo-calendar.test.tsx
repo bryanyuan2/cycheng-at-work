@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { buildIndex, type Photo } from "@gallery/shared";
+import { buildIndex, type Photo, photoYearKey, type YearKey } from "@gallery/shared";
 import { formatDate } from "@gallery/ui";
 import { buildWeeks } from "../src/gallery/calendar.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
@@ -62,7 +62,7 @@ function sourceWithHidden(list: readonly Photo[]): FakeSource {
     },
     loadYear(year) {
       calls.push(`photos-${String(year)}.json`);
-      return Promise.resolve(list.filter((p) => p.year === year));
+      return Promise.resolve(list.filter((p) => photoYearKey(p) === year));
     },
   };
 }
@@ -342,13 +342,13 @@ describe("calendar year", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const { source } = await renderSite(photos(), { url: "/?sort=oldest" });
-    await wallCount(2);
-    expect(calls(source)).toEqual(["index.json", "photos-2023.json"]);
+    await wallCount(4);
+    expect(calls(source)).toEqual(["index.json", "photos-unknown.json", "photos-2023.json"]);
     await openCalendar(user);
     await waitFor(() => {
       expect(cell("2025-07-08")).toHaveAttribute("data-level", "4");
     });
-    expect(calls(source)).toEqual(["index.json", "photos-2023.json", "photos-2025.json"]);
+    expect(calls(source)).toEqual(["index.json", "photos-unknown.json", "photos-2023.json", "photos-2025.json"]);
   });
 });
 
@@ -357,7 +357,7 @@ describe("day filter", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?sort=oldest", lang: "en" });
-    await wallCount(2);
+    await wallCount(4);
     await openCalendar(user, "en");
     await waitFor(() => {
       expect(cell("2025-03-04")).toBeEnabled();
@@ -482,10 +482,10 @@ describe("day filter", () => {
 });
 
 /** A source whose year files wait for `release(year)`, or fail the first `failFirst` times. */
-function controlledSource(list: readonly Photo[], options: { hold?: number[]; failFirst?: Record<number, number> } = {}) {
+function controlledSource(list: readonly Photo[], options: { hold?: YearKey[]; failFirst?: Record<number, number> } = {}) {
   const calls: string[] = [];
-  const waiting = new Map<number, () => void>();
-  const failures = new Map(Object.entries(options.failFirst ?? {}).map(([y, n]) => [Number(y), n]));
+  const waiting = new Map<YearKey, () => void>();
+  const failures = new Map<YearKey, number>(Object.entries(options.failFirst ?? {}).map(([y, n]) => [Number(y), n]));
   const source: FakeSource = {
     calls,
     loadIndex() {
@@ -494,7 +494,7 @@ function controlledSource(list: readonly Photo[], options: { hold?: number[]; fa
     },
     loadYear(year) {
       calls.push(`photos-${String(year)}.json`);
-      const photos = list.filter((p) => p.year === year && !p.hidden);
+      const photos = list.filter((p) => photoYearKey(p) === year && !p.hidden);
       const left = failures.get(year) ?? 0;
       if (left > 0) {
         failures.set(year, left - 1);
@@ -522,7 +522,7 @@ describe("calendar year loading", () => {
     const user = userEvent.setup();
     const { source, release } = controlledSource(photos(), { hold: [2025] });
     await renderSite(photos(), { url: "/?sort=oldest", source });
-    await wallCount(2);
+    await wallCount(4);
     await openCalendar(user);
     // Title and menu are there, but no grid of empty days: a loading status instead.
     expect(title()).toHaveTextContent("2025 年共 106 張相片");
@@ -543,17 +543,17 @@ describe("calendar year loading", () => {
     const { source } = controlledSource(photos(), { failFirst: { 2025: 1 } });
     const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
     await renderSite(photos(), { url: "/?sort=oldest", source });
-    await wallCount(2);
+    await wallCount(4);
     await user.click(toggle());
     const alert = await within(box()).findByRole("alert");
     expect(dayCells()).toHaveLength(0);
-    expect(calls(source)).toEqual(["index.json", "photos-2023.json", "photos-2025.json"]);
+    expect(calls(source)).toEqual(["index.json", "photos-unknown.json", "photos-2023.json", "photos-2025.json"]);
     await user.click(within(alert).getByRole("button", { name: "重試" }));
     await waitFor(() => {
       expect(cell("2025-07-08")).toHaveAttribute("data-level", "4");
     });
     expect(within(box()).queryByRole("alert")).toBeNull();
-    expect(calls(source)).toEqual(["index.json", "photos-2023.json", "photos-2025.json", "photos-2025.json"]);
+    expect(calls(source)).toEqual(["index.json", "photos-unknown.json", "photos-2023.json", "photos-2025.json", "photos-2025.json"]);
     quiet.mockRestore();
   });
 });

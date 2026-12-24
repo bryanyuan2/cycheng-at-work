@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { mockClient } from "aws-sdk-client-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { aliasesDocument, configDocument, derivativeKey, indexDocument, photosDocumentFor, photosFileName } from "@gallery/shared";
+import { aliasesDocument, configDocument, derivativeKey, indexDocument, photosDocumentFor, photosFileName, photoYearKey } from "@gallery/shared";
 import type { Photo } from "@gallery/shared";
 import { appendLedgerEntries, md5Bytes, readJsonFile, writeJsonFile } from "@gallery/shared/node";
 import { renderDerivatives } from "../src/upload/image.ts";
@@ -65,9 +65,9 @@ function md5Of(rel: string): string {
 
 /** Rewrites every photos-YYYY.json from `photos`, as the admin tool would after an edit. */
 async function saveAll(photos: readonly Photo[]): Promise<void> {
-  const years = new Set([...readPhotos(dataDir).map((p) => p.year), ...photos.map((p) => p.year)]);
+  const years = new Set([...readPhotos(dataDir).map(photoYearKey), ...photos.map(photoYearKey)]);
   for (const year of years) {
-    const records = photos.filter((p) => p.year === year);
+    const records = photos.filter((p) => photoYearKey(p) === year);
     const file = join(dataDir, photosFileName(year));
     if (records.length === 0) rmSync(file, { force: true });
     else await writeJsonFile(file, records, photosDocumentFor(year));
@@ -508,12 +508,14 @@ describe("upload: review fixes", () => {
   });
 
   it("AC-3.4: interrupted between the two year files of a year change, a rerun leaves the record in one year file", async () => {
-    const path = writeFile(folder, "a.png", await solidImage(6, "png"), new Date(2024, 5, 1, 12, 0, 0));
+    writeFile(folder, "a.png", await solidImage(6, "png"), new Date(2024, 5, 1, 12, 0, 0));
     await run();
     const id = md5Of("a.png");
-    utimesSync(path, new Date(2025, 5, 1, 12, 0, 0), new Date(2025, 5, 1, 12, 0, 0));
+    // A record from before W4.91 dated from EXIF; --force reads no EXIF date, so it moves to
+    // photos-unknown.json (AC-4.11).
+    await editPhoto(id, (p) => ({ ...p, takenAt: "2024-06-01T12:00:00", year: 2024, dateSource: "exif" }));
 
-    // --force moves the record to 2025; the crash hits before photos-2024.json is rewritten.
+    // The crash hits before photos-2024.json is rewritten.
     const { writeYear } = await import("../src/upload/data.ts");
     const crashOnOldYear: UploadDeps["steps"] = {
       writeYear: (dir, photos, year) =>
@@ -522,7 +524,7 @@ describe("upload: review fixes", () => {
     await expect(run({ force: true }, { steps: crashOnOldYear })).rejects.toThrow("simulated crash");
     const oldFile = join(dataDir, photosFileName(2024));
     expect(existsSync(oldFile)).toBe(true);
-    expect(readPhotos(dataDir).filter((p) => p.id === id).map((p) => p.year)).toEqual([2024, 2025]);
+    expect(readPhotos(dataDir).filter((p) => p.id === id).map(photoYearKey)).toEqual([2024, "unknown"]);
     expect(existsSync(join(cacheDir, "pending-move.json"))).toBe(true);
 
     // A dry run reports the new copy and writes nothing.
@@ -534,10 +536,12 @@ describe("upload: review fixes", () => {
     expect(rerun.duplicates.map((i) => i.id)).toEqual([id]);
     expect(existsSync(oldFile)).toBe(false);
     const records = readPhotos(dataDir).filter((p) => p.id === id);
-    expect(records.map((p) => p.year)).toEqual([2025]);
-    expect(records[0]?.takenAt.startsWith("2025-06-01")).toBe(true);
+    expect(records.map(photoYearKey)).toEqual(["unknown"]);
+    expect(records[0]?.dateSource).toBe("file");
+    expect(records[0]?.takenAt.startsWith("2024-06-01")).toBe(true);
     const index = await readJsonFile(join(dataDir, "index.json"), indexDocument);
-    expect(JSON.stringify(index)).not.toContain("2024");
+    expect(index.years).toEqual([]);
+    expect(index.photoYears[id]).toBe("unknown");
     expect(existsSync(join(cacheDir, "pending-move.json"))).toBe(false);
   });
 
@@ -552,7 +556,7 @@ describe("upload: review fixes", () => {
     const before = snapshotDir(dataDir);
     s3.resetHistory();
 
-    await expect(run()).rejects.toThrow(/more than one year file.*photos-2019\.json, photos-2024\.json/);
+    await expect(run()).rejects.toThrow(/more than one year file.*photos-2019\.json, photos-unknown\.json/);
     expect(snapshotDir(dataDir)).toEqual(before);
     expect(s3.calls()).toHaveLength(0);
   });
@@ -625,6 +629,6 @@ describe("upload: index", () => {
     writeFileSync(join(dataDir, "index.json"), "{}\n");
     await run();
     const index = await readJsonFile(join(dataDir, "index.json"), indexDocument);
-    expect(index.years.reduce((n, y) => n + y.count, 0)).toBe(2);
+    expect(index.years.reduce((n, y) => n + y.count, 0) + index.undatedCount).toBe(2);
   });
 });

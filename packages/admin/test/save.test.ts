@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { photosDocumentFor, photosFileName, stableStringify, yearFromPhotosFileName } from "@gallery/shared";
+import { photosDocumentFor, photosFileName, photoYearKey, stableStringify, yearFromPhotosFileName } from "@gallery/shared";
 import type { GalleryIndex, Photo } from "@gallery/shared";
 import { latestByMd5, md5Bytes, parseDocument, readLedgerFile, writeJsonFile } from "@gallery/shared/node";
 import {
@@ -323,12 +323,12 @@ describe("concurrent writers", () => {
     const target = photoList(store.getState().data as EditorData)[0] as Photo;
     store.getState().apply(setTitle([target.id], "edited"));
     const s = store.getState();
-    const file = join(dir, photosFileName(target.year));
+    const file = join(dir, photosFileName(photoYearKey(target)));
     const added = makePhoto({ id: md5Bytes("uploaded mid-save"), takenAt: target.takenAt });
     const upload = async () => {
       // Simulates `npm run upload` adding a record to the same year file mid-save.
-      const records = parseDocument(readFileSync(file, "utf8"), photosDocumentFor(target.year));
-      await writeJsonFile(file, [...records, added], photosDocumentFor(target.year));
+      const records = parseDocument(readFileSync(file, "utf8"), photosDocumentFor(photoYearKey(target)));
+      await writeJsonFile(file, [...records, added], photosDocumentFor(photoYearKey(target)));
     };
     await expect(saveData(dir, toSaveRequest(s.data as EditorData, s.revision), { afterPlan: upload })).rejects.toThrow(SaveError);
     expect(recordsOf(snapshot(dir)).has(added.id)).toBe(true);

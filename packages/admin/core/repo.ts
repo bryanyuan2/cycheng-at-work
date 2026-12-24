@@ -12,7 +12,7 @@ import {
   commonTagsSchema,
   configDocument,
   configSchema,
-  deriveYear,
+  compareYearKeys,
   groupPhotosByYear,
   indexDocument,
   isMd5,
@@ -22,9 +22,11 @@ import {
   photoSchema,
   photosDocumentFor,
   photosFileName,
+  photoYearKey,
+  withDerivedYear,
   yearFromPhotosFileName,
 } from "@gallery/shared";
-import type { Aliases, CommonTags, Config, GalleryIndex, LedgerEntry, Photo } from "@gallery/shared";
+import type { Aliases, CommonTags, Config, GalleryIndex, LedgerEntry, Photo, YearKey } from "@gallery/shared";
 import { appendLedgerEntries, backupFile, md5Bytes, parseDocument, serializeDocument, writeFileAtomic } from "@gallery/shared/node";
 import { DEFAULT_KEEP_BACKUPS, pruneBackups } from "./backups.ts";
 import { diffFields } from "./diff.ts";
@@ -104,7 +106,7 @@ async function readDisk(dataDir: string): Promise<DiskState> {
   return { revision, texts, photos, aliases, commonTags, config, index };
 }
 
-/** Reads every photos-YYYY.json, aliases.json, common-tags.json and config.json in `dataDir`. Works fully offline. */
+/** Reads every photos-YYYY.json and photos-unknown.json, aliases.json, common-tags.json and config.json in `dataDir`. Works fully offline. */
 export async function loadData(dataDir: string): Promise<LoadedData> {
   const disk = await readDisk(dataDir);
   return { revision: disk.revision, photos: groupedList(disk.photos), aliases: disk.aliases, commonTags: disk.commonTags, config: disk.config };
@@ -187,11 +189,12 @@ async function plan(dataDir: string, request: SaveRequest, now: Date): Promise<P
   }
   if (seen.size !== disk.photos.size) throw new SaveError("missing-photo", "the request does not cover every photo");
 
-  // Normalize: aliases become canonical tags; the year always follows takenAt.
+  // Normalize: aliases become canonical tags; the year always follows takenAt and dateSource
+  // (none for an undated photo, which lives in photos-unknown.json).
   const aliases = parseWith(aliasesSchema, request.aliases, "aliases");
   const next = new Map<string, Photo>();
   for (const p of request.photos) {
-    next.set(p.id, parseWith(photoSchema, { ...p, tags: normalizeTags(p.tags, aliases), year: deriveYear(p.takenAt) }, `photo ${p.id}`));
+    next.set(p.id, parseWith(photoSchema, withDerivedYear({ ...p, tags: normalizeTags(p.tags, aliases) }), `photo ${p.id}`));
   }
 
   const writes = new Map<string, string | null>();
@@ -208,11 +211,11 @@ async function plan(dataDir: string, request: SaveRequest, now: Date): Promise<P
     }
   };
 
-  // Year files.
+  // Year files and photos-unknown.json; a file left empty is deleted.
   const byYear = groupPhotosByYear([...next.values()]);
-  const years = new Set<number>(byYear.keys());
-  for (const p of disk.photos.values()) years.add(p.year);
-  for (const year of [...years].sort((a, b) => a - b)) {
+  const years = new Set<YearKey>(byYear.keys());
+  for (const p of disk.photos.values()) years.add(photoYearKey(p));
+  for (const year of [...years].sort(compareYearKeys)) {
     const list = byYear.get(year);
     const file = photosFileName(year);
     consider(file, list ? serializeDocument(list, photosDocumentFor(year), join(dataDir, file)) : null);
@@ -242,11 +245,11 @@ async function plan(dataDir: string, request: SaveRequest, now: Date): Promise<P
   for (const before of groupedList(disk.photos)) {
     const after = next.get(before.id);
     if (!after) {
-      photos.push({ id: before.id, kind: "deleted", fromYear: before.year, fields: [] });
+      photos.push({ id: before.id, kind: "deleted", fromYear: photoYearKey(before), fields: [] });
       continue;
     }
     const fields = diffFields(before, after);
-    if (fields.length > 0) photos.push({ id: before.id, kind: "modified", fromYear: before.year, toYear: after.year, fields });
+    if (fields.length > 0) photos.push({ id: before.id, kind: "modified", fromYear: photoYearKey(before), toYear: photoYearKey(after), fields });
   }
 
   files.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));

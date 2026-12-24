@@ -4,6 +4,9 @@ import { join } from "node:path";
 import { S3Client } from "@aws-sdk/client-s3";
 import { mockClient } from "aws-sdk-client-mock";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { existsSync, readdirSync } from "node:fs";
+import { indexDocument, photosDocumentFor, photosFileName, photoYearKey, UNKNOWN_YEAR } from "@gallery/shared";
+import { parseDocument } from "@gallery/shared/node";
 import { readExif } from "../src/upload/exif-reader.ts";
 import { buildMeta, cameraName, fileTimeToTakenAt } from "../src/upload/metadata.ts";
 import { runUpload } from "../src/upload/upload.ts";
@@ -70,7 +73,7 @@ describe("EXIF: kept fields", () => {
     const { photo } = await uploadOne("bare.jpg", await jpegWith({ make: "Acme" }));
     expect(photo?.exif).toEqual({ camera: "Acme" });
     expect(photo && "geo" in photo).toBe(false);
-    expect(readFileSync(join(root, "data", `photos-${photo?.year ?? 0}.json`), "utf8")).not.toContain("null");
+    expect(readFileSync(join(root, "data", photo ? photosFileName(photoYearKey(photo)) : "none"), "utf8")).not.toContain("null");
     expect(meta({})).toEqual({ takenAt: fileTimeToTakenAt(MTIME), dateSource: "file", exif: {} });
   });
 
@@ -103,10 +106,40 @@ describe("EXIF: date taken", () => {
     const { photo } = await uploadOne("nodate.png", await solidImage(3, "png"));
     expect(photo?.dateSource).toBe("file");
     expect(photo?.takenAt.startsWith("2021-06-07T08:09:10")).toBe(true);
-    expect(photo?.year).toBe(2021);
+    expect(photo?.year).toBeUndefined();
     const { photo: dated } = await uploadOne("dated.jpg", await jpegWith({ dateTimeOriginal: "2018:03:04 05:06:07" }));
     expect(dated?.dateSource).toBe("exif");
     expect(dated?.takenAt).toBe("2018-03-04T05:06:07");
+  });
+
+  it("AC-4.11: in one run, a photo without an EXIF date goes to photos-unknown.json with no year, a dated one to its year file", async () => {
+    const folder = join(root, "in");
+    const dataDir = join(root, "data");
+    writeFile(folder, "undated.png", await solidImage(21, "png"), MTIME);
+    writeFile(folder, "dated.jpg", await jpegWith({ dateTimeOriginal: "2018:03:04 05:06:07" }), MTIME);
+    const result = await runUpload({ folder, dataDir, cacheDir: join(root, ".cache"), bucket: "test-bucket" }, { s3: newClient() });
+    expect(result.failed).toEqual([]);
+    expect(readdirSync(dataDir).filter((n) => n.startsWith("photos-")).sort()).toEqual(["photos-2018.json", "photos-unknown.json"]);
+
+    const unknown = parseDocument(readFileSync(join(dataDir, "photos-unknown.json"), "utf8"), photosDocumentFor(UNKNOWN_YEAR));
+    expect(unknown).toHaveLength(1);
+    const undated = unknown[0];
+    expect(undated?.original.name).toBe("undated.png");
+    expect(undated?.dateSource).toBe("file");
+    expect(undated?.takenAt).toBe(fileTimeToTakenAt(MTIME));
+    expect(undated && "year" in undated).toBe(false);
+    expect(readFileSync(join(dataDir, "photos-unknown.json"), "utf8")).not.toContain('"year"');
+    // The original's S3 path still comes from the file time on first upload.
+    expect(undated?.original.key).toMatch(/^originals\/2021\/06\//);
+    expect(existsSync(join(dataDir, "photos-2021.json"))).toBe(false);
+
+    const dated = parseDocument(readFileSync(join(dataDir, "photos-2018.json"), "utf8"), photosDocumentFor(2018));
+    expect(dated.map((p) => [p.original.name, p.year, p.dateSource])).toEqual([["dated.jpg", 2018, "exif"]]);
+
+    const index = parseDocument(readFileSync(join(dataDir, "index.json"), "utf8"), indexDocument);
+    expect(index.years).toEqual([{ year: 2018, count: 1 }]);
+    expect(index.undatedCount).toBe(1);
+    expect(undated && index.photoYears[undated.id]).toBe(UNKNOWN_YEAR);
   });
 
   it("AC-4.3: an EXIF time zone offset is kept in full", async () => {
@@ -181,7 +214,7 @@ describe("EXIF: size and position", () => {
     expect(photo?.geo).toEqual({ lat: 35.689, lng: 139.692 });
     expect(Object.keys(photo?.geo ?? {}).sort()).toEqual(["lat", "lng"]);
     expect(fetchSpy).not.toHaveBeenCalled();
-    const text = readFileSync(join(root, "data", `photos-${photo?.year ?? 0}.json`), "utf8");
+    const text = readFileSync(join(root, "data", photo ? photosFileName(photoYearKey(photo)) : "none"), "utf8");
     for (const field of ["country", "city", "place", "address"]) expect(text).not.toContain(field);
   });
 });

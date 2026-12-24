@@ -89,7 +89,7 @@ export function levelVar(level: Level): string {
   return `var(--calendar-level-${String(level)})`;
 }
 
-type YearIndex = Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedYears">>;
+type YearIndex = Pick<GalleryIndex, "years"> & Partial<Pick<GalleryIndex, "undatedCount">>;
 
 /**
  * The year the calendar shows (AC-8.57): the day filter's year, else the chosen `year=<YYYY>`,

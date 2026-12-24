@@ -20,8 +20,8 @@ Browser-safe. Use from cli, admin and site.
 | `geoSchema` | `geoSchema: zod schema` | Coordinates rounded to 3 decimal places (about 100 m; FR-4 AC-4.6, NFR). Used for geo and geoOverride. | src/schemas.ts |
 | `dimensionsSchema` | `dimensionsSchema: zod schema` |  | src/schemas.ts |
 | `photoSchema` | `photoSchema: zod schema` |  | src/schemas.ts |
-| `photosFileSchema` | `photosFileSchema: zod schema` | Content of one photos-YYYY.json: an array of photos with unique ids, all from the same year. | src/schemas.ts |
-| `photosFileSchemaFor` | `photosFileSchemaFor(year: number)` | Schema for photos-<year>.json that also checks every record belongs to that year. | src/schemas.ts |
+| `photosFileSchema` | `photosFileSchema: zod schema` | Content of one photos-YYYY.json or photos-unknown.json: an array of photos with unique ids, all from the same year (or all without a year). | src/schemas.ts |
+| `photosFileSchemaFor` | `photosFileSchemaFor(year: YearKey)` | Schema for photos-<year>.json that also checks every record belongs to that year; for UNKNOWN_YEAR (photos-unknown.json) every record must have no year. | src/schemas.ts |
 | `ledgerEntrySchema` | `ledgerEntrySchema: zod schema` | One ledger line. `key` is the S3 original the file belongs to; for a RAW+JPEG companion the key holds the photo id, so it may differ from the entry's own md5. | src/schemas.ts |
 | `configSchema` | `configSchema: zod schema` |  | src/schemas.ts |
 | `aliasesSchema` | `aliasesSchema: zod schema` | Canonical tag -> aliases. Every alias maps to exactly one canonical tag, no alias is itself a canonical tag, and no alias equals its own key. | src/schemas.ts |
@@ -36,6 +36,8 @@ Browser-safe. Use from cli, admin and site.
 | `DEFAULT_FEATURED_LIMIT` | `DEFAULT_FEATURED_LIMIT: 8` |  | src/schemas.ts |
 | `SYNC_STATE_VERSION` | `SYNC_STATE_VERSION: 1` |  | src/schemas.ts |
 | `COMMON_TAGS_FILE` | `COMMON_TAGS_FILE: "common-tags.json"` | File name of the owner's common tags list under data/. | src/schemas.ts |
+| `UNKNOWN_YEAR` | `UNKNOWN_YEAR: "unknown"` | Year key of an undated photo (`dateSource` "file", no `year`): its file is photos-unknown.json and index.json's photoYears maps it to this value (W4.91). | src/schemas.ts |
+| `YearKey` | `type YearKey = number \| typeof UNKNOWN_YEAR` | A photo file's year: a four-digit year, or UNKNOWN_YEAR for photos without an EXIF date. | src/schemas.ts |
 | `DateSource` | `type DateSource = (typeof DATE_SOURCES)[number]` |  | src/schemas.ts |
 | `PhotoSource` | `type PhotoSource = (typeof PHOTO_SOURCES)[number]` |  | src/schemas.ts |
 | `LedgerStatus` | `type LedgerStatus = (typeof LEDGER_STATUSES)[number]` |  | src/schemas.ts |
@@ -77,17 +79,21 @@ Browser-safe. Use from cli, admin and site.
 | `stableStringify` | `stableStringify(value: unknown): string` | Serializes JSON with object keys sorted by code unit at every level, 2-space indent and a trailing newline. Array order is preserved; callers fix it first (see… | src/canonical.ts |
 | `comparePhotos` | `comparePhotos(a: Pick<Photo, "takenAt" \| "id">, b: Pick<Photo, "takenAt" \| "id">): number` | Photo order: local takenAt ascending, then id. | src/canonical.ts |
 | `sortPhotos` | `sortPhotos<T extends Pick<Photo, "takenAt" \| "id">>(photos: readonly T[]): T[]` | Returns a new array sorted by local takenAt (offsets ignored), ties broken by id. | src/canonical.ts |
-| `groupPhotosByYear` | `groupPhotosByYear(photos: readonly Photo[]): Map<number, Photo[]>` | Groups photos by year (ascending years), each group in canonical order. | src/canonical.ts |
-| `photosDocumentFor` | `photosDocumentFor(year: number): JsonDocument<ReturnType<typeof photosFileSchemaFor>>` | photos-<year>.json, additionally checking every record's year. | src/canonical.ts |
+| `groupPhotosByYear` | `groupPhotosByYear(photos: readonly Photo[]): Map<YearKey, Photo[]>` | Groups photos by year key (ascending years, UNKNOWN_YEAR last), each group in canonical order. | src/canonical.ts |
+| `photosDocumentFor` | `photosDocumentFor(year: YearKey): JsonDocument<ReturnType<typeof photosFileSchemaFor>>` | photos-<year>.json (or photos-unknown.json for UNKNOWN_YEAR), additionally checking every record's year. | src/canonical.ts |
 | `configDocument` | `configDocument: JsonDocument<typeof configSchema>` | Array order is preserved: featuredTags order is meaningful. | src/canonical.ts |
 | `aliasesDocument` | `aliasesDocument: JsonDocument<typeof aliasesSchema>` |  | src/canonical.ts |
 | `commonTagsDocument` | `commonTagsDocument: JsonDocument<typeof commonTagsSchema>` | data/common-tags.json: stored sorted by name, so input order never changes the bytes. | src/canonical.ts |
 | `indexDocument` | `indexDocument: JsonDocument<typeof galleryIndexSchema>` | buildIndex() already emits canonical order; featuredTags order is meaningful. | src/canonical.ts |
 | `syncStateDocument` | `syncStateDocument: JsonDocument<typeof syncStateSchema>` |  | src/canonical.ts |
-| `photosFileName` | `photosFileName(year: number): string` | File name of the per-year photo file, e.g. photos-2024.json. | src/canonical.ts |
-| `yearFromPhotosFileName` | `yearFromPhotosFileName(fileName: string): number \| undefined` | Year encoded in a photos-YYYY.json file name, or undefined for other names. | src/canonical.ts |
+| `photosFileName` | `photosFileName(year: YearKey): string` | File name of the per-year photo file, e.g. photos-2024.json, or photos-unknown.json for UNKNOWN_YEAR. | src/canonical.ts |
+| `yearFromPhotosFileName` | `yearFromPhotosFileName(fileName: string): YearKey \| undefined` | Year key encoded in a photos-YYYY.json or photos-unknown.json file name, or undefined for other names. | src/canonical.ts |
+| `photoYearKey` | `photoYearKey(photo: Pick<Photo, "year">): YearKey` | The year key of a photo record: its year, or UNKNOWN_YEAR when it has none. | src/canonical.ts |
+| `yearFor` | `yearFor(takenAt: string, dateSource: DateSource): number \| undefined` | The `year` a record with this takenAt and dateSource must carry: none for "file" (W4.91). | src/canonical.ts |
+| `withDerivedYear` | `withDerivedYear<T extends Pick<Photo, "takenAt" \| "dateSource" \| "year">>(photo: T): T` | Returns the record with `year` set from takenAt and dateSource (removed for "file"), so a changed date or dateSource always lands in the right file. | src/canonical.ts |
+| `compareYearKeys` | `compareYearKeys(a: YearKey, b: YearKey): number` | Year keys in file order: years ascending, UNKNOWN_YEAR last. | src/canonical.ts |
 | `JsonDocument` | `type JsonDocument = { schema: S; canonicalize: (value: output<S>) => output<S> }` | A JSON file type: its schema and how to put its arrays into canonical order. | src/canonical.ts |
-| `buildIndex` | `buildIndex(photos: readonly Photo[], config: Config \| ConfigInput = {}): GalleryIndex` | Builds index.json from all photo records. Hidden photos are excluded from photoYears and every count. undatedYears counts public photos whose dateSource is "fi… | src/build-index.ts |
+| `buildIndex` | `buildIndex(photos: readonly Photo[], config: Config \| ConfigInput = {}): GalleryIndex` | Builds index.json from all photo records. Hidden photos are excluded from photoYears and every count. Undated photos (no `year`, dateSource "file") are never c… | src/build-index.ts |
 | `effectiveFeaturedTags` | `effectiveFeaturedTags(index: Pick<GalleryIndex, "featuredTags" \| "featuredLimit" \| "tags">): string[]` | Tags to show in the tag bar: config.featuredTags in their order when set, otherwise the most used tags; at most featuredLimit either way. Tags with no visible … | src/build-index.ts |
 
 ## `@gallery/shared/node`
@@ -121,7 +127,6 @@ Field types after parsing (`?` = optional). Constraints (formats, ranges, unique
 
 - `id: string`
 - `takenAt: string`
-- `year: number`
 - `dateSource: "exif" | "file" | "manual"`
 - `width: number`
 - `height: number`
@@ -136,6 +141,7 @@ Field types after parsing (`?` = optional). Constraints (formats, ranges, unique
 - `uploadedAt: string`
 - `downloadable: boolean`
 - `license: "by" | "by-sa" | "by-nc" | "by-nc-sa" | "by-nd" | "by-nc-nd" | "cc0" | "arr"`
+- `year?: number`
 - `geo?: { lat: number; lng: number; }`
 - `geoOverride?: { lat: number; lng: number; }`
 - `companion?: { md5: string; name: string; ext: string; bytes: number; key: string; }`
@@ -162,8 +168,8 @@ Field types after parsing (`?` = optional). Constraints (formats, ranges, unique
 ### `GalleryIndex`
 
 - `years: { year: number; count: number; }[]`
-- `photoYears: Record<string, number>`
-- `undatedYears: { year: number; count: number; }[]`
+- `photoYears: Record<string, number | "unknown">`
+- `undatedCount: number`
 - `tags: { name: string; count: number; }[]`
 - `cameras: { name: string; count: number; }[]`
 - `lenses: { name: string; count: number; }[]`

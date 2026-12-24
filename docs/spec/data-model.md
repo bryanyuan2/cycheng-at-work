@@ -1,12 +1,12 @@
 # Data model
 
-## Photo record (each entry in photos-YYYY.json)
+## Photo record (each entry in photos-YYYY.json or photos-unknown.json)
 
 | Field | Type | Editable | Description |
 | --- | --- | --- | --- |
 | id | string (32 hex characters) | No | MD5 of the original |
 | takenAt | string | Yes (manual) | ISO format, may carry a time zone offset |
-| year | integer | No | Year in local time |
+| year | integer | No | Year in local time; omitted when `dateSource` is `file` (W4.91) |
 | dateSource | exif, file, manual | No | Where the time came from |
 | width, height | integer | No | Size after rotation |
 | exif | object (camera, lens, focalLength, focalLength35, fNumber, exposureTime, iso, exposureBias) | No | Reduced EXIF; every field optional (FR-4) |
@@ -52,8 +52,9 @@ Site settings and tag aliases are maintained by the owner and shared by the admi
 
 Further definitions:
 
-- data/index.json is the summary file: years (year and count), photoYears (photo id to year), undatedYears (year and count), tags, cameras, lenses (name and count), featuredTags, featuredLimit. Hidden photos are not counted anywhere.
-- undatedYears (W4.6): for each year file, the number of public photos whose `dateSource` is `file` (no date in the EXIF, so `takenAt` is only the file's modification time and the year is not trusted). Years descending, only non-zero counts; a year listed there is also in `years` with a count at least as large. A photo whose date the owner set in the admin tool has `dateSource` `manual` and counts as dated. Missing in an older index.json, it parses as an empty list.
+- data/index.json is the summary file: years (year and count, dated photos only), photoYears (photo id to year, or `"unknown"` for an undated photo), undatedCount, tags, cameras, lenses (name and count), featuredTags, featuredLimit. Hidden photos are not counted anywhere.
+- Undated photos (W4.91, owner request 2026-12-24, replacing W4.6's `undatedYears`): a photo whose `dateSource` is `file` has no date in its EXIF, so its `takenAt` is only the file's modification time (often the day it was downloaded from Flickr) and says nothing about when it was taken. Such a photo has no `year`, is stored in `data/photos-unknown.json` (same format as a year file, sorted the same way) and is never counted under any year. `takenAt` is kept as stored but is not shown and not used to pick a year. When the owner sets its date in the admin tool, `dateSource` becomes `manual`, `year` is set from the new date and the record moves to that year's file; clearing the date sends it back to `photos-unknown.json` as `file` (AC-7.23). The S3 paths (`original.key`, `originals/YYYY/MM/` from the file time on first upload) never change.
+- undatedCount (W4.91): the number of public photos in `data/photos-unknown.json`; 0 when there are none. An index.json without it parses as 0. `undatedYears` is no longer written.
 - sizes: the actual output pixels (width, height) of thumb, medium and large; when the original is smaller, the original size.
 - companion: the other file of a RAW plus JPEG pair, with file name, extension, byte count and S3 path; it shares the photo id of the main file. RAW support is P2, so v1 never writes companion or source raw-preview; the fields stay in the schema for later.
 - An unset title is an empty string; the site then shows the photo id instead (AC-8.49): the first 8 characters on the gallery wall (hover text and thumbnail alt text), the full 32-character id on the single photo page (heading, image alt text, copy link and JSON-LD name). The share preview (AC-8.12) keeps using the date taken.

@@ -11,7 +11,7 @@
 // Uses the CLI profile from .env (AWS_PROFILE); needs a valid SSO login for --s3.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { countBy, dataDir, parseArgs, pass, readLedger, readPhotos, s3Count, s3Keys, say } from "./lib.mjs";
+import { countBy, dataDir, parseArgs, pass, readLedger, readPhotos, s3Count, s3Keys, say, yearKeyOf } from "./lib.mjs";
 
 const opts = parseArgs(process.argv.slice(2));
 const photos = readPhotos();
@@ -22,7 +22,7 @@ const dl = pub.filter((p) => p.downloadable);
 
 say("## data/");
 say(`records: ${photos.length}  public: ${pub.length}  hidden: ${photos.length - pub.length}  downloadable (public): ${dl.length}  with geo: ${photos.filter((p) => p.geo).length}`);
-say(`per year: ${Object.entries(countBy(photos, (p) => p.year)).map(([y, n]) => `${y} ${n}`).join(", ")}`);
+say(`per year: ${Object.entries(countBy(photos, yearKeyOf)).map(([y, n]) => `${y} ${n}`).join(", ")}`);
 say(`ledger (latest per MD5): ${Object.entries(status).map(([s, n]) => `${s} ${n}`).join(", ") || "empty"}`);
 
 const checks = [];

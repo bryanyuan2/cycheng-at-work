@@ -70,6 +70,8 @@ function FieldRow({ change }: { change: FieldChange }) {
 
 export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onReload }: SaveDialogProps) {
   const { t } = useTranslation();
+  // photos-unknown.json holds undated photos (W4.91): named like the year row's chip.
+  const yearName = (year: number | string | undefined) => (year === "unknown" ? t("admin.years.unknown") : String(year));
   const empty = preview !== undefined && preview.files.length === 0;
   const errorText =
     error === undefined
@@ -137,7 +139,7 @@ export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onR
                       <code className="break-all text-xs">{p.id}</code>
                       {p.kind === "deleted" ? <span>{t("admin.diff.deleted")}</span> : null}
                       {p.toYear !== undefined && p.toYear !== p.fromYear ? (
-                        <span>{t("admin.diff.moved", { from: p.fromYear, to: p.toYear })}</span>
+                        <span>{t("admin.diff.moved", { from: yearName(p.fromYear), to: yearName(p.toYear) })}</span>
                       ) : null}
                       <ul className="flex flex-col gap-1">
                         {p.fields.map((f) => (

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { build } from "vite";
-import { COMMON_TAGS_FILE, commonTagsDocument } from "@gallery/shared";
+import { COMMON_TAGS_FILE, commonTagsDocument, withDerivedYear } from "@gallery/shared";
 import { writeJsonFile } from "@gallery/shared/node";
 import { startAdmin } from "../../packages/admin/src/index.ts";
 import type { StartedAdmin } from "../../packages/admin/src/index.ts";
@@ -31,7 +31,7 @@ test.beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
   // No creatorName: the reminder banner is part of the layout under test.
   // One photo without an EXIF date so the Unknown year chip shows in the year row.
-  const photos = samplePhotos(80).map((p, i) => (i === 0 ? { ...p, dateSource: "file" as const } : p));
+  const photos = samplePhotos(80).map((p, i) => (i === 0 ? withDerivedYear({ ...p, dateSource: "file" as const }) : p));
   await writeDataDir(join(root, "data"), photos, { travel: ["trip"] }, {});
   // Enough common tags to overflow a phone row, which must scroll inside itself.
   const common = ["sunset", "family", "street", "night", "food", "sea", "a rather long common tag name", "never used yet"];
@@ -84,6 +84,30 @@ for (const theme of ["light", "dark"] as const) {
         const thumbs = page.locator('[data-testid="thumb"]');
         await expect(thumbs.first()).toBeVisible();
         await expectNoHorizontalOverflow(page, vp.width);
+
+        // Filing status (AC-7.24): the progress count fits the toolbar row on one line, and the
+        // Unfiled badge stays inside its thumbnail.
+        const progress = page.locator("[data-filing-progress]");
+        await expect(progress).toBeVisible();
+        const progressBox = await progress.boundingBox();
+        expect(progressBox).not.toBeNull();
+        if (progressBox) {
+          expect(progressBox.x).toBeGreaterThanOrEqual(0);
+          expect(progressBox.x + progressBox.width).toBeLessThanOrEqual(vp.width + 0.5);
+          expect(progressBox.height).toBeLessThan(32);
+        }
+        const badged = thumbs.filter({ has: page.locator("[data-unfiled-badge]") }).first();
+        await expect(badged).toBeVisible();
+        const cellBox = await badged.boundingBox();
+        const badgeBox = await badged.locator("[data-unfiled-badge]").boundingBox();
+        expect(cellBox).not.toBeNull();
+        expect(badgeBox).not.toBeNull();
+        if (cellBox && badgeBox) {
+          expect(badgeBox.x).toBeGreaterThanOrEqual(cellBox.x);
+          expect(badgeBox.y).toBeGreaterThanOrEqual(cellBox.y);
+          expect(badgeBox.x + badgeBox.width).toBeLessThanOrEqual(cellBox.x + cellBox.width + 0.5);
+          expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(cellBox.y + cellBox.height + 0.5);
+        }
 
         // Single edit panel.
         await thumbs.first().locator("button").click();

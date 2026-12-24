@@ -68,12 +68,13 @@ describe("year filter (unit)", () => {
     expect(ids(applyFilters(list, { tags: ["cat"], sort: "added", year: 2026 }))).toEqual([photoId("26-exif")]);
   });
 
-  it("AC-8.53: loadPlan needs only that year, only undatedYears for unknown, and nothing for a year without dated photos", () => {
+  it("AC-8.53: loadPlan needs only that year, only photos-unknown.json for unknown, and nothing for a year without dated photos", () => {
     const index = indexOf(photos());
     expect(loadPlan(index, { tags: [], sort: "added", year: 2024 })).toEqual({ mode: "all", years: [2024] });
     expect(loadPlan(index, { tags: ["cat"], sort: "oldest", year: 2026 })).toEqual({ mode: "all", years: [2026] });
-    expect(loadPlan(index, { tags: [], sort: "added", year: "unknown" })).toEqual({ mode: "all", years: [2026, 2022] });
-    expect(loadPlan(index, { tags: [], sort: "oldest", year: "unknown" })).toEqual({ mode: "all", years: [2022, 2026] });
+    expect(loadPlan(index, { tags: [], sort: "added", year: "unknown" })).toEqual({ mode: "all", years: ["unknown"] });
+    expect(loadPlan(index, { tags: [], sort: "oldest", year: "unknown" })).toEqual({ mode: "all", years: ["unknown"] });
+    expect(loadPlan(indexOf(photos().filter((p) => p.dateSource !== "file")), { tags: [], sort: "added", year: "unknown" })).toEqual({ mode: "all", years: [] });
     expect(loadPlan(index, { tags: [], sort: "added", year: 2022 })).toEqual({ mode: "all", years: [] });
     expect(loadPlan(index, { tags: [], sort: "added", year: 1999 })).toEqual({ mode: "all", years: [] });
   });
@@ -239,13 +240,13 @@ describe("year filter on the wall", () => {
     expect(calls(source)).toEqual(["index.json", "photos-2026.json"]);
   });
 
-  it("AC-8.53: year=unknown shows exactly the photos without an EXIF date, loading only the undatedYears files", async () => {
+  it("AC-8.53: year=unknown shows exactly the photos without an EXIF date, loading only photos-unknown.json", async () => {
     installIntersectionObserver();
     const { source } = await renderSite(photos(), { url: "/?year=unknown" });
     await wallCount(5);
     expect([...wallIds()].sort()).toEqual(ids(visible().filter((p) => p.dateSource === "file")));
     expect(calls(source)[0]).toBe("index.json");
-    expect(calls(source).slice(1).sort()).toEqual(["photos-2022.json", "photos-2026.json"]);
+    expect(calls(source).slice(1)).toEqual(["photos-unknown.json"]);
   });
 
   it("AC-8.53: year and tags combine; the state is restored from the URL after a reload", async () => {

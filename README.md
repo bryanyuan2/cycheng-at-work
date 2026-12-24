@@ -133,8 +133,8 @@ adds nothing) or save a change in the admin tool to recompute `index.json`.
    uploads originals and resized images, writes `data/photos-YYYY.json`, `data/index.json` and
    `data/ledger.jsonl`, and prints a summary: added, skipped as duplicates, skipped as unsupported,
    failed. It can be interrupted and rerun safely. Rerun failures with `--retry-failed`.
-4. **Organize** in the admin tool: `npm run admin` (opens the browser). Use the "no tags" filter for
-   new photos; edit titles, tags, dates, places, licenses, hidden and "original download"; save
+4. **Organize** in the admin tool: `npm run admin` (opens the browser). Use the 「未歸檔」 / "Unfiled"
+   filter for new photos (a photo is filed once it has a tag); edit titles, tags, dates, places, licenses, hidden and "original download"; save
    (`Ctrl+S`). Saving writes the JSON atomically and keeps backups in `data/.backup/`. Deleting a photo
    only marks it ignored; S3 is untouched until sync.
 5. **Sync to S3** after every upload (new photos are downloadable by default, so their download copies

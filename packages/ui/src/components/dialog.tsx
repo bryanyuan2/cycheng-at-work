@@ -28,7 +28,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           {footer ? <div className="mt-6 flex justify-end gap-2">{footer}</div> : null}
           <D.Close
             aria-label={t("common.close")}
-            className="absolute right-3 top-3 rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="absolute right-3 top-3 cursor-pointer rounded p-1 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {"×"}
           </D.Close>

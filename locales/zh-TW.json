@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "cycheng-at-work 工作相片記錄"
+    "name": "cycheng-at-work 工作相片記錄",
+    "tagline": "cycheng-at-work Flickr 帳號的替代方案，由 cycheng 與 Claude Code 打造",
+    "mascot": "Claude Code 吉祥物"
   },
   "theme": {
     "toggle": "切換主題",
@@ -28,7 +30,8 @@
     "edit": "編輯",
     "undo": "還原",
     "redo": "重做",
-    "search": "搜尋"
+    "search": "搜尋",
+    "dateUnknown": "未知"
   },
   "gallery": {
     "filter": {
@@ -142,7 +145,6 @@
   "admin": {
     "title": "cycheng-at-work 工作相片管理",
     "filter": {
-      "untagged": "無標籤",
       "hidden": "已隱藏",
       "allTags": "全部標籤",
       "tagBar": "依標籤篩選",
@@ -333,6 +335,11 @@
       "label": "拍攝年份",
       "all": "所有年份",
       "unknown": "未知年份"
+    },
+    "filing": {
+      "unfiled": "未歸檔",
+      "filed": "已歸檔",
+      "progress": "已歸檔 {{filed}} / {{total}}"
     }
   },
   "ui": {
@@ -357,7 +364,9 @@
     "yearLoadFailed": "部分相片載入失敗。",
     "notFound": {
       "title": "找不到這個頁面",
-      "description": "這個網址沒有對應的頁面。"
+      "description": "這個網址沒有對應的頁面。",
+      "filters": "目前的篩選",
+      "filtersHint": "點一下篩選就會拿掉它並回到相簿，也可以直接在上方調整篩選。"
     }
   },
   "download": {

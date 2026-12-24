@@ -5,7 +5,33 @@
 
 /* Apps reach this package through node_modules, which Tailwind skips: scan its sources. */
 @source "../";
+
+/*
+ * Pointer affordance (Tailwind v4 no longer gives buttons a pointer cursor): every enabled
+ * control shows the hand cursor, a disabled one shows "not allowed".
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitemradio"],
+  [role="menuitem"],
+  [role="checkbox"]:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
 :root {
+  /* Claude Code mascot (site header); the same in every theme. */
+  --mascot: #d97757;
+  --mascot-eye: #141413;
   --background: #ffffff;
   --foreground: #18181b;
   --card: #ffffff;
@@ -166,4 +192,97 @@
   --color-ring: var(--ring);
   --radius-md: var(--radius);
   --font-sans: var(--font-sans);
+}
+
+/* Claude Code mascot in the shared header (shell/ClawdMascot.tsx), for site and admin. */
+.clawd {
+  cursor: default;
+}
+.clawd svg {
+  transform-origin: 50% 100%;
+}
+.clawd .clawd-body,
+.clawd .clawd-arm-l,
+.clawd .clawd-arm-r,
+.clawd .clawd-leg-a,
+.clawd .clawd-leg-b {
+  fill: var(--mascot);
+}
+.clawd .clawd-eye {
+  fill: var(--mascot-eye);
+}
+.clawd g {
+  transform-box: fill-box;
+}
+.clawd .clawd-eye {
+  transform-origin: 50% 50%;
+}
+.clawd .clawd-arm-l {
+  transform-origin: 100% 50%;
+}
+.clawd .clawd-arm-r {
+  transform-origin: 0% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clawd svg {
+    animation: clawd-hop 3.2s ease-in-out infinite;
+  }
+  .clawd .clawd-eye {
+    animation: clawd-blink 4.3s ease-in-out infinite;
+  }
+  .clawd .clawd-arm-l {
+    animation: clawd-wave-l 3.2s ease-in-out infinite;
+  }
+  .clawd .clawd-arm-r {
+    animation: clawd-wave-r 3.2s ease-in-out infinite;
+  }
+  .clawd .clawd-leg-a {
+    animation: clawd-step 0.8s steps(1) infinite;
+  }
+  .clawd .clawd-leg-b {
+    animation: clawd-step 0.8s steps(1) -0.4s infinite;
+  }
+  /* Hovered, it gets excited: quicker hops and nonstop waving. */
+  .clawd:hover svg {
+    animation-duration: 0.9s;
+  }
+  .clawd:hover .clawd-arm-l {
+    animation: clawd-flap-l 0.3s ease-in-out infinite alternate;
+  }
+  .clawd:hover .clawd-arm-r {
+    animation: clawd-flap-r 0.3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes clawd-hop {
+  0%, 55%, 92%, 100% { transform: translateY(0) scale(1, 1); }
+  62% { transform: translateY(0) scale(1.12, 0.82); }
+  72% { transform: translateY(-38%) scale(0.94, 1.1); }
+  80% { transform: translateY(-38%) scale(1, 1); }
+  86% { transform: translateY(0) scale(1.1, 0.86); }
+}
+@keyframes clawd-blink {
+  0%, 46%, 52%, 100% { transform: scaleY(1); }
+  49% { transform: scaleY(0.1); }
+}
+@keyframes clawd-wave-l {
+  0%, 60%, 90%, 100% { transform: rotate(0); }
+  72%, 80% { transform: rotate(35deg); }
+}
+@keyframes clawd-wave-r {
+  0%, 60%, 90%, 100% { transform: rotate(0); }
+  72%, 80% { transform: rotate(-35deg); }
+}
+@keyframes clawd-flap-l {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(40deg); }
+}
+@keyframes clawd-flap-r {
+  from { transform: rotate(20deg); }
+  to { transform: rotate(-40deg); }
+}
+@keyframes clawd-step {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-0.5px); }
 }

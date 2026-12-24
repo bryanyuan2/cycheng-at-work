@@ -1,4 +1,4 @@
-import { galleryIndexSchema, parseWith, photosFileName, photosFileSchemaFor, type GalleryIndex, type Photo } from "@gallery/shared";
+import { galleryIndexSchema, parseWith, photosFileName, photosFileSchemaFor, type GalleryIndex, type Photo, type YearKey } from "@gallery/shared";
 
 /** The parts of data/config.json the site shows (merged into the bundle at build time). */
 export interface SiteConfig {
@@ -9,12 +9,13 @@ export interface SiteConfig {
 /** Where the site reads its data from. Production fetches the copied JSON; tests inject fakes. */
 export interface DataSource {
   loadIndex(): Promise<GalleryIndex>;
-  loadYear(year: number): Promise<Photo[]>;
+  /** photos-<year>.json, or photos-unknown.json for "unknown" (W4.91). */
+  loadYear(year: YearKey): Promise<Photo[]>;
 }
 
 type FetchLike = (url: string) => Promise<Pick<Response, "ok" | "status" | "json">>;
 
-/** Fetches `<dataUrl>index.json` and `<dataUrl>photos-YYYY.json`, validating both with the shared schemas. */
+/** Fetches `<dataUrl>index.json`, `<dataUrl>photos-YYYY.json` and `photos-unknown.json`, validating them with the shared schemas. */
 export function fetchSource(dataUrl: string, fetchImpl: FetchLike = (url) => fetch(url)): DataSource {
   async function get(name: string): Promise<unknown> {
     const res = await fetchImpl(`${dataUrl}${name}`);

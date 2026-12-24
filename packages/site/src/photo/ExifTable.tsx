@@ -24,7 +24,9 @@ export function ExifTable({ photo }: { photo: Photo }) {
   const { exif } = photo;
 
   let taken: string | undefined;
-  if (typeof photo.takenAt === "string" && photo.takenAt.trim() !== "") {
+  // An undated photo's takenAt is only a file time: the row reads "Unknown" (AC-8.64).
+  if (photo.dateSource === "file") taken = t("common.dateUnknown");
+  else if (typeof photo.takenAt === "string" && photo.takenAt.trim() !== "") {
     const date = formatDate(photo.takenAt, lang);
     const time = formatTime(photo.takenAt, lang);
     const offset = takenAtOffset(photo.takenAt);
