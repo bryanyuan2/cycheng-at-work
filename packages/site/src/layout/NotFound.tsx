@@ -11,8 +11,11 @@ import {
 import { useGallery } from "../data/context.tsx";
 import {
   DEFAULT_SORT,
+  defaultYear,
   parseFilters,
+  resolveYear,
   serializeFilters,
+  urlFilters,
   UNKNOWN_YEAR,
   type Filters,
 } from "../gallery/filters.ts";
@@ -93,7 +96,8 @@ export function FilterBox({
             className={YEAR_CHIP_CLASS.selected}
             icon={<CheckIcon />}
             onClick={() => {
-              onChange(without("year", "date"));
+              // Dropping the year means every year, not the default one (AC-8.68).
+              onChange({ ...without("year", "date"), allYears: true });
             }}
           />
         )}
@@ -149,6 +153,9 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   const { index } = snapshot;
   const photo = variant === "photo";
   const filters = useCarriedFilters();
+  // The year row shows the default year for a missing `year`, as on the wall (AC-8.68).
+  const fallback = useMemo(() => (index ? defaultYear(index, new Date()) : undefined), [index]);
+  const shown = resolveYear(filters, fallback);
   // Parameters that are not filters (such as `lang`) always come from the page's own URL.
   const go = (f: Filters) => {
     void navigate({
@@ -184,12 +191,13 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
           <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
             <YearBar
               index={index}
-              selected={filters.year}
-              date={filters.date}
+              selected={shown.year}
+              date={shown.date}
               onChange={(year) => {
                 const next = without("date", "year");
+                delete next.allYears;
                 if (year !== undefined) next.year = year;
-                go(next);
+                go(urlFilters(next, fallback));
               }}
               onClearDate={() => {
                 go(without("date"));

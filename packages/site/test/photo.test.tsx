@@ -373,9 +373,11 @@ describe("default sort on the photo page (W4.2)", () => {
     expect(within(header).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["語言", "切換主題"]);
   });
 
-  it("AC-8.42: a tag clicked on the photo page returns to the wall with that tag and the wall's sort", async () => {
+  it("AC-8.42: a tag clicked on the photo page returns to the wall with that tag and the wall's sort and year", async () => {
     for (const [wallUrl, expected] of [
       ["/?sort=oldest", "/?tag=cat&sort=oldest"],
+      // Tags and the year are independent: the wall's year stays (AC-8.68, 2026-12-25).
+      ["/?sort=added&year=all", "/?tag=cat&sort=added&year=all"],
       ["/?sort=added", "/?tag=cat&sort=added"],
       ["/", "/?tag=cat"],
     ] as const) {
