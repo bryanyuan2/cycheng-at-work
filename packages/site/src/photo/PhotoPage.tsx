@@ -7,6 +7,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   PhotoFrame,
+  CheckIcon,
   TagChip,
   formatDate,
   useLanguage,
@@ -195,6 +196,9 @@ function PhotoView({ photo }: { photo: Photo }) {
                   <TagChip
                     key={tag}
                     label={tag}
+                    // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
+                    selected
+                    icon={<CheckIcon />}
                     onClick={() => {
                       // Back to the wall with this tag, in the sort the wall had (the default when opened directly).
                       const search = serializeFilters({ tags: [tag], sort: wallFilters.sort }).toString();
