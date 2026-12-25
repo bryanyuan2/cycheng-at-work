@@ -6,7 +6,7 @@ import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.t
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { applyFilters, clearFilters, defaultYear, hasActiveFilters, parseFilters, resolveYear, serializeFilters, urlFilters, yearOfDay, type Filters } from "./filters.ts";
-import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, WALL_PAGE_SIZE } from "./loading.ts";
+import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, wallPageSize } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { TagBar } from "./TagBar.tsx";
@@ -30,6 +30,21 @@ function MoreSentinel({ onVisible }: { onVisible: () => void }) {
     };
   }, [onVisible]);
   return <div ref={ref} data-testid="more-sentinel" aria-hidden="true" className="h-px w-full" />;
+}
+
+/** The wall's page size for the current viewport width, following resizes (AC-8.72). */
+function usePageSize(): number {
+  const [size, setSize] = useState(() => wallPageSize(window.innerWidth));
+  useEffect(() => {
+    const update = () => {
+      setSize(wallPageSize(window.innerWidth));
+    };
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return size;
 }
 
 export function GalleryPage() {
@@ -68,30 +83,32 @@ export function GalleryPage() {
   const loadingAll = plan?.mode === "all" && !complete && failed.length === 0;
   const loadedCount = plan ? plan.years.filter((y) => years.has(y)).length : 0;
 
-  // "Load more" (AC-8.72): the wall shows `limit` photos; each press adds WALL_PAGE_SIZE. A new
-  // filter or sort in the URL starts again from one page (the language does not); going back
-  // from a photo restores the count saved when it opened.
+  // "Load more" (AC-8.72): before the press the wall shows one page (30 on phones, 60 from tablet
+  // width up); the press adds a page, and from then on the wall grows a page at a time as it
+  // scrolls. A new filter or sort in the URL starts again from one page (the language does not);
+  // going back from a photo restores the count saved when it opened. `limit` null: not pressed.
+  const pageSize = usePageSize();
   const filterKey = JSON.stringify(parseFilters(params));
-  const [paging, setPaging] = useState(() => ({
+  const [paging, setPaging] = useState<{ filterKey: string; limit: number | null }>(() => ({
     filterKey,
-    limit: scrollMemory.peekShown(location.key) ?? WALL_PAGE_SIZE,
+    limit: scrollMemory.peekShown(location.key) ?? null,
   }));
-  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: WALL_PAGE_SIZE });
-  const limit = paging.limit;
+  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: null });
+  const autoMore = paging.limit !== null;
+  const limit = paging.limit ?? pageSize;
   const shown = useMemo(() => result.slice(0, limit), [result, limit]);
   const hasMore = failed.length === 0 && (result.length > limit || next !== undefined);
-  // In progressive mode a press that needs photos beyond the loaded years loads the next year,
+  // In progressive mode a step that needs photos beyond the loaded years loads the next year,
   // one at a time, until the page is full or none is left. The first page never does.
-  const yearToFill = limit > WALL_PAGE_SIZE && result.length < limit && failed.length === 0 ? next : undefined;
+  const yearToFill = autoMore && result.length < limit && failed.length === 0 ? next : undefined;
   useEffect(() => {
     if (yearToFill !== undefined) void store.ensureYears([yearToFill]);
   }, [yearToFill, store]);
   const showMore = useCallback(() => {
-    setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
-  }, []);
+    setPaging((p) => ({ ...p, limit: (p.limit ?? pageSize) + pageSize }));
+  }, [pageSize]);
   // The button is pressed once, after the first page; from then on the wall grows as it scrolls,
   // a page at a time, and only once the current page is full (so a year still loading waits).
-  const autoMore = limit > WALL_PAGE_SIZE;
 
   const setFilters = useCallback(
     (f: Filters) => {
@@ -102,11 +119,11 @@ export function GalleryPage() {
 
   const openPhoto = useCallback(
     (id: string) => {
-      scrollMemory.save(location.key, window.scrollY, limit);
+      scrollMemory.save(location.key, window.scrollY, paging.limit ?? undefined);
       const state: PhotoLocationState = { fromWall: true, search: location.search };
       void navigate(`/photo/${id}`, { state });
     },
-    [location.key, location.search, navigate, limit],
+    [location.key, location.search, navigate, paging.limit],
   );
 
   // Going back to this entry: restore the scroll position saved before the photo opened.

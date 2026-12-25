@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildIndex, type GalleryIndex, type Photo, photoYearKey } from "@gallery/shared";
 import type { DataSource } from "../src/data/source.ts";
+import { wallPageSize } from "../src/gallery/loading.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
@@ -51,6 +52,11 @@ function shownCount(): number {
   return document.querySelectorAll("[data-photo-id]").length;
 }
 
+/** The viewport width the wall reads its page size from: phone 375 px (30 photos), desktop 1280 px (60). */
+function setWidth(width: number): void {
+  Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+}
+
 /** Brings the wall's end into view: every observed sentinel reports it is intersecting. */
 async function reachEnd(io: { trigger: () => void }): Promise<void> {
   await act(async () => {
@@ -76,6 +82,7 @@ function yearPhotos(year: number, n: number, tags: string[] = ["sea"]): Photo[] 
 
 afterEach(() => {
   Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
+  Object.defineProperty(window, "innerWidth", { value: 1024, configurable: true });
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.unstubAllGlobals();
 });
@@ -165,18 +172,26 @@ describe("loading years", () => {
 
 describe("load more", () => {
 
-  for (const [lang, label] of [["zh-TW", "載入更多"], ["en", "Load more"]] as const) {
-    it(`AC-8.72: 75 photos show 30 with the button; one press shows 60 and removes it; scrolling to the end then shows 75 (${lang})`, async () => {
+  const cases = [
+    { device: "phone", width: 375, page: 30, lang: "zh-TW", label: "載入更多" },
+    { device: "phone", width: 375, page: 30, lang: "en", label: "Load more" },
+    { device: "desktop", width: 1280, page: 60, lang: "zh-TW", label: "載入更多" },
+    { device: "desktop", width: 1280, page: 60, lang: "en", label: "Load more" },
+  ] as const;
+  for (const { device, width, page, lang, label } of cases) {
+    const total = page * 2 + page / 2;
+    it(`AC-8.72: ${device}: ${String(total)} photos show ${String(page)} with the button; one press shows ${String(page * 2)} and removes it; scrolling to the end then shows all (${lang})`, async () => {
       const io = installIntersectionObserver();
       tallViewport();
+      setWidth(width);
       const user = userEvent.setup();
-      const list = yearPhotos(2024, 75);
+      const list = yearPhotos(2024, total);
       await renderSite(list, { url: "/?year=2024", lang });
       await waitFor(() => {
-        expect(shownCount()).toBe(30);
+        expect(shownCount()).toBe(page);
       });
       const order = list.map((p) => p.id);
-      expect(shownIds()).toEqual(order.slice(0, 30));
+      expect(shownIds()).toEqual(order.slice(0, page));
       const button = screen.getByRole("button", { name: label });
       // The button sits in the footer that follows the photo area.
       const footer = screen.getByRole("contentinfo");
@@ -187,16 +202,16 @@ describe("load more", () => {
       // Before the press, reaching the end shows nothing more.
       expect(screen.queryByTestId("more-sentinel")).toBeNull();
       await reachEnd(io);
-      expect(shownCount()).toBe(30);
+      expect(shownCount()).toBe(page);
       await user.click(button);
       await waitFor(() => {
-        expect(shownCount()).toBe(60);
+        expect(shownCount()).toBe(page * 2);
       });
-      expect(shownIds()).toEqual(order.slice(0, 60));
+      expect(shownIds()).toEqual(order.slice(0, page * 2));
       expect(screen.queryByRole("button", { name: label })).toBeNull();
       await reachEnd(io);
       await waitFor(() => {
-        expect(shownCount()).toBe(75);
+        expect(shownCount()).toBe(total);
       });
       expect(shownIds()).toEqual(order);
       expect(screen.queryByRole("button", { name: label })).toBeNull();
@@ -204,19 +219,23 @@ describe("load more", () => {
     });
   }
 
-  it("AC-8.72: with 30 or fewer matching photos there is no button", async () => {
-    installIntersectionObserver();
-    tallViewport();
-    await renderSite(yearPhotos(2024, 30), { url: "/?year=2024" });
-    await waitFor(() => {
-      expect(shownCount()).toBe(30);
+  for (const { device, width, page } of [{ device: "phone", width: 375, page: 30 }, { device: "desktop", width: 1280, page: 60 }]) {
+    it(`AC-8.72: ${device}: with ${String(page)} or fewer matching photos there is no button`, async () => {
+      installIntersectionObserver();
+      tallViewport();
+      setWidth(width);
+      await renderSite(yearPhotos(2024, page), { url: "/?year=2024" });
+      await waitFor(() => {
+        expect(shownCount()).toBe(page);
+      });
+      expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
     });
-    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
-  });
+  }
 
-  it("AC-8.72: year=all newest first loads the next year files only after the press, until the page is full", async () => {
+  it("AC-8.72: phone: year=all newest first loads the next year files only after the press, until the page is full", async () => {
     const io = installIntersectionObserver();
     tallViewport();
+    setWidth(375);
     const user = userEvent.setup();
     const list = [...yearPhotos(2024, 20), ...yearPhotos(2023, 25), ...yearPhotos(2022, 40)];
     const { source } = await renderSite(list, { url: "/?year=all" });
@@ -240,9 +259,10 @@ describe("load more", () => {
     expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
   });
 
-  it("AC-8.72: changing the tag, year or sort shows the first 30 of the new result again, with the button", async () => {
+  it("AC-8.72: phone: changing the tag, year or sort shows the first 30 of the new result again, with the button", async () => {
     installIntersectionObserver();
     tallViewport();
+    setWidth(375);
     const user = userEvent.setup();
     const list = [...yearPhotos(2024, 75), ...yearPhotos(2023, 75)];
     await renderSite(list, { url: "/?year=2024" });
@@ -278,9 +298,10 @@ describe("load more", () => {
     });
   });
 
-  it("AC-8.72: going back from a photo shows as many photos as before, with no button, then restores the scroll", async () => {
+  it("AC-8.72: phone: going back from a photo shows as many photos as before, with no button, then restores the scroll", async () => {
     const io = installIntersectionObserver();
     tallViewport();
+    setWidth(375);
     const user = userEvent.setup();
     const scrollTo = vi.fn();
     vi.stubGlobal("scrollTo", scrollTo);
@@ -316,5 +337,37 @@ describe("load more", () => {
     });
     expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
     expect(scrollTo).toHaveBeenCalledWith(0, 5200);
+  });
+});
+
+describe("load more page size", () => {
+  it("AC-8.72: the page is 30 photos below 600 px wide and 60 from 600 px up", () => {
+    expect(wallPageSize(375)).toBe(30);
+    expect(wallPageSize(599)).toBe(30);
+    expect(wallPageSize(600)).toBe(60);
+    expect(wallPageSize(1280)).toBe(60);
+  });
+
+  it("AC-8.72: desktop: year=all loads the next years after the press until 120 are shown", async () => {
+    const io = installIntersectionObserver();
+    tallViewport();
+    setWidth(1280);
+    const user = userEvent.setup();
+    const list = [...yearPhotos(2024, 40), ...yearPhotos(2023, 50), ...yearPhotos(2022, 80)];
+    const { source } = await renderSite(list, { url: "/?year=all" });
+    const calls = (source as ReturnType<typeof fakeSource>).calls;
+    await waitFor(() => {
+      expect(shownCount()).toBe(40);
+    });
+    expect(calls).toEqual(["index.json", "photos-2024.json"]);
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(120);
+    });
+    expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json", "photos-2022.json"]);
+    await reachEnd(io);
+    await waitFor(() => {
+      expect(shownCount()).toBe(170);
+    });
   });
 });
