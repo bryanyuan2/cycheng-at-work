@@ -44,19 +44,15 @@ for (const w of WIDTHS) {
       expect(new Set(m.chipTops).size).toBe(1);
       expect(m.pageScroll).toBeLessThanOrEqual(m.innerWidth);
 
-      // The sort menu keeps the tag bar's row and stay in the viewport (AC-8.14).
+      // The header's sort menu stays in the viewport (AC-8.14).
       const tags = await page.getByRole("toolbar", { name: text.tags }).boundingBox();
-      const sort = await page.getByRole("button", { name: text.sort }).boundingBox();
+      const sort = await page.getByRole("banner").getByRole("button", { name: text.sort }).boundingBox();
       const years = await row.boundingBox();
       const area = await page.getByRole("region", { name: text.photos }).boundingBox();
       if (!tags || !sort || !years || !area) throw new Error("layout element missing");
-      for (const box of [sort]) {
-        expect(box.y + box.height / 2).toBeGreaterThan(tags.y);
-        expect(box.y + box.height / 2).toBeLessThan(tags.y + tags.height);
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(w.width);
-      }
-      // No Filter button is rendered (AC-8.32), and the sort menu sits at the far right of the row.
+      expect(sort.x).toBeGreaterThanOrEqual(0);
+      expect(sort.x + sort.width).toBeLessThanOrEqual(w.width);
+      // No Filter button is rendered (AC-8.32).
       await expect(page.getByRole("button", { name: lang === "en" ? "Filter" : "篩選", exact: true })).toHaveCount(0);
       // The year row sits below the tag bar row, and the photo area below the year row.
       expect(years.y).toBeGreaterThanOrEqual(tags.y + tags.height - 1);

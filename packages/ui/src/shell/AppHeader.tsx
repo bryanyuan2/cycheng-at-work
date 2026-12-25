@@ -69,9 +69,11 @@ export interface AppHeaderProps {
   renderTitle?: (props: { className: string; children: ReactNode }) => ReactNode;
   /** Links of the main navigation; the `<nav>` is left out when not given. */
   nav?: ReactNode;
+  /** Controls placed at the right, before the language menu (the site's sort menu, FR-8.1). */
+  actions?: ReactNode;
 }
 
-export function AppHeader({ title, renderTitle, nav }: AppHeaderProps) {
+export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) {
   const { t } = useTranslation();
   const name = title ?? t("app.name");
   const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
@@ -91,6 +93,7 @@ export function AppHeader({ title, renderTitle, nav }: AppHeaderProps) {
           </nav>
         )}
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          {actions}
           <LanguageMenu />
           <ThemeMenu />
         </div>

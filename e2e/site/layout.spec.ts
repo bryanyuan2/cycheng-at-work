@@ -58,23 +58,85 @@ for (const w of WIDTHS) {
     }
   });
 
-  test(`AC-8.14 AC-8.13: ${w.name} width keeps the sort menu at the right of the tag bar row`, async ({ page }) => {
+  test(`AC-8.14 AC-8.13: ${w.name} width: sort, language and theme sit in the header; "More" closes the tag bar row`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
-    await openWall(page, "?tag=cat&tag=street", "en");
-    const header = await page.getByRole("banner").boundingBox();
+    // "festival" is not featured, so choosing it adds its chip to the row (one tag at a time, AC-8.15).
+    await openWall(page, "?tag=festival", "en");
+    const banner = page.getByRole("banner");
+    const header = await banner.boundingBox();
     const toolbar = await page.getByRole("toolbar", { name: "Filter by tag" }).boundingBox();
-    const sort = await page.getByRole("button", { name: "Sort by" }).boundingBox();
     const area = await page.getByRole("region", { name: "Photos" }).boundingBox();
-    if (!header || !toolbar || !sort || !area) throw new Error("layout element missing");
+    if (!header || !toolbar || !area) throw new Error("layout element missing");
     // Stacked: header, then the tag bar row, then the photo area.
     expect(toolbar.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
     expect(area.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 1);
-    // Same row as the tags, right of them, inside the viewport, aligned with the photo area's right edge.
-    expect(sort.y + sort.height / 2).toBeGreaterThan(toolbar.y);
-    expect(sort.y + sort.height / 2).toBeLessThan(toolbar.y + toolbar.height);
-    expect(sort.x).toBeGreaterThanOrEqual(toolbar.x + toolbar.width);
-    expect(sort.x + sort.width).toBeLessThanOrEqual(w.width);
-    expect(Math.abs(sort.x + sort.width - (area.x + area.width))).toBeLessThan(20);
+    // Header menus, left to right: sort, language, theme; all inside the viewport.
+    const menus = await banner.getByRole("button").evaluateAll((els) =>
+      els.map((el) => ({ label: el.getAttribute("aria-label"), ...el.getBoundingClientRect().toJSON() as DOMRect })),
+    );
+    expect(menus.map((m) => m.label)).toEqual(["Sort by", "Language", "Toggle theme"]);
+    for (let i = 1; i < menus.length; i++) expect(menus[i]!.left).toBeGreaterThanOrEqual(menus[i - 1]!.right);
+    for (const m of menus) {
+      expect(m.left).toBeGreaterThanOrEqual(0);
+      expect(m.right).toBeLessThanOrEqual(w.width);
+    }
+    await expect(page.getByRole("main").getByRole("button", { name: "Sort by" })).toHaveCount(0);
+    // "More" is the toolbar's last item, outside the chips' strip, at the row's right, on the first line.
+    const layout = await page.evaluate(() => {
+      const bar = document.querySelector<HTMLElement>('[role="toolbar"][aria-label="Filter by tag"]')!;
+      const strip = bar.querySelector<HTMLElement>('[data-testid="tag-strip"]')!;
+      const more = [...bar.querySelectorAll<HTMLElement>("button")].at(-1)!;
+      const chips = [...strip.querySelectorAll<HTMLElement>("button")].map((b) => b.getBoundingClientRect());
+      const css = getComputedStyle(strip);
+      const s = strip.getBoundingClientRect();
+      const m = more.getBoundingClientRect();
+      const row = bar.getBoundingClientRect();
+      return {
+        moreLabel: more.getAttribute("aria-label"),
+        moreInStrip: strip.contains(more),
+        moreRightGap: row.right - m.right,
+        moreCenterOff: Math.abs(m.top + m.height / 2 - ((chips[0]?.top ?? 0) + (chips[0]?.height ?? 0) / 2)),
+        moreInView: m.left >= 0 && m.right <= window.innerWidth,
+        wrap: css.flexWrap,
+        overflowX: css.overflowX,
+        lines: new Set(chips.map((c) => Math.round(c.top))).size,
+        chipsInside: chips.every((c) => c.left >= s.left - 1 && c.right <= s.right + 1),
+      };
+    });
+    expect(layout.moreLabel).toBe("More");
+    expect(layout.moreInStrip).toBe(false);
+    expect(layout.moreRightGap).toBeLessThanOrEqual(16);
+    expect(layout.moreCenterOff).toBeLessThanOrEqual(2);
+    expect(layout.moreInView).toBe(true);
+    if (w.width >= 768) {
+      expect(layout.wrap).toBe("wrap");
+      expect(layout.chipsInside).toBe(true);
+      if (w.width === 768) expect(layout.lines).toBeGreaterThan(1);
+    } else {
+      expect(layout.wrap).toBe("nowrap");
+      expect(["auto", "scroll"]).toContain(layout.overflowX);
+      expect(layout.lines).toBe(1);
+    }
+  });
+
+  test(`AC-8.14: ${w.name} width: opening a photo moves neither the language nor the theme menu`, async ({ page }) => {
+    await page.setViewportSize({ width: w.width, height: w.height });
+    for (const lang of ["zh-TW", "en"] as const) {
+      await openWall(page, "", lang);
+      const banner = page.getByRole("banner");
+      const boxes = () =>
+        // The language and theme menus are always the header's last two buttons.
+        banner.getByRole("button").evaluateAll((els) => els.slice(-2).map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      await expect(banner.getByRole("button")).toHaveCount(3);
+      const before = await boxes();
+      await page.locator("[data-photo-id] a").first().click();
+      await expect(page.getByTestId("photo-details")).toBeVisible();
+      await expect(banner.getByRole("button")).toHaveCount(2);
+      const after = await boxes();
+      for (let i = 0; i < 2; i++) {
+        for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(after[i]![k] - before[i]![k])).toBeLessThanOrEqual(1);
+      }
+    }
   });
 }
 

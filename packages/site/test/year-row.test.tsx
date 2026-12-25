@@ -53,8 +53,8 @@ describe("year filter (unit)", () => {
     expect(parseFilters("year=2024").year).toBe(2024);
     expect(parseFilters("year=unknown").year).toBe("unknown");
     for (const bad of ["24", "20245", "abc", "Unknown", "", "2024a"]) expect(parseFilters(`year=${bad}`).year).toBeUndefined();
-    const f: Filters = { tags: ["cat"], sort: "newest", year: "unknown" };
-    expect(serializeFilters(f).toString()).toBe("tag=cat&sort=newest&year=unknown");
+    const f: Filters = { tags: ["cat"], sort: "oldest", year: "unknown" };
+    expect(serializeFilters(f).toString()).toBe("tag=cat&sort=oldest&year=unknown");
     expect(parseFilters(serializeFilters(f))).toEqual(f);
   });
 
@@ -100,7 +100,7 @@ describe("year row", () => {
   for (const lang of ["zh-TW", "en"] as const) {
     it(`AC-8.52: below the tag bar, All years, dated years newest first with counts, then Unknown year (${lang})`, async () => {
       installIntersectionObserver();
-      await renderSite(photos(), { lang });
+      await renderSite(photos(), { lang, url: "/?sort=added" });
       await wallCount(visible().length);
       const row = yearRow(lang);
       const tagBar = screen.getByRole("toolbar", { name: lang === "en" ? "Filter by tag" : "依標籤篩選" });
@@ -128,7 +128,7 @@ describe("year row", () => {
   it("AC-8.52: choosing a year sets year=, keeps tags and sort; choosing it again or All years removes it; counts ignore tags", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&sort=newest" });
+    await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
     await waitFor(() => {
       expect(yearRow()).toBeInTheDocument();
     });
@@ -136,7 +136,7 @@ describe("year row", () => {
     expect(chipLabels(yearRow())).toEqual(["所有年份", "20261", "20243", "20201", "未知年份5"]);
     await user.click(within(yearRow()).getByRole("button", { name: /^2024/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=newest&year=2024");
+      expect(location()).toBe("/?tag=cat&sort=oldest&year=2024");
     });
     const chosen = within(yearRow()).getByRole("button", { name: /^2024/ });
     expect(chosen).toHaveAttribute("aria-pressed", "true");
@@ -148,16 +148,16 @@ describe("year row", () => {
 
     await user.click(within(yearRow()).getByRole("button", { name: /^2024/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=newest");
+      expect(location()).toBe("/?tag=cat&sort=oldest");
     });
     await user.click(within(yearRow()).getByRole("button", { name: /^未知年份/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=newest&year=unknown");
+      expect(location()).toBe("/?tag=cat&sort=oldest&year=unknown");
     });
     expect(within(yearRow()).getByRole("button", { name: /^未知年份/ })).toHaveAttribute("aria-pressed", "true");
     await user.click(within(yearRow()).getByRole("button", { name: "所有年份" }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=newest");
+      expect(location()).toBe("/?tag=cat&sort=oldest");
     });
   });
 
@@ -211,7 +211,7 @@ describe("year row", () => {
   it("AC-8.52: Left and Right move focus along the row", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { lang: "en" });
+    await renderSite(photos(), { lang: "en", url: "/?sort=added" });
     await wallCount(visible().length);
     const buttons = within(yearRow("en")).getAllByRole("button");
     buttons[0]?.focus();
@@ -225,7 +225,7 @@ describe("year row", () => {
     expect(buttons[buttons.length - 1]).toHaveFocus();
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(location()).toBe("/?year=unknown");
+      expect(location()).toBe("/?sort=added&year=unknown");
     });
   });
 });
@@ -264,7 +264,7 @@ describe("year filter on the wall", () => {
 
   it("AC-8.53: an invalid year value is ignored", async () => {
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=20x6" });
+    await renderSite(photos(), { url: "/?year=20x6&sort=added" });
     await wallCount(visible().length);
     expect(within(yearRow()).getByRole("button", { name: "所有年份" })).toHaveAttribute("aria-pressed", "true");
   });
@@ -354,9 +354,10 @@ describe("year filter on the wall", () => {
 
 describe("chip rows keep their height", () => {
   it("AC-12.9: regression: the tag bar and the year row always reserve their scrollbar, so selecting a chip never grows them", async () => {
-    await renderSite(photos(), { lang: "en" });
+    await renderSite(photos(), { lang: "en", url: "/?sort=added" });
     await wallCount(visible().length);
-    for (const row of [screen.getByRole("toolbar", { name: "Filter by tag" }), yearRow("en")]) {
+    // The tag chips' strip (inside the toolbar, beside "More") scrolls on phones; it wraps from md up (2026-12-25).
+    for (const row of [screen.getByTestId("tag-strip"), yearRow("en")]) {
       const classes = row.className.split(/\s+/);
       expect(classes).toContain("overflow-x-scroll");
       expect(classes).not.toContain("overflow-x-auto");

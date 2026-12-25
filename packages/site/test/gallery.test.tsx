@@ -63,7 +63,7 @@ describe("thumbnail wall", () => {
     expect(before.every((el) => el.contains(toolbar) || toolbar.contains(el) || el.closest("button") || el.tagName === "DIV" || el.tagName === "svg" || el.closest("svg"))).toBe(true);
   });
 
-  it("AC-8.15: one tag shows only its photos and the count matches the chip; a second tag narrows to both", async () => {
+  it("AC-8.15: one tag shows only its photos and the count matches the chip; a second tag replaces it; the selected tag again clears", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos());
@@ -75,17 +75,33 @@ describe("thumbnail wall", () => {
     await wallReady(6);
     expect(wallIds().sort()).toEqual(expectedIds("?tag=cat").sort());
     await user.click(screen.getByRole("button", { name: /^street/ }));
-    await wallReady(2);
-    expect(wallIds().sort()).toEqual(expectedIds("?tag=cat&tag=street").sort());
-    expect(location()).toContain("tag=cat");
-    expect(location()).toContain("tag=street");
+    await wallReady(4);
+    expect(wallIds().sort()).toEqual(expectedIds("?tag=street").sort());
+    expect(location()).toBe("/?tag=street");
+    expect(screen.getByRole("button", { name: /^street/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("button", { name: /^street/ }));
+    await wallReady(12);
+    expect(location()).toBe("/");
+    expect(screen.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("AC-8.14: the header holds the sort, language and theme menus in that order; the tag bar row has no sort menu", async () => {
+    installIntersectionObserver();
+    await renderSite(photos());
+    await wallReady();
+    const header = screen.getByRole("banner");
+    const menus = within(header).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(menus).toEqual(["排序方式", "語言", "切換主題"]);
+    const toolbar = screen.getByRole("toolbar", { name: "依標籤篩選" });
+    expect(toolbar.parentElement?.querySelector('[aria-label="排序方式"]')).toBeNull();
   });
 
   it("AC-8.16: clicking All clears every tag filter", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&tag=street&sort=oldest" });
-    await wallReady(2);
+    await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
+    await wallReady(6);
     await user.click(screen.getByRole("button", { name: "全部" }));
     expect(location()).toBe("/?sort=oldest");
     expect(screen.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "true");
@@ -185,9 +201,9 @@ describe("thumbnail wall", () => {
   it("AC-8.21: nothing matching shows an empty state whose button brings back all photos", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=台北&tag=cat" });
+    await renderSite(photos(), { url: "/?tag=台北&year=2023" });
     expect(await screen.findByText("沒有符合的相片")).toBeInTheDocument();
-    expect(screen.getByText(/目前條件：/)).toHaveTextContent("cat");
+    expect(screen.getByText(/目前條件：/)).toHaveTextContent("台北");
     expect(wallIds()).toEqual([]);
     await user.click(screen.getByRole("button", { name: "清除篩選" }));
     await wallReady();
@@ -225,13 +241,13 @@ describe("thumbnail wall", () => {
     const sort = screen.getByRole("button", { name: "排序方式" });
     sort.focus();
     await user.keyboard("{Enter}");
-    const current = await screen.findByRole("menuitemradio", { name: /最近新增/ });
+    const current = await screen.findByRole("menuitemradio", { name: /由新到舊/ });
     expect(current).toHaveAttribute("aria-checked", "true");
     expect(within(current).getByText("✓")).toBeInTheDocument();
-    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{ArrowDown}{ArrowDown}");
     await user.keyboard("{Enter}");
     await waitFor(() => {
-      expect(location()).toContain("sort=newest");
+      expect(location()).toContain("sort=oldest");
     });
   });
 
@@ -245,7 +261,7 @@ describe("thumbnail wall", () => {
         // Literal strings: the keys are gone. Exact match, so the tag bar and "Clear filters" do not count.
         expect(screen.queryByRole("button", { name: lang === "en" ? /^Filter$/ : /^篩選$/ })).toBeNull();
         expect(screen.queryByRole("dialog")).toBeNull();
-        // The sort menu is still there, in the tag bar's row.
+        // The sort menu is still there, in the header (since 2026-12-25).
         expect(screen.getByRole("button", { name: lang === "en" ? "Sort by" : "排序方式" })).toBeInTheDocument();
         r.unmount();
       }
@@ -266,27 +282,27 @@ describe("thumbnail wall", () => {
   it("AC-8.32: camera, lens and license parameters change nothing, and the next filter change drops them", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    const clean = expectedIds("/");
-    await renderSite(photos(), { url: "/?camera=Sony+ILCE-7M4&lens=FE+24-70mm+F2.8+GM+II&license=by&lang=en" });
+    const clean = expectedIds("/?sort=added");
+    await renderSite(photos(), { url: "/?camera=Sony+ILCE-7M4&lens=FE+24-70mm+F2.8+GM+II&license=by&lang=en&sort=added" });
     await wallReady(clean.length);
     expect(wallIds()).toEqual(clean);
     await user.click(screen.getByRole("button", { name: /^cat/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?lang=en&tag=cat");
+      expect(location()).toBe("/?lang=en&tag=cat&sort=added");
     });
   });
 
   it("AC-14.10: a license parameter shows the same photos as the URL without it, and a sort change drops it", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    const clean = expectedIds("/");
-    await renderSite(photos(), { url: "/?license=CC-BY-4.0" });
+    const clean = expectedIds("/?sort=added");
+    await renderSite(photos(), { url: "/?license=CC-BY-4.0&sort=added" });
     await wallReady(clean.length);
     expect(wallIds()).toEqual(clean);
     await user.click(screen.getByRole("button", { name: "排序方式" }));
     await user.click(await screen.findByRole("menuitemradio", { name: /由新到舊/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=newest");
+      expect(location()).toBe("/");
     });
   });
 
@@ -364,22 +380,23 @@ describe("default sort (W4.2)", () => {
     return photos().map((p, i) => ({ ...p, uploadedAt: `2026-01-${String(i + 1).padStart(2, "0")}T00:00:00.000Z` }));
   }
 
-  it("AC-8.42: without sort the wall is recently added, the menu checks it, and date sorts write sort=newest or sort=oldest", async () => {
+  it("AC-8.42: without sort the wall is newest first, the menu checks it, and the other sorts write sort=added or sort=oldest", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const list = addedPhotos();
     await renderSite(list, { url: "/" });
-    await wallReady(12);
-    const added = applyFilters(list, { tags: [], sort: "added" }).map((p) => p.id);
-    expect(added).not.toEqual(applyFilters(list, { tags: [], sort: "newest" }).map((p) => p.id));
-    expect(wallIds()).toEqual(added);
+    // Newest first loads progressively: the newest year (6 photos) comes first (AC-8.1).
+    await wallReady(6);
+    const newest = applyFilters(list, { tags: [], sort: "newest" }).map((p) => p.id);
+    expect(newest.slice(0, 6)).not.toEqual(applyFilters(list, { tags: [], sort: "added" }).map((p) => p.id).slice(0, 6));
+    expect(wallIds()).toEqual(newest.slice(0, 6));
     expect(location()).toBe("/");
 
     await user.click(screen.getByRole("button", { name: "排序方式" }));
-    expect(await screen.findByRole("menuitemradio", { name: /最近新增/ })).toHaveAttribute("aria-checked", "true");
-    await user.click(screen.getByRole("menuitemradio", { name: /拍攝時間：由新到舊/ }));
+    expect(await screen.findByRole("menuitemradio", { name: /拍攝時間：由新到舊/ })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("menuitemradio", { name: /最近新增/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=newest");
+      expect(location()).toBe("/?sort=added");
     });
     await user.click(screen.getByRole("button", { name: "排序方式" }));
     await user.click(await screen.findByRole("menuitemradio", { name: /拍攝時間：由舊到新/ }));
@@ -387,12 +404,12 @@ describe("default sort (W4.2)", () => {
       expect(location()).toBe("/?sort=oldest");
     });
     await user.click(screen.getByRole("button", { name: "排序方式" }));
-    await user.click(await screen.findByRole("menuitemradio", { name: /最近新增/ }));
+    await user.click(await screen.findByRole("menuitemradio", { name: /拍攝時間：由新到舊/ }));
     await waitFor(() => {
       expect(location()).toBe("/");
     });
     await waitFor(() => {
-      expect(wallIds()).toEqual(added);
+      expect(wallIds()).toEqual(newest.slice(0, wallIds().length));
     });
   });
 });

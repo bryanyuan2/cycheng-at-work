@@ -89,7 +89,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
 | AC-8.13 | Header, tag bar and photo area are stacked top to bottom, with no other title or | auto | w3-site | auto-pass |
-| AC-8.14 | The sort menu is at the far right of the tag bar's row; at phone width it stays  | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found | auto-pass |
+| AC-8.14 | The site header holds at its right, left to right, the sort menu, the language m | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found | auto-pass |
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once all years are loade | auto | w3-site | auto-pass |
 | AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
@@ -117,7 +117,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
 | AC-8.40 | The site header renders no <nav> element and no link other than the app name; th | auto | w4.2-site | auto-pass |
 | AC-8.41 | The single photo page's return button has the text 「回主頁」 / "Back to gallery" and | auto | w4.2-site | auto-pass |
-| AC-8.42 | The default sort is "recently added": the home page without a sort parameter ord | auto | w4.2-site | auto-pass |
+| AC-8.42 | The default sort is date taken, newest first (owner decision of 2026-12-25; "rec | auto | w4.2-site | auto-pass |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
 | AC-8.44 | The site shows no common tags section, and the bundled site config (virtual:site | auto | w4.2-site, w4.7-site-no-panel | auto-pass |
 | AC-8.45 | A photo added by npm run upload gets downloadable: true, whether or not it has G | auto | w4.1-cli | auto-pass |
