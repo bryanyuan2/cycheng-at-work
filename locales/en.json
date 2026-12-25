@@ -50,8 +50,7 @@
     "empty": {
       "title": "No matching photos",
       "description": "No photos match the current filters. Try removing a few tags.",
-      "clear": "Clear filters",
-      "conditions": "Current filters: {{conditions}}"
+      "clear": "Clear filters"
     },
     "photoAlt": "{{title}}, taken on {{date}}",
     "photosRegion": "Photos",

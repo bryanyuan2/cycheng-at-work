@@ -196,6 +196,7 @@ export function GalleryPage() {
         {complete && result.length === 0 ? (
           <EmptyState
             filters={filters}
+            onChange={setFilters}
             onClear={() => {
               setFilters(clearFilters(filters));
             }}

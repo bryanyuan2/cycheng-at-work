@@ -274,7 +274,7 @@ describe("year filter on the wall", () => {
       installIntersectionObserver();
       const { source } = await renderSite(photos(), { url: "/?year=2022", lang });
       expect(await screen.findByText(lang === "en" ? "No matching photos" : "沒有符合的相片")).toBeInTheDocument();
-      expect(screen.getByText(lang === "en" ? /Current filters:/ : /目前條件：/)).toHaveTextContent("2022");
+      expect(within(screen.getByTestId("not-found-filters")).getByRole("button", { name: "2022" })).toBeInTheDocument();
       expect(calls(source)).toEqual(["index.json"]);
       expect(wallIds()).toEqual([]);
     });
@@ -286,7 +286,7 @@ describe("year filter on the wall", () => {
         lang,
       });
       expect(await screen.findByText(lang === "en" ? "No matching photos" : "沒有符合的相片")).toBeInTheDocument();
-      expect(screen.getByText(lang === "en" ? /Current filters:/ : /目前條件：/)).toHaveTextContent(lang === "en" ? "Unknown year" : "未知年份");
+      expect(within(screen.getByTestId("not-found-filters")).getByRole("button", { name: lang === "en" ? "Unknown year" : "未知年份" })).toBeInTheDocument();
     });
   }
 

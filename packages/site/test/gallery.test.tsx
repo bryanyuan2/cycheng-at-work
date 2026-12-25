@@ -205,12 +205,53 @@ describe("thumbnail wall", () => {
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?tag=台北&year=2023" });
     expect(await screen.findByText("沒有符合的相片")).toBeInTheDocument();
-    expect(screen.getByText(/目前條件：/)).toHaveTextContent("台北");
+    expect(within(screen.getByTestId("not-found-filters")).getByRole("button", { name: "台北" })).toBeInTheDocument();
     expect(wallIds()).toEqual([]);
     await user.click(screen.getByRole("button", { name: "清除篩選" }));
     await wallReady();
     expect(location()).toBe("/");
     expect(screen.queryByText("沒有符合的相片")).toBeNull();
+  });
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.21: the empty state takes the not-found look below the kept rows, with no home link and no 404 (${lang})`, async () => {
+      installIntersectionObserver();
+      await renderSite(photos(), { url: "/?tag=台北&year=2023&sort=oldest", lang });
+      const heading = await screen.findByRole("heading", { name: lang === "en" ? "No matching photos" : "沒有符合的相片" });
+      const area = screen.getByRole("region", { name: lang === "en" ? "Photos" : "相片" });
+      expect(area.contains(heading)).toBe(true);
+      expect(within(area).getByTestId(/^pixel-camera/)).toBeInTheDocument();
+      const box = within(area).getByTestId("not-found-filters");
+      expect(within(box).getAllByRole("button").map((b) => b.textContent)).toEqual([
+        "台北",
+        "2023",
+        lang === "en" ? "Date taken: oldest first" : "拍攝時間：由舊到新",
+      ]);
+      const clear = within(area).getByRole("button", { name: lang === "en" ? "Clear filters" : "清除篩選" });
+      expect(box.compareDocumentPosition(clear) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(area).queryByRole("link")).toBeNull();
+      expect(area.textContent).not.toMatch(/404/);
+      // The rows stay above the photo area.
+      for (const name of lang === "en" ? ["Filter by tag", "Year taken"] : ["依標籤篩選", "拍攝年份"])
+        expect(screen.getByRole("toolbar", { name }).compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // The URL is unchanged.
+      expect(location()).toBe("/?tag=台北&year=2023&sort=oldest");
+    });
+  }
+
+  it("AC-8.21: on the wall a chip of the box removes only its condition", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const box = async () => within(await screen.findByTestId("not-found-filters"));
+    await renderSite(photos(), { url: "/?tag=台北&year=2023&sort=oldest" });
+    await user.click((await box()).getByRole("button", { name: "拍攝時間：由舊到新" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}&year=2023`);
+    });
+    await user.click((await box()).getByRole("button", { name: "2023" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}`);
+    });
   });
 
   it("AC-8.22: chips and the sort menu work with the keyboard and mark selection beyond color", async () => {

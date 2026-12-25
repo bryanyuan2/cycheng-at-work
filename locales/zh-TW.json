@@ -49,8 +49,7 @@
     "empty": {
       "title": "沒有符合的相片",
       "description": "目前的篩選條件沒有對應的相片，試著移除幾個標籤。",
-      "clear": "清除篩選",
-      "conditions": "目前條件：{{conditions}}"
+      "clear": "清除篩選"
     },
     "photoAlt": "{{title}}，拍攝於 {{date}}",
     "photosRegion": "相片",
