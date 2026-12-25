@@ -365,6 +365,12 @@
       "description": "這個網址沒有對應的頁面。",
       "filters": "目前的篩選",
       "filtersHint": "點一下篩選就會拿掉它並回到相簿，也可以直接在上方調整篩選。"
+    },
+    "contact": {
+      "label": "我的其他連結",
+      "linkedin": "LinkedIn（另開新分頁）",
+      "portfolio": "個人頁面（另開新分頁）",
+      "lead": "誰是 cycheng?"
     }
   },
   "download": {

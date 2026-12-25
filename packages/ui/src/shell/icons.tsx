@@ -124,3 +124,27 @@ export function ArrowLeftIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** LinkedIn mark: "in" inside a rounded square (the site header's contact links, AC-8.40). */
+export function LinkedInIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M8 11v6" />
+      <path d="M8 7.5v.01" />
+      <path d="M12 17v-6" />
+      <path d="M12 13.5a2.5 2.5 0 0 1 5 0V17" />
+    </Svg>
+  );
+}
+
+/** Briefcase, for a portfolio link (the site header's contact links, AC-8.40). */
+export function BriefcaseIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      <path d="M3 13h18" />
+    </Svg>
+  );
+}

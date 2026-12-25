@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LanguageProvider, THEME_STORAGE_KEY, ThemeProvider } from "@gallery/ui";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
@@ -32,7 +32,15 @@ describe("site header", () => {
         </ThemeProvider>
       </MemoryRouter>,
     );
-    const html = normalize((await screen.findByRole("banner")).outerHTML);
+    const live = await screen.findByRole("banner");
+    // The mascot draws its SVG in an effect; under load the banner can be found before it ran.
+    await waitFor(() => {
+      expect(live.querySelector("[data-testid='clawd-mascot'] svg")).not.toBeNull();
+    });
+    const banner = live.cloneNode(true) as HTMLElement;
+    // The contact links joined the header after the move (AC-8.40, 2026-12-25); the rest is unchanged.
+    banner.querySelector("[data-testid='contact-links']")?.remove();
+    const html = normalize(banner.outerHTML);
     expect(html).toBe(readFileSync(HEADER_SNAPSHOT, "utf8").trimEnd());
   });
 });
@@ -84,16 +92,53 @@ describe("site header and tab title (W4.2)", () => {
     }
   });
 
-  it("AC-8.40: the header renders no <nav> and no link other than the app name; the navigation keys are gone", async () => {
-    for (const lang of ["zh-TW", "en"] as const) {
-      const r = await renderSite([makePhoto()], { url: "/", lang });
+  it("AC-8.40: the header renders no <nav>; its links are the app name and the LinkedIn and portfolio contact links; the navigation keys are gone", async () => {
+    const photo = makePhoto();
+    for (const url of ["/", `/photo/${photo.id}`]) {
+      for (const lang of ["zh-TW", "en"] as const) {
+        const bundle = lang === "en" ? en : zh;
+        const r = await renderSite([photo], { url, lang });
+        const banner = screen.getByRole("banner");
+        expect(banner.querySelector("nav")).toBeNull();
+        expect(within(banner).queryByRole("navigation")).toBeNull();
+        const links = within(banner).getAllByRole("link");
+        expect(links).toHaveLength(3);
+        expect(links[0]).toHaveTextContent(bundle.app.name);
+        const group = within(banner).getByRole("group", { name: bundle.site.contact.label });
+        const linkedin = within(group).getByRole("link", { name: bundle.site.contact.linkedin });
+        const portfolio = within(group).getByRole("link", { name: bundle.site.contact.portfolio });
+        expect(links.slice(1)).toEqual([linkedin, portfolio]);
+        expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/bryanyuan2/");
+        expect(portfolio).toHaveAttribute("href", "https://bryanyuan2.github.io/");
+        for (const link of [linkedin, portfolio]) {
+          expect(link).toHaveAttribute("target", "_blank");
+          expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+        }
+        expect(group).toHaveTextContent(bundle.site.contact.lead);
+        // Icons only (owner request, 2026-12-25): the names are for screen readers, not on screen.
+        expect(linkedin).toHaveTextContent("");
+        expect(portfolio).toHaveTextContent("");
+        expect(linkedin.querySelector("svg")).not.toBeNull();
+        expect(portfolio.querySelector("svg")).not.toBeNull();
+        expect(group.closest("[data-testid='header-bottom-row']")).toBeNull();
+        const language = within(banner).getByRole("button", { name: bundle.language.label });
+        expect(group.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        r.unmount();
+        window.history.replaceState(null, "", "/");
+      }
+    }
+    // Below the lg width the group gets its own header row; it is still the header's only other links.
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
+    try {
+      const r = await renderSite([photo], { url: "/", lang: "en" });
       const banner = screen.getByRole("banner");
-      expect(banner.querySelector("nav")).toBeNull();
-      expect(within(banner).queryByRole("navigation")).toBeNull();
-      const links = within(banner).getAllByRole("link");
-      expect(links).toHaveLength(1);
-      expect(links[0]).toHaveTextContent((lang === "en" ? en : zh).app.name);
+      const group = within(banner).getByRole("group", { name: en.site.contact.label });
+      expect(within(banner).getByTestId("header-bottom-row")).toContainElement(group);
+      expect(within(banner).getAllByRole("group", { name: en.site.contact.label })).toHaveLength(1);
+      expect(within(banner).getAllByRole("link")).toHaveLength(3);
       r.unmount();
+    } finally {
+      vi.unstubAllGlobals();
     }
     for (const bundle of [zh, en] as Record<string, unknown>[]) {
       const nav = (bundle.nav ?? {}) as Record<string, unknown>;
