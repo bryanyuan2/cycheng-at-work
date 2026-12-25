@@ -75,6 +75,24 @@
   --tooltip-foreground: #ffffff;
   /* Tooltip outline; the same as the fill, so none shows. */
   --tooltip-border: #18181b;
+
+  /*
+   * Header aurora (shell/HeaderAurora.tsx, AC-12.11): two purple glow ribbons, each a gradient from
+   * one colour to another. The light theme paints deep purples as ink at low strength.
+   */
+  /* Ribbon 1: violet to deep purple. */
+  --aurora-1-from: #7c3aed;
+  --aurora-1-to: #5b21b6;
+  /* Ribbon 2: light purple to purple. */
+  --aurora-2-from: #a855f7;
+  --aurora-2-to: #6d28d9;
+  /* Colour of every streamline, the same in every theme (owner decision of 2026-12-25). */
+  --aurora-line: #6000d3;
+  /* Canvas blend mode: ink over the page. */
+  --aurora-blend: source-over;
+  /* Strength of the streamlines and of the glow, 0 to 1. */
+  --aurora-line-alpha: 0.14;
+  --aurora-glow-alpha: 0.07;
 }
 
 .dark {
@@ -122,6 +140,22 @@
   --tooltip-foreground: #18181b;
   /* Tooltip outline; the same as the fill, so none shows. */
   --tooltip-border: #f4f4f5;
+
+  /*
+   * Header aurora: soft lavender, blue-violet and orchid light. "screen" brightens gently and
+   * never sums overlapping lines to white the way "lighter" does.
+   */
+  /* Ribbon 1: lavender to blue-violet. */
+  --aurora-1-from: #b58cff;
+  --aurora-1-to: #6f5bff;
+  /* Ribbon 2: orchid to violet. */
+  --aurora-2-from: #d27bff;
+  --aurora-2-to: #8a6bff;
+  /* Canvas blend mode: light added gently. */
+  --aurora-blend: screen;
+  /* Strength of the streamlines and of the glow, 0 to 1. */
+  --aurora-line-alpha: 0.16;
+  --aurora-glow-alpha: 0.1;
 }
 
 /*
@@ -175,6 +209,19 @@
   --tooltip-foreground: #8bf03c;
   /* Warning-orange frame. */
   --tooltip-border: #ff7a1a;
+
+  /* Header aurora: Unit-01 purples. */
+  /* Ribbon 1: Unit-01 purple to lilac. */
+  --aurora-1-from: #9a63e8;
+  --aurora-1-to: #c79bff;
+  /* Ribbon 2: bright purple to indigo. */
+  --aurora-2-from: #b46bff;
+  --aurora-2-to: #7a4dff;
+  /* Canvas blend mode: light added gently. */
+  --aurora-blend: screen;
+  /* Strength of the streamlines and of the glow, 0 to 1. */
+  --aurora-line-alpha: 0.16;
+  --aurora-glow-alpha: 0.1;
 }
 
 @theme inline {
@@ -192,6 +239,28 @@
   --color-ring: var(--ring);
   --radius-md: var(--radius);
   --font-sans: var(--font-sans);
+}
+
+/*
+ * Header aurora layers (shell/HeaderAurora.tsx, AC-12.11). They dim toward the bottom edge and
+ * behind the app name, so the header text keeps its contrast. The streamline layer is softened by
+ * a blur, dropped at the low quality level where the cost matters most.
+ */
+.header-aurora {
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 100%),
+    linear-gradient(to right, rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.3) min(22%, 260px), #000 min(45%, 520px));
+  mask-image:
+    linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 100%),
+    linear-gradient(to right, rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.3) min(22%, 260px), #000 min(45%, 520px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.header-aurora canvas[data-layer="lines"] {
+  filter: blur(2px);
+}
+.header-aurora[data-quality="low"] canvas[data-layer="lines"] {
+  filter: none;
 }
 
 /* Claude Code mascot in the shared header (shell/ClawdMascot.tsx), for site and admin. */

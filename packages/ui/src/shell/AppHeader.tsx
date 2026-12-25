@@ -9,6 +9,7 @@ import { useLanguage } from "../i18n/useLanguage.tsx";
 import { LANGUAGES, isLanguage } from "../i18n/languages.ts";
 import { useTheme, type ThemeChoice } from "../theme/ThemeProvider.tsx";
 import { ClawdMascot } from "./ClawdMascot.tsx";
+import { HeaderAurora } from "./HeaderAurora.tsx";
 import { EvaIcon, GlobeIcon, MoonIcon, SunIcon } from "./icons.tsx";
 
 export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark", "eva"];
@@ -78,7 +79,9 @@ export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) 
   const name = title ?? t("app.name");
   const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
   return (
-    <header className="border-b border-border">
+    // `relative isolate overflow-hidden` holds the aurora layer behind the content (AC-12.11).
+    <header className="relative isolate overflow-hidden border-b border-border">
+      <HeaderAurora />
       <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3">
         <div className="flex min-w-0 flex-col">
           {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}

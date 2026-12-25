@@ -144,12 +144,17 @@ describe("admin app shell", () => {
   it("AC-12.8: the admin renders the shared header; its outer element and container classes equal the site header snapshot", async () => {
     await renderApp({ api: fakeApi([]), lang: "en" });
     const snap = readFileSync(resolve(import.meta.dirname, "../../../ui/test/__snapshots__/header.site.html"), "utf8");
-    const [, headerClass, containerClass] = /^<header class="([^"]*)">\s*<div class="([^"]*)">/.exec(snap) ?? [];
+    // The container is the header's first div that starts with its class; the aurora layer of
+    // AC-12.11 comes before it (feature change feat/header-aurora, 2026-12-25).
+    const [, headerClass] = /^<header class="([^"]*)">/.exec(snap) ?? [];
+    const [, containerClass] = /\n<div class="([^"]*)">/.exec(snap) ?? [];
     expect(headerClass).toBeTruthy();
+    expect(containerClass).toContain("max-w-screen-2xl");
     const banner = screen.getByRole("banner");
     expect(banner.tagName).toBe("HEADER");
     expect(banner.className).toBe(headerClass);
-    expect((banner.firstElementChild as HTMLElement).className).toBe(containerClass);
+    expect((banner.children[0] as HTMLElement).dataset["testid"]).toBe("header-aurora");
+    expect((banner.children[1] as HTMLElement).className).toBe(containerClass);
     expect(banner).toHaveTextContent(tr("en", "admin.title"));
     expect(within(banner).getByRole("button", { name: tr("en", "language.label") })).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: tr("en", "theme.toggle") })).toBeInTheDocument();
