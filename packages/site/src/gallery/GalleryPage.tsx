@@ -190,7 +190,7 @@ export function GalleryPage() {
           onClick={() => {
             setCalendarOpen((o) => !o);
           }}
-          className="ml-auto shrink-0 gap-1 rounded-full font-normal leading-5 whitespace-nowrap"
+          className="ml-auto shrink-0 gap-1 rounded-full bg-calendar-toggle font-normal leading-5 whitespace-nowrap text-calendar-toggle-foreground hover:bg-calendar-toggle/85"
         >
           <CalendarChevron up={calendarOpen} />
           {t("gallery.calendar.toggle")}

@@ -75,6 +75,22 @@ describe("calendar grid (unit)", () => {
     expect(levels(block(".dark"))).toEqual(["#151b23", "#033a16", "#196c2e", "#2ea043", "#56d364"]);
   });
 
+  it("AC-8.55: tokens.css defines the calendar view button colors for the light, dark and eva themes", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../../ui/src/styles/tokens.css"), "utf8");
+    const block = (selector: string) => {
+      const at = css.indexOf(`${selector} {`);
+      expect(at).toBeGreaterThanOrEqual(0);
+      return css.slice(at, css.indexOf("}", at));
+    };
+    const colors = (text: string) =>
+      ["calendar-toggle", "calendar-toggle-foreground"].map((k) => new RegExp(`--${k}:\\s*(#[0-9a-f]{6});`).exec(text)?.[1]);
+    expect(colors(block(":root"))).toEqual(["#1a7f37", "#ffffff"]);
+    expect(colors(block(".dark"))).toEqual(["#2ea043", "#0a0a0b"]);
+    expect(colors(block(".eva"))).toEqual(["#8bf03c", "#120f1c"]);
+    expect(css).toContain("--color-calendar-toggle: var(--calendar-toggle);");
+    expect(css).toContain("--color-calendar-toggle-foreground: var(--calendar-toggle-foreground);");
+  });
+
   it("regression: tokens.css defines the day tooltip colors for the light, dark and eva themes", () => {
     const css = readFileSync(resolve(import.meta.dirname, "../../ui/src/styles/tokens.css"), "utf8");
     const block = (selector: string) => {
