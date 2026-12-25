@@ -111,14 +111,16 @@ const dayIds = (day: string) => Array.from({ length: DAYS[day] ?? 0 }, (_, i) =>
 
 describe("calendar toggle", () => {
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.55: a collapsed toggle button ends the year row, outside the chip strip; nothing of the box shows (${lang})`, async () => {
+    it(`AC-8.55: a collapsed toggle button ends the count row below the year row; nothing of the box shows (${lang})`, async () => {
       installIntersectionObserver();
       const { source } = await renderSite(photos(), { url: "/?year=2023", lang });
       await wallCount(2);
       const button = toggle(lang);
-      const row = screen.getByTestId("year-row");
+      const row = screen.getByTestId("count-row");
       expect(row.lastElementChild).toBe(button);
       expect(yearRow(lang).contains(button)).toBe(false);
+      expect(screen.getByTestId("year-row").contains(button)).toBe(false);
+      expect(screen.getByTestId("year-row").compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(button).toHaveAttribute("aria-expanded", "false");
       expect(box(lang)).not.toBeVisible();
       expect(within(box(lang)).queryByRole("heading")).toBeNull();
@@ -129,7 +131,7 @@ describe("calendar toggle", () => {
     });
   }
 
-  it("AC-8.55: mouse, Enter and Space open and close the box between the year row and the photo area; the URL is untouched", async () => {
+  it("AC-8.55: mouse, Enter and Space open and close the box between the count row and the photo area; the URL is untouched", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const url = "/?tag=cat&sort=oldest&year=all";
@@ -139,7 +141,7 @@ describe("calendar toggle", () => {
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
     expect(box()).toBeVisible();
     expect(await within(box()).findByRole("heading")).toBeInTheDocument();
-    const row = screen.getByTestId("year-row");
+    const row = screen.getByTestId("count-row");
     const area = screen.getByRole("region", { name: TEXT["zh-TW"].photos });
     expect(row.compareDocumentPosition(box()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box().compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -594,6 +596,61 @@ describe("day tooltip", () => {
       expect(tip()).toHaveAttribute("aria-hidden", "true");
       expect(tip()?.style.background).toBe("var(--tooltip-background)");
       expect(tip()?.style.color).toBe("var(--tooltip-foreground)");
+    });
+  }
+});
+
+/** Answers index.json at once and keeps every year file pending, so only index.json has answered. */
+function pendingYears(list: readonly Photo[]): FakeSource {
+  const calls: string[] = [];
+  return {
+    calls,
+    loadIndex() {
+      calls.push("index.json");
+      return Promise.resolve(buildIndex(list));
+    },
+    loadYear(year) {
+      calls.push(`photos-${String(year)}.json`);
+      return new Promise(() => undefined);
+    },
+  };
+}
+
+describe("count row", () => {
+  const countRow = () => screen.getByTestId("count-row");
+  const count = () => within(countRow()).queryByRole("status");
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.65: with no filter the count row shows the index.json total before any year file answers, also for sort=added (${lang})`, async () => {
+      installIntersectionObserver();
+      const total = lang === "en" ? "110 photos" : "共 110 張相片";
+      // A plain / is the default year (AC-8.68): "no filter" is year=all.
+      for (const url of ["/?year=all", "/?sort=added&year=all", "/?sort=oldest&year=all"]) {
+        const r = await renderSite(photos(), { url, lang, source: pendingYears(photos()) });
+        await waitFor(() => {
+          expect(count()).toHaveTextContent(total);
+        });
+        expect(wallIds()).toHaveLength(0);
+        // The status text comes before the calendar button, inside the row.
+        expect(countRow().lastElementChild).toBe(toggle(lang));
+        expect(count()?.compareDocumentPosition(toggle(lang)) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        r.unmount();
+      }
+    });
+
+    it(`AC-8.65: with a filter the count row shows the result length once complete, nothing while loading, and the photo area has no count (${lang})`, async () => {
+      installIntersectionObserver();
+      const pending = await renderSite(photos(), { url: "/?year=2023", lang, source: pendingYears(photos()) });
+      expect(count()).toBeNull();
+      pending.unmount();
+
+      await renderSite(photos(), { url: "/?tag=cat&year=all", lang });
+      await wallCount(3);
+      await waitFor(() => {
+        expect(count()).toHaveTextContent(lang === "en" ? "3 photos" : "共 3 張相片");
+      });
+      const area = screen.getByRole("region", { name: TEXT[lang].photos });
+      expect(within(area).queryByText(lang === "en" ? /\d+ photos?$/ : /共 \d+ 張相片/)).toBeNull();
     });
   }
 });

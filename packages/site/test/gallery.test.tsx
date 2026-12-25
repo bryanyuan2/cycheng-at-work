@@ -57,8 +57,10 @@ describe("thumbnail wall", () => {
     expect(header.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(toolbar.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const main = screen.getByRole("main");
-    // The only things in <main> before the photo area are the tag bar row; no heading or text block.
-    const before = [...main.querySelectorAll("*")].filter((el) => el.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING && !area.contains(el));
+    // The only things in <main> before the photo area are the rows; no heading or text block
+    // besides the count row's status count (AC-8.65).
+    const count = within(screen.getByTestId("count-row")).getByRole("status");
+    const before = [...main.querySelectorAll("*")].filter((el) => el.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING && !area.contains(el) && el !== count && !count.contains(el));
     expect(before.some((el) => /^(H[1-6]|P)$/.test(el.tagName))).toBe(false);
     expect(before.every((el) => el.contains(toolbar) || toolbar.contains(el) || el.closest("button") || el.tagName === "DIV" || el.tagName === "svg" || el.closest("svg"))).toBe(true);
   });

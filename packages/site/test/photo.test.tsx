@@ -353,10 +353,10 @@ describe("default sort on the photo page (W4.2)", () => {
     ];
   }
 
-  async function openFromWall(url: string) {
+  async function openFromWall(url: string, lang: "zh-TW" | "en" = "zh-TW") {
     const user = userEvent.setup();
     installIntersectionObserver();
-    const r = await renderSite(addedPhotos(), { url });
+    const r = await renderSite(addedPhotos(), { url, lang });
     const link = await waitFor(() => {
       const a = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${ID}"] a`);
       expect(a).not.toBeNull();
@@ -390,6 +390,28 @@ describe("default sort on the photo page (W4.2)", () => {
       r.unmount();
     }
   });
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.66: photo page tags are selected chips with the check icon, styled like the tag bar's selected chip (${lang})`, async () => {
+      const { user } = await openFromWall("/", lang);
+      const tags = screen.getByRole("region", { name: lang === "en" ? "Tags" : "標籤" });
+      const chips = within(tags).getAllByRole("button");
+      expect(chips.length).toBeGreaterThan(0);
+      for (const chip of chips) {
+        expect(chip).toHaveAttribute("aria-pressed", "true");
+        expect(chip.querySelector("svg")).not.toBeNull();
+      }
+      const cat = within(tags).getByRole("button", { name: "cat" });
+      const photoClass = cat.className;
+      await user.click(cat);
+      await waitFor(() => {
+        expect(location()).toBe("/?tag=cat");
+      });
+      const bar = await screen.findByRole("toolbar", { name: lang === "en" ? "Filter by tag" : "依標籤篩選" });
+      const selected = await within(bar).findByRole("button", { name: /^cat/, pressed: true });
+      expect(photoClass).toBe(selected.className);
+    });
+  }
 
   it("AC-8.42: opened directly, a tag goes to the wall with the default sort and previous and next follow it", async () => {
     const user = userEvent.setup();

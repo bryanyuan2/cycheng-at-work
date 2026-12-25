@@ -7,6 +7,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   PhotoFrame,
+  CheckIcon,
   TagChip,
   formatDate,
   useLanguage,
@@ -197,6 +198,9 @@ function PhotoView({ photo }: { photo: Photo }) {
                   <TagChip
                     key={tag}
                     label={tag}
+                    // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
+                    selected
+                    icon={<CheckIcon />}
                     onClick={() => {
                       // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
                       // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
