@@ -1,4 +1,4 @@
-// AC-8.69: on the wall the header, the tag bar row and the year row stay pinned to the top while
+// AC-8.70: on the wall the header, the tag bar row and the year row stay pinned to the top while
 // the page scrolls; the count row and the photos scroll under them. A photo page does not pin.
 import { expect, test, type Locator } from "@playwright/test";
 import { openWall } from "./helpers.ts";
@@ -31,7 +31,7 @@ async function drawnOnTop(locator: Locator): Promise<boolean> {
 
 for (const w of WIDTHS) {
   for (const lang of ["zh-TW", "en"] as const) {
-    test(`AC-8.69: ${w.name} width, ${lang}: header, tag bar and year row stay pinned while the wall scrolls`, async ({ page }) => {
+    test(`AC-8.70: ${w.name} width, ${lang}: header, tag bar and year row stay pinned while the wall scrolls`, async ({ page }) => {
       const text = TEXT[lang];
       await page.setViewportSize({ width: w.width, height: w.height });
       await openWall(page, "?year=all", lang);
@@ -66,7 +66,7 @@ for (const w of WIDTHS) {
   }
 }
 
-test("AC-8.69: the header of a photo page scrolls away with the page", async ({ page }) => {
+test("AC-8.70: the header of a photo page scrolls away with the page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 600 });
   await openWall(page, "?year=all", "en");
   await page.locator("[data-photo-id]").first().click();

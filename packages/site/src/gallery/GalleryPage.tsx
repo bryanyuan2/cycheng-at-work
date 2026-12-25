@@ -100,7 +100,7 @@ export function GalleryPage() {
   }, [location.key, result.length, complete]);
 
   // The pinned rows' height, so the page keeps focused thumbnails clear of the pinned block
-  // (scroll-padding-top covers the header and these rows; AC-8.69).
+  // (scroll-padding-top covers the header and these rows; AC-8.70).
   const pinnedRef = useRef<HTMLDivElement>(null);
   const ready = index !== undefined && plan !== undefined;
   useLayoutEffect(() => {
@@ -142,7 +142,7 @@ export function GalleryPage() {
   const count = active ? (complete ? result.length : undefined) : total;
   return (
     <>
-      {/* The tag and year rows stay pinned under the pinned header (owner request, 2026-12-25, AC-8.69). */}
+      {/* The tag and year rows stay pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
       <div ref={pinnedRef} data-testid="sticky-filters" className="sticky top-[var(--site-header-h,0px)] z-20 bg-background">
         <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
           <TagBar

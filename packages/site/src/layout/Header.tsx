@@ -31,12 +31,12 @@ function WallSortMenu() {
  * The shared app header. The app name (`app.name`) is the only link and leads home; there is
  * no navigation next to it (FR-8.1, W4.2). On the wall only, the sort menu sits left of the
  * language and theme menus (owner decision of 2026-12-25, AC-8.14). On the wall the header is
- * pinned to the top together with the tag and year rows (AC-8.69).
+ * pinned to the top together with the tag and year rows (AC-8.70).
  */
 export function Header() {
   const onWall = useMatch({ path: "/", end: true }) !== null;
   const ref = useRef<HTMLDivElement>(null);
-  // On the wall the header is pinned to the top (owner request, 2026-12-25, AC-8.69); its height,
+  // On the wall the header is pinned to the top (owner request, 2026-12-25, AC-8.70); its height,
   // which changes when the title wraps on phones, is published for the rows pinned under it.
   useLayoutEffect(() => {
     const el = ref.current;
