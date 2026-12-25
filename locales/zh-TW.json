@@ -58,7 +58,8 @@
     "years": {
       "label": "拍攝年份",
       "all": "所有年份",
-      "unknown": "未知年份"
+      "unknown": "未知年份",
+      "more": "更多"
     },
     "calendar": {
       "toggle": "年曆檢視",

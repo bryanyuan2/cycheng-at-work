@@ -188,6 +188,8 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
           (el) =>
             !el.closest('[role="toolbar"]') &&
             !el.closest('[data-testid="not-found-filters"]') &&
+            // The year row's hidden measuring copy (AC-8.67) is no button for the user.
+            !el.closest('[aria-hidden="true"]') &&
             !el.closest("[aria-label]"),
         );
         const links = within(root).getAllByRole("link");

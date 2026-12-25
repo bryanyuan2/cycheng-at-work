@@ -55,7 +55,7 @@ for (const w of WIDTHS) {
         expect(tagBox.x).toBeGreaterThanOrEqual(0);
         expect(tagBox.x + tagBox.width).toBeLessThanOrEqual(w.width);
 
-        // Year row: every chip on one line (AC-8.52).
+        // Year row: chips and "More" on at most two lines (AC-8.52, AC-8.54, 2026-12-25).
         const yearBoxes = await page
           .getByRole("toolbar", { name: text.years })
           .getByRole("button")
@@ -66,8 +66,10 @@ for (const w of WIDTHS) {
             }),
           );
         expect(yearBoxes.length).toBeGreaterThan(1);
+        const lines: number[] = [];
         for (const y of yearBoxes)
-          expect(Math.abs(y - (yearBoxes[0] ?? 0))).toBeLessThanOrEqual(2);
+          if (!lines.some((l) => Math.abs(l - y) < 2)) lines.push(y);
+        expect(lines.length).toBeLessThanOrEqual(2);
 
         // The camera: wide enough, inside the viewport, drawn in real colors.
         const camera = await page.getByTestId("pixel-camera").boundingBox();

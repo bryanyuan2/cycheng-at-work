@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { applyFilters, parseFilters, serializeFilters, type Filters } from "../src/gallery/filters.ts";
 import { loadPlan, yearChoices, yearChoicesWith } from "../src/gallery/loading.ts";
@@ -353,14 +353,118 @@ describe("year filter on the wall", () => {
 });
 
 describe("chip rows keep their height", () => {
-  it("AC-12.9: regression: the tag bar and the year row always reserve their scrollbar, so selecting a chip never grows them", async () => {
+  it("AC-12.9: regression: the tag bar always reserves its scrollbar and the year row never scrolls, so selecting a chip never grows them", async () => {
     await renderSite(photos(), { lang: "en", url: "/?sort=added" });
     await wallCount(visible().length);
     // The tag chips' strip (inside the toolbar, beside "More") scrolls on phones; it wraps from md up (2026-12-25).
-    for (const row of [screen.getByTestId("tag-strip"), yearRow("en")]) {
-      const classes = row.className.split(/\s+/);
-      expect(classes).toContain("overflow-x-scroll");
-      expect(classes).not.toContain("overflow-x-auto");
-    }
+    const strip = screen.getByTestId("tag-strip").className.split(/\s+/);
+    expect(strip).toContain("overflow-x-scroll");
+    expect(strip).not.toContain("overflow-x-auto");
+    // The year row wraps onto two lines with "More" and has no scrollbar at all (AC-8.67, 2026-12-25).
+    const years = yearRow("en").className.split(/\s+/);
+    expect(years).toContain("flex-wrap");
+    expect(years.some((c) => c.startsWith("overflow-x-"))).toBe(false);
+  });
+});
+
+/** Eleven dated years (2016 to 2026, one photo each) and one photo without an EXIF date. */
+function manyYears(): Photo[] {
+  const out = Array.from({ length: 11 }, (_, i) =>
+    makePhoto({ id: photoId(`y-${String(2016 + i)}`), takenAt: `${String(2016 + i)}-06-01T10:00:00+08:00` }),
+  );
+  out.push(makePhoto({ id: photoId("y-file"), takenAt: "2025-01-01T10:00:00", dateSource: "file" }));
+  return out;
+}
+
+/**
+ * Stubbed layout: the year row is 300 wide, "All years" 80, every year chip 60, "More" 70, the
+ * date chip 50 (jsdom has no layout). With the gap of 8: line 1 holds "All years" and 3 chips,
+ * line 2 holds 3 chips and "More".
+ */
+function stubWidths() {
+  return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const el = this as HTMLElement;
+    const key = el.dataset.fitKey;
+    const width =
+      el.dataset.testid === "year-bar" ? 300 : key === "all" ? 80 : key === "more" ? 70 : key === "date" ? 50 : key !== undefined ? 60 : 0;
+    return { x: 0, y: 0, top: 0, left: 0, right: width, bottom: 0, width, height: 0, toJSON: () => ({}) };
+  });
+}
+
+describe("year row two-line fit", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const MORE = { "zh-TW": "更多", en: "More" } as const;
+  const UNKNOWN = { "zh-TW": "未知年份", en: "Unknown year" } as const;
+  const ALL = { "zh-TW": "所有年份", en: "All years" } as const;
+  const shownYears = (lang: "zh-TW" | "en") =>
+    within(yearRow(lang))
+      .getAllByRole("button")
+      .filter((b) => b.getAttribute("aria-label") !== MORE[lang])
+      .map((b) => b.textContent.replace(/\s*\d+$/, "").replace(/^(\d{4})\d+$/, "$1"));
+  async function moreOptions(user: ReturnType<typeof userEvent.setup>, lang: "zh-TW" | "en") {
+    await user.click(within(yearRow(lang)).getByRole("button", { name: MORE[lang] }));
+    const items = await screen.findAllByRole("menuitemradio");
+    return items.map((i) => i.textContent);
+  }
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.67: chips beyond two lines go into More; a year chosen there replaces the last chip and All years restores the row (${lang})`, async () => {
+      stubWidths();
+      installIntersectionObserver();
+      const user = userEvent.setup();
+      await renderSite(manyYears(), { lang, url: "/?sort=added" });
+      await wallCount(12);
+      await waitFor(() => {
+        expect(within(yearRow(lang)).getByRole("button", { name: MORE[lang] })).toBeInTheDocument();
+      });
+      const labels = () => within(yearRow(lang)).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+      expect(labels()).toEqual([ALL[lang], "20261", "20251", "20241", "20231", "20221", "20211", MORE[lang]]);
+      expect(await moreOptions(user, lang)).toEqual(["2020 (1)", "2019 (1)", "2018 (1)", "2017 (1)", "2016 (1)", `${UNKNOWN[lang]} (1)`]);
+
+      await user.click(screen.getByRole("menuitemradio", { name: "2018 (1)" }));
+      await waitFor(() => {
+        expect(location()).toBe("/?sort=added&year=2018");
+      });
+      await waitFor(() => {
+        expect(labels()).toEqual([ALL[lang], "20261", "20251", "20241", "20231", "20221", "20181", MORE[lang]]);
+      });
+      expect(within(yearRow(lang)).getByRole("button", { name: /^2018/ })).toHaveAttribute("aria-pressed", "true");
+      expect(await moreOptions(user, lang)).toEqual(["2021 (1)", "2020 (1)", "2019 (1)", "2017 (1)", "2016 (1)", `${UNKNOWN[lang]} (1)`]);
+      await user.keyboard("{Escape}");
+
+      await user.click(within(yearRow(lang)).getByRole("button", { name: ALL[lang] }));
+      await waitFor(() => {
+        expect(labels()).toEqual([ALL[lang], "20261", "20251", "20241", "20231", "20221", "20211", MORE[lang]]);
+      });
+      expect(shownYears(lang)).toHaveLength(7);
+    });
+  }
+
+  it("AC-8.67: a URL year that does not fit is shown in place of the last chip; the date chip and All years never go into More", async () => {
+    stubWidths();
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const first = await renderSite(manyYears(), { url: "/?year=unknown" });
+    await waitFor(() => {
+      expect(within(yearRow()).getByRole("button", { name: /^未知年份/ })).toHaveAttribute("aria-pressed", "true");
+    });
+    const labels = () => within(yearRow()).getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(labels()).toEqual(["所有年份", "20261", "20251", "20241", "20231", "20221", "未知年份1", "更多"]);
+    first.unmount();
+
+    // Line 2 with the date chip (50): one chip, the chosen 2017 in place of the last, the date chip and More.
+    await renderSite(manyYears(), { url: "/?date=2017-06-01" });
+    await waitFor(() => {
+      expect(labels().slice(0, 6)).toEqual(["所有年份", "20261", "20251", "20241", "20231", "20171"]);
+    });
+    const row = labels();
+    expect(row).toHaveLength(8);
+    expect(row[6]).toMatch(/2017/);
+    expect(row[7]).toBe("更多");
+    const options = await moreOptions(user, "zh-TW");
+    expect(options).toEqual(["2022 (1)", "2021 (1)", "2020 (1)", "2019 (1)", "2018 (1)", "2016 (1)", "未知年份 (1)"]);
   });
 });
