@@ -44,6 +44,7 @@ Every AC below has a matching automated test that passes:
 - AC-11.2 to AC-11.7, AC-13.8
 - AC-8.30
 - Configuration checks: workflow contents, Giscus settings; items that need real runs (AC-9.1, 9.2, 11.1, 11.8, 8.12) go into the manual checklist of w5-verify
+- AC-8.71 (feature change feat/home-seo)
 
 ## Out of scope
 
