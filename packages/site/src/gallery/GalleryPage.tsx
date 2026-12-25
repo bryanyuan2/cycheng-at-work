@@ -12,6 +12,26 @@ import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { YearBar } from "./YearBar.tsx";
 
+/** After "Load more" was pressed once: shows the next page when the end of the wall comes near (AC-8.72). */
+function MoreSentinel({ onVisible }: { onVisible: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) onVisible();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+    };
+  }, [onVisible]);
+  return <div ref={ref} data-testid="more-sentinel" aria-hidden="true" className="h-px w-full" />;
+}
+
 export function GalleryPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -66,6 +86,12 @@ export function GalleryPage() {
   useEffect(() => {
     if (yearToFill !== undefined) void store.ensureYears([yearToFill]);
   }, [yearToFill, store]);
+  const showMore = useCallback(() => {
+    setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
+  }, []);
+  // The button is pressed once, after the first page; from then on the wall grows as it scrolls,
+  // a page at a time, and only once the current page is full (so a year still loading waits).
+  const autoMore = limit > WALL_PAGE_SIZE;
 
   const setFilters = useCallback(
     (f: Filters) => {
@@ -233,14 +259,13 @@ export function GalleryPage() {
           />
         ) : null}
       </section>
-      {/* "Load more" sits alone in the wall's footer, centered (owner decision of 2026-12-25, AC-8.72). */}
-      {hasMore && result.length > 0 ? (
+      {autoMore && hasMore && shown.length >= limit ? <MoreSentinel key={limit} onVisible={showMore} /> : null}
+      {/* "Load more" sits alone in the wall's footer, centered, after the first page only (owner decision of 2026-12-25, AC-8.72). */}
+      {!autoMore && hasMore && result.length > 0 ? (
         <footer data-testid="load-more" className="mx-auto flex w-full max-w-screen-2xl justify-center px-4 pb-10">
           <Button
             variant="outline"
-            onClick={() => {
-              setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
-            }}
+            onClick={showMore}
             className="min-w-48"
           >
             {t("gallery.loadMore")}

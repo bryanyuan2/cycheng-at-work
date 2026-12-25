@@ -11,7 +11,7 @@ const WIDTHS = [
 
 for (const w of WIDTHS) {
   for (const [lang, label] of [["zh-TW", "載入更多"], ["en", "Load more"]] as const) {
-    test(`AC-8.72: ${w.name} width, ${lang}: the Load more button is centered in the footer without a page scrollbar`, async ({ page }) => {
+    test(`AC-8.72: ${w.name} width, ${lang}: the Load more button is centered in the footer and gone after one press`, async ({ page }) => {
       await page.setViewportSize({ width: w.width, height: w.height });
       await page.goto(`./?year=all&lang=${lang}`);
       const button = page.getByRole("button", { name: label, exact: true });
@@ -42,9 +42,10 @@ for (const w of WIDTHS) {
       expect(Math.abs(m.center - m.contentCenter)).toBeLessThanOrEqual(2);
       expect(m.top).toBeGreaterThanOrEqual(m.areaBottom - 1);
       expect(m.page).toBeLessThanOrEqual(m.inner);
+      // One press only: the button is gone afterwards and the wall grows as it scrolls.
       await button.click();
-      await expect(button).toBeVisible();
-      expect((await measure()).page).toBeLessThanOrEqual(m.inner);
+      await expect(button).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(m.inner);
     });
   }
 }

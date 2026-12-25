@@ -51,6 +51,14 @@ function shownCount(): number {
   return document.querySelectorAll("[data-photo-id]").length;
 }
 
+/** Brings the wall's end into view: every observed sentinel reports it is intersecting. */
+async function reachEnd(io: { trigger: () => void }): Promise<void> {
+  await act(async () => {
+    io.trigger();
+    await Promise.resolve();
+  });
+}
+
 function shownIds(): string[] {
   return [...document.querySelectorAll<HTMLElement>("[data-photo-id]")].map((el) => el.dataset.photoId ?? "");
 }
@@ -158,8 +166,8 @@ describe("loading years", () => {
 describe("load more", () => {
 
   for (const [lang, label] of [["zh-TW", "載入更多"], ["en", "Load more"]] as const) {
-    it(`AC-8.72: 75 photos show 30, then 60, then 75, and the button goes (${lang})`, async () => {
-      installIntersectionObserver();
+    it(`AC-8.72: 75 photos show 30 with the button; one press shows 60 and removes it; scrolling to the end then shows 75 (${lang})`, async () => {
+      const io = installIntersectionObserver();
       tallViewport();
       const user = userEvent.setup();
       const list = yearPhotos(2024, 75);
@@ -176,17 +184,23 @@ describe("load more", () => {
       const area = screen.getByRole("region", { name: lang === "en" ? /photos/i : /相片/ });
       expect(area).not.toContainElement(button);
       expect(area.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // Before the press, reaching the end shows nothing more.
+      expect(screen.queryByTestId("more-sentinel")).toBeNull();
+      await reachEnd(io);
+      expect(shownCount()).toBe(30);
       await user.click(button);
       await waitFor(() => {
         expect(shownCount()).toBe(60);
       });
       expect(shownIds()).toEqual(order.slice(0, 60));
-      await user.click(screen.getByRole("button", { name: label }));
+      expect(screen.queryByRole("button", { name: label })).toBeNull();
+      await reachEnd(io);
       await waitFor(() => {
         expect(shownCount()).toBe(75);
       });
       expect(shownIds()).toEqual(order);
       expect(screen.queryByRole("button", { name: label })).toBeNull();
+      expect(screen.queryByTestId("more-sentinel")).toBeNull();
     });
   }
 
@@ -200,8 +214,8 @@ describe("load more", () => {
     expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
   });
 
-  it("AC-8.72: year=all newest first loads the next year files only on a press, until the page is full", async () => {
-    installIntersectionObserver();
+  it("AC-8.72: year=all newest first loads the next year files only after the press, until the page is full", async () => {
+    const io = installIntersectionObserver();
     tallViewport();
     const user = userEvent.setup();
     const list = [...yearPhotos(2024, 20), ...yearPhotos(2023, 25), ...yearPhotos(2022, 40)];
@@ -217,7 +231,8 @@ describe("load more", () => {
     });
     expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json", "photos-2022.json"]);
     expect(shownIds()).toEqual(list.slice(0, 60).map((p) => p.id));
-    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
+    await reachEnd(io);
     await waitFor(() => {
       expect(shownCount()).toBe(85);
     });
@@ -225,7 +240,7 @@ describe("load more", () => {
     expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
   });
 
-  it("AC-8.72: changing the tag, year or sort shows the first 30 of the new result again", async () => {
+  it("AC-8.72: changing the tag, year or sort shows the first 30 of the new result again, with the button", async () => {
     installIntersectionObserver();
     tallViewport();
     const user = userEvent.setup();
@@ -263,8 +278,8 @@ describe("load more", () => {
     });
   });
 
-  it("AC-8.72: going back from a photo shows as many photos as before, then restores the scroll", async () => {
-    installIntersectionObserver();
+  it("AC-8.72: going back from a photo shows as many photos as before, with no button, then restores the scroll", async () => {
+    const io = installIntersectionObserver();
     tallViewport();
     const user = userEvent.setup();
     const scrollTo = vi.fn();
@@ -276,7 +291,10 @@ describe("load more", () => {
       expect(shownCount()).toBe(30);
     });
     await user.click(screen.getByRole("button", { name: "載入更多" }));
-    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(60);
+    });
+    await reachEnd(io);
     await waitFor(() => {
       expect(shownCount()).toBe(75);
     });
@@ -296,6 +314,7 @@ describe("load more", () => {
     await waitFor(() => {
       expect(shownCount()).toBe(75);
     });
+    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
     expect(scrollTo).toHaveBeenCalledWith(0, 5200);
   });
 });

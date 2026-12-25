@@ -61,18 +61,25 @@ async function scrollAreaTo(page: Page, y: number): Promise<void> {
   }, y);
 }
 
-/** Presses "Load more" without scrolling until the photo area is at least `height` px tall. */
-async function pressLoadMoreUntil(page: Page, height: number): Promise<void> {
-  for (let i = 0; i < 100; i++) {
-    const tall = await page.evaluate((h) => (document.querySelector<HTMLElement>("[data-columns]")?.offsetHeight ?? 0) >= h, height);
-    if (tall) return;
-    await page.evaluate(() => {
-      const button = document.querySelector<HTMLButtonElement>('footer[data-testid="load-more"] button');
-      if (!button) throw new Error("no Load more button");
-      button.click();
-    });
+/**
+ * Presses "Load more" by a script click (no scrolling), then scrolls the photo area down a viewport
+ * at a time, so the wall grows by itself (AC-8.72), until it is at least `height` px tall. Each
+ * position scrolled to is added to `ranges`.
+ */
+async function growWall(page: Page, height: number, ranges: [number, number][]): Promise<void> {
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('footer[data-testid="load-more"] button');
+    if (!button) throw new Error("no Load more button");
+    button.click();
+  });
+  await settle(page);
+  const areaHeight = () => page.evaluate(() => document.querySelector<HTMLElement>("[data-columns]")?.offsetHeight ?? 0);
+  for (let y = VIEWPORT.height; (await areaHeight()) < height; y += VIEWPORT.height) {
+    if (y > height * 2) throw new Error(`the photo area never reached ${String(height)} px`);
+    await scrollAreaTo(page, y);
+    await settle(page);
+    ranges.push([y, y + RANGE]);
   }
-  throw new Error(`the photo area never reached ${String(height)} px`);
 }
 
 const intersects = (b: Box, from: number, to: number) => b.bottom >= from && b.top <= to;
@@ -82,10 +89,6 @@ test("AC-8.36: thumbnails are requested only for photos within the viewport plus
   const { requested } = await recordThumbs(page);
   await page.goto("./?lang=en");
   await page.locator("[data-photo-id]").first().waitFor();
-  await settle(page);
-  // "Load more" (AC-8.72) until the wall is tall enough to scroll through, pressed by a script
-  // click so the page does not scroll and no thumbnail further down is requested.
-  await pressLoadMoreUntil(page, 9000 + RANGE);
   await settle(page);
 
   const first = await boxes(page);
@@ -101,8 +104,12 @@ test("AC-8.36: thumbnails are requested only for photos within the viewport plus
   expect(new Set(requested)).toEqual(new Set([...requested, ...expected]));
   expect(new Set(requested).size).toBe(requested.length);
 
-  // Scroll the photo area to Y and wait: every new request intersects Y to Y + 1600.
+  // "Load more" once (AC-8.72), then scroll down in steps so the wall grows by itself until it is
+  // tall enough; each step's range counts as scrolled through.
   const ranges: [number, number][] = [[0, RANGE]];
+  await growWall(page, 9000 + RANGE, ranges);
+
+  // Scroll the photo area to Y and wait: every new request intersects Y to Y + 1600.
   for (const y of [4000, 9000, 2500]) {
     const before = requested.length;
     await scrollAreaTo(page, y);
