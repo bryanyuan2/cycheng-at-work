@@ -22,11 +22,15 @@ All image and path settings come from environment variables at build time; `data
 | `VITE_BASE_PATH` | `/` | The site's base path, for example `/gallery/` for `https://<user>.github.io/gallery/`. Vite `base`, the router `basename` and the redirect target in `404.html` all come from it. |
 | `VITE_CDN_BASE_URL` | (none) | CloudFront origin, no trailing slash, for example `https://dxxxxxxxx.cloudfront.net`. Image URL = `VITE_CDN_BASE_URL + "/" + derivativeKey(size, id)` (`thumb/`, `medium/` or `large/`). Originals are never linked. |
 | `VITE_PLACEHOLDER_IMAGES` | (none) | `1` replaces every resized image URL with a https://placehold.co/ image of the same size, labelled with the title or short id. Honoured only when `import.meta.env.DEV` is true (the dev server), so a production build drops it; set only by `npm run demo`. Placeholder URLs send photo titles to placehold.co. |
-| `VITE_SITE_URL` | (none) | Site origin for share previews, for example `https://<user>.github.io`, no trailing slash. With `VITE_CDN_BASE_URL` also set, the build writes `dist/photo/<id>/index.html` for every public photo with Open Graph tags (absolute URLs, resized image only). Unset, no share pages are written. |
+| `VITE_SITE_URL` | (none) | Site origin for share previews, for example `https://<user>.github.io`, no trailing slash. With `VITE_CDN_BASE_URL` also set, the build writes `dist/photo/<id>/index.html` for every public photo with Open Graph tags (absolute URLs, resized image only). Unset, no share pages are written. It is also the origin of the home page's `<link rel="canonical">` and `og:url`; unset, those two tags are left out (the rest of the home metadata stays). |
 | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | (none) | Giscus settings from https://giscus.app. All four are needed; when one is missing the comment area shows only its heading and sign-in hint. |
 | `SITE_DATA_DIR` | `<repo>/data` | Data directory to publish (tests and e2e point it at synthetic data). |
 
 The deploy workflow (`.github/workflows/deploy.yml`) sets these from GitHub Actions repository variables (`vars.*`).
+
+## Home metadata and AI crawlers
+
+`src/features/seo/` adds to the built `index.html` a static `<title>`, a meta description and Open Graph tags from the zh-TW `app.name` and `app.tagline` in `locales/zh-TW.json` (AC-8.71), and `<meta name="robots" content="noai, noimageai" />`, which every share page keeps. The home-only tags sit between `<!-- home-meta -->` markers and share pages drop them. The site is a project page, so a `robots.txt` here would be ignored: crawlers read only the domain root's.
 
 ## Data step
 
