@@ -52,15 +52,16 @@ describe("filter and sort", () => {
     expect(sorted.slice(1).sort()).toEqual([missing.id, invalid.id].sort());
   });
 
-  it("AC-8.15: one tag keeps only photos with it; two tags keep only photos with both", () => {
+  it("AC-8.15: one tag keeps only photos with it; a URL with several tags keeps only the first alphabetically", () => {
     const photos = syntheticPhotos(400, 5);
     const one = applyFilters(photos, { tags: ["cat"], sort: "newest" });
     expect(one.length).toBe(photos.filter((p) => p.tags.includes("cat")).length);
     expect(one.every((p) => p.tags.includes("cat"))).toBe(true);
-    const two = applyFilters(photos, { tags: ["cat", "street"], sort: "newest" });
-    expect(two.length).toBeGreaterThan(0);
-    expect(two.every((p) => p.tags.includes("cat") && p.tags.includes("street"))).toBe(true);
-    expect(two.length).toBe(photos.filter((p) => p.tags.includes("cat") && p.tags.includes("street")).length);
+    expect(parseFilters("?tag=street&tag=cat&tag=台北").tags).toEqual(["cat"]);
+    expect(parseFilters("?tag=street").tags).toEqual(["street"]);
+    const f = parseFilters("?tag=street&tag=cat");
+    expect(applyFilters(photos, f).map((p) => p.id)).toEqual(one.map((p) => p.id));
+    expect(serializeFilters(f).getAll("tag")).toEqual(["cat"]);
   });
 
   it("AC-14.10: a license parameter is ignored and dropped on the next serialize", () => {
@@ -68,26 +69,27 @@ describe("filter and sort", () => {
     const photos = syntheticPhotos(300, 9);
     const base = applyFilters(photos, parseFilters("?sort=newest")).map((p) => p.id);
     expect(applyFilters(photos, parseFilters("?sort=newest&license=CC-BY-4.0")).map((p) => p.id)).toEqual(base);
-    expect(serializeFilters({ tags: [], sort: "newest" }, new URLSearchParams("license=by&lang=en")).toString()).toBe("lang=en&sort=newest");
+    expect(serializeFilters({ tags: [], sort: "oldest" }, new URLSearchParams("license=by&lang=en")).toString()).toBe("lang=en&sort=oldest");
   });
 
   it("AC-8.3: the filter state {tags, sort, year} round-trips through the URL", () => {
-    const f: Filters = { tags: ["台北", "cat"], sort: "oldest", year: 2021 };
+    const f: Filters = { tags: ["台北"], sort: "oldest", year: 2021 };
     const params = serializeFilters(f, new URLSearchParams("lang=en"));
     expect(params.get("lang")).toBe("en");
-    expect(parseFilters(`?${params.toString()}`)).toEqual({ ...f, tags: ["cat", "台北"] });
-    expect(parseFilters("")).toEqual({ tags: [], sort: "added" });
+    expect(parseFilters(`?${params.toString()}`)).toEqual(f);
+    expect(parseFilters("")).toEqual({ tags: [], sort: "newest" });
+    expect(parseFilters(`?${serializeFilters({ tags: [], sort: "added" }).toString()}`)).toEqual({ tags: [], sort: "added" });
     expect(clearFilters(f)).toEqual({ tags: [], sort: "oldest" });
   });
 
   it("AC-8.32: camera and lens parameters are ignored and dropped on the next serialize", () => {
     const photos = syntheticPhotos(800, 11);
-    const f = parseFilters("?tag=cat&sort=newest&year=2022&camera=Fujifilm+X-T5&lens=XF35mmF1.4+R");
-    expect(f).toEqual({ tags: ["cat"], sort: "newest", year: 2022 });
+    const f = parseFilters("?tag=cat&sort=oldest&year=2022&camera=Fujifilm+X-T5&lens=XF35mmF1.4+R");
+    expect(f).toEqual({ tags: ["cat"], sort: "oldest", year: 2022 });
     const expected = photos.filter((p) => p.tags.includes("cat") && p.year === 2022);
     expect(applyFilters(photos, f).map((p) => p.id).sort()).toEqual(expected.map((p) => p.id).sort());
     const out = serializeFilters(f, new URLSearchParams("camera=Fujifilm+X-T5&lens=x&license=by&lang=en"));
-    expect(out.toString()).toBe("lang=en&tag=cat&sort=newest&year=2022");
+    expect(out.toString()).toBe("lang=en&tag=cat&sort=oldest&year=2022");
   });
 });
 
@@ -98,23 +100,23 @@ describe("day filter (W4.8)", () => {
       expect(isCalendarDay(bad)).toBe(false);
       expect(parseFilters(`date=${bad}`).date).toBeUndefined();
     }
-    expect(parseFilters("year=2024&date=2025-02-30")).toEqual({ tags: [], sort: "added", year: 2024 });
+    expect(parseFilters("year=2024&date=2025-02-30")).toEqual({ tags: [], sort: "newest", year: 2024 });
   });
 
   it("AC-8.58: a valid date replaces a missing, different or unknown year with its own year", () => {
-    expect(parseFilters("date=2016-07-06")).toEqual({ tags: [], sort: "added", year: 2016, date: "2016-07-06" });
+    expect(parseFilters("date=2016-07-06")).toEqual({ tags: [], sort: "newest", year: 2016, date: "2016-07-06" });
     expect(parseFilters("year=2020&date=2016-07-06").year).toBe(2016);
-    expect(parseFilters("year=unknown&date=2016-07-06")).toEqual({ tags: [], sort: "added", year: 2016, date: "2016-07-06" });
+    expect(parseFilters("year=unknown&date=2016-07-06")).toEqual({ tags: [], sort: "newest", year: 2016, date: "2016-07-06" });
     expect(serializeFilters(parseFilters("year=unknown&date=2016-07-06")).toString()).toBe("year=2016&date=2016-07-06");
   });
 
   it("AC-8.58: date is written after year, keeps tags and sort, and round-trips through the URL", () => {
-    const f: Filters = { tags: ["cat"], sort: "newest", year: 2016, date: "2016-07-06" };
+    const f: Filters = { tags: ["cat"], sort: "oldest", year: 2016, date: "2016-07-06" };
     const out = serializeFilters(f, new URLSearchParams("lang=en&date=2001-01-01"));
-    expect(out.toString()).toBe("lang=en&tag=cat&sort=newest&year=2016&date=2016-07-06");
+    expect(out.toString()).toBe("lang=en&tag=cat&sort=oldest&year=2016&date=2016-07-06");
     expect(parseFilters(out)).toEqual(f);
     expect(hasActiveFilters({ tags: [], sort: "added", year: 2016, date: "2016-07-06" })).toBe(true);
-    expect(clearFilters(f)).toEqual({ tags: [], sort: "newest" });
+    expect(clearFilters(f)).toEqual({ tags: [], sort: "oldest" });
   });
 
   it("AC-8.58: the day filter keeps only dated public photos taken that day, combined with tags; it loads only its year", () => {

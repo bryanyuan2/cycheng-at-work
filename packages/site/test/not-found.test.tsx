@@ -37,7 +37,7 @@ function photos(): Photo[] {
   ];
 }
 
-const FILTERED = `tag=cat&tag=dog&year=2024&date=${DAY}&sort=oldest`;
+const FILTERED = `tag=cat&year=2024&date=${DAY}&sort=oldest`;
 const TEXT = {
   "zh-TW": {
     filters: "目前的篩選",
@@ -163,9 +163,10 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
         expect(
           within(years).getByRole("button", { name: formatDate(DAY, lang) }),
         ).toBeInTheDocument();
+        // No sort menu on this page: it lives in the wall's header only (AC-8.14, 2026-12-25).
         expect(
-          within(root).getByRole("button", { name: text.sort }),
-        ).toBeInTheDocument();
+          screen.queryByRole("button", { name: text.sort }),
+        ).not.toBeInTheDocument();
         expect(screen.queryByTestId("photo-calendar")).not.toBeInTheDocument();
         expect(
           screen.queryByRole("button", {
@@ -187,7 +188,6 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
           (el) =>
             !el.closest('[role="toolbar"]') &&
             !el.closest('[data-testid="not-found-filters"]') &&
-            el.getAttribute("aria-label") !== text.sort &&
             !el.closest("[aria-label]"),
         );
         const links = within(root).getAllByRole("link");
@@ -225,14 +225,14 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     await renderDirect(
       {
         pathname: "/photo/x",
-        state: { fromWall: true, search: "?tag=dog&year=2022&sort=newest" },
+        state: { fromWall: true, search: "?tag=dog&year=2022&sort=added" },
       },
       "photo",
     );
-    expect(chipNames(box())).toEqual(["dog", "2022", "拍攝時間：由新到舊"]);
+    expect(chipNames(box())).toEqual(["dog", "2022", "最近新增"]);
   });
 
-  it("AC-8.60: choosing a tag, All, a year chip, All years, the date chip or a sort navigates to / keeping lang", async () => {
+  it("AC-8.60: choosing a tag, All, a year chip, All years or the date chip navigates to / keeping lang", async () => {
     const user = userEvent.setup();
     const url = `/nope?lang=en&${FILTERED}`;
     const text = TEXT.en;
@@ -249,16 +249,16 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     for (const [click, expected] of [
       [
         () => within(years()).getByRole("button", { name: /^All years/ }),
-        "/?lang=en&tag=cat&tag=dog&sort=oldest",
+        "/?lang=en&tag=cat&sort=oldest",
       ],
       [
         () =>
           within(years()).getByRole("button", { name: formatDate(DAY, "en") }),
-        "/?lang=en&tag=cat&tag=dog&sort=oldest&year=2024",
+        "/?lang=en&tag=cat&sort=oldest&year=2024",
       ],
       [
         () => within(years()).getByRole("button", { name: /^2024\d*$/ }),
-        "/?lang=en&tag=cat&tag=dog&sort=oldest",
+        "/?lang=en&tag=cat&sort=oldest",
       ],
     ] as const) {
       const r = await renderDirect(url, "page", "en");
@@ -267,16 +267,10 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
       r.unmount();
     }
 
+    // Choosing another tag replaces the carried one (one tag at a time, AC-8.15).
     await renderDirect(url, "page", "en");
-    await user.click(within(root()).getByRole("button", { name: text.sort }));
-    await user.click(
-      await screen.findByRole("menuitemradio", {
-        name: "Date taken: newest first",
-      }),
-    );
-    expect(location()).toBe(
-      `/?lang=en&tag=cat&tag=dog&sort=newest&year=2024&date=${DAY}`,
-    );
+    await user.click(within(tags()).getByRole("button", { name: /^dog/ }));
+    expect(location()).toBe(`/?lang=en&tag=dog&sort=oldest&year=2024&date=${DAY}`);
   });
 
   it("AC-8.60: the rows take their non-filter parameters from the page's own URL, not the history state", async () => {
@@ -299,7 +293,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     expect(screen.queryByRole("toolbar")).not.toBeInTheDocument();
     await user.click(within(box()).getByRole("button", { name: "cat" }));
     expect(location()).toBe(
-      `/?lang=zh-TW&tag=dog&sort=oldest&year=2024&date=${DAY}`,
+      `/?lang=zh-TW&sort=oldest&year=2024&date=${DAY}`,
     );
   });
 
@@ -307,7 +301,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     const user = userEvent.setup();
     await renderDirect(`/nope?${FILTERED}`, "page");
     await user.click(within(box()).getByRole("button", { name: "2024" }));
-    expect(location()).toBe("/?tag=cat&tag=dog&sort=oldest");
+    expect(location()).toBe("/?tag=cat&sort=oldest");
   });
 
   it("AC-8.61: the date chip drops only the date", async () => {
@@ -316,7 +310,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     await user.click(
       within(box()).getByRole("button", { name: formatDate(DAY, "zh-TW") }),
     );
-    expect(location()).toBe("/?tag=cat&tag=dog&sort=oldest&year=2024");
+    expect(location()).toBe("/?tag=cat&sort=oldest&year=2024");
   });
 
   it("AC-8.61: the sort chip returns to the default sort", async () => {
@@ -325,7 +319,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     await user.click(
       within(box()).getByRole("button", { name: "拍攝時間：由舊到新" }),
     );
-    expect(location()).toBe(`/?tag=cat&tag=dog&year=2024&date=${DAY}`);
+    expect(location()).toBe(`/?tag=cat&year=2024&date=${DAY}`);
   });
 
   for (const lang of ["zh-TW", "en"] as const) {
@@ -334,17 +328,16 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
       const chips = within(box()).getAllByRole("button");
       expect(chips.map((c) => c.textContent)).toEqual([
         "cat",
-        "dog",
         "2024",
         formatDate(DAY, lang),
         lang === "en" ? "Date taken: oldest first" : "拍攝時間：由舊到新",
       ]);
-      for (const chip of chips.slice(0, 4)) {
+      for (const chip of chips.slice(0, 3)) {
         expect(chip).toHaveAttribute("aria-pressed", "true");
         expect(chip.querySelector("svg")).not.toBeNull();
       }
-      expect(chips[4]).toHaveAttribute("aria-pressed", "false");
-      expect(chips[4]?.querySelector("svg")).toBeNull();
+      expect(chips[3]).toHaveAttribute("aria-pressed", "false");
+      expect(chips[3]?.querySelector("svg")).toBeNull();
 
       const root = screen.getByTestId("not-found");
       const rowChip = (toolbar: string, name: string | RegExp) =>
@@ -355,10 +348,10 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
       expect(chips[0]?.className).toBe(
         rowChip(TEXT[lang].tags, /^cat/).className,
       );
-      expect(chips[2]?.className).toBe(
+      expect(chips[1]?.className).toBe(
         rowChip(TEXT[lang].years, /^2024\d*$/).className,
       );
-      expect(chips[3]?.className).toBe(
+      expect(chips[2]?.className).toBe(
         rowChip(TEXT[lang].years, formatDate(DAY, lang)).className,
       );
     });

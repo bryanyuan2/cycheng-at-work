@@ -17,7 +17,6 @@ import {
   type Filters,
 } from "../gallery/filters.ts";
 import { sortLabel } from "../gallery/labels.ts";
-import { SortMenu } from "../gallery/SortMenu.tsx";
 import { TagBar } from "../gallery/TagBar.tsx";
 import { YEAR_CHIP_CLASS, YearBar } from "../gallery/YearBar.tsx";
 import { isPhotoLocationState } from "./scroll-memory.ts";
@@ -88,14 +87,6 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
                 go({ ...filters, tags });
               }}
             />
-            <div className="flex shrink-0 items-center gap-2">
-              <SortMenu
-                value={filters.sort}
-                onChange={(sort) => {
-                  go({ ...filters, sort });
-                }}
-              />
-            </div>
           </div>
           <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
             <YearBar

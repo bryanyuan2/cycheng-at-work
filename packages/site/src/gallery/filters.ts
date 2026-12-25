@@ -1,6 +1,6 @@
 import { compareTakenAt, type Photo } from "@gallery/shared";
 
-/** Sort options in menu order; "added" (recently added) is the default since W4.2. */
+/** Sort options in menu order; the default is DEFAULT_SORT. */
 export const SORTS = ["added", "newest", "oldest"] as const;
 export type SortKey = (typeof SORTS)[number];
 
@@ -18,12 +18,15 @@ export interface Filters {
   date?: string;
 }
 
-/** The default sort; it is left out of the URL, so a URL without `sort` means recently added. */
-export const DEFAULT_SORT: SortKey = "added";
+/**
+ * The default sort; it is left out of the URL, so a URL without `sort` means date taken, newest
+ * first (owner decision of 2026-12-25; "added" was the default from W4.2).
+ */
+export const DEFAULT_SORT: SortKey = "newest";
 
 export const DEFAULT_FILTERS: Filters = { tags: [], sort: DEFAULT_SORT };
 
-/** URL parameter names. `tag` repeats once per selected tag. */
+/** URL parameter names. One tag is selected at a time (owner decision of 2026-12-25). */
 const P = { tag: "tag", sort: "sort", year: "year", date: "date" } as const;
 /** Parameters of filters that no longer exist (W4.7); dropped on the next filter change, not kept as foreign ones. */
 const LEGACY_PARAMS = ["camera", "lens", "license"] as const;
@@ -49,7 +52,8 @@ export function yearOfDay(date: string): number {
 
 export function parseFilters(search: string | URLSearchParams): Filters {
   const params = typeof search === "string" ? new URLSearchParams(search) : search;
-  const tags = [...new Set(params.getAll(P.tag).filter((t) => t !== ""))].sort();
+  // One tag at a time: a URL with several (shared before 2026-12-25) keeps the first alphabetically.
+  const tags = params.getAll(P.tag).filter((t) => t !== "").sort().slice(0, 1);
   const sort = params.get(P.sort);
   const year = params.get(P.year);
   const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };

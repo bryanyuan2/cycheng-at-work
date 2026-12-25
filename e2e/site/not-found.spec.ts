@@ -44,24 +44,16 @@ for (const w of WIDTHS) {
         );
         expect(noScroll).toBe(true);
 
-        // Tag bar row: the sort menu at its right edge, on the tag chips' line (as on the wall, AC-8.14).
+        // Tag bar row: no sort menu on this page (AC-8.14), and the tag toolbar inside the viewport.
         const tagBar = page.getByRole("toolbar", { name: text.tags });
         await tagBar.waitFor();
-        const tagRow = await tagBar.locator("xpath=..").boundingBox();
-        const sort = await page
-          .getByRole("button", { name: text.sort })
-          .boundingBox();
-        const firstTag = await tagBar.getByRole("button").first().boundingBox();
-        if (!tagRow || !sort || !firstTag)
-          throw new Error("layout element missing");
-        expect(
-          tagRow.x + tagRow.width - (sort.x + sort.width),
-        ).toBeLessThanOrEqual(16);
-        expect(
-          Math.abs(
-            sort.y + sort.height / 2 - (firstTag.y + firstTag.height / 2),
-          ),
-        ).toBeLessThanOrEqual(2);
+        await expect(
+          page.getByRole("button", { name: text.sort }),
+        ).toHaveCount(0);
+        const tagBox = await tagBar.boundingBox();
+        if (!tagBox) throw new Error("layout element missing");
+        expect(tagBox.x).toBeGreaterThanOrEqual(0);
+        expect(tagBox.x + tagBox.width).toBeLessThanOrEqual(w.width);
 
         // Year row: every chip on one line (AC-8.52).
         const yearBoxes = await page

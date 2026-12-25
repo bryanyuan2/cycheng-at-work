@@ -22,8 +22,9 @@ function normalize(html: string): string {
 describe("site header", () => {
   it("AC-12.8: the site header renders the same DOM structure and class lists as before the move", async () => {
     window.localStorage.setItem("gallery.lang", "zh-TW");
+    // Off the wall: there the header also holds the sort menu (AC-8.14, 2026-12-25).
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/photo/x"]}>
         <ThemeProvider>
           <LanguageProvider resources={{ "zh-TW": zh, en }}>
             <Header />

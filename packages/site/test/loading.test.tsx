@@ -42,9 +42,9 @@ function deferredSource(list: Photo[]): DataSource & { calls: string[]; release:
 }
 
 describe("loading years", () => {
-  it("AC-8.1: newest first loads only index.json and the newest year", async () => {
+  it("AC-8.1: newest first, the default for a plain visit to /, loads only index.json and the newest year", async () => {
     installIntersectionObserver();
-    const { source } = await renderSite(photos(), { url: "/?sort=newest" });
+    const { source } = await renderSite(photos(), { url: "/" });
     await screen.findAllByRole("link", { name: /2024/ });
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2024.json"]);
   });
@@ -96,10 +96,10 @@ describe("loading years", () => {
     expect(source.calls).toHaveLength(5);
   });
 
-  it("AC-8.1: the recently added sort, the default for a plain visit to /, loads every year in parallel with progress", async () => {
+  it("AC-8.1: the recently added sort (sort=added) loads every year in parallel with progress", async () => {
     installIntersectionObserver();
     const source = deferredSource(photos());
-    await renderSite(photos(), { url: "/", source });
+    await renderSite(photos(), { url: "/?sort=added", source });
     await waitFor(() => {
       expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });

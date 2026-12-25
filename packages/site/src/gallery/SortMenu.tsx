@@ -6,7 +6,7 @@ function isSort(v: string): v is SortKey {
   return (SORTS as readonly string[]).includes(v);
 }
 
-/** Sort menu; on phones only its icon shows, so it never leaves the tag bar's row. */
+/** Sort menu, in the header of the wall (FR-8.1); on phones only its icon shows. */
 export function SortMenu({ value, onChange }: { value: SortKey; onChange: (sort: SortKey) => void }) {
   const { t } = useTranslation();
   return (

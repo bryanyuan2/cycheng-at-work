@@ -367,10 +367,16 @@ describe("default sort on the photo page (W4.2)", () => {
     return { user, r };
   }
 
+  it("AC-8.14: the photo page header has the language and theme menus but no sort menu", async () => {
+    await openFromWall("/?sort=oldest");
+    const header = screen.getByRole("banner");
+    expect(within(header).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["語言", "切換主題"]);
+  });
+
   it("AC-8.42: a tag clicked on the photo page returns to the wall with that tag and the wall's sort", async () => {
     for (const [wallUrl, expected] of [
       ["/?sort=oldest", "/?tag=cat&sort=oldest"],
-      ["/?sort=newest", "/?tag=cat&sort=newest"],
+      ["/?sort=added", "/?tag=cat&sort=added"],
       ["/", "/?tag=cat"],
     ] as const) {
       const { user, r } = await openFromWall(wallUrl);
@@ -386,14 +392,10 @@ describe("default sort on the photo page (W4.2)", () => {
   it("AC-8.42: opened directly, a tag goes to the wall with the default sort and previous and next follow it", async () => {
     const user = userEvent.setup();
     let r = await openPhoto(addedPhotos());
-    // Recently added order: c, a, main, b.
+    // Date taken, newest first (the default since 2026-12-25): a, main, b, c.
     await user.click(screen.getByRole("button", { name: "上一張" }));
     await waitFor(() => {
       expect(location()).toBe(`/photo/${photoId("a")}`);
-    });
-    await user.click(screen.getByRole("button", { name: "上一張" }));
-    await waitFor(() => {
-      expect(location()).toBe(`/photo/${photoId("c")}`);
     });
     expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
     r.unmount();
@@ -402,6 +404,10 @@ describe("default sort on the photo page (W4.2)", () => {
     await user.click(screen.getByRole("button", { name: "下一張" }));
     await waitFor(() => {
       expect(location()).toBe(`/photo/${photoId("b")}`);
+    });
+    await user.click(screen.getByRole("button", { name: "下一張" }));
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("c")}`);
     });
     expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
     r.unmount();

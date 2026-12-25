@@ -9,7 +9,6 @@ import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFi
 import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
-import { SortMenu } from "./SortMenu.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { YearBar } from "./YearBar.tsx";
 
@@ -124,14 +123,6 @@ export function GalleryPage() {
             setFilters({ ...filters, tags });
           }}
         />
-        <div className="flex shrink-0 items-center gap-2">
-          <SortMenu
-            value={filters.sort}
-            onChange={(sort) => {
-              setFilters({ ...filters, sort });
-            }}
-          />
-        </div>
       </div>
       <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
         <div data-testid="year-row" className="flex items-start gap-2">
