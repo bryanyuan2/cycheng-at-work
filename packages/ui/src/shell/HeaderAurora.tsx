@@ -26,23 +26,34 @@ export function HeaderAurora({ textRef }: { textRef?: RefObject<HTMLElement | nu
     let disposed = false;
     const cleanups: (() => void)[] = [];
 
-    // The text column's right edge, from the container's left edge, for the mask (AC-12.11 g).
+    // Where the app name's last character ends, from the container's left edge: the mask's ramp
+    // starts there (AC-12.11 g, owner decision of 2026-12-25). The name is the column's first child;
+    // a flex item spans the column, so its text is measured with a Range, not the element's box.
     // Measured at once, before the engine loads, so the clear zone is right from the first paint.
-    const text = textRef?.current;
-    if (text) {
+    const title = textRef?.current?.firstElementChild;
+    if (title) {
       const measure = () => {
-        const clear = text.getBoundingClientRect().right - box.getBoundingClientRect().left;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const rect = typeof range.getBoundingClientRect === "function" ? range.getBoundingClientRect() : title.getBoundingClientRect();
+        const clear = rect.right - box.getBoundingClientRect().left;
         box.style.setProperty("--aurora-clear-w", `${String(Math.max(0, Math.round(clear)))}px`);
       };
       measure();
       if (typeof ResizeObserver !== "undefined") {
         const ro = new ResizeObserver(measure);
-        ro.observe(text);
+        ro.observe(title);
         ro.observe(box);
         cleanups.push(() => {
           ro.disconnect();
         });
       }
+      // A language switch changes the name's text without always changing its box.
+      const mo = new MutationObserver(measure);
+      mo.observe(title, { characterData: true, childList: true, subtree: true });
+      cleanups.push(() => {
+        mo.disconnect();
+      });
     }
 
     void import("./aurora-engine.ts").then(({ createAurora, initialLevel, readPalette }) => {

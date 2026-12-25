@@ -152,17 +152,21 @@ describe("header aurora (AC-12.11)", () => {
     });
   });
 
-  it("AC-12.11: the clear zone follows the app name and tagline column, which carries the text halo", async () => {
+  it("AC-12.11: the clear zone ends at the app name's last character, and the name and tagline column carries the text halo", async () => {
     stubMotion(true);
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      const right = this.classList.contains("header-text-halo") ? 340 : 1200;
-      const left = this.classList.contains("header-text-halo") ? 16 : 0;
-      return { left, right, top: 0, bottom: 64, width: right - left, height: 64, x: left, y: 0, toJSON: () => ({}) };
-    });
-    await renderHeader();
-    const column = screen.getByTestId("app-subtitle").parentElement;
-    expect(column?.className.split(" ")).toContain("header-text-halo");
-    expect(aurora().style.getPropertyValue("--aurora-clear-w")).toBe("340px");
+    // The column and the name's box span 1200 px; the name's text (a Range over it) ends at 230 px.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 0, 1200, 64));
+    const original = Object.getOwnPropertyDescriptor(Range.prototype, "getBoundingClientRect");
+    Object.defineProperty(Range.prototype, "getBoundingClientRect", { configurable: true, value: () => new DOMRect(16, 0, 214, 28) });
+    try {
+      await renderHeader();
+      const column = screen.getByTestId("app-subtitle").parentElement;
+      expect(column?.className.split(" ")).toContain("header-text-halo");
+      expect(aurora().style.getPropertyValue("--aurora-clear-w")).toBe("230px");
+    } finally {
+      if (original) Object.defineProperty(Range.prototype, "getBoundingClientRect", original);
+      else delete (Range.prototype as Partial<Range>).getBoundingClientRect;
+    }
   });
 
   it("AC-12.11: the mask keeps the aurora at --aurora-text-clear up to the column, lower in light, and the halo uses the page colour", () => {
