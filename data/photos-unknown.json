@@ -9767,6 +9767,265 @@
     "description": "",
     "downloadable": true,
     "exif": {},
+    "height": 2364,
+    "hidden": false,
+    "id": "1328e2251de034c4ae81c8e3b14be66b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1370049,
+      "ext": "jpg",
+      "key": "originals/2026/11/1328e2251de034c4ae81c8e3b14be66b.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2145.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:11+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:31.307Z",
+    "width": 1773
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "b57a9145f402e8b9ff0e195177fea497",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1292408,
+      "ext": "jpg",
+      "key": "originals/2026/11/b57a9145f402e8b9ff0e195177fea497.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2150.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:17+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:33.607Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "dde9b55d677102ed77af622ecef1fd47",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1199672,
+      "ext": "jpg",
+      "key": "originals/2026/11/dde9b55d677102ed77af622ecef1fd47.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2149.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:17+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:32.417Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "d1fcc15031d2ec6688d995f4ea1e1822",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 831932,
+      "ext": "jpg",
+      "key": "originals/2026/11/d1fcc15031d2ec6688d995f4ea1e1822.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2152.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:29+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:34.554Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "08067f055bc75ffc48af8333874c9841",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1250590,
+      "ext": "jpg",
+      "key": "originals/2026/11/08067f055bc75ffc48af8333874c9841.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2154.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:31+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:35.688Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "7219be54693ca65024a9f71a8c6cc102",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 982170,
+      "ext": "jpg",
+      "key": "originals/2026/11/7219be54693ca65024a9f71a8c6cc102.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2156.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:33+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:36.703Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1773,
+    "hidden": false,
+    "id": "4a95dcd9223fd54e8fed1e40fb28ff97",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1323792,
+      "ext": "jpg",
+      "key": "originals/2026/11/4a95dcd9223fd54e8fed1e40fb28ff97.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_2157.JPG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-11-27T00:43:36+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:38.357Z",
+    "width": 2364
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
     "height": 2252,
     "hidden": false,
     "id": "246013b76a9fdf3fef8548c3f76337ac",
