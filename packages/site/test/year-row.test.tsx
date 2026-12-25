@@ -355,15 +355,16 @@ describe("year filter on the wall", () => {
 });
 
 describe("chip rows keep their height", () => {
-  it("AC-12.9: regression: the tag bar and the year row always reserve their scrollbar, so selecting a chip never grows them", async () => {
+  it("AC-12.9: regression: the year row always reserves its scrollbar and the tag bar never scrolls, so selecting a chip never grows them", async () => {
     await renderSite(photos(), { lang: "en", url: "/?sort=added&year=all" });
     await wallCount(visible().length);
-    // The tag chips' strip (inside the toolbar, beside "More") scrolls on phones; it wraps from md up (2026-12-25).
-    for (const row of [screen.getByTestId("tag-strip"), yearRow("en")]) {
-      const classes = row.className.split(/\s+/);
-      expect(classes).toContain("overflow-x-scroll");
-      expect(classes).not.toContain("overflow-x-auto");
-    }
+    const years = yearRow("en").className.split(/\s+/);
+    expect(years).toContain("overflow-x-scroll");
+    expect(years).not.toContain("overflow-x-auto");
+    // The tag bar wraps onto two lines with "More" and has no scrollbar at all (AC-8.69, 2026-12-25).
+    const tags = screen.getByTestId("tag-bar").className.split(/\s+/);
+    expect(tags).toContain("flex-wrap");
+    expect(tags.some((c) => c.startsWith("overflow-x-"))).toBe(false);
   });
 });
 
