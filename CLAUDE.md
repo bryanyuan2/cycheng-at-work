@@ -8,6 +8,7 @@ A self-hosted photo gallery that replaces Flickr. About 2000 photos, with 30 to 
 - Development plan: `docs/plan.md`
 - Task list and execution rules: `docs/tasks/README.md`
 - Bug fixes: `docs/bugfix.md` (`/bug-fix`); a fix is not a wave and needs no task file
+- Feature changes (small changes to an existing feature's behavior): `docs/featurechange.md` (`/feature-change`); spec, ACs and code in one PR, no wave; its triage says when a follow-up wave is needed instead
 
 Before any wave task, read only the FR files your task file lists, `docs/spec/data-model.md` and this file. Do not read the whole spec.
 
@@ -31,7 +32,7 @@ Before any wave task, read only the FR files your task file lists, `docs/spec/da
 - Everything in the repo is written in English: every Markdown file (spec, plan, tasks, guides, reviews, READMEs, agent and skill definitions), code identifiers, code comments, commit messages, PR titles and PR descriptions. Any Markdown file you add or extend in the future must also be in English. The only Chinese text belongs in `locales/zh-TW.json` and in test data that needs it.
 - npm workspaces for package management.
 - After opening any PR, or pushing new commits to an open one, run `/demo-restart` without being asked, so the owner sees the change live. This holds for every PR (bug fixes, wave tasks, docs, CI, ad-hoc changes); the skill itself decides which demo server(s) to restart, possibly none. The session that opened the PR runs it; sub-agents do not.
-- Right after opening a PR, enable auto-merge (`gh pr merge <n> --auto --merge`, so it merges once `ci` is green) unless the PR implements a feature (a wave task, new UI or behaviour) or fixes a bug (`/bug-fix`): the owner verifies those by hand and merges them. Docs, CI, tooling, refactors, config, data and status PRs all get auto-merge. When unsure which kind a PR is, leave auto-merge off.
+- Right after opening a PR, enable auto-merge (`gh pr merge <n> --auto --merge`, so it merges once `ci` is green) unless the PR implements a feature (a wave task, new UI or behaviour) or fixes a bug (`/bug-fix`), including feature changes (`/feature-change`): the owner verifies those by hand and merges them. Docs, CI, tooling, refactors, config, data and status PRs all get auto-merge. When unsure which kind a PR is, leave auto-merge off.
 - When a task is done, tick its done criteria at the end of its task file and list the test results there. No long separate summary.
 
 ## Commands
