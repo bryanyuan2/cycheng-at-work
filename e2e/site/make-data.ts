@@ -33,9 +33,16 @@ const photos = [
     makePhoto({ id: photoId(`undated-${n}`), takenAt: `2024-0${n}-05T09:00:00`, dateSource: "file", uploadedAt: "2025-01-01T00:00:00.000Z" }),
   ),
   // AC-8.59: a busy day, so the photo calendar of the newest year has a day of every level (10+ photos).
-  ...Array.from({ length: 12 }, (_, n) =>
-    makePhoto({ id: photoId(`busy-day-${n}`), takenAt: `2024-12-20T${String(8 + n).padStart(2, "0")}:00:00+08:00`, uploadedAt: "2025-01-01T00:00:00.000Z" }),
-  ),
+  // AC-8.14: their 24 rare tags (extra-01a to extra-12b, one photo each) overflow the tag bar's two lines at every width.
+  ...Array.from({ length: 12 }, (_, n) => {
+    const nn = String(n + 1).padStart(2, "0");
+    return makePhoto({
+      id: photoId(`busy-day-${n}`),
+      takenAt: `2024-12-20T${String(8 + n).padStart(2, "0")}:00:00+08:00`,
+      uploadedAt: "2025-01-01T00:00:00.000Z",
+      tags: [`extra-${nn}a`, `extra-${nn}b`],
+    });
+  }),
 ];
 await writeDataDir(out, photos, { creatorName: "E2E Author", featuredLimit: 8 });
 console.log(`wrote ${photos.length} photos to ${out}`);

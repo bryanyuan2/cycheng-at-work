@@ -99,6 +99,28 @@ export function GalleryPage() {
     window.scrollTo(0, y);
   }, [location.key, result.length, complete]);
 
+  // The pinned rows' height, so the page keeps focused thumbnails clear of the pinned block
+  // (scroll-padding-top covers the header and these rows; AC-8.70).
+  const pinnedRef = useRef<HTMLDivElement>(null);
+  const ready = index !== undefined && plan !== undefined;
+  useLayoutEffect(() => {
+    const el = pinnedRef.current;
+    if (!ready || !el) return;
+    const root = document.documentElement;
+    const publish = () => {
+      root.style.setProperty("--wall-filters-h", `${String(el.getBoundingClientRect().height)}px`);
+    };
+    publish();
+    root.style.scrollPaddingTop = "calc(var(--site-header-h, 0px) + var(--wall-filters-h, 0px))";
+    const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(publish);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty("--wall-filters-h");
+      root.style.removeProperty("scroll-padding-top");
+    };
+  }, [ready]);
+
   const loadNext = useCallback(() => {
     if (next !== undefined) void store.ensureYears([next]);
   }, [next, store]);
@@ -120,35 +142,38 @@ export function GalleryPage() {
   const count = active ? (complete ? result.length : undefined) : total;
   return (
     <>
-      <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
-        <TagBar
-          index={index}
-          selected={filters.tags}
-          onChange={(tags) => {
-            setFilters({ ...filters, tags });
-          }}
-        />
-      </div>
-      <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
-        <div data-testid="year-row" className="flex items-start gap-2">
-          <YearBar
+      {/* The tag and year rows stay pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
+      <div ref={pinnedRef} data-testid="sticky-filters" className="sticky top-[var(--site-header-h,0px)] z-20 bg-background">
+        <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
+          <TagBar
             index={index}
-            selected={filters.year}
-            date={filters.date}
-            onChange={(year) => {
-              // Any year chip or "All years" drops the day filter too (AC-8.58).
-              const next: Filters = { ...filters };
-              delete next.date;
-              if (year === undefined) delete next.year;
-              else next.year = year;
-              setFilters(next);
-            }}
-            onClearDate={() => {
-              const next: Filters = { ...filters };
-              delete next.date;
-              setFilters(next);
+            selected={filters.tags}
+            onChange={(tags) => {
+              setFilters({ ...filters, tags });
             }}
           />
+        </div>
+        <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
+          <div data-testid="year-row" className="flex items-start gap-2">
+            <YearBar
+              index={index}
+              selected={filters.year}
+              date={filters.date}
+              onChange={(year) => {
+                // Any year chip or "All years" drops the day filter too (AC-8.58).
+                const next: Filters = { ...filters };
+                delete next.date;
+                if (year === undefined) delete next.year;
+                else next.year = year;
+                setFilters(next);
+              }}
+              onClearDate={() => {
+                const next: Filters = { ...filters };
+                delete next.date;
+                setFilters(next);
+              }}
+            />
+          </div>
         </div>
       </div>
       {/* The count row (owner decision of 2026-12-25): the photo count on the left, the calendar button on the right. */}
