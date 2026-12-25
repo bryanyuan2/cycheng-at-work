@@ -51,14 +51,14 @@ describe("loading years", () => {
 
   it("AC-8.1: oldest first loads only index.json and the oldest year", async () => {
     installIntersectionObserver();
-    const { source } = await renderSite(photos(), { url: "/?sort=oldest" });
+    const { source } = await renderSite(photos(), { url: "/?sort=oldest&year=all" });
     await screen.findAllByRole("link", { name: /2021/ });
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2021.json"]);
   });
 
   it("AC-8.1: the scroll sentinel loads the next year in the sort direction", async () => {
     const io = installIntersectionObserver();
-    const { source } = await renderSite(photos(), { url: "/?sort=newest" });
+    const { source } = await renderSite(photos(), { url: "/?sort=newest&year=all" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
       expect(screen.getByTestId("year-sentinel")).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("loading years", () => {
   it("AC-8.1: a tag filter loads every year in parallel, one request each, with progress shown", async () => {
     installIntersectionObserver();
     const source = deferredSource(photos());
-    await renderSite(photos(), { url: "/?tag=cat", source });
+    await renderSite(photos(), { url: "/?tag=cat&year=all", source });
     await waitFor(() => {
       expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });
@@ -99,7 +99,7 @@ describe("loading years", () => {
   it("AC-8.1: the recently added sort (sort=added) loads every year in parallel with progress", async () => {
     installIntersectionObserver();
     const source = deferredSource(photos());
-    await renderSite(photos(), { url: "/?sort=added", source });
+    await renderSite(photos(), { url: "/?sort=added&year=all", source });
     await waitFor(() => {
       expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });

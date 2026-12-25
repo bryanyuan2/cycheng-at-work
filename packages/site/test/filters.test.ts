@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
-import { applyFilters, clearFilters, hasActiveFilters, isCalendarDay, parseFilters, serializeFilters, type Filters } from "../src/gallery/filters.ts";
+import { applyFilters, clearFilters, defaultYear, hasActiveFilters, isCalendarDay, parseFilters, resolveYear, serializeFilters, urlFilters, type Filters } from "../src/gallery/filters.ts";
 import { loadPlan } from "../src/gallery/loading.ts";
 import { indexOf, makePhoto, photoId, syntheticPhotos } from "./fixtures.ts";
 
@@ -134,5 +134,40 @@ describe("day filter (W4.8)", () => {
     expect(applyFilters(photos, { ...f, tags: ["cat"] }).map((x) => x.id).sort()).toEqual([photoId("a"), photoId("c")].sort());
     expect(loadPlan(indexOf(photos), f)).toEqual({ mode: "all", years: [2016] });
     expect(loadPlan(indexOf(photos), { tags: [], sort: "added", date: "2017-07-06" })).toEqual({ mode: "all", years: [2017] });
+  });
+});
+
+describe("default year (unit)", () => {
+  const dated = (y: number) => makePhoto({ id: photoId(`d-${String(y)}`), takenAt: `${String(y)}-05-01T10:00:00+08:00` });
+  const undated = makePhoto({ id: photoId("u"), takenAt: "2026-01-01T10:00:00", dateSource: "file" });
+  const at = (iso: string) => new Date(iso);
+
+  it("AC-8.68: the default year is the current local year with dated photos, else the newest, else none", () => {
+    const index = indexOf([dated(2024), dated(2026), undated]);
+    expect(defaultYear(index, at("2026-12-25T12:00:00"))).toBe(2026);
+    expect(defaultYear(index, at("2027-01-01T00:30:00"))).toBe(2026);
+    expect(defaultYear(indexOf([dated(2024), dated(2022)]), at("2026-03-01T12:00:00"))).toBe(2024);
+    expect(defaultYear(indexOf([undated]), at("2026-03-01T12:00:00"))).toBeUndefined();
+  });
+
+  it("AC-8.68: year=all parses and serializes; a valid date wins over it; resolveYear fills the default only without year", () => {
+    const all = parseFilters("year=all&tag=cat");
+    expect(all).toEqual({ tags: ["cat"], sort: "newest", allYears: true });
+    expect(serializeFilters(all).toString()).toBe("tag=cat&year=all");
+    expect(parseFilters("year=all&date=2025-03-04")).toEqual({ tags: [], sort: "newest", year: 2025, date: "2025-03-04" });
+    expect(resolveYear(parseFilters(""), 2026)).toEqual({ tags: [], sort: "newest", year: 2026 });
+    expect(resolveYear(parseFilters(""), undefined)).toEqual({ tags: [], sort: "newest" });
+    expect(resolveYear(all, 2026)).toEqual(all);
+    expect(resolveYear(parseFilters("year=2024"), 2026).year).toBe(2024);
+    expect(hasActiveFilters(parseFilters("year=all"))).toBe(false);
+  });
+
+  it("AC-8.68: urlFilters leaves the default year out and writes year=all for no year; clearFilters leads to year=all", () => {
+    expect(serializeFilters(urlFilters({ tags: ["cat"], sort: "oldest", year: 2026 }, 2026)).toString()).toBe("tag=cat&sort=oldest");
+    expect(serializeFilters(urlFilters({ tags: [], sort: "newest", year: 2024 }, 2026)).toString()).toBe("year=2024");
+    expect(serializeFilters(urlFilters({ tags: [], sort: "newest" }, 2026)).toString()).toBe("year=all");
+    expect(serializeFilters(urlFilters({ tags: [], sort: "newest" }, undefined)).toString()).toBe("");
+    expect(serializeFilters(urlFilters({ tags: [], sort: "newest", year: 2026, date: "2026-02-01" }, 2026)).toString()).toBe("year=2026&date=2026-02-01");
+    expect(serializeFilters(urlFilters(clearFilters({ tags: ["cat"], sort: "added", year: 2024 }), 2026)).toString()).toBe("sort=added&year=all");
   });
 });

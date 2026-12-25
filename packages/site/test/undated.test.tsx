@@ -80,7 +80,7 @@ describe("undated photos on the wall and the photo page", () => {
   for (const lang of ["zh-TW", "en"] as const) {
     it(`AC-8.64: newest first requests index.json, photos-unknown.json and the newest year; undated cards come first and read Unknown (${lang})`, async () => {
       installIntersectionObserver();
-      const r = await renderSite(photos(), { url: "/?sort=newest", lang });
+      const r = await renderSite(photos(), { url: "/?sort=newest&year=all", lang });
       await waitFor(() => {
         expect(wallIds()).toHaveLength(5);
       });
