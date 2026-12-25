@@ -183,7 +183,7 @@ function PhotoView({ photo }: { photo: Photo }) {
               >
                 <ChevronRightIcon />
               </Button>
-              <CopyLinkButton id={photo.id} title={name} />
+              <CopyLinkButton id={photo.id} />
               <DownloadSlot photo={photo} />
             </div>
           </>

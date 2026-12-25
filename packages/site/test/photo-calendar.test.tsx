@@ -457,7 +457,7 @@ describe("day filter", () => {
         lang,
       });
       expect(await screen.findByText(lang === "en" ? "No matching photos" : "沒有符合的相片")).toBeInTheDocument();
-      expect(screen.getByText(lang === "en" ? /Current filters:/ : /目前條件：/)).toHaveTextContent(formatDate("2025-03-04", lang));
+      expect(within(screen.getByTestId("not-found-filters")).getByRole("button", { name: formatDate("2025-03-04", lang) })).toBeInTheDocument();
     });
   }
 

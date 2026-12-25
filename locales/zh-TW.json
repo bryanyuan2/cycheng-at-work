@@ -49,8 +49,7 @@
     "empty": {
       "title": "沒有符合的相片",
       "description": "目前的篩選條件沒有對應的相片，試著移除幾個標籤。",
-      "clear": "清除篩選",
-      "conditions": "目前條件：{{conditions}}"
+      "clear": "清除篩選"
     },
     "photoAlt": "{{title}}，拍攝於 {{date}}",
     "photosRegion": "相片",
@@ -76,8 +75,7 @@
     "prev": "上一張",
     "next": "下一張",
     "close": "回主頁",
-    "copyLink": "複製連結",
-    "linkCopied": "連結已複製",
+    "linkCopied": "已複製可分享網址",
     "share": "分享",
     "takenAt": "拍攝時間",
     "camera": "相機",

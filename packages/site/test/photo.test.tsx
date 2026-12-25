@@ -94,26 +94,26 @@ describe("single photo page", () => {
     expect(await screen.findByRole("heading", { name: "找不到這張相片" })).toBeInTheDocument();
   });
 
-  it("AC-8.11: the copy link button copies the complete URL including the base path", async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
-    await openPhoto(photos(), { basename: "/gallery" });
-    await user.click(screen.getByRole("button", { name: "複製連結" }));
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/gallery/photo/${ID}`);
-    expect(await screen.findByText("連結已複製")).toBeInTheDocument();
-  });
-
-  it("AC-8.11: where the Web Share API exists it shares the same complete URL", async () => {
-    const user = userEvent.setup();
-    const share = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, "share", { value: share, configurable: true });
-    await openPhoto(photos(), { basename: "/gallery" });
-    await user.click(screen.getByRole("button", { name: "分享" }));
-    expect(share).toHaveBeenCalledWith({ url: `${window.location.origin}/gallery/photo/${ID}`, title: "Morning 早晨 <b>" });
-    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
-  });
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.11: the Share button copies the complete URL with the base path and shows the bottom-right toast (${lang})`, async () => {
+      const user = userEvent.setup();
+      const writeText = vi.fn(() => Promise.resolve());
+      const share = vi.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      // Even where the Web Share API exists, the button copies (owner decision of 2026-12-25).
+      Object.defineProperty(navigator, "share", { value: share, configurable: true });
+      await openPhoto(photos(), { basename: "/gallery", lang });
+      expect(screen.queryByRole("button", { name: lang === "en" ? "Copy link" : "複製連結" })).toBeNull();
+      await user.click(screen.getByRole("button", { name: lang === "en" ? "Share" : "分享" }));
+      expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/gallery/photo/${ID}`);
+      expect(share).not.toHaveBeenCalled();
+      const toast = await screen.findByText(lang === "en" ? "Shareable link copied" : "已複製可分享網址");
+      // The toast viewport sits at the bottom right.
+      const viewport = toast.closest("ol");
+      expect(viewport?.className.split(/\s+/)).toEqual(expect.arrayContaining(["fixed", "bottom-4", "right-4"]));
+      Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    });
+  }
 
   it("AC-8.7: previous and next follow the order; the back button returns home for a pasted link", async () => {
     const user = userEvent.setup();
