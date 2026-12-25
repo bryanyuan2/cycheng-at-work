@@ -130,7 +130,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.91-undated-file | auto-pass |
 | AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
-| AC-8.55 | The year row's last element, outside its scrolling chip strip, is a button named | auto | w4.8-photo-calendar | auto-pass |
+| AC-8.55 | The count row's (data-testid="count-row", directly after the year row; owner dec | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar | auto-pass |
@@ -140,6 +140,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
 | AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | auto-pass |
 | AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file | auto-pass |
+| AC-8.65 | The count row (owner decision of 2026-12-25) holds, before the calendar button,  | auto | w4.8-photo-calendar | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

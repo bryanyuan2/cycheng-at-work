@@ -1,4 +1,5 @@
-// AC-8.59: the photo calendar's toggle sits at the right end of the year row, the grid scrolls
+// AC-8.59: the photo calendar's toggle sits at the right end of the count row (below the year
+// row, next to the photo count), the grid scrolls
 // inside its box at phone width (starting at the latest weeks) and fits at desktop width, the
 // colors are the theme's level tokens, and the chosen day has an outline.
 // The e2e data set (make-data.ts) has a day with 12 photos in its newest year (2024).
@@ -41,15 +42,19 @@ for (const w of WIDTHS) {
         await openWall(page, "", lang);
         expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
 
-        // The toggle: at the right end of the year row, on the same line as the year chips.
+        // The toggle: at the right end of the count row, below the year chips, on one line with the count.
         const toggle = page.getByRole("button", { name: text.toggle });
-        const row = await page.getByTestId("year-row").boundingBox();
+        const countRow = page.getByTestId("count-row");
+        const row = await countRow.boundingBox();
         const button = await toggle.boundingBox();
         const chip = await page.getByRole("toolbar", { name: text.years }).getByRole("button").first().boundingBox();
-        if (!row || !button || !chip) throw new Error("layout element missing");
+        const count = await countRow.getByRole("status").boundingBox();
+        if (!row || !button || !chip || !count) throw new Error("layout element missing");
         expect(row.x + row.width - (button.x + button.width)).toBeLessThanOrEqual(16);
         expect(button.x + button.width).toBeLessThanOrEqual(w.width);
-        expect(Math.abs(button.y + button.height / 2 - (chip.y + chip.height / 2))).toBeLessThanOrEqual(2);
+        expect(button.y).toBeGreaterThanOrEqual(chip.y + chip.height - 1);
+        expect(Math.abs(count.y + count.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(4);
+        expect(count.x).toBeLessThan(button.x);
 
         await toggle.click();
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
