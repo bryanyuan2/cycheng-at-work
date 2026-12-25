@@ -1,9 +1,10 @@
 import { act, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildIndex, type GalleryIndex, type Photo, photoYearKey } from "@gallery/shared";
 import type { DataSource } from "../src/data/source.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
-import { fakeSource, installIntersectionObserver, renderSite } from "./render.tsx";
+import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
 /** Three photos per year, 2021..2024; "cat" only on 2021 and 2023. */
 function photos(): Photo[] {
@@ -41,6 +42,36 @@ function deferredSource(list: Photo[]): DataSource & { calls: string[]; release:
   };
 }
 
+/** A viewport tall enough that every photo box is mounted, so the DOM count is the shown count. */
+function tallViewport(): void {
+  Object.defineProperty(window, "innerHeight", { value: 100_000, configurable: true });
+}
+
+function shownCount(): number {
+  return document.querySelectorAll("[data-photo-id]").length;
+}
+
+function shownIds(): string[] {
+  return [...document.querySelectorAll<HTMLElement>("[data-photo-id]")].map((el) => el.dataset.photoId ?? "");
+}
+
+/** `n` photos in `year`, newest first by index: photo 0 is the newest. */
+function yearPhotos(year: number, n: number, tags: string[] = ["sea"]): Photo[] {
+  return Array.from({ length: n }, (_, i) =>
+    makePhoto({
+      id: photoId(`${String(year)}-n${String(i)}`),
+      takenAt: `${String(year)}-12-01T${String(23 - Math.floor(i / 60)).padStart(2, "0")}:${String(59 - (i % 60)).padStart(2, "0")}:00`,
+      tags: i % 2 === 0 ? ["cat"] : tags,
+    }),
+  );
+}
+
+afterEach(() => {
+  Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
+  Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  vi.unstubAllGlobals();
+});
+
 describe("loading years", () => {
   it("AC-8.1: newest first, the default for a plain visit to /, loads only index.json and the newest year", async () => {
     installIntersectionObserver();
@@ -56,27 +87,25 @@ describe("loading years", () => {
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2021.json"]);
   });
 
-  it("AC-8.1: the scroll sentinel loads the next year in the sort direction", async () => {
-    const io = installIntersectionObserver();
+  it("AC-8.1: a Load more press that needs more photos loads the next year in the sort direction", async () => {
+    installIntersectionObserver();
+    tallViewport();
+    const user = userEvent.setup();
     const { source } = await renderSite(photos(), { url: "/?sort=newest&year=all" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
-      expect(screen.getByTestId("year-sentinel")).toBeInTheDocument();
+      expect(shownCount()).toBe(3);
     });
-    await act(async () => {
-      io.trigger();
-      await Promise.resolve();
+    expect(calls).toEqual(["index.json", "photos-2024.json"]);
+    // One press wants 60 photos: every remaining year loads, one at a time, newest first.
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json", "photos-2022.json", "photos-2021.json"]);
     });
     await waitFor(() => {
-      expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json"]);
+      expect(shownCount()).toBe(12);
     });
-    await act(async () => {
-      io.trigger();
-      await Promise.resolve();
-    });
-    await waitFor(() => {
-      expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json", "photos-2022.json"]);
-    });
+    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
   });
 
   it("AC-8.1: a tag filter loads every year in parallel, one request each, with progress shown", async () => {
@@ -123,5 +152,149 @@ describe("loading years", () => {
     const chip = await screen.findByRole("button", { name: /cat/ });
     expect(chip).toHaveTextContent("6");
     expect(screen.getByRole("button", { name: /sea/ })).toHaveTextContent("6");
+  });
+});
+
+describe("load more", () => {
+
+  for (const [lang, label] of [["zh-TW", "載入更多"], ["en", "Load more"]] as const) {
+    it(`AC-8.72: 75 photos show 30, then 60, then 75, and the button goes (${lang})`, async () => {
+      installIntersectionObserver();
+      tallViewport();
+      const user = userEvent.setup();
+      const list = yearPhotos(2024, 75);
+      await renderSite(list, { url: "/?year=2024", lang });
+      await waitFor(() => {
+        expect(shownCount()).toBe(30);
+      });
+      const order = list.map((p) => p.id);
+      expect(shownIds()).toEqual(order.slice(0, 30));
+      const button = screen.getByRole("button", { name: label });
+      // The button follows the photos inside the photo area.
+      const area = screen.getByRole("region", { name: lang === "en" ? /photos/i : /相片/ });
+      expect(area).toContainElement(button);
+      const lastPhoto = document.querySelector(`[data-photo-id="${order[29] ?? ""}"]`);
+      expect(lastPhoto?.compareDocumentPosition(button) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      await user.click(button);
+      await waitFor(() => {
+        expect(shownCount()).toBe(60);
+      });
+      expect(shownIds()).toEqual(order.slice(0, 60));
+      await user.click(screen.getByRole("button", { name: label }));
+      await waitFor(() => {
+        expect(shownCount()).toBe(75);
+      });
+      expect(shownIds()).toEqual(order);
+      expect(screen.queryByRole("button", { name: label })).toBeNull();
+    });
+  }
+
+  it("AC-8.72: with 30 or fewer matching photos there is no button", async () => {
+    installIntersectionObserver();
+    tallViewport();
+    await renderSite(yearPhotos(2024, 30), { url: "/?year=2024" });
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
+  });
+
+  it("AC-8.72: year=all newest first loads the next year files only on a press, until the page is full", async () => {
+    installIntersectionObserver();
+    tallViewport();
+    const user = userEvent.setup();
+    const list = [...yearPhotos(2024, 20), ...yearPhotos(2023, 25), ...yearPhotos(2022, 40)];
+    const { source } = await renderSite(list, { url: "/?year=all" });
+    const calls = (source as ReturnType<typeof fakeSource>).calls;
+    await waitFor(() => {
+      expect(shownCount()).toBe(20);
+    });
+    expect(calls).toEqual(["index.json", "photos-2024.json"]);
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(60);
+    });
+    expect(calls).toEqual(["index.json", "photos-2024.json", "photos-2023.json", "photos-2022.json"]);
+    expect(shownIds()).toEqual(list.slice(0, 60).map((p) => p.id));
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(85);
+    });
+    expect(calls).toHaveLength(4);
+    expect(screen.queryByRole("button", { name: "載入更多" })).toBeNull();
+  });
+
+  it("AC-8.72: changing the tag, year or sort shows the first 30 of the new result again", async () => {
+    installIntersectionObserver();
+    tallViewport();
+    const user = userEvent.setup();
+    const list = [...yearPhotos(2024, 75), ...yearPhotos(2023, 75)];
+    await renderSite(list, { url: "/?year=2024" });
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    const more = async (expected: number) => {
+      await user.click(screen.getByRole("button", { name: "載入更多" }));
+      await waitFor(() => {
+        expect(shownCount()).toBe(expected);
+      });
+    };
+    await more(60);
+    await user.click(screen.getByRole("button", { name: /^cat/ }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    await more(38);
+    await user.click(screen.getByRole("button", { name: /^2023/ }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    await more(38);
+    await user.click(screen.getByRole("button", { name: /^cat/ }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    await more(60);
+    await user.click(screen.getByRole("button", { name: /排序|sort/i }));
+    await user.click(await screen.findByRole("menuitemradio", { name: /舊到新|oldest/i }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+  });
+
+  it("AC-8.72: going back from a photo shows as many photos as before, then restores the scroll", async () => {
+    installIntersectionObserver();
+    tallViewport();
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    window.scrollTo = scrollTo;
+    const list = yearPhotos(2024, 75);
+    await renderSite(list, { url: "/?year=2024" });
+    await waitFor(() => {
+      expect(shownCount()).toBe(30);
+    });
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await user.click(screen.getByRole("button", { name: "載入更多" }));
+    await waitFor(() => {
+      expect(shownCount()).toBe(75);
+    });
+    Object.defineProperty(window, "scrollY", { value: 5200, configurable: true });
+    const id = list[70]?.id ?? "";
+    const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${id}"] a`);
+    if (link) await user.click(link);
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${id}`);
+    });
+    await screen.findByTestId("photo-details");
+    scrollTo.mockClear();
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await waitFor(() => {
+      expect(location()).toBe("/?year=2024");
+    });
+    await waitFor(() => {
+      expect(shownCount()).toBe(75);
+    });
+    expect(scrollTo).toHaveBeenCalledWith(0, 5200);
   });
 });

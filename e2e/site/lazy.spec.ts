@@ -61,6 +61,20 @@ async function scrollAreaTo(page: Page, y: number): Promise<void> {
   }, y);
 }
 
+/** Presses "Load more" without scrolling until the photo area is at least `height` px tall. */
+async function pressLoadMoreUntil(page: Page, height: number): Promise<void> {
+  for (let i = 0; i < 100; i++) {
+    const tall = await page.evaluate((h) => (document.querySelector<HTMLElement>("[data-columns]")?.offsetHeight ?? 0) >= h, height);
+    if (tall) return;
+    await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('[data-testid="load-more"] button');
+      if (!button) throw new Error("no Load more button");
+      button.click();
+    });
+  }
+  throw new Error(`the photo area never reached ${String(height)} px`);
+}
+
 const intersects = (b: Box, from: number, to: number) => b.bottom >= from && b.top <= to;
 
 test("AC-8.36: thumbnails are requested only for photos within the viewport plus one viewport height", async ({ page }) => {
@@ -68,6 +82,10 @@ test("AC-8.36: thumbnails are requested only for photos within the viewport plus
   const { requested } = await recordThumbs(page);
   await page.goto("./?lang=en");
   await page.locator("[data-photo-id]").first().waitFor();
+  await settle(page);
+  // "Load more" (AC-8.72) until the wall is tall enough to scroll through, pressed by a script
+  // click so the page does not scroll and no thumbnail further down is requested.
+  await pressLoadMoreUntil(page, 9000 + RANGE);
   await settle(page);
 
   const first = await boxes(page);

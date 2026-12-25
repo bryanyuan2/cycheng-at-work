@@ -6,31 +6,11 @@ import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.t
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { applyFilters, clearFilters, defaultYear, hasActiveFilters, parseFilters, resolveYear, serializeFilters, urlFilters, yearOfDay, type Filters } from "./filters.ts";
-import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
+import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, WALL_PAGE_SIZE } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { YearBar } from "./YearBar.tsx";
-
-/** Loads the next year when it scrolls into view. Re-keyed per year, so a short page keeps loading. */
-function Sentinel({ onVisible }: { onVisible: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) onVisible();
-      },
-      { rootMargin: "800px 0px" },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-    };
-  }, [onVisible]);
-  return <div ref={ref} data-testid="year-sentinel" aria-hidden="true" className="h-px w-full" />;
-}
 
 export function GalleryPage() {
   const { t } = useTranslation();
@@ -68,6 +48,25 @@ export function GalleryPage() {
   const loadingAll = plan?.mode === "all" && !complete && failed.length === 0;
   const loadedCount = plan ? plan.years.filter((y) => years.has(y)).length : 0;
 
+  // "Load more" (AC-8.72): the wall shows `limit` photos; each press adds WALL_PAGE_SIZE. A new
+  // filter or sort in the URL starts again from one page (the language does not); going back
+  // from a photo restores the count saved when it opened.
+  const filterKey = JSON.stringify(parseFilters(params));
+  const [paging, setPaging] = useState(() => ({
+    filterKey,
+    limit: scrollMemory.peekShown(location.key) ?? WALL_PAGE_SIZE,
+  }));
+  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: WALL_PAGE_SIZE });
+  const limit = paging.limit;
+  const shown = useMemo(() => result.slice(0, limit), [result, limit]);
+  const hasMore = failed.length === 0 && (result.length > limit || next !== undefined);
+  // In progressive mode a press that needs photos beyond the loaded years loads the next year,
+  // one at a time, until the page is full or none is left. The first page never does.
+  const yearToFill = limit > WALL_PAGE_SIZE && result.length < limit && failed.length === 0 ? next : undefined;
+  useEffect(() => {
+    if (yearToFill !== undefined) void store.ensureYears([yearToFill]);
+  }, [yearToFill, store]);
+
   const setFilters = useCallback(
     (f: Filters) => {
       setParams(serializeFilters(urlFilters(f, fallback), params), { replace: true });
@@ -77,11 +76,11 @@ export function GalleryPage() {
 
   const openPhoto = useCallback(
     (id: string) => {
-      scrollMemory.save(location.key, window.scrollY);
+      scrollMemory.save(location.key, window.scrollY, limit);
       const state: PhotoLocationState = { fromWall: true, search: location.search };
       void navigate(`/photo/${id}`, { state });
     },
-    [location.key, location.search, navigate],
+    [location.key, location.search, navigate, limit],
   );
 
   // Going back to this entry: restore the scroll position saved before the photo opened.
@@ -120,10 +119,6 @@ export function GalleryPage() {
       root.style.removeProperty("scroll-padding-top");
     };
   }, [ready]);
-
-  const loadNext = useCallback(() => {
-    if (next !== undefined) void store.ensureYears([next]);
-  }, [next, store]);
 
   if (snapshot.indexStatus === "error") {
     return (
@@ -218,7 +213,7 @@ export function GalleryPage() {
             </span>
           </div>
         ) : null}
-        {result.length > 0 ? <Masonry photos={result} onOpen={openPhoto} /> : null}
+        {shown.length > 0 ? <Masonry photos={shown} onOpen={openPhoto} /> : null}
         {complete && result.length === 0 ? (
           <EmptyState
             filters={filters}
@@ -237,7 +232,19 @@ export function GalleryPage() {
             }}
           />
         ) : null}
-        {next !== undefined && failed.length === 0 && years.size > 0 ? <Sentinel key={next} onVisible={loadNext} /> : null}
+        {hasMore && result.length > 0 ? (
+          <div data-testid="load-more" className="mt-6 flex justify-center">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
+              }}
+              className="w-full sm:w-auto sm:min-w-48"
+            >
+              {t("gallery.loadMore")}
+            </Button>
+          </div>
+        ) : null}
       </section>
     </>
   );
