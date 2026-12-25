@@ -180,7 +180,8 @@ for (const w of WIDTHS) {
       await expect(name).toHaveText(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
       await expect(page).toHaveTitle(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
       // The header is the app name over the tagline line (ce0f38c). The name may wrap to a second line
-      // on phones (Header.tsx TITLE_FIT_CLASS) but never to a third, and the tagline stays one line;
+      // on phones (Header.tsx TITLE_FIT_CLASS) but never to a third; the tagline wraps on phones too
+      // (owner request, 2026-12-25), to at most two lines on a row of its own, and stays one line from the sm width up;
       // the name and the menus are on screen and not clipped.
       const lines = await banner.evaluate((h) => {
         const count = (el: Element | null) => {
@@ -192,7 +193,8 @@ for (const w of WIDTHS) {
       });
       expect(lines.name).toBeGreaterThanOrEqual(1);
       expect(lines.name).toBeLessThanOrEqual(w.width < 640 ? 2 : 1);
-      expect(lines.tagline).toBe(1);
+      expect(lines.tagline).toBeGreaterThanOrEqual(1);
+      expect(lines.tagline).toBeLessThanOrEqual(w.width < 640 ? 2 : 1);
       const headerClipped = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("header a, header button")]
           .filter((el) => {
