@@ -1,8 +1,9 @@
 import { useRef, type KeyboardEvent } from "react";
 import type { GalleryIndex } from "@gallery/shared";
-import { CheckIcon, formatDate, TagChip, useLanguage, useTranslation } from "@gallery/ui";
+import { CheckIcon, Dropdown, formatDate, formatNumber, TagChip, useLanguage, useTranslation } from "@gallery/ui";
 import { UNKNOWN_YEAR, type YearFilter } from "./filters.ts";
 import { yearChoicesWith } from "./loading.ts";
+import { ALL_VALUE, usePhone } from "./use-phone.ts";
 
 /**
  * The year row's own chip colors, kept apart from the tag bar (owner request): light grey
@@ -32,13 +33,16 @@ export interface YearBarProps {
  * index.json only. Single selection; choosing the selected chip again clears it. Left and
  * Right move focus between chips, like the tag bar. A chosen year without dated photos shows
  * as a pressed chip with count 0 until it is cleared. A chosen day (AC-8.58) shows as a pressed
- * chip after the year chips; choosing it removes the day and keeps the year.
+ * chip after the year chips; choosing it removes the day and keeps the year. On phones (below
+ * 640 px) the row is one menu instead, its button showing the day, the year or "All years" with
+ * the count (AC-8.75, owner request of 2026-12-25).
  */
 export function YearBar({ index, selected, onChange, date, onClearDate }: YearBarProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const { years, unknown } = yearChoicesWith(index, selected);
+  const phone = usePhone();
 
   const toggle = (year: YearFilter) => {
     onChange(selected === year ? undefined : year);
@@ -54,6 +58,46 @@ export function YearBar({ index, selected, onChange, date, onClearDate }: YearBa
     next?.focus();
     next?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
+
+  if (phone) {
+    const total = years.reduce((sum, y) => sum + y.count, 0) + unknown;
+    const withCount = (label: string, count: number) => `${label} (${formatNumber(count, lang)})`;
+    const options = [
+      { value: ALL_VALUE, label: withCount(t("gallery.years.all"), total), text: t("gallery.years.all"), count: total },
+      ...years.map(({ year, count }) => ({ value: String(year), label: withCount(String(year), count), text: String(year), count })),
+      ...(unknown > 0
+        ? [{ value: UNKNOWN_YEAR, label: withCount(t("gallery.years.unknown"), unknown), text: t("gallery.years.unknown"), count: unknown }]
+        : []),
+    ];
+    const value = selected === undefined ? ALL_VALUE : String(selected);
+    const chosen = options.find((o) => o.value === value);
+    // A chosen day shows on the button in place of its year, with no count (AC-8.75).
+    const current = date !== undefined ? formatDate(date, lang) : (chosen?.text ?? t("gallery.years.all"));
+    return (
+      <div role="toolbar" aria-label={t("gallery.years.label")} data-testid="year-bar" className="flex shrink-0 items-center py-1">
+        <Dropdown
+          className="h-8 rounded-full"
+          aria-label={t("gallery.years.current", { year: current })}
+          label={
+            <>
+              <span className="whitespace-nowrap">{current}</span>
+              {date === undefined && chosen ? <span className="opacity-80">{formatNumber(chosen.count, lang)}</span> : null}
+            </>
+          }
+          options={options.map(({ value: v, label }) => ({ value: v, label }))}
+          value={value}
+          onValueChange={(v) => {
+            if (v === value) {
+              // The checked item again: only a chosen day goes (AC-8.75).
+              if (date !== undefined) onClearDate?.();
+              return;
+            }
+            onChange(v === ALL_VALUE ? undefined : v === UNKNOWN_YEAR ? UNKNOWN_YEAR : Number(v));
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div

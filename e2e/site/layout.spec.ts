@@ -88,6 +88,8 @@ for (const w of WIDTHS) {
           expect(m.right).toBeLessThanOrEqual(w.width);
         }
         await expect(page.getByRole("main").getByRole("button", { name: n.sort })).toHaveCount(0);
+        // Phones show the tag menu of AC-8.74 instead of the chips (owner request, 2026-12-25).
+        if (w.width < 640) continue;
         // "More" is the toolbar's last item, at the right end of the second line.
         await expect(page.getByRole("toolbar", { name: n.tags }).getByRole("button").last()).toHaveAttribute("aria-label", n.more);
         const layout = await page.evaluate((label) => {
@@ -157,16 +159,60 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
   });
   expect(clipped).toEqual([]);
-  // The tag bar takes two lines (AC-8.69, 2026-12-25), and chips keep their text on one line.
+  // The tag bar is one menu on phones (AC-8.74, 2026-12-25), and chips keep their text on one line.
   const box = await toolbar.boundingBox();
   expect(box?.height ?? 0).toBeLessThan(100);
   const wrapped = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('[role="toolbar"] button')].filter((b) => b.getBoundingClientRect().height > 40).length,
   );
   expect(wrapped).toBe(0);
-  // The selected chip is on screen without scrolling.
-  await expect(toolbar.getByRole("button", { name: /^sunset/ })).toBeInViewport();
+  // The menu shows the selected tag on screen without scrolling.
+  await expect(toolbar.getByRole("button", { name: "Filter by tag: sunset" })).toBeInViewport();
 });
+
+for (const lang of ["zh-TW", "en"] as const) {
+  test(`AC-8.74: ${lang}: at 375 px the tag bar is one menu inside the viewport; from 640 px the chips are back`, async ({ page }) => {
+    const n =
+      lang === "en"
+        ? { tags: "Filter by tag", all: "All", current: "Filter by tag: " }
+        : { tags: "依標籤篩選", all: "全部", current: "依標籤篩選：" };
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openWall(page, "?year=all", lang);
+    const toolbar = page.getByRole("toolbar", { name: n.tags });
+    await expect(toolbar.getByRole("button")).toHaveCount(1);
+    const trigger = toolbar.getByRole("button", { name: `${n.current}${n.all}` });
+    // "All" followed by the number of public photos (AC-8.74).
+    await expect(trigger).toHaveText(new RegExp(`^${n.all}[\\d,]+$`));
+    await trigger.click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    // The opened menu lies inside the viewport and scrolls inside it when the tags do not fit.
+    const inside = await menu.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight;
+    });
+    expect(inside).toBe(true);
+    await noHorizontalScroll(page);
+    // Choosing a tag puts it on the button.
+    const option = page.getByRole("menuitemradio").nth(1);
+    const optionText = (await option.textContent()) ?? "";
+    const tag = optionText.replace(/ \(.*\)$/, "");
+    const count = optionText.replace(/^.* \((.*)\)$/, "$1");
+    await option.click();
+    await expect(toolbar.getByRole("button", { name: `${n.current}${tag}` })).toHaveText(`${tag}${count}`);
+    await expect(page).toHaveURL(new RegExp(`tag=${encodeURIComponent(tag)}`));
+    const triggerBox = await toolbar.getByRole("button").boundingBox();
+    if (!triggerBox) throw new Error("tag menu missing");
+    expect(triggerBox.x).toBeGreaterThanOrEqual(0);
+    expect(triggerBox.x + triggerBox.width).toBeLessThanOrEqual(375);
+    await noHorizontalScroll(page);
+
+    // From 640 px up the chips are back, with the chosen one pressed.
+    await page.setViewportSize({ width: 640, height: 900 });
+    await expect(toolbar.getByRole("button", { name: new RegExp(`^${n.current}`) })).toHaveCount(0);
+    await expect(toolbar.getByRole("button", { name: new RegExp(`^${tag}`) }).first()).toHaveAttribute("aria-pressed", "true");
+  });
+}
 
 for (const w of WIDTHS) {
   test(`AC-13.9 AC-8.41: ${w.name} width: the app name header and the Back to gallery button fit in both languages`, async ({ page }) => {

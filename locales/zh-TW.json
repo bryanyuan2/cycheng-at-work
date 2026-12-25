@@ -37,7 +37,8 @@
     "filter": {
       "label": "依標籤篩選",
       "all": "全部",
-      "more": "更多"
+      "more": "更多",
+      "current": "依標籤篩選：{{tag}}"
     },
     "sort": {
       "label": "排序方式",
@@ -57,7 +58,8 @@
     "years": {
       "label": "拍攝年份",
       "all": "所有年份",
-      "unknown": "未知年份"
+      "unknown": "未知年份",
+      "current": "拍攝年份：{{year}}"
     },
     "calendar": {
       "toggle": "年曆檢視",

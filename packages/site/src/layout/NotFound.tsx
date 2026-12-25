@@ -21,6 +21,7 @@ import {
 } from "../gallery/filters.ts";
 import { sortLabel } from "../gallery/labels.ts";
 import { TagBar } from "../gallery/TagBar.tsx";
+import { usePhone } from "../gallery/use-phone.ts";
 import { YEAR_CHIP_CLASS, YearBar } from "../gallery/YearBar.tsx";
 import { isPhotoLocationState } from "./scroll-memory.ts";
 
@@ -152,6 +153,7 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   const { snapshot } = useGallery();
   const { index } = snapshot;
   const photo = variant === "photo";
+  const phone = usePhone();
   const filters = useCarriedFilters();
   // The year row shows the default year for a missing `year`, as on the wall (AC-8.68).
   const fallback = useMemo(() => (index ? defaultYear(index, new Date()) : undefined), [index]);
@@ -175,6 +177,22 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
     };
   };
 
+  const yearBar = index ? (
+    <YearBar
+      index={index}
+      selected={shown.year}
+      date={shown.date}
+      onChange={(year) => {
+        const next = without("date", "year");
+        delete next.allYears;
+        if (year !== undefined) next.year = year;
+        go(urlFilters(next, fallback));
+      }}
+      onClearDate={() => {
+        go(without("date"));
+      }}
+    />
+  ) : null;
   return (
     <div data-testid="not-found">
       {index ? (
@@ -187,23 +205,10 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
                 go({ ...filters, tags });
               }}
             />
+            {/* Phones: one row of two menus, tags at the left and years at the right (AC-8.75). */}
+            {phone ? yearBar : null}
           </div>
-          <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
-            <YearBar
-              index={index}
-              selected={shown.year}
-              date={shown.date}
-              onChange={(year) => {
-                const next = without("date", "year");
-                delete next.allYears;
-                if (year !== undefined) next.year = year;
-                go(urlFilters(next, fallback));
-              }}
-              onClearDate={() => {
-                go(without("date"));
-              }}
-            />
-          </div>
+          {phone ? null : <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">{yearBar}</div>}
         </>
       ) : null}
 

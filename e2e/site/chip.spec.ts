@@ -5,7 +5,8 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const VIEWPORTS = [
-  { name: "phone", width: 375, height: 812 },
+  // Phones have no chips on the wall since AC-8.74 and AC-8.75; 640 px is the smallest width with them.
+  { name: "small tablet", width: 640, height: 900 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 

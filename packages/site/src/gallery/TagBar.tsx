@@ -1,10 +1,12 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { GalleryIndex } from "@gallery/shared";
-import { CheckIcon, Dropdown, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
+import { CheckIcon, Dropdown, FilterIcon, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 import { fitTagBar, type FitResult } from "./tag-fit.ts";
+import { ALL_VALUE, usePhone } from "./use-phone.ts";
 
 export interface TagBarProps {
-  index: Pick<GalleryIndex, "tags">;
+  /** `years` and `undatedCount` give the phone menu's "All" its count (AC-8.74). */
+  index: Pick<GalleryIndex, "tags"> & Partial<Pick<GalleryIndex, "years" | "undatedCount">>;
   selected: readonly string[];
   onChange: (tags: string[]) => void;
 }
@@ -15,7 +17,9 @@ export interface TagBarProps {
  * tag that does not fit takes the place of the last chip(s) until it is cleared (AC-8.69, owner
  * decision of 2026-12-25; featuredTags and featuredLimit no longer apply). One tag is selected at
  * a time, like the year row; choosing the selected tag again clears it. Left and Right move focus
- * between items. A hidden copy of every chip measures their widths.
+ * between items. A hidden copy of every chip measures their widths. On phones (below 640 px) the
+ * row is one menu instead, its button showing the chosen tag or "All" (AC-8.74, owner request of
+ * 2026-12-25).
  */
 export function TagBar({ index, selected, onChange }: TagBarProps) {
   const { t } = useTranslation();
@@ -30,6 +34,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       : [...index.tags, { name: selectedTag, count: 0 }];
   const tagKeys = tags.map((x) => x.name).join("\n");
   const [fit, setFit] = useState<FitResult | null>(null);
+  const phone = usePhone();
 
   const measure = useCallback(() => {
     const row = ref.current;
@@ -59,7 +64,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
     return () => {
       ro.disconnect();
     };
-  }, [measure, lang]);
+  }, [measure, lang, phone]);
 
   const byName = new Map(tags.map((x) => [x.name, x]));
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);
@@ -112,6 +117,38 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       onValueChange={toggle}
     />
   );
+
+  if (phone) {
+    const current = selectedTag ?? t("gallery.filter.all");
+    // "All" counts every public photo; a tag its own photos (AC-8.74).
+    const total = index.years ? index.years.reduce((sum, y) => sum + y.count, 0) + (index.undatedCount ?? 0) : undefined;
+    const currentCount = selectedTag === undefined ? total : byName.get(selectedTag)?.count;
+    const withCount = (label: string, count: number | undefined) =>
+      count === undefined ? label : `${label} (${formatNumber(count, lang)})`;
+    return (
+      <div role="toolbar" aria-label={t("gallery.filter.label")} data-testid="tag-bar" className="flex min-w-0 flex-1 items-center py-1">
+        <Dropdown
+          className="h-8 max-w-full rounded-full"
+          aria-label={t("gallery.filter.current", { tag: current })}
+          label={
+            <>
+              <FilterIcon className="shrink-0" />
+              <span className="truncate">{current}</span>
+              {currentCount === undefined ? null : <span className="shrink-0 opacity-80">{formatNumber(currentCount, lang)}</span>}
+            </>
+          }
+          options={[
+            { value: ALL_VALUE, label: withCount(t("gallery.filter.all"), total) },
+            ...tags.map((x) => ({ value: x.name, label: withCount(x.name, x.count) })),
+          ]}
+          value={selectedTag ?? ALL_VALUE}
+          onValueChange={(v) => {
+            onChange(v === ALL_VALUE ? [] : [v]);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-w-0 flex-1">
