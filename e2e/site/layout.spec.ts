@@ -217,3 +217,24 @@ for (const w of WIDTHS) {
     }
   });
 }
+
+for (const width of [320, 375]) {
+  test(`AC-8.41: regression: at ${String(width)} px the 回主頁 / Back to gallery label stays on one line`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    for (const lang of ["zh-TW", "en"] as const) {
+      await openWall(page, "", lang);
+      await page.locator("[data-photo-id] a").first().click();
+      const back = page.getByRole("button", { name: lang === "en" ? "Back to gallery" : "回主頁" });
+      await expect(back).toBeVisible();
+      const label = await back.locator("span").evaluate((s) => {
+        const lh = parseFloat(getComputedStyle(s).lineHeight);
+        return { lines: Math.round(s.getBoundingClientRect().height / lh), overflow: s.scrollWidth > s.clientWidth + 1 };
+      });
+      expect(label).toEqual({ lines: 1, overflow: false });
+      // When the prev / next / share group wraps, the back button lines up with its first row.
+      const prev = page.getByRole("button", { name: lang === "en" ? "Previous photo" : "上一張" });
+      const [backBox, prevBox] = await Promise.all([back.boundingBox(), prev.boundingBox()]);
+      expect(Math.abs((backBox?.y ?? 0) - (prevBox?.y ?? -100))).toBeLessThanOrEqual(1);
+    }
+  });
+}

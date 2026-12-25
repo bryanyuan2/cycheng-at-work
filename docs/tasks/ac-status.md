@@ -111,7 +111,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site, w4.91-undated-file | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
-| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
+| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, after the first load  | auto | w3.1-ui | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
@@ -146,6 +146,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.69 | Tag bar two-line fit (owner decision of 2026-12-25). For given widths of the row | auto | w4.2-site | auto-pass |
 | AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |
+| AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en: with 75 public photos in | auto | w3-site | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

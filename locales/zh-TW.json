@@ -69,7 +69,8 @@
       "more": "More",
       "date": "拍攝日期",
       "tip_other": "{{date}}, {{count}} 張照片"
-    }
+    },
+    "loadMore": "載入更多"
   },
   "photo": {
     "prev": "上一張",

@@ -73,7 +73,8 @@
       "date": "Date taken",
       "tip_one": "{{date}}, {{count}} photo",
       "tip_other": "{{date}}, {{count}} photos"
-    }
+    },
+    "loadMore": "Load more"
   },
   "photo": {
     "prev": "Previous photo",

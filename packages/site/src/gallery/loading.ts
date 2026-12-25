@@ -35,6 +35,17 @@ export function yearOrder(index: Pick<GalleryIndex, "years">, sort: Filters["sor
   return years.sort((a, b) => (sort === "oldest" ? a - b : b - a));
 }
 
+/** Below this viewport width the wall is one column (phones, `columnsForWidth`) and shows the smaller page. */
+export const PHONE_MAX_WIDTH = 600;
+
+/**
+ * Photos the wall shows at first, and how many more each further step shows (AC-8.72): 30 on
+ * phones, 60 from tablet width up (owner decision of 2026-12-25).
+ */
+export function wallPageSize(viewportWidth: number): number {
+  return viewportWidth < PHONE_MAX_WIDTH ? 30 : 60;
+}
+
 export interface LoadPlan {
   /** "all": every needed year at once, in parallel; "progressive": one year at a time on scroll. */
   mode: "all" | "progressive";
@@ -73,7 +84,7 @@ export function initialYears(plan: LoadPlan): YearKey[] {
   return plan.years.slice(0, firstYear === -1 ? plan.years.length : firstYear + 1);
 }
 
-/** In progressive mode: the first needed year not loaded yet, which the scroll sentinel loads next. */
+/** In progressive mode: the first needed year not loaded yet, which "Load more" loads next when it needs more photos. */
 export function nextYearToLoad(plan: LoadPlan, loaded: ReadonlyMap<YearKey, unknown>): YearKey | undefined {
   return plan.years.find((y) => !loaded.has(y));
 }

@@ -156,7 +156,7 @@ function PhotoView({ photo }: { photo: Photo }) {
         height={photo.sizes.large.height}
         controls={
           <>
-            <Button variant="ghost" onClick={back}>
+            <Button variant="ghost" className="shrink-0 self-start whitespace-nowrap" onClick={back}>
               <ArrowLeftIcon />
               <span>{t("photo.close")}</span>
             </Button>
