@@ -68,6 +68,12 @@
   /* Level 4: ten photos or more. */
   --calendar-level-4: #116329;
 
+  /* Calendar view toggle (owner decision of 2026-12-25): filled with a calendar green so it stands out. */
+  /* Button fill: the calendar's dark green. */
+  --calendar-toggle: #1a7f37;
+  /* Button text and chevron. */
+  --calendar-toggle-foreground: #ffffff;
+
   /* Photo calendar day tooltip: near-black with white text, rounded. */
   /* Tooltip fill. */
   --tooltip-background: #18181b;
@@ -114,6 +120,12 @@
   --calendar-level-3: #2ea043;
   /* Level 4: ten photos or more. */
   --calendar-level-4: #56d364;
+
+  /* Calendar view toggle for the dark theme: the calendar's level-3 green with near-black text. */
+  /* Button fill. */
+  --calendar-toggle: #2ea043;
+  /* Button text and chevron. */
+  --calendar-toggle-foreground: #0a0a0b;
 
   /* Day tooltip inverted for the dark theme: light grey with near-black text. */
   /* Tooltip fill. */
@@ -168,6 +180,12 @@
   /* Level 4: ten photos or more. */
   --calendar-level-4: #8bf03c;
 
+  /* Calendar view toggle: the calendar's neon green top level with purple-black text. */
+  /* Button fill. */
+  --calendar-toggle: #8bf03c;
+  /* Button text and chevron. */
+  --calendar-toggle-foreground: #120f1c;
+
   /* Day tooltip as a NERV terminal readout: neon green text on near-black, orange frame. */
   /* Tooltip fill, darker than the page so it stands out. */
   --tooltip-background: #0b0912;
@@ -190,6 +208,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
+  --color-calendar-toggle: var(--calendar-toggle);
+  --color-calendar-toggle-foreground: var(--calendar-toggle-foreground);
   --radius-md: var(--radius);
   --font-sans: var(--font-sans);
 }
