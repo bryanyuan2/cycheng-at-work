@@ -3345,6 +3345,57 @@
     "exif": {
       "camera": "Apple iPhone 16 Pro",
       "exposureBias": 0,
+      "exposureTime": 0.003115264797507788,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 14,
+      "iso": 50,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "2cd51d64565ed03b10b6fb54c5c23f3b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2294129,
+      "ext": "heic",
+      "key": "originals/2026/08/2cd51d64565ed03b10b6fb54c5c23f3b.heic",
+      "mime": "image/heic",
+      "name": "IMG_6844.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-08-17T16:59:18+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:33.717Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
       "exposureTime": 0.03333333333333333,
       "fNumber": 1.9,
       "focalLength": 2.7,
@@ -3388,6 +3439,1332 @@
     "takenAt": "2026-08-19T15:36:13+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T15:14:31.686Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 22,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.057,
+      "lng": 121.614
+    },
+    "height": 4032,
+    "hidden": false,
+    "id": "da798bea7d140a54c1fe766aee43a9f1",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2359505,
+      "ext": "heic",
+      "key": "originals/2026/11/da798bea7d140a54c1fe766aee43a9f1.heic",
+      "mime": "image/heic",
+      "name": "IMG_2095.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T12:56:09+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:30.855Z",
+    "width": 3024,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 18,
+      "iso": 1250,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.057,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "8f752d6cc770e0d9bf68b393e4dc230e",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2077385,
+      "ext": "heic",
+      "key": "originals/2026/11/8f752d6cc770e0d9bf68b393e4dc230e.heic",
+      "mime": "image/heic",
+      "name": "IMG_2097.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T12:57:22+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:34.997Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.005494505494505495,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 5712,
+    "hidden": false,
+    "id": "d2b2682271b2ce26cdd51875a59cf0e4",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3166665,
+      "ext": "heic",
+      "key": "originals/2026/11/d2b2682271b2ce26cdd51875a59cf0e4.heic",
+      "mime": "image/heic",
+      "name": "IMG_2103.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T13:44:59+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:41.163Z",
+    "width": 4284,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.0049504950495049506,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "cdbd767a2451b9e65f29001a9558485f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2864959,
+      "ext": "heic",
+      "key": "originals/2026/11/cdbd767a2451b9e65f29001a9558485f.heic",
+      "mime": "image/heic",
+      "name": "IMG_2106.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T13:45:42+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:49.371Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.004310344827586207,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 125,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "80a4311e4e4fc3e5b99740d8035cd1a5",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2707905,
+      "ext": "heic",
+      "key": "originals/2026/11/80a4311e4e4fc3e5b99740d8035cd1a5.heic",
+      "mime": "image/heic",
+      "name": "IMG_2113.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T13:46:50+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:54.881Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 125,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "3960ba3e40a94ab77f2aac24dab92507",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2951483,
+      "ext": "heic",
+      "key": "originals/2026/11/3960ba3e40a94ab77f2aac24dab92507.heic",
+      "mime": "image/heic",
+      "name": "IMG_2116.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T13:47:01+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:00.680Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "dbb3c72d59f247b36483d982a546d963",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2198203,
+      "ext": "heic",
+      "key": "originals/2026/11/dbb3c72d59f247b36483d982a546d963.heic",
+      "mime": "image/heic",
+      "name": "IMG_2122.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:00:22+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:06.787Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 320,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "b0e894062720a93dff891941905aec29",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2738931,
+      "ext": "heic",
+      "key": "originals/2026/11/b0e894062720a93dff891941905aec29.heic",
+      "mime": "image/heic",
+      "name": "IMG_2124.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:00:29+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:12.575Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 19,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "5fc561f9c60f2197ce66a5ad1abd2ad4",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2248190,
+      "ext": "heic",
+      "key": "originals/2026/11/5fc561f9c60f2197ce66a5ad1abd2ad4.heic",
+      "mime": "image/heic",
+      "name": "IMG_2125.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:00:39+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:16.216Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 125,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 5712,
+    "hidden": false,
+    "id": "f245275d20b7899aa55a277f3672e16d",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3379874,
+      "ext": "heic",
+      "key": "originals/2026/11/f245275d20b7899aa55a277f3672e16d.heic",
+      "mime": "image/heic",
+      "name": "IMG_2129.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:01:25+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:22.168Z",
+    "width": 4284,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 14,
+      "iso": 400,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "a887564e628d6ff15bcffb8050476b87",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1873182,
+      "ext": "heic",
+      "key": "originals/2026/11/a887564e628d6ff15bcffb8050476b87.heic",
+      "mime": "image/heic",
+      "name": "IMG_2132.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:05:53+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:25.304Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 160,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "690b912817b8a75ec75d09d42de3df6b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1930944,
+      "ext": "heic",
+      "key": "originals/2026/11/690b912817b8a75ec75d09d42de3df6b.heic",
+      "mime": "image/heic",
+      "name": "IMG_2135.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-11-26T15:09:05+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:30.054Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.06666666666666667,
+      "fNumber": 1.9,
+      "focalLength": 2.7,
+      "focalLength35": 23,
+      "iso": 640,
+      "lens": "iPhone 16 Pro front TrueDepth camera 2.69mm f/1.9"
+    },
+    "geo": {
+      "lat": 25.043,
+      "lng": 121.547
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "7bb5529000ce864f751983b171490bb3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1610311,
+      "ext": "heic",
+      "key": "originals/2026/12/7bb5529000ce864f751983b171490bb3.heic",
+      "mime": "image/heic",
+      "name": "IMG_2586.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-07T18:50:25+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:42.173Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.041666666666666664,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 24,
+      "iso": 250,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.043,
+      "lng": 121.547
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "009add8700b261aa74e61700361eb525",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1125135,
+      "ext": "heic",
+      "key": "originals/2026/12/009add8700b261aa74e61700361eb525.heic",
+      "mime": "image/heic",
+      "name": "IMG_2589.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-07T18:51:13+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:46.181Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 800,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.043,
+      "lng": 121.547
+    },
+    "height": 4284,
+    "hidden": false,
+    "id": "e7629792be498e55dfb831c2771384cb",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2703572,
+      "ext": "heic",
+      "key": "originals/2026/12/e7629792be498e55dfb831c2771384cb.heic",
+      "mime": "image/heic",
+      "name": "IMG_2591.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-07T18:56:09+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:52.484Z",
+    "width": 5712,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.015625,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 25,
+      "iso": 80,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.029,
+      "lng": 121.521
+    },
+    "height": 4032,
+    "hidden": false,
+    "id": "3543dce0b184217ad3d4c64b7a3f3a8c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2168417,
+      "ext": "heic",
+      "key": "originals/2026/12/3543dce0b184217ad3d4c64b7a3f3a8c.heic",
+      "mime": "image/heic",
+      "name": "IMG_2593.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-07T21:18:33+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:56.230Z",
+    "width": 3024,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.025,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 25,
+      "iso": 1600,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.029,
+      "lng": 121.521
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "15d2927429a5766c1ccc1e0c8ff81de2",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1138305,
+      "ext": "heic",
+      "key": "originals/2026/12/15d2927429a5766c1ccc1e0c8ff81de2.heic",
+      "mime": "image/heic",
+      "name": "IMG_2595.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-07T22:35:36+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:34:58.593Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.009174311926605505,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 15,
+      "iso": 320,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "42c12cdfd4d93e70a88b1afdad93790c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1725902,
+      "ext": "heic",
+      "key": "originals/2026/12/42c12cdfd4d93e70a88b1afdad93790c.heic",
+      "mime": "image/heic",
+      "name": "IMG_2636.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-09T10:54:15+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:01.715Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.005555555555555556,
+      "fNumber": 1.8,
+      "focalLength": 6.8,
+      "focalLength35": 24,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 6.765mm f/1.78"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 5712,
+    "hidden": false,
+    "id": "e776c233b817c716c2e2bc17b90873bc",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3757468,
+      "ext": "heic",
+      "key": "originals/2026/12/e776c233b817c716c2e2bc17b90873bc.heic",
+      "mime": "image/heic",
+      "name": "IMG_2753.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1536
+      },
+      "medium": {
+        "height": 1024,
+        "width": 768
+      },
+      "thumb": {
+        "height": 320,
+        "width": 240
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-16T12:38:03+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:07.491Z",
+    "width": 4284,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 25,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.058,
+      "lng": 121.615
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "b1b924a0f745f7a3d3dacd96fd7d0304",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1309794,
+      "ext": "heic",
+      "key": "originals/2026/12/b1b924a0f745f7a3d3dacd96fd7d0304.heic",
+      "mime": "image/heic",
+      "name": "IMG_2761.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-16T17:36:06+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:10.262Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16",
+      "exposureBias": 0,
+      "exposureTime": 0.025,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 26,
+      "iso": 640,
+      "lens": "iPhone 16 back dual wide camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 24.987,
+      "lng": 121.544
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "c0144987f25fd939bf6288b763ca2c4c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2150223,
+      "ext": "heic",
+      "key": "originals/2026/12/c0144987f25fd939bf6288b763ca2c4c.heic",
+      "mime": "image/heic",
+      "name": "IMG_0206.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T12:26:37+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:33:25.867Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 19,
+      "iso": 320,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.513
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "38e927d4901bd2e5dc2541e0e20845d8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2198781,
+      "ext": "heic",
+      "key": "originals/2026/12/38e927d4901bd2e5dc2541e0e20845d8.heic",
+      "mime": "image/heic",
+      "name": "IMG_2795.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T13:39:11+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:14.838Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 17,
+      "iso": 200,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.513
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "2187bab2f7875e93844595e4d3da04b1",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1852790,
+      "ext": "heic",
+      "key": "originals/2026/12/2187bab2f7875e93844595e4d3da04b1.heic",
+      "mime": "image/heic",
+      "name": "IMG_2796.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T13:42:18+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:17.969Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 14,
+      "iso": 500,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.513
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "a48c753333de41f6e28739df5afc74a3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1864621,
+      "ext": "heic",
+      "key": "originals/2026/12/a48c753333de41f6e28739df5afc74a3.heic",
+      "mime": "image/heic",
+      "name": "IMG_2800.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T13:42:46+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:21.116Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.008333333333333333,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 14,
+      "iso": 500,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.513
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "85dfa6f9aa800e896750dcdc1109bf43",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1497449,
+      "ext": "heic",
+      "key": "originals/2026/12/85dfa6f9aa800e896750dcdc1109bf43.heic",
+      "mime": "image/heic",
+      "name": "IMG_2801.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T13:43:07+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:24.046Z",
+    "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Apple iPhone 16 Pro",
+      "exposureBias": 0,
+      "exposureTime": 0.016666666666666666,
+      "fNumber": 2.2,
+      "focalLength": 2.2,
+      "focalLength35": 14,
+      "iso": 250,
+      "lens": "iPhone 16 Pro back triple camera 2.22mm f/2.2"
+    },
+    "geo": {
+      "lat": 25.056,
+      "lng": 121.513
+    },
+    "height": 3024,
+    "hidden": false,
+    "id": "1f92f195e926d0ffdd40f4ee5025873b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2157663,
+      "ext": "heic",
+      "key": "originals/2026/12/1f92f195e926d0ffdd40f4ee5025873b.heic",
+      "mime": "image/heic",
+      "name": "IMG_2804.HEIC"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "heic-convert",
+    "tags": [],
+    "takenAt": "2026-12-17T13:48:10+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:35:29.513Z",
     "width": 4032,
     "year": 2026
   },
