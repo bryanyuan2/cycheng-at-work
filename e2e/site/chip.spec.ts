@@ -5,7 +5,8 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const VIEWPORTS = [
-  { name: "phone", width: 375, height: 812 },
+  // Phones have no chips on the wall since AC-8.74 and AC-8.75; 640 px is the smallest width with them.
+  { name: "small tablet", width: 640, height: 900 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 
@@ -14,11 +15,7 @@ for (const lang of ["zh-TW", "en"] as const) {
     test(`AC-12.9: a tag chip keeps its height when selected (${lang}, ${v.name})`, async ({ page }) => {
       await page.setViewportSize({ width: v.width, height: v.height });
       await openWall(page, "", lang);
-      // Phones have no tag chips since AC-8.74 (one menu); the year row's "All years" is the same TagChip there.
-      const chip =
-        v.width < 640
-          ? page.getByRole("button", { name: lang === "en" ? "All years" : "所有年份" })
-          : page.getByRole("button", { name: /^sunset/ });
+      const chip = page.getByRole("button", { name: /^sunset/ });
       await chip.waitFor();
       const before = await chip.boundingBox();
       await chip.click();

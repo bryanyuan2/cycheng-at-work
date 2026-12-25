@@ -129,7 +129,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.51 | The photo box (data-testid="photo-box") has a size set by the large image's widt | auto | w4.5-photo-progressive, w5-verify | todo |
 | AC-8.52 | Below the tag bar row and above the photo area, a toolbar named gallery.years.la | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.91-undated-file | auto-pass |
 | AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
-| AC-8.54 | At 375 px and at desktop width, in zh-TW and en, with an index of at least 10 ye | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.54 | At 640 px and at desktop width (375 px shows the phone year menu of AC-8.75 inst | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.55 | The count row's (data-testid="count-row", directly after the year row; owner dec | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
@@ -149,6 +149,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en. Page size (owner decisio | auto | w3-site | auto-pass |
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.74 | Phone tag menu (owner request of 2026-12-25). Below 640 px wide, the toolbar nam | auto | w4.2-site | auto-pass |
+| AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide, the toolbar na | auto | w4.6-year-row | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

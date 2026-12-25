@@ -162,14 +162,15 @@ describe("phone tag menu", () => {
       // One button, no chip; its text is "All" and its name says it filters by tag.
       expect(within(bar()).getAllByRole("button")).toHaveLength(1);
       const menuButton = within(bar()).getByRole("button");
-      expect(menuButton).toHaveTextContent(ALL[lang]);
+      // "All" with the number of public photos after it.
+      expect(menuButton).toHaveTextContent(new RegExp(`^${ALL[lang]}12$`));
       expect(menuButton).toHaveAccessibleName(CURRENT[lang](ALL[lang]));
       expect(within(bar()).queryAllByRole("button", { pressed: true })).toHaveLength(0);
 
       await user.click(menuButton);
       const options = await screen.findAllByRole("menuitemradio");
       expect(options.map((o) => o.textContent)).toEqual([
-        `\u2713${ALL[lang]}`,
+        `\u2713${ALL[lang]} (12)`,
         ...NAMES.map((n, i) => `${n} (${String(12 - i)})`),
       ]);
       expect(options[0]).toHaveAttribute("aria-checked", "true");
@@ -179,7 +180,7 @@ describe("phone tag menu", () => {
         expect(location()).toBe("/?tag=tag-i&sort=oldest&year=all");
       });
       const trigger = within(bar()).getByRole("button");
-      expect(trigger).toHaveTextContent("tag-i");
+      expect(trigger).toHaveTextContent(/^tag-i4$/);
       expect(trigger).toHaveAccessibleName(CURRENT[lang]("tag-i"));
       await user.click(trigger);
       expect(await screen.findByRole("menuitemradio", { name: /tag-i \(4\)/ })).toHaveAttribute("aria-checked", "true");
@@ -188,7 +189,7 @@ describe("phone tag menu", () => {
       await waitFor(() => {
         expect(location()).toBe("/?sort=oldest&year=all");
       });
-      expect(within(bar()).getByRole("button")).toHaveTextContent(ALL[lang]);
+      expect(within(bar()).getByRole("button")).toHaveTextContent(new RegExp(`^${ALL[lang]}12$`));
     });
   }
 
@@ -198,7 +199,7 @@ describe("phone tag menu", () => {
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?tag=nowhere&year=all" });
     await waitFor(() => {
-      expect(within(bar()).getByRole("button")).toHaveTextContent("nowhere");
+      expect(within(bar()).getByRole("button")).toHaveTextContent(/^nowhere0$/);
     });
     await user.click(within(bar()).getByRole("button"));
     const options = await screen.findAllByRole("menuitemradio");

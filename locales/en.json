@@ -59,7 +59,8 @@
     "years": {
       "label": "Year taken",
       "all": "All years",
-      "unknown": "Unknown year"
+      "unknown": "Unknown year",
+      "current": "Year taken: {{year}}"
     },
     "calendar": {
       "toggle": "Calendar view",

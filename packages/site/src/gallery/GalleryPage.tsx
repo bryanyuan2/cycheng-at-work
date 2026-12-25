@@ -10,6 +10,7 @@ import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, wall
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { TagBar } from "./TagBar.tsx";
+import { usePhone } from "./use-phone.ts";
 import { YearBar } from "./YearBar.tsx";
 
 /** After "Load more" was pressed once: shows the next page when the end of the wall comes near (AC-8.72). */
@@ -61,6 +62,7 @@ export function GalleryPage() {
   // The photo calendar is collapsed on every page load, except when the URL holds a day (AC-8.55).
   const [calendarOpen, setCalendarOpen] = useState(() => filters.date !== undefined);
   const calendarId = useId();
+  const phone = usePhone();
 
   useEffect(() => {
     if (!plan) return;
@@ -178,6 +180,26 @@ export function GalleryPage() {
   const active = hasActiveFilters(filters);
   const total = index.years.reduce((sum, y) => sum + y.count, 0) + index.undatedCount;
   const count = active ? (complete ? result.length : undefined) : total;
+  const yearBar = (
+    <YearBar
+      index={index}
+      selected={filters.year}
+      date={filters.date}
+      onChange={(year) => {
+        // Any year chip or "All years" drops the day filter too (AC-8.58).
+        const next: Filters = { ...filters };
+        delete next.date;
+        if (year === undefined) delete next.year;
+        else next.year = year;
+        setFilters(next);
+      }}
+      onClearDate={() => {
+        const next: Filters = { ...filters };
+        delete next.date;
+        setFilters(next);
+      }}
+    />
+  );
   return (
     <>
       {/* The tag and year rows stay pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
@@ -190,29 +212,16 @@ export function GalleryPage() {
               setFilters({ ...filters, tags });
             }}
           />
+          {/* Phones: one row of two menus, tags at the left and years at the right (AC-8.75). */}
+          {phone ? yearBar : null}
         </div>
-        <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
-          <div data-testid="year-row" className="flex items-start gap-2">
-            <YearBar
-              index={index}
-              selected={filters.year}
-              date={filters.date}
-              onChange={(year) => {
-                // Any year chip or "All years" drops the day filter too (AC-8.58).
-                const next: Filters = { ...filters };
-                delete next.date;
-                if (year === undefined) delete next.year;
-                else next.year = year;
-                setFilters(next);
-              }}
-              onClearDate={() => {
-                const next: Filters = { ...filters };
-                delete next.date;
-                setFilters(next);
-              }}
-            />
+        {phone ? null : (
+          <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
+            <div data-testid="year-row" className="flex items-start gap-2">
+              {yearBar}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {/* The count row (owner decision of 2026-12-25): the photo count on the left, the calendar button on the right. */}
       <div data-testid="count-row" className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 pb-2">

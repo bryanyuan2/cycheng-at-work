@@ -65,7 +65,9 @@ for (const w of WIDTHS) {
               return r.y + r.height / 2;
             }),
           );
-        expect(yearBoxes.length).toBeGreaterThan(1);
+        // Phones show the year menu (AC-8.75): one button.
+        if (w.width < 640) expect(yearBoxes.length).toBe(1);
+        else expect(yearBoxes.length).toBeGreaterThan(1);
         for (const y of yearBoxes)
           expect(Math.abs(y - (yearBoxes[0] ?? 0))).toBeLessThanOrEqual(2);
 

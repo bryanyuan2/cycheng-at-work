@@ -181,7 +181,8 @@ for (const lang of ["zh-TW", "en"] as const) {
     const toolbar = page.getByRole("toolbar", { name: n.tags });
     await expect(toolbar.getByRole("button")).toHaveCount(1);
     const trigger = toolbar.getByRole("button", { name: `${n.current}${n.all}` });
-    await expect(trigger).toHaveText(n.all);
+    // "All" followed by the number of public photos (AC-8.74).
+    await expect(trigger).toHaveText(new RegExp(`^${n.all}[\\d,]+$`));
     await trigger.click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
@@ -194,9 +195,11 @@ for (const lang of ["zh-TW", "en"] as const) {
     await noHorizontalScroll(page);
     // Choosing a tag puts it on the button.
     const option = page.getByRole("menuitemradio").nth(1);
-    const tag = ((await option.textContent()) ?? "").replace(/ \(.*\)$/, "");
+    const optionText = (await option.textContent()) ?? "";
+    const tag = optionText.replace(/ \(.*\)$/, "");
+    const count = optionText.replace(/^.* \((.*)\)$/, "$1");
     await option.click();
-    await expect(toolbar.getByRole("button", { name: `${n.current}${tag}` })).toHaveText(tag);
+    await expect(toolbar.getByRole("button", { name: `${n.current}${tag}` })).toHaveText(`${tag}${count}`);
     await expect(page).toHaveURL(new RegExp(`tag=${encodeURIComponent(tag)}`));
     const triggerBox = await toolbar.getByRole("button").boundingBox();
     if (!triggerBox) throw new Error("tag menu missing");

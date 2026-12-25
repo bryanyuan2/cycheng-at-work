@@ -488,3 +488,100 @@ describe("default year", () => {
   });
 });
 
+
+/** A phone-width viewport for the media query of the tag and year rows (jsdom has no layout). */
+function stubPhone() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width"),
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
+
+describe("phone year menu", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const TEXT = {
+    "zh-TW": { all: "所有年份", unknown: "未知年份", current: (y: string) => `拍攝年份：${y}` },
+    en: { all: "All years", unknown: "Unknown year", current: (y: string) => `Year taken: ${y}` },
+  } as const;
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-8.75: below 640 px the year row is one menu with counts, in the tag bar's row; choosing sets the year (${lang})`, async () => {
+      stubPhone();
+      installIntersectionObserver();
+      const user = userEvent.setup();
+      const text = TEXT[lang];
+      await renderSite(photos(), { lang, url: "/?tag=cat&sort=oldest" });
+      // One button: the default year 2026 with its count, named after the row.
+      const row = yearRow(lang);
+      expect(within(row).getAllByRole("button")).toHaveLength(1);
+      const button = within(row).getByRole("button");
+      expect(button).toHaveTextContent(/^20261$/);
+      expect(button).toHaveAccessibleName(text.current("2026"));
+      // The tag menu and the year menu share one row, tags first.
+      const tagBar = screen.getByTestId("tag-bar");
+      expect(tagBar.parentElement).toBe(row.parentElement);
+      expect(tagBar.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.queryByTestId("year-row")).toBeNull();
+
+      await user.click(button);
+      const options = await screen.findAllByRole("menuitemradio");
+      expect(options.map((o) => o.textContent.replace("\u2713", ""))).toEqual([
+        `${text.all} (10)`,
+        "2026 (1)",
+        "2024 (3)",
+        "2020 (1)",
+        `${text.unknown} (5)`,
+      ]);
+      expect(options[1]).toHaveAttribute("aria-checked", "true");
+
+      await user.click(screen.getByRole("menuitemradio", { name: `${text.unknown} (5)` }));
+      await waitFor(() => {
+        expect(location()).toBe("/?tag=cat&sort=oldest&year=unknown");
+      });
+      expect(within(yearRow(lang)).getByRole("button")).toHaveTextContent(`${text.unknown}5`);
+
+      await user.click(within(yearRow(lang)).getByRole("button"));
+      await user.click(await screen.findByRole("menuitemradio", { name: `${text.all} (10)` }));
+      await waitFor(() => {
+        expect(location()).toBe("/?tag=cat&sort=oldest&year=all");
+      });
+      expect(within(yearRow(lang)).getByRole("button")).toHaveTextContent(`${text.all}10`);
+    });
+  }
+
+  it("AC-8.75: a chosen day shows on the button without a count; its year again removes only the day", async () => {
+    stubPhone();
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    await renderSite(photos(), { url: "/?year=2024&date=2024-03-01" });
+    const button = within(yearRow()).getByRole("button");
+    await waitFor(() => {
+      expect(button).toHaveAccessibleName(/^拍攝年份：2024/);
+    });
+    // The day only: the accessible name's text, with no count after it.
+    expect(`拍攝年份：${button.textContent}`).toBe(button.getAttribute("aria-label"));
+    expect(button.textContent).not.toBe("2024");
+    await user.click(button);
+    await user.click(await screen.findByRole("menuitemradio", { name: /2024 \(3\)$/ }));
+    await waitFor(() => {
+      expect(location()).toBe("/?year=2024");
+    });
+    expect(within(yearRow()).getByRole("button")).toHaveTextContent(/^20243$/);
+  });
+
+  it("AC-8.75: choosing the checked year again changes nothing", async () => {
+    stubPhone();
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    await renderSite(photos(), { url: "/?year=2024" });
+    await user.click(within(yearRow()).getByRole("button"));
+    await user.click(await screen.findByRole("menuitemradio", { name: /2024 \(3\)$/ }));
+    expect(location()).toBe("/?year=2024");
+  });
+});
