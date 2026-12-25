@@ -28,7 +28,7 @@ It prints each AC's text, spec file, kind, owner tasks and status, every test na
 ## 3. Branch
 
 - Main checkout clean: `git switch -c feat/<slug> origin/main` (after `git fetch`).
-- Otherwise, or several changes at once: `git worktree add ../<repo>-feat-<slug> -b feat/<slug> origin/main`, then `npm ci` there. At most 3 sessions in parallel (bug fixes included), never two on the same files.
+- Otherwise, or several changes at once: `git worktree add ../<repo>-feat-<slug> -b feat/<slug> origin/main`, then `npm ci` there. Its demo runs from that worktree on its own ports (`/demo-restart`); do not check the branch out in the main checkout to show it. At most 3 sessions in parallel (bug fixes included), never two on the same files.
 
 ## 4. Spec first
 
@@ -84,7 +84,7 @@ Change the spec before the code, in the same branch:
    🤖 Generated with [Claude Code](https://claude.com/claude-code)
    ```
 
-6. Do not enable auto-merge, do not poll CI and do not merge: a feature change is verified by the owner by hand, who merges once `ci` is green. Run `/demo-restart` after opening the PR and after every later push to it.
+6. Do not enable auto-merge, do not poll CI and do not merge: a feature change is verified by the owner by hand, who merges once `ci` is green. Run `/demo-restart` after opening the PR and after every later push to it, in the checkout that has the branch (a worktree gets its own demo URL; report it).
 
 ## Bookkeeping
 

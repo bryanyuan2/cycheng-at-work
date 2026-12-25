@@ -25,7 +25,7 @@ It prints each AC's text, kind, owners and status, every test naming it (file:li
 ## 3. Branch
 
 - Main checkout clean: `git switch -c fix/<slug> origin/main` (after `git fetch`).
-- Otherwise, or several fixes at once: `git worktree add ../<repo>-fix-<slug> -b fix/<slug> origin/main`, then `npm ci` there. At most 3 fix sessions in parallel, never two on the same files.
+- Otherwise, or several fixes at once: `git worktree add ../<repo>-fix-<slug> -b fix/<slug> origin/main`, then `npm ci` there. Its demo runs from that worktree on its own ports (`/demo-restart`); do not check the branch out in the main checkout to show it. At most 3 fix sessions in parallel, never two on the same files.
 
 ## 4. Reproduce, then fix
 
@@ -66,7 +66,7 @@ It prints each AC's text, kind, owners and status, every test naming it (file:li
    🤖 Generated with [Claude Code](https://claude.com/claude-code)
    ```
 
-5. Do not poll CI and do not merge; the owner merges once `ci` is green.
+5. Do not poll CI and do not merge; the owner merges once `ci` is green. Run `/demo-restart` after opening the PR and after every later push to it, in the checkout that has the branch (a worktree gets its own demo URL; report it).
 
 ## Bookkeeping
 
