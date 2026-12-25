@@ -56,6 +56,7 @@ Every AC below has a matching automated test that passes:
 - AC-14.5 to AC-14.10 (AC-14.9: display half)
 - AC-12.1, 12.2, 12.4 (thumbnail wall), 12.5 (opening a photo and going back), 12.6
 - AC-13.9, 13.10
+- AC-8.72 (feature change feat/load-more)
 - manual: AC-8.6 (real iOS Safari and Android Chrome devices, listed in w5-verify)
 
 ## Out of scope
