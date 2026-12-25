@@ -134,7 +134,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar | auto-pass |
-| AC-8.59 | At 375 px and at desktop width, in zh-TW and en, in the light and the dark theme | auto | w4.8-photo-calendar | auto-pass |
+| AC-8.59 | At 768 px (375 px before the owner request of 2026-12-25 that phones get no cale | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found | auto-pass |
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found | auto-pass |
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
@@ -146,6 +146,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.69 | Tag bar two-line fit (owner decision of 2026-12-25). For given widths of the row | auto | w4.2-site | auto-pass |
 | AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |
+| AC-8.72 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

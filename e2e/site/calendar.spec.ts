@@ -1,6 +1,6 @@
 // AC-8.59: the photo calendar's toggle sits at the right end of the count row (below the year
 // row, next to the photo count), the grid scrolls
-// inside its box at phone width (starting at the latest weeks) and fits at desktop width, the
+// inside its box at tablet width (phones get no calendar since 2026-12-25, AC-8.72) (starting at the latest weeks) and fits at desktop width, the
 // colors are the theme's level tokens, and the chosen day has an outline.
 // The e2e data set (make-data.ts) has a day with 12 photos in its newest year (2024).
 import { expect, test } from "@playwright/test";
@@ -10,7 +10,7 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const WIDTHS = [
-  { name: "phone", width: 375, height: 812 },
+  { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 
@@ -68,7 +68,7 @@ for (const w of WIDTHS) {
           pageScroll: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
         }));
-        if (w.width === 375) {
+        if (w.width === 768) {
           expect(m.scrollWidth).toBeGreaterThan(m.clientWidth);
           expect(m.scrollLeft).toBeGreaterThanOrEqual(m.scrollWidth - m.clientWidth - 1);
         } else {
@@ -108,7 +108,7 @@ for (const w of WIDTHS) {
 
 // The ui Button turns pointer events off when disabled; a day without photos still needs its tooltip.
 test("regression: hovering a day without photos shows its tooltip, inside the calendar box", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+  await page.setViewportSize({ width: 768, height: 1024 });
   await openWall(page, "", "en");
   await page.getByRole("button", { name: "Calendar view" }).click();
   const empty = page.locator("button[data-date][disabled]").last();
@@ -122,5 +122,23 @@ test("regression: hovering a day without photos shows its tooltip, inside the ca
   if (!box || !t) throw new Error("layout element missing");
   expect(t.x).toBeGreaterThanOrEqual(box.x);
   expect(t.x + t.width).toBeLessThanOrEqual(box.x + box.width);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
 });
+
+for (const lang of ["zh-TW", "en"] as const) {
+  test(`AC-8.72: ${lang}: phones get no calendar, even with a day filter; it is back at 640 px`, async ({ page }) => {
+    const text = TEXT[lang];
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openWall(page, "", lang);
+    const toggle = page.getByRole("button", { name: text.toggle });
+    await expect(page.getByTestId("count-row").getByRole("status")).toBeVisible();
+    await expect(toggle).toBeHidden();
+    await expect(page.getByTestId("photo-calendar")).toBeHidden();
+    // A valid day filter still filters the wall, without the calendar box.
+    await openWall(page, "?year=2024&date=2024-12-20", lang);
+    await expect(page.locator("[data-photo-id]").first()).toBeVisible();
+    await expect(page.getByTestId("photo-calendar")).toBeHidden();
+    await page.setViewportSize({ width: 640, height: 812 });
+    await expect(toggle).toBeVisible();
+  });
+}
