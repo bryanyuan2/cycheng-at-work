@@ -1,7 +1,25 @@
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { GalleryIndex } from "@gallery/shared";
-import { CheckIcon, Dropdown, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
+import { CheckIcon, Dropdown, FilterIcon, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 import { fitTagBar, type FitResult } from "./tag-fit.ts";
+
+/** Below Tailwind's `sm` width the bar is one menu (AC-8.74). */
+const PHONE_QUERY = "(max-width: 639.98px)";
+/** The phone menu's value for "All"; no tag name holds a NUL character. */
+const ALL_VALUE = "\u0000all";
+
+function subscribePhone(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => undefined;
+  const mq = window.matchMedia(PHONE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => {
+    mq.removeEventListener("change", onChange);
+  };
+}
+
+function isPhone(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(PHONE_QUERY).matches;
+}
 
 export interface TagBarProps {
   index: Pick<GalleryIndex, "tags">;
@@ -15,7 +33,9 @@ export interface TagBarProps {
  * tag that does not fit takes the place of the last chip(s) until it is cleared (AC-8.69, owner
  * decision of 2026-12-25; featuredTags and featuredLimit no longer apply). One tag is selected at
  * a time, like the year row; choosing the selected tag again clears it. Left and Right move focus
- * between items. A hidden copy of every chip measures their widths.
+ * between items. A hidden copy of every chip measures their widths. On phones (below 640 px) the
+ * row is one menu instead, its button showing the chosen tag or "All" (AC-8.74, owner request of
+ * 2026-12-25).
  */
 export function TagBar({ index, selected, onChange }: TagBarProps) {
   const { t } = useTranslation();
@@ -30,6 +50,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       : [...index.tags, { name: selectedTag, count: 0 }];
   const tagKeys = tags.map((x) => x.name).join("\n");
   const [fit, setFit] = useState<FitResult | null>(null);
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
 
   const measure = useCallback(() => {
     const row = ref.current;
@@ -59,7 +80,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
     return () => {
       ro.disconnect();
     };
-  }, [measure, lang]);
+  }, [measure, lang, phone]);
 
   const byName = new Map(tags.map((x) => [x.name, x]));
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);
@@ -112,6 +133,32 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       onValueChange={toggle}
     />
   );
+
+  if (phone) {
+    const current = selectedTag ?? t("gallery.filter.all");
+    return (
+      <div role="toolbar" aria-label={t("gallery.filter.label")} data-testid="tag-bar" className="flex min-w-0 flex-1 items-center py-1">
+        <Dropdown
+          className="h-8 max-w-full rounded-full"
+          aria-label={t("gallery.filter.current", { tag: current })}
+          label={
+            <>
+              <FilterIcon className="shrink-0" />
+              <span className="truncate">{current}</span>
+            </>
+          }
+          options={[
+            { value: ALL_VALUE, label: t("gallery.filter.all") },
+            ...tags.map((x) => ({ value: x.name, label: `${x.name} (${formatNumber(x.count, lang)})` })),
+          ]}
+          value={selectedTag ?? ALL_VALUE}
+          onValueChange={(v) => {
+            onChange(v === ALL_VALUE ? [] : [v]);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-w-0 flex-1">

@@ -37,7 +37,8 @@
     "filter": {
       "label": "Filter by tag",
       "all": "All",
-      "more": "More"
+      "more": "More",
+      "current": "Filter by tag: {{tag}}"
     },
     "sort": {
       "label": "Sort by",

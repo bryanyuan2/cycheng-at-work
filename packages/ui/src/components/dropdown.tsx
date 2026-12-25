@@ -34,7 +34,9 @@ export function Dropdown({ label, options, value, onValueChange, className, ...r
       <Menu.Portal>
         <Menu.Content
           align="end"
-          className="z-50 min-w-40 rounded-md border border-border bg-card p-1 text-card-foreground shadow-md"
+          collisionPadding={8}
+          // A long list scrolls inside the room the viewport leaves (AC-8.74).
+          className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-40 overflow-y-auto rounded-md border border-border bg-card p-1 text-card-foreground shadow-md"
         >
           <Menu.RadioGroup value={value} onValueChange={onValueChange}>
             {options.map((o) => (

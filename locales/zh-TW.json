@@ -37,7 +37,8 @@
     "filter": {
       "label": "依標籤篩選",
       "all": "全部",
-      "more": "更多"
+      "more": "更多",
+      "current": "依標籤篩選：{{tag}}"
     },
     "sort": {
       "label": "排序方式",
