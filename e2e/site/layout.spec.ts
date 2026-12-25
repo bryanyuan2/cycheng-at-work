@@ -58,64 +58,64 @@ for (const w of WIDTHS) {
     }
   });
 
-  test(`AC-8.14 AC-8.13: ${w.name} width: sort, language and theme sit in the header; "More" closes the tag bar row`, async ({ page }) => {
+  test(`AC-8.14 AC-8.13: ${w.name} width: sort, language and theme sit in the header; the tag bar fills two lines and "More" closes it`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
-    // "festival" is not featured, so choosing it adds its chip to the row (one tag at a time, AC-8.15).
-    await openWall(page, "?tag=festival", "en");
-    const banner = page.getByRole("banner");
-    const header = await banner.boundingBox();
-    const toolbar = await page.getByRole("toolbar", { name: "Filter by tag" }).boundingBox();
-    const area = await page.getByRole("region", { name: "Photos" }).boundingBox();
-    if (!header || !toolbar || !area) throw new Error("layout element missing");
-    // Stacked: header, then the tag bar row, then the photo area.
-    expect(toolbar.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
-    expect(area.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 1);
-    // Header menus, left to right: sort, language, theme; all inside the viewport.
-    const menus = await banner.getByRole("button").evaluateAll((els) =>
-      els.map((el) => ({ label: el.getAttribute("aria-label"), ...el.getBoundingClientRect().toJSON() as DOMRect })),
-    );
-    expect(menus.map((m) => m.label)).toEqual(["Sort by", "Language", "Toggle theme"]);
-    for (let i = 1; i < menus.length; i++) expect(menus[i]!.left).toBeGreaterThanOrEqual(menus[i - 1]!.right);
-    for (const m of menus) {
-      expect(m.left).toBeGreaterThanOrEqual(0);
-      expect(m.right).toBeLessThanOrEqual(w.width);
-    }
-    await expect(page.getByRole("main").getByRole("button", { name: "Sort by" })).toHaveCount(0);
-    // "More" is the toolbar's last item, outside the chips' strip, at the row's right, on the first line.
-    const layout = await page.evaluate(() => {
-      const bar = document.querySelector<HTMLElement>('[role="toolbar"][aria-label="Filter by tag"]')!;
-      const strip = bar.querySelector<HTMLElement>('[data-testid="tag-strip"]')!;
-      const more = [...bar.querySelectorAll<HTMLElement>("button")].at(-1)!;
-      const chips = [...strip.querySelectorAll<HTMLElement>("button")].map((b) => b.getBoundingClientRect());
-      const css = getComputedStyle(strip);
-      const s = strip.getBoundingClientRect();
-      const m = more.getBoundingClientRect();
-      const row = bar.getBoundingClientRect();
-      return {
-        moreLabel: more.getAttribute("aria-label"),
-        moreInStrip: strip.contains(more),
-        moreRightGap: row.right - m.right,
-        moreCenterOff: Math.abs(m.top + m.height / 2 - ((chips[0]?.top ?? 0) + (chips[0]?.height ?? 0) / 2)),
-        moreInView: m.left >= 0 && m.right <= window.innerWidth,
-        wrap: css.flexWrap,
-        overflowX: css.overflowX,
-        lines: new Set(chips.map((c) => Math.round(c.top))).size,
-        chipsInside: chips.every((c) => c.left >= s.left - 1 && c.right <= s.right + 1),
-      };
-    });
-    expect(layout.moreLabel).toBe("More");
-    expect(layout.moreInStrip).toBe(false);
-    expect(layout.moreRightGap).toBeLessThanOrEqual(16);
-    expect(layout.moreCenterOff).toBeLessThanOrEqual(2);
-    expect(layout.moreInView).toBe(true);
-    if (w.width >= 768) {
-      expect(layout.wrap).toBe("wrap");
-      expect(layout.chipsInside).toBe(true);
-      if (w.width === 768) expect(layout.lines).toBeGreaterThan(1);
-    } else {
-      expect(layout.wrap).toBe("nowrap");
-      expect(["auto", "scroll"]).toContain(layout.overflowX);
-      expect(layout.lines).toBe(1);
+    const NAMES = {
+      "zh-TW": { tags: "依標籤篩選", photos: "相片", more: "更多", sort: "排序方式", lang: "語言", theme: "切換主題" },
+      en: { tags: "Filter by tag", photos: "Photos", more: "More", sort: "Sort by", lang: "Language", theme: "Toggle theme" },
+    } as const;
+    for (const lang of ["zh-TW", "en"] as const) {
+      const n = NAMES[lang];
+      // No tag, then "extra-12b": the least used tag (one photo, last by name), always in "More" (AC-8.69).
+      for (const query of ["?year=all", "?tag=extra-12b&year=all"]) {
+        await openWall(page, query, lang);
+        const banner = page.getByRole("banner");
+        const header = await banner.boundingBox();
+        const toolbar = await page.getByRole("toolbar", { name: n.tags }).boundingBox();
+        const area = await page.getByRole("region", { name: n.photos }).boundingBox();
+        if (!header || !toolbar || !area) throw new Error("layout element missing");
+        // Stacked: header, then the tag bar row, then the photo area.
+        expect(toolbar.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+        expect(area.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 1);
+        // Header menus, left to right: sort, language, theme; all inside the viewport.
+        const menus = await banner.getByRole("button").evaluateAll((els) =>
+          els.map((el) => ({ label: el.getAttribute("aria-label"), ...el.getBoundingClientRect().toJSON() as DOMRect })),
+        );
+        expect(menus.map((m) => m.label)).toEqual([n.sort, n.lang, n.theme]);
+        for (let i = 1; i < menus.length; i++) expect(menus[i]!.left).toBeGreaterThanOrEqual(menus[i - 1]!.right);
+        for (const m of menus) {
+          expect(m.left).toBeGreaterThanOrEqual(0);
+          expect(m.right).toBeLessThanOrEqual(w.width);
+        }
+        await expect(page.getByRole("main").getByRole("button", { name: n.sort })).toHaveCount(0);
+        // "More" is the toolbar's last item, at the right end of the second line.
+        await expect(page.getByRole("toolbar", { name: n.tags }).getByRole("button").last()).toHaveAttribute("aria-label", n.more);
+        const layout = await page.evaluate((label) => {
+          const bar = document.querySelector<HTMLElement>(`[role="toolbar"][aria-label="${label}"]`)!;
+          const buttons = [...bar.querySelectorAll<HTMLElement>("button")];
+          const more = buttons.at(-1)!;
+          const chips = buttons.slice(0, -1).map((b) => ({ text: b.textContent, ...b.getBoundingClientRect().toJSON() as DOMRect }));
+          const m = more.getBoundingClientRect();
+          const row = bar.getBoundingClientRect();
+          const last = chips.at(-1)!;
+          return {
+            moreRightGap: row.right - m.right,
+            moreCenterOff: Math.abs(m.top + m.height / 2 - (last.top + last.height / 2)),
+            moreInView: m.left >= 0 && m.right <= window.innerWidth,
+            lines: new Set([...chips.map((c) => Math.round(c.top)), Math.round(m.top)]).size,
+            chipsInside: chips.every((c) => c.left >= row.left - 1 && c.right <= row.right + 1),
+            noScroll: bar.scrollWidth <= bar.clientWidth,
+            lastChip: last.text,
+          };
+        }, n.tags);
+        expect(layout.moreRightGap).toBeLessThanOrEqual(16);
+        expect(layout.moreCenterOff).toBeLessThanOrEqual(2);
+        expect(layout.moreInView).toBe(true);
+        expect(layout.lines).toBe(2);
+        expect(layout.chipsInside).toBe(true);
+        expect(layout.noScroll).toBe(true);
+        if (query.includes("extra-12b")) expect(layout.lastChip).toMatch(/^extra-12b/);
+      }
     }
   });
 
@@ -145,7 +145,7 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
   await openWall(page, "?tag=sunset", "en");
   await noHorizontalScroll(page);
   const toolbar = page.getByRole("toolbar", { name: "Filter by tag" });
-  // Buttons outside the scrollable strips (the tag bar and, since W4.6, the year row) are fully on screen and their text is not clipped.
+  // Buttons outside the chip rows (the tag bar and, since W4.6, the year row) are fully on screen and their text is not clipped.
   const clipped = await page.evaluate(() => {
     const strips = [...document.querySelectorAll('[role="toolbar"]')];
     return [...document.querySelectorAll<HTMLElement>("button")]
@@ -157,16 +157,15 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
   });
   expect(clipped).toEqual([]);
-  // The tag strip scrolls instead of wrapping: one row, chips keep their text on one line.
+  // The tag bar takes two lines (AC-8.69, 2026-12-25), and chips keep their text on one line.
   const box = await toolbar.boundingBox();
-  expect(box?.height ?? 0).toBeLessThan(60);
+  expect(box?.height ?? 0).toBeLessThan(100);
   const wrapped = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('[role="toolbar"] button')].filter((b) => b.getBoundingClientRect().height > 40).length,
   );
   expect(wrapped).toBe(0);
-  // The selected chip is reachable by scrolling the strip.
-  await page.getByRole("button", { name: /^sunset/ }).scrollIntoViewIfNeeded();
-  await expect(page.getByRole("button", { name: /^sunset/ })).toBeInViewport();
+  // The selected chip is on screen without scrolling.
+  await expect(toolbar.getByRole("button", { name: /^sunset/ })).toBeInViewport();
 });
 
 for (const w of WIDTHS) {
