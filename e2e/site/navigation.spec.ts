@@ -14,17 +14,18 @@ test("AC-8.7: back from a photo restores the filters and the real scroll positio
     window.scrollTo(0, 1500);
   });
   await page.waitForFunction(() => Math.abs(window.scrollY - 1500) < 2);
+  // Only thumbnails below the wall's pinned rows (AC-8.70) can be clicked where they are.
   const candidates = await page.locator("[data-photo-id] a").evaluateAll((els) =>
     els.filter((el) => {
       const r = el.getBoundingClientRect();
-      return r.top > 0 && r.bottom < window.innerHeight;
+      return r.top > (document.querySelector("[data-testid=sticky-filters]")?.getBoundingClientRect().bottom ?? 0) && r.bottom < window.innerHeight;
     }).length,
   );
   expect(candidates).toBeGreaterThan(0);
   await page.evaluate(() => {
     const a = [...document.querySelectorAll<HTMLAnchorElement>("[data-photo-id] a")].find((el) => {
       const r = el.getBoundingClientRect();
-      return r.top > 0 && r.bottom < window.innerHeight;
+      return r.top > (document.querySelector("[data-testid=sticky-filters]")?.getBoundingClientRect().bottom ?? 0) && r.bottom < window.innerHeight;
     });
     a?.setAttribute("data-e2e-target", "1");
   });
