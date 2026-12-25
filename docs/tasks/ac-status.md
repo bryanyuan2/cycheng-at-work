@@ -141,6 +141,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found | auto-pass |
 | AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file | auto-pass |
 | AC-8.65 | The count row (owner decision of 2026-12-25) holds, before the calendar button,  | auto | w4.8-photo-calendar | auto-pass |
+| AC-8.66 | On the single photo page every tag chip of the tags section (photo.tags) has ari | auto | w4.2-site | auto-pass |
 | AC-8.67 | The year row's two-line fit (owner decision of 2026-12-25) is a pure function of | auto | w4.6-year-row | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
