@@ -249,8 +249,9 @@ describe("thumbnail wall", () => {
       expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}&year=2023`);
     });
     await user.click((await box()).getByRole("button", { name: "2023" }));
+    // Dropping the year means every year, not the default one (AC-8.68).
     await waitFor(() => {
-      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}`);
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}&year=all`);
     });
   });
 
