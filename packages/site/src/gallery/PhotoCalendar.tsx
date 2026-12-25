@@ -44,11 +44,12 @@ export interface PhotoCalendarProps {
 
 /**
  * The photo calendar box (FR-8.1, AC-8.55 to 8.58), between the year row and the photo area.
- * While collapsed the box is `hidden` and empty, so it requests nothing.
+ * While collapsed the box is `hidden` and empty, so it requests nothing. Below sm it never shows
+ * (AC-8.73): phones get no calendar.
  */
 export function PhotoCalendar({ id, open, index, filters, onSelectDate }: PhotoCalendarProps) {
   return (
-    <div id={id} hidden={!open} data-testid="photo-calendar" className="mx-auto w-full max-w-screen-2xl px-4 pb-3">
+    <div id={id} hidden={!open} data-testid="photo-calendar" className="mx-auto w-full max-w-screen-2xl px-4 pb-3 max-sm:hidden">
       {open ? <CalendarBody index={index} filters={filters} onSelectDate={onSelectDate} /> : null}
     </div>
   );

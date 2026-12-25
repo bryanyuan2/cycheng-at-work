@@ -76,14 +76,16 @@ export interface AppHeaderProps {
 export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) {
   const { t } = useTranslation();
   const name = title ?? t("app.name");
-  const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
+  // Below sm the header wraps into three rows: the name, the tagline, then the menus.
+  const titleProps = { className: "shrink-0 text-lg font-semibold max-sm:w-full", children: name };
   return (
     <header className="border-b border-border">
-      <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3">
-        <div className="flex min-w-0 flex-col">
+      <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3 max-sm:flex-wrap max-sm:gap-y-1">
+        {/* Below sm the column dissolves, so the name and the tagline each get a full-width row. */}
+        <div className="flex min-w-0 flex-col max-sm:contents">
           {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
-          <div data-testid="app-subtitle" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground sm:text-sm">
-            <span className="min-w-0 truncate">{t("app.tagline")}</span>
+          <div data-testid="app-subtitle" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground max-sm:w-full sm:text-sm">
+            <span className="min-w-0 max-sm:leading-snug sm:truncate">{t("app.tagline")}</span>
             <ClawdMascot />
           </div>
         </div>
@@ -92,7 +94,7 @@ export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) 
             {nav}
           </nav>
         )}
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:w-full max-sm:justify-end">
           {actions}
           <LanguageMenu />
           <ThemeMenu />
