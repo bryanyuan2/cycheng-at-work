@@ -36,6 +36,10 @@ export function useWideLayout(): boolean {
 const LINK_CLASS =
   "inline-flex shrink-0 items-center justify-center rounded-full border border-contact-link-border bg-contact-link text-contact-link-foreground shadow-sm transition-colors hover:bg-contact-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
+/** Hover and keyboard-focus tooltip, styled like the photo calendar's day tooltip (owner request, 2026-12-25). */
+const TIP_CLASS =
+  "pointer-events-none invisible absolute top-full left-1/2 z-40 mt-1.5 -translate-x-1/2 rounded-md border px-2 py-1 text-xs whitespace-nowrap opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100";
+
 /**
  * "Who is cycheng?" followed by the LinkedIn and personal site links: round, filled icon buttons
  * (owner request, 2026-12-25: icons only, eye-catching), each named for screen readers and opening
@@ -44,8 +48,8 @@ const LINK_CLASS =
 export function ContactLinks({ row = false }: { row?: boolean }) {
   const { t } = useTranslation();
   const items = [
-    { key: "linkedin", href: CONTACT_LINKS.linkedin, label: t("site.contact.linkedin"), icon: <LinkedInIcon className="size-5" /> },
-    { key: "portfolio", href: CONTACT_LINKS.portfolio, label: t("site.contact.portfolio"), icon: <BriefcaseIcon className="size-5" /> },
+    { key: "linkedin", href: CONTACT_LINKS.linkedin, label: t("site.contact.linkedin"), tip: t("site.contact.linkedinTip"), icon: <LinkedInIcon className="size-5" /> },
+    { key: "portfolio", href: CONTACT_LINKS.portfolio, label: t("site.contact.portfolio"), tip: t("site.contact.portfolioTip"), icon: <BriefcaseIcon className="size-5" /> },
   ];
   return (
     <div
@@ -58,9 +62,20 @@ export function ContactLinks({ row = false }: { row?: boolean }) {
         {t("site.contact.lead")}
       </span>
       {items.map((item) => (
-        <a key={item.key} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label} className={cn(LINK_CLASS, row ? "size-9" : "size-10")}>
-          {item.icon}
-        </a>
+        <span key={item.key} className="group relative inline-flex">
+          <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} className={cn(LINK_CLASS, row ? "size-9" : "size-10")}>
+            {item.icon}
+          </a>
+          {/* Same box and colors as the photo calendar's day tooltip; below the button, since the header is at the top. */}
+          <span
+            aria-hidden="true"
+            data-testid="contact-tip"
+            className={TIP_CLASS}
+            style={{ background: "var(--tooltip-background)", color: "var(--tooltip-foreground)", borderColor: "var(--tooltip-border)" }}
+          >
+            {item.tip}
+          </span>
+        </span>
       ))}
     </div>
   );

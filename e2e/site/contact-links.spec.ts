@@ -1,0 +1,56 @@
+// AC-8.40: the header's contact buttons show a tooltip on hover, with the photo calendar day
+// tooltip's colors, below the button and inside the viewport.
+import { expect, test } from "@playwright/test";
+import { openWall } from "./helpers.ts";
+import { guardPlaceholderImages } from "./placeholder-guard.ts";
+
+guardPlaceholderImages(test);
+
+const WIDTHS = [
+  { name: "phone", width: 375, height: 812 },
+  { name: "desktop", width: 1280, height: 900 },
+] as const;
+
+const TEXT = {
+  "zh-TW": { group: "我的其他連結", tips: ["LinkedIn", "個人頁面"] },
+  en: { group: "Find me elsewhere", tips: ["LinkedIn", "Personal site"] },
+} as const;
+
+for (const w of WIDTHS) {
+  for (const lang of ["zh-TW", "en"] as const) {
+    test(`AC-8.40: ${w.name} width, ${lang}: hovering a contact button shows its tooltip below it in the calendar tooltip's colors`, async ({ page }) => {
+      await page.setViewportSize({ width: w.width, height: w.height });
+      await openWall(page, "", lang);
+      const group = page.getByRole("group", { name: TEXT[lang].group });
+      const links = group.getByRole("link");
+      const tips = group.getByTestId("contact-tip");
+      await expect(tips).toHaveCount(2);
+      for (const i of [0, 1]) {
+        await expect(tips.nth(i)).toBeHidden();
+        await links.nth(i).hover();
+        await expect(tips.nth(i)).toBeVisible();
+        await expect(tips.nth(i)).toHaveText(TEXT[lang].tips[i] ?? "");
+        const look = await tips.nth(i).evaluate((tip) => {
+          const s = getComputedStyle(tip);
+          const probe = document.createElement("div");
+          probe.style.background = "var(--tooltip-background)";
+          probe.style.color = "var(--tooltip-foreground)";
+          document.body.appendChild(probe);
+          const want = getComputedStyle(probe);
+          const out = { bg: s.backgroundColor, fg: s.color, wantBg: want.backgroundColor, wantFg: want.color };
+          probe.remove();
+          return out;
+        });
+        expect(look.bg).toBe(look.wantBg);
+        expect(look.fg).toBe(look.wantFg);
+        const link = await links.nth(i).boundingBox();
+        await expect.poll(async () => (await tips.nth(i).boundingBox())?.y ?? 0).toBeGreaterThanOrEqual((link?.y ?? 0) + (link?.height ?? 0));
+        const tip = await tips.nth(i).boundingBox();
+        expect(tip?.x ?? -1).toBeGreaterThanOrEqual(0);
+        expect((tip?.x ?? 0) + (tip?.width ?? 0)).toBeLessThanOrEqual(w.width);
+        await page.mouse.move(0, w.height - 1);
+        await expect(tips.nth(i)).toBeHidden();
+      }
+    });
+  }
+}

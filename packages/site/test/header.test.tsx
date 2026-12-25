@@ -120,6 +120,16 @@ describe("site header and tab title (W4.2)", () => {
         expect(portfolio).toHaveTextContent("");
         expect(linkedin.querySelector("svg")).not.toBeNull();
         expect(portfolio.querySelector("svg")).not.toBeNull();
+        // Hover tooltips styled like the calendar's day tooltip (2026-12-25); no native title next to them.
+        const tips = within(group).getAllByTestId("contact-tip");
+        expect(tips.map((tip) => tip.textContent)).toEqual([bundle.site.contact.linkedinTip, bundle.site.contact.portfolioTip]);
+        for (const [i, link] of [linkedin, portfolio].entries()) {
+          expect(link).not.toHaveAttribute("title");
+          expect(tips[i]).toHaveAttribute("aria-hidden", "true");
+          expect(link.parentElement).toContainElement(tips[i] ?? null);
+          expect(tips[i]?.style.background).toBe("var(--tooltip-background)");
+          expect(tips[i]?.style.color).toBe("var(--tooltip-foreground)");
+        }
         expect(group.closest("[data-testid='header-bottom-row']")).toBeNull();
         const language = within(banner).getByRole("button", { name: bundle.language.label });
         expect(group.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

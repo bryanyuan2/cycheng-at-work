@@ -370,7 +370,9 @@
       "label": "我的其他連結",
       "linkedin": "LinkedIn（另開新分頁）",
       "portfolio": "個人頁面（另開新分頁）",
-      "lead": "誰是 cycheng?"
+      "lead": "誰是 cycheng?",
+      "linkedinTip": "LinkedIn",
+      "portfolioTip": "個人頁面"
     }
   },
   "download": {

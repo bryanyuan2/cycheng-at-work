@@ -382,7 +382,9 @@
       "label": "Find me elsewhere",
       "linkedin": "LinkedIn (opens in a new tab)",
       "portfolio": "Personal site (opens in a new tab)",
-      "lead": "Who is cycheng?"
+      "lead": "Who is cycheng?",
+      "linkedinTip": "LinkedIn",
+      "portfolioTip": "Personal site"
     }
   },
   "download": {
