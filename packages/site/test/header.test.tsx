@@ -32,7 +32,15 @@ describe("site header", () => {
         </ThemeProvider>
       </MemoryRouter>,
     );
-    const html = normalize((await screen.findByRole("banner")).outerHTML);
+    const live = await screen.findByRole("banner");
+    // The mascot draws its SVG in an effect; under load the banner can be found before it ran.
+    await waitFor(() => {
+      expect(live.querySelector("[data-testid='clawd-mascot'] svg")).not.toBeNull();
+    });
+    const banner = live.cloneNode(true) as HTMLElement;
+    // The contact links joined the header after the move (AC-8.40, 2026-12-25); the rest is unchanged.
+    banner.querySelector("[data-testid='contact-links']")?.remove();
+    const html = normalize(banner.outerHTML);
     expect(html).toBe(readFileSync(HEADER_SNAPSHOT, "utf8").trimEnd());
   });
 });
@@ -50,6 +58,28 @@ describe("site theme menu", () => {
     document.documentElement.className = "";
     await renderSite([makePhoto()], { lang: "en" });
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+  });
+});
+
+describe("site header contact tooltips", () => {
+  it("AC-8.40: only one contact tooltip shows at a time: hovering the second button hides the first one's", async () => {
+    const user = userEvent.setup();
+    await renderSite([makePhoto()], { url: "/", lang: "en" });
+    const group = within(screen.getByRole("banner")).getByRole("group", { name: en.site.contact.label });
+    const [linkedin, portfolio] = within(group).getAllByRole("link");
+    const tips = within(group).getAllByTestId("contact-tip");
+    const open = () => tips.map((tip) => tip.dataset.open);
+    expect(open()).toEqual(["false", "false"]);
+    if (!linkedin || !portfolio) throw new Error("missing links");
+    await user.click(linkedin);
+    await user.hover(linkedin);
+    expect(open()).toEqual(["true", "false"]);
+    await user.hover(portfolio);
+    expect(open()).toEqual(["false", "true"]);
+    await user.unhover(portfolio);
+    expect(open()).toEqual(["false", "false"]);
+    await user.keyboard("{Tab}");
+    expect(open().filter((v) => v === "true").length).toBeLessThanOrEqual(1);
   });
 });
 
@@ -84,16 +114,51 @@ describe("site header and tab title (W4.2)", () => {
     }
   });
 
-  it("AC-8.40: the header renders no <nav> and no link other than the app name; the navigation keys are gone", async () => {
-    for (const lang of ["zh-TW", "en"] as const) {
-      const r = await renderSite([makePhoto()], { url: "/", lang });
-      const banner = screen.getByRole("banner");
-      expect(banner.querySelector("nav")).toBeNull();
-      expect(within(banner).queryByRole("navigation")).toBeNull();
-      const links = within(banner).getAllByRole("link");
-      expect(links).toHaveLength(1);
-      expect(links[0]).toHaveTextContent((lang === "en" ? en : zh).app.name);
-      r.unmount();
+  it("AC-8.40: the header renders no <nav>; its links are the app name and the LinkedIn and portfolio contact links; the navigation keys are gone", async () => {
+    const photo = makePhoto();
+    for (const url of ["/", `/photo/${photo.id}`]) {
+      for (const lang of ["zh-TW", "en"] as const) {
+        const bundle = lang === "en" ? en : zh;
+        const r = await renderSite([photo], { url, lang });
+        const banner = screen.getByRole("banner");
+        expect(banner.querySelector("nav")).toBeNull();
+        expect(within(banner).queryByRole("navigation")).toBeNull();
+        const links = within(banner).getAllByRole("link");
+        expect(links).toHaveLength(3);
+        expect(links[0]).toHaveTextContent(bundle.app.name);
+        const group = within(banner).getByRole("group", { name: bundle.site.contact.label });
+        const linkedin = within(group).getByRole("link", { name: bundle.site.contact.linkedin });
+        const portfolio = within(group).getByRole("link", { name: bundle.site.contact.portfolio });
+        expect(links.slice(1)).toEqual([linkedin, portfolio]);
+        expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/bryanyuan2/");
+        expect(portfolio).toHaveAttribute("href", "https://bryanyuan2.github.io/");
+        for (const link of [linkedin, portfolio]) {
+          expect(link).toHaveAttribute("target", "_blank");
+          expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
+        }
+        expect(group).toHaveTextContent(bundle.site.contact.lead);
+        // Icons only (owner request, 2026-12-25): the names are for screen readers, not on screen.
+        expect(linkedin).toHaveTextContent("");
+        expect(portfolio).toHaveTextContent("");
+        expect(linkedin.querySelector("svg")).not.toBeNull();
+        expect(portfolio.querySelector("svg")).not.toBeNull();
+        // Hover tooltips styled like the calendar's day tooltip (2026-12-25); no native title next to them.
+        const tips = within(group).getAllByTestId("contact-tip");
+        expect(tips.map((tip) => tip.textContent)).toEqual([bundle.site.contact.linkedinTip, bundle.site.contact.portfolioTip]);
+        for (const [i, link] of [linkedin, portfolio].entries()) {
+          expect(link).not.toHaveAttribute("title");
+          expect(tips[i]).toHaveAttribute("aria-hidden", "true");
+          expect(link.parentElement).toContainElement(tips[i] ?? null);
+          expect(tips[i]?.style.background).toBe("var(--tooltip-background)");
+          expect(tips[i]?.style.color).toBe("var(--tooltip-foreground)");
+        }
+        // Desktop only (2026-12-25): hidden below the lg width (Tailwind `hidden lg:flex`).
+        expect(group).toHaveClass("hidden", "lg:flex");
+        const language = within(banner).getByRole("button", { name: bundle.language.label });
+        expect(group.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        r.unmount();
+        window.history.replaceState(null, "", "/");
+      }
     }
     for (const bundle of [zh, en] as Record<string, unknown>[]) {
       const nav = (bundle.nav ?? {}) as Record<string, unknown>;

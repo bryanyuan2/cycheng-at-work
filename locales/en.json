@@ -378,6 +378,14 @@
       "description": "There is nothing at this address.",
       "filters": "Current filters",
       "filtersHint": "Tap a filter to remove it and go back to the gallery, or change the filters at the top."
+    },
+    "contact": {
+      "label": "Find me elsewhere",
+      "linkedin": "LinkedIn (opens in a new tab)",
+      "portfolio": "Personal site (opens in a new tab)",
+      "lead": "Who is cycheng?",
+      "linkedinTip": "LinkedIn",
+      "portfolioTip": "Personal site"
     }
   },
   "download": {

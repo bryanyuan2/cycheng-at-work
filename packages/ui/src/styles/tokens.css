@@ -74,6 +74,16 @@
   /* Button text and chevron. */
   --calendar-toggle-foreground: #ffffff;
 
+  /* Site header contact links (owner request, 2026-12-25): dark pills with light text in every theme. */
+  /* Pill fill. */
+  --contact-link: #18181b;
+  /* Pill fill on hover. */
+  --contact-link-hover: #3f3f46;
+  /* Pill outline. */
+  --contact-link-border: #18181b;
+  /* Pill text and icon. */
+  --contact-link-foreground: #fafafa;
+
   /* Photo calendar day tooltip: near-black with white text, rounded. */
   /* Tooltip fill. */
   --tooltip-background: #18181b;
@@ -126,6 +136,16 @@
   --calendar-toggle: #2ea043;
   /* Button text and chevron. */
   --calendar-toggle-foreground: #0a0a0b;
+
+  /* Contact links for the dark theme: still dark, a step above the page, with a light grey outline. */
+  /* Pill fill. */
+  --contact-link: #27272a;
+  /* Pill fill on hover. */
+  --contact-link-hover: #3f3f46;
+  /* Pill outline. */
+  --contact-link-border: #71717a;
+  /* Pill text and icon. */
+  --contact-link-foreground: #fafafa;
 
   /* Day tooltip inverted for the dark theme: light grey with near-black text. */
   /* Tooltip fill. */
@@ -186,6 +206,16 @@
   /* Button text and chevron. */
   --calendar-toggle-foreground: #120f1c;
 
+  /* Contact links (owner request, 2026-12-25): the same neon green as the calendar toggle, purple-black icon. */
+  /* Pill fill. */
+  --contact-link: #8bf03c;
+  /* Pill fill on hover: the calendar's level-3 green. */
+  --contact-link-hover: #4fae1f;
+  /* Pill outline. */
+  --contact-link-border: #8bf03c;
+  /* Pill text and icon. */
+  --contact-link-foreground: #120f1c;
+
   /* Day tooltip as a NERV terminal readout: neon green text on near-black, orange frame. */
   /* Tooltip fill, darker than the page so it stands out. */
   --tooltip-background: #0b0912;
@@ -210,6 +240,10 @@
   --color-ring: var(--ring);
   --color-calendar-toggle: var(--calendar-toggle);
   --color-calendar-toggle-foreground: var(--calendar-toggle-foreground);
+  --color-contact-link: var(--contact-link);
+  --color-contact-link-hover: var(--contact-link-hover);
+  --color-contact-link-border: var(--contact-link-border);
+  --color-contact-link-foreground: var(--contact-link-foreground);
   --radius-md: var(--radius);
   --font-sans: var(--font-sans);
 }

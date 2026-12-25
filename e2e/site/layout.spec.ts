@@ -174,8 +174,9 @@ for (const w of WIDTHS) {
     for (const lang of ["zh-TW", "en"] as const) {
       await openWall(page, "", lang);
       const banner = page.getByRole("banner");
-      const name = banner.getByRole("link");
-      await expect(name).toHaveCount(1);
+      // The other header links are the owner's contact links (AC-8.40, 2026-12-25); the app name comes first.
+      const name = banner.getByRole("link").first();
+      await expect(banner.getByRole("link")).toHaveCount(w.width >= 1024 ? 3 : 1);
       await expect(name).toHaveText(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
       await expect(page).toHaveTitle(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
       // The header is the app name over the tagline line (ce0f38c). The name may wrap to a second line

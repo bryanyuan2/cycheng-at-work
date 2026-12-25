@@ -77,7 +77,10 @@ describe("location map on the photo page", () => {
     await open(makePhoto({ id: photoId("a"), geo: { lat: 1, lng: 2 } }), "/map", "en");
     expect(await screen.findByRole("heading", { name: en.site.notFound.title })).toBeInTheDocument();
     expect(screen.queryByTestId("map")).toBeNull();
-    expect(within(screen.getByRole("banner")).getAllByRole("link")).toHaveLength(1);
+    // The only header links are the app name and the owner's contact links (AC-8.40, 2026-12-25).
+    const links = within(screen.getByRole("banner")).getAllByRole("link");
+    expect(links.filter((a) => a.closest("[data-testid='contact-links']") === null)).toHaveLength(1);
+    expect(links.map((a) => a.getAttribute("href"))).not.toContain("/map");
   });
 });
 
