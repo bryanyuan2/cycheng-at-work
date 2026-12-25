@@ -230,6 +230,10 @@ for (const width of [320, 375]) {
         return { lines: Math.round(s.getBoundingClientRect().height / lh), overflow: s.scrollWidth > s.clientWidth + 1 };
       });
       expect(label).toEqual({ lines: 1, overflow: false });
+      // When the prev / next / share group wraps, the back button lines up with its first row.
+      const prev = page.getByRole("button", { name: lang === "en" ? "Previous photo" : "上一張" });
+      const [backBox, prevBox] = await Promise.all([back.boundingBox(), prev.boundingBox()]);
+      expect(Math.abs((backBox?.y ?? 0) - (prevBox?.y ?? -100))).toBeLessThanOrEqual(1);
     }
   });
 }
