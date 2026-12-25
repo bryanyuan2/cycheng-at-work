@@ -9761,5 +9761,42 @@
     "title": "",
     "uploadedAt": "2026-12-23T15:14:34.517Z",
     "width": 4032
+  },
+  {
+    "dateSource": "file",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 2252,
+    "hidden": false,
+    "id": "246013b76a9fdf3fef8548c3f76337ac",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 12053988,
+      "ext": "png",
+      "key": "originals/2026/12/246013b76a9fdf3fef8548c3f76337ac.png",
+      "mime": "image/png",
+      "name": "IMG_0227.PNG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1537,
+        "width": 2048
+      },
+      "medium": {
+        "height": 769,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-19T00:21:19+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:20:43.851Z",
+    "width": 3000
   }
 ]
