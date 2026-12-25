@@ -249,7 +249,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     for (const [click, expected] of [
       [
         () => within(years()).getByRole("button", { name: /^All years/ }),
-        "/?lang=en&tag=cat&sort=oldest",
+        "/?lang=en&tag=cat&sort=oldest&year=all",
       ],
       [
         () =>
@@ -258,7 +258,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
       ],
       [
         () => within(years()).getByRole("button", { name: /^2024\d*$/ }),
-        "/?lang=en&tag=cat&sort=oldest",
+        "/?lang=en&tag=cat&sort=oldest&year=all",
       ],
     ] as const) {
       const r = await renderDirect(url, "page", "en");
@@ -297,11 +297,11 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     );
   });
 
-  it("AC-8.61: the year chip drops the year and the date", async () => {
+  it("AC-8.61: the year chip drops the year and the date, leading to year=all (AC-8.68)", async () => {
     const user = userEvent.setup();
     await renderDirect(`/nope?${FILTERED}`, "page");
     await user.click(within(box()).getByRole("button", { name: "2024" }));
-    expect(location()).toBe("/?tag=cat&sort=oldest");
+    expect(location()).toBe("/?tag=cat&sort=oldest&year=all");
   });
 
   it("AC-8.61: the date chip drops only the date", async () => {

@@ -132,7 +132,7 @@ describe("calendar toggle", () => {
   it("AC-8.55: mouse, Enter and Space open and close the box between the year row and the photo area; the URL is untouched", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    const url = "/?tag=cat&sort=oldest";
+    const url = "/?tag=cat&sort=oldest&year=all";
     const first = await renderSite(photos(), { url });
     await wallCount(3);
     await user.click(toggle());
@@ -316,7 +316,7 @@ describe("calendar year", () => {
     // Changing the year row makes the calendar follow the filters again.
     await user.click(within(yearRow()).getByRole("button", { name: "所有年份" }));
     await waitFor(() => {
-      expect(location()).toBe("/");
+      expect(location()).toBe("/?year=all");
     });
     await waitFor(() => {
       expect(title()).toHaveTextContent("2025 年");
@@ -341,7 +341,7 @@ describe("calendar year", () => {
   it("AC-8.57: opening the calendar on a page without the shown year requests exactly that one year file", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    const { source } = await renderSite(photos(), { url: "/?sort=oldest" });
+    const { source } = await renderSite(photos(), { url: "/?sort=oldest&year=all" });
     await wallCount(4);
     expect(calls(source)).toEqual(["index.json", "photos-unknown.json", "photos-2023.json"]);
     await openCalendar(user);
@@ -356,7 +356,7 @@ describe("day filter", () => {
   it("AC-8.58: choosing a day writes date and year, keeps tags and sort, shows that day's photos and a pressed date chip", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?sort=oldest", lang: "en" });
+    await renderSite(photos(), { url: "/?sort=oldest&year=all", lang: "en" });
     await wallCount(4);
     await openCalendar(user, "en");
     await waitFor(() => {
@@ -378,11 +378,13 @@ describe("day filter", () => {
     expect(dateChip?.querySelector("svg")).not.toBeNull();
     expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
 
-    // The chosen day again removes date and keeps year.
+    // The chosen day again removes date and keeps year; 2025 is this fixture's default year
+    // (2026 has no dated photo), so it stays out of the URL (AC-8.68) and its chip stays pressed.
     await user.click(cell("2025-03-04"));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=oldest&year=2025");
+      expect(location()).toBe("/?sort=oldest");
     });
+    expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
     expect(within(yearRow("en")).queryByRole("button", { name: formatDate("2025-03-04", "en") })).toBeNull();
 
     // The date chip removes date and keeps year.
@@ -392,8 +394,9 @@ describe("day filter", () => {
     });
     await user.click(within(yearRow("en")).getByRole("button", { name: formatDate("2025-02-03", "en") }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=oldest&year=2025");
+      expect(location()).toBe("/?sort=oldest");
     });
+    expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
 
     // A year chip or "All years" removes date too.
     await user.click(cell("2025-02-03"));
@@ -413,7 +416,7 @@ describe("day filter", () => {
     });
     await user.click(within(yearRow("en")).getByRole("button", { name: "All years" }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=oldest");
+      expect(location()).toBe("/?sort=oldest&year=all");
     });
 
     // A day with count 0 is disabled and changes nothing.
@@ -421,7 +424,7 @@ describe("day filter", () => {
       expect(cell("2025-08-09")).toBeDisabled();
     });
     await user.click(cell("2025-08-09"));
-    expect(location()).toBe("/?sort=oldest");
+    expect(location()).toBe("/?sort=oldest&year=all");
   });
 
   it("AC-8.58: from a URL, only that year's file loads; tags combine; the state is restored after a reload", async () => {
@@ -521,7 +524,7 @@ describe("calendar year loading", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const { source, release } = controlledSource(photos(), { hold: [2025] });
-    await renderSite(photos(), { url: "/?sort=oldest", source });
+    await renderSite(photos(), { url: "/?sort=oldest&year=all", source });
     await wallCount(4);
     await openCalendar(user);
     // Title and menu are there, but no grid of empty days: a loading status instead.
@@ -542,7 +545,7 @@ describe("calendar year loading", () => {
     const user = userEvent.setup();
     const { source } = controlledSource(photos(), { failFirst: { 2025: 1 } });
     const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await renderSite(photos(), { url: "/?sort=oldest", source });
+    await renderSite(photos(), { url: "/?sort=oldest&year=all", source });
     await wallCount(4);
     await user.click(toggle());
     const alert = await within(box()).findByRole("alert");

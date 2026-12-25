@@ -17,7 +17,7 @@ import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
-import { applyFilters, parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
+import { applyFilters, defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
@@ -86,14 +86,16 @@ function PhotoView({ photo }: { photo: Photo }) {
 
   // Previous and next follow the wall's filters and order; a pasted link uses the default order.
   const wallFilters = useMemo(() => (fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS), [fromWall]);
+  const { index } = snapshot;
   const neighbours = useMemo(() => {
-    const filters = wallFilters;
+    // The wall showed the default year for a missing `year`; stay inside it (AC-8.68).
+    const filters = fromWall && index ? resolveYear(wallFilters, defaultYear(index, new Date())) : wallFilters;
     const loaded = [...snapshot.years.values()].flat();
     let list = applyFilters(loaded, filters);
     if (!list.some((p) => p.id === photo.id)) list = applyFilters(snapshot.years.get(photoYearKey(photo)) ?? [], { ...DEFAULT_FILTERS, sort: filters.sort });
     const at = list.findIndex((p) => p.id === photo.id);
     return { prev: at > 0 ? list[at - 1] : undefined, next: at >= 0 ? list[at + 1] : undefined };
-  }, [wallFilters, snapshot.years, photo]);
+  }, [wallFilters, fromWall, index, snapshot.years, photo]);
 
   const go = useCallback(
     (target: Photo | undefined) => {
@@ -196,8 +198,9 @@ function PhotoView({ photo }: { photo: Photo }) {
                     key={tag}
                     label={tag}
                     onClick={() => {
-                      // Back to the wall with this tag, in the sort the wall had (the default when opened directly).
-                      const search = serializeFilters({ tags: [tag], sort: wallFilters.sort }).toString();
+                      // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
+                      // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
+                      const search = serializeFilters({ ...wallFilters, tags: [tag] }).toString();
                       void navigate({ pathname: "/", search: `?${search}` });
                     }}
                   />
