@@ -61,6 +61,27 @@ async function scrollAreaTo(page: Page, y: number): Promise<void> {
   }, y);
 }
 
+/**
+ * Presses "Load more" by a script click (no scrolling), then scrolls the photo area down a viewport
+ * at a time, so the wall grows by itself (AC-8.72), until it is at least `height` px tall. Each
+ * position scrolled to is added to `ranges`.
+ */
+async function growWall(page: Page, height: number, ranges: [number, number][]): Promise<void> {
+  await page.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('footer[data-testid="load-more"] button');
+    if (!button) throw new Error("no Load more button");
+    button.click();
+  });
+  await settle(page);
+  const areaHeight = () => page.evaluate(() => document.querySelector<HTMLElement>("[data-columns]")?.offsetHeight ?? 0);
+  for (let y = VIEWPORT.height; (await areaHeight()) < height; y += VIEWPORT.height) {
+    if (y > height * 2) throw new Error(`the photo area never reached ${String(height)} px`);
+    await scrollAreaTo(page, y);
+    await settle(page);
+    ranges.push([y, y + RANGE]);
+  }
+}
+
 const intersects = (b: Box, from: number, to: number) => b.bottom >= from && b.top <= to;
 
 test("AC-8.36: thumbnails are requested only for photos within the viewport plus one viewport height", async ({ page }) => {
@@ -83,8 +104,12 @@ test("AC-8.36: thumbnails are requested only for photos within the viewport plus
   expect(new Set(requested)).toEqual(new Set([...requested, ...expected]));
   expect(new Set(requested).size).toBe(requested.length);
 
-  // Scroll the photo area to Y and wait: every new request intersects Y to Y + 1600.
+  // "Load more" once (AC-8.72), then scroll down in steps so the wall grows by itself until it is
+  // tall enough; each step's range counts as scrolled through.
   const ranges: [number, number][] = [[0, RANGE]];
+  await growWall(page, 9000 + RANGE, ranges);
+
+  // Scroll the photo area to Y and wait: every new request intersects Y to Y + 1600.
   for (const y of [4000, 9000, 2500]) {
     const before = requested.length;
     await scrollAreaTo(page, y);

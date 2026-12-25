@@ -1,6 +1,6 @@
 // AC-8.59: the photo calendar's toggle sits at the right end of the count row (below the year
 // row, next to the photo count), the grid scrolls
-// inside its box at tablet width (phones get no calendar since 2026-12-25, AC-8.72) (starting at the latest weeks) and fits at desktop width, the
+// inside its box at tablet width (phones get no calendar since 2026-12-25, AC-8.73) (starting at the latest weeks) and fits at desktop width, the
 // colors are the theme's level tokens, and the chosen day has an outline.
 // The e2e data set (make-data.ts) has a day with 12 photos in its newest year (2024).
 import { expect, test } from "@playwright/test";
@@ -126,7 +126,7 @@ test("regression: hovering a day without photos shows its tooltip, inside the ca
 });
 
 for (const lang of ["zh-TW", "en"] as const) {
-  test(`AC-8.72: ${lang}: phones get no calendar, even with a day filter; it is back at 640 px`, async ({ page }) => {
+  test(`AC-8.73: ${lang}: phones get no calendar, even with a day filter; it is back at 640 px`, async ({ page }) => {
     const text = TEXT[lang];
     await page.setViewportSize({ width: 375, height: 812 });
     await openWall(page, "", lang);

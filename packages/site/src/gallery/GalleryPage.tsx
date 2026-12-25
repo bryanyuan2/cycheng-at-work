@@ -6,14 +6,14 @@ import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.t
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { applyFilters, clearFilters, defaultYear, hasActiveFilters, parseFilters, resolveYear, serializeFilters, urlFilters, yearOfDay, type Filters } from "./filters.ts";
-import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos } from "./loading.ts";
+import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, wallPageSize } from "./loading.ts";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { YearBar } from "./YearBar.tsx";
 
-/** Loads the next year when it scrolls into view. Re-keyed per year, so a short page keeps loading. */
-function Sentinel({ onVisible }: { onVisible: () => void }) {
+/** After "Load more" was pressed once: shows the next page when the end of the wall comes near (AC-8.72). */
+function MoreSentinel({ onVisible }: { onVisible: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -29,7 +29,22 @@ function Sentinel({ onVisible }: { onVisible: () => void }) {
       io.disconnect();
     };
   }, [onVisible]);
-  return <div ref={ref} data-testid="year-sentinel" aria-hidden="true" className="h-px w-full" />;
+  return <div ref={ref} data-testid="more-sentinel" aria-hidden="true" className="h-px w-full" />;
+}
+
+/** The wall's page size for the current viewport width, following resizes (AC-8.72). */
+function usePageSize(): number {
+  const [size, setSize] = useState(() => wallPageSize(window.innerWidth));
+  useEffect(() => {
+    const update = () => {
+      setSize(wallPageSize(window.innerWidth));
+    };
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return size;
 }
 
 export function GalleryPage() {
@@ -68,6 +83,33 @@ export function GalleryPage() {
   const loadingAll = plan?.mode === "all" && !complete && failed.length === 0;
   const loadedCount = plan ? plan.years.filter((y) => years.has(y)).length : 0;
 
+  // "Load more" (AC-8.72): before the press the wall shows one page (30 on phones, 60 from tablet
+  // width up); the press adds a page, and from then on the wall grows a page at a time as it
+  // scrolls. A new filter or sort in the URL starts again from one page (the language does not);
+  // going back from a photo restores the count saved when it opened. `limit` null: not pressed.
+  const pageSize = usePageSize();
+  const filterKey = JSON.stringify(parseFilters(params));
+  const [paging, setPaging] = useState<{ filterKey: string; limit: number | null }>(() => ({
+    filterKey,
+    limit: scrollMemory.peekShown(location.key) ?? null,
+  }));
+  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: null });
+  const autoMore = paging.limit !== null;
+  const limit = paging.limit ?? pageSize;
+  const shown = useMemo(() => result.slice(0, limit), [result, limit]);
+  const hasMore = failed.length === 0 && (result.length > limit || next !== undefined);
+  // In progressive mode a step that needs photos beyond the loaded years loads the next year,
+  // one at a time, until the page is full or none is left. The first page never does.
+  const yearToFill = autoMore && result.length < limit && failed.length === 0 ? next : undefined;
+  useEffect(() => {
+    if (yearToFill !== undefined) void store.ensureYears([yearToFill]);
+  }, [yearToFill, store]);
+  const showMore = useCallback(() => {
+    setPaging((p) => ({ ...p, limit: (p.limit ?? pageSize) + pageSize }));
+  }, [pageSize]);
+  // The button is pressed once, after the first page; from then on the wall grows as it scrolls,
+  // a page at a time, and only once the current page is full (so a year still loading waits).
+
   const setFilters = useCallback(
     (f: Filters) => {
       setParams(serializeFilters(urlFilters(f, fallback), params), { replace: true });
@@ -77,11 +119,11 @@ export function GalleryPage() {
 
   const openPhoto = useCallback(
     (id: string) => {
-      scrollMemory.save(location.key, window.scrollY);
+      scrollMemory.save(location.key, window.scrollY, paging.limit ?? undefined);
       const state: PhotoLocationState = { fromWall: true, search: location.search };
       void navigate(`/photo/${id}`, { state });
     },
-    [location.key, location.search, navigate],
+    [location.key, location.search, navigate, paging.limit],
   );
 
   // Going back to this entry: restore the scroll position saved before the photo opened.
@@ -120,10 +162,6 @@ export function GalleryPage() {
       root.style.removeProperty("scroll-padding-top");
     };
   }, [ready]);
-
-  const loadNext = useCallback(() => {
-    if (next !== undefined) void store.ensureYears([next]);
-  }, [next, store]);
 
   if (snapshot.indexStatus === "error") {
     return (
@@ -190,7 +228,7 @@ export function GalleryPage() {
           onClick={() => {
             setCalendarOpen((o) => !o);
           }}
-          // Phones get no calendar (AC-8.72, owner request of 2026-12-25).
+          // Phones get no calendar (AC-8.73, owner request of 2026-12-25).
           className="ml-auto shrink-0 gap-1 rounded-full max-sm:hidden bg-calendar-toggle font-normal leading-5 whitespace-nowrap text-calendar-toggle-foreground hover:bg-calendar-toggle/85"
         >
           <CalendarChevron up={calendarOpen} />
@@ -219,7 +257,7 @@ export function GalleryPage() {
             </span>
           </div>
         ) : null}
-        {result.length > 0 ? <Masonry photos={result} onOpen={openPhoto} /> : null}
+        {shown.length > 0 ? <Masonry photos={shown} onOpen={openPhoto} /> : null}
         {complete && result.length === 0 ? (
           <EmptyState
             filters={filters}
@@ -238,8 +276,20 @@ export function GalleryPage() {
             }}
           />
         ) : null}
-        {next !== undefined && failed.length === 0 && years.size > 0 ? <Sentinel key={next} onVisible={loadNext} /> : null}
       </section>
+      {autoMore && hasMore && shown.length >= limit ? <MoreSentinel key={limit} onVisible={showMore} /> : null}
+      {/* "Load more" sits alone in the wall's footer, centered, after the first page only (owner decision of 2026-12-25, AC-8.72). */}
+      {!autoMore && hasMore && result.length > 0 ? (
+        <footer data-testid="load-more" className="mx-auto flex w-full max-w-screen-2xl justify-center px-4 pb-10">
+          <Button
+            variant="outline"
+            onClick={showMore}
+            className="min-w-48"
+          >
+            {t("gallery.loadMore")}
+          </Button>
+        </footer>
+      ) : null}
     </>
   );
 }
