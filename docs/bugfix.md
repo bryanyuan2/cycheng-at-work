@@ -7,7 +7,7 @@ A bug fix is not a wave. It needs no task file, no `/wave-analyze`, no `wave-rev
 | Finding | Path |
 |---|---|
 | The code breaks an existing AC or spec requirement, or is plainly wrong (crash, data loss, wrong output) | Bug fix: this file |
-| The wanted behavior is not in the spec, or an AC itself is wrong | Not a bug fix: the owner decides; spec change (`docs/<name>-spec` PR) and, if it needs code, a follow-up wave (`docs/tasks/README.md`) |
+| The wanted behavior is not in the spec, or an AC itself is wrong | Not a bug fix: the owner decides; a change to an existing feature goes through `/feature-change` (`docs/featurechange.md`), anything larger through a spec change (`docs/<name>-spec` PR) and a follow-up wave (`docs/tasks/README.md`) |
 | The fix needs a change to `packages/shared` (schemas, types, exports) | Stop: the owner decides (CLAUDE.md rule 9); after a yes, regenerate `packages/shared/API.md` in the same PR |
 | The fix needs a new npm dependency | Stop: the owner decides; the lockfile changes only in its own PR on `main` |
 | Only reproducible on real AWS, real devices or real GitHub | The owner reproduces it; automate what can be (a config check), list the rest in the PR |
