@@ -5,7 +5,7 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const WIDTHS = [
-  { name: "phone", width: 375, height: 812, columns: 2 },
+  { name: "phone", width: 375, height: 812, columns: 1 },
   { name: "tablet", width: 768, height: 1024, columns: 3 },
   { name: "desktop", width: 1280, height: 900, columns: 4 },
 ] as const;

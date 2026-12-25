@@ -6,11 +6,16 @@ export interface Size {
   height: number;
 }
 
-/** Column count from the photo area's width: 2 on phones, 3 on tablets, 4 on desktop. */
+/** Column count from the photo area's width: 1 on phones (one photo per row), 3 on tablets, 4 on desktop. */
 export function columnsForWidth(width: number): number {
-  if (width < 600) return 2;
+  if (width < 600) return 1;
   if (width < 960) return 3;
   return 4;
+}
+
+/** Image size on the wall: one column spans a phone's width, where thumb (320 px) would be upscaled. */
+export function wallImageSize(columns: number): "thumb" | "medium" {
+  return columns === 1 ? "medium" : "thumb";
 }
 
 /** Column index per photo. Heights accumulate as height / width (every column has the same width). */

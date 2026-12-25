@@ -94,7 +94,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.16 | Clicking "All" clears every tag filter. | auto | w3-site | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
 | AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site, w3.1-ui | auto-pass |
-| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 2, 3 and 4 columns, an | auto | w3-site, w3.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 1, 3 and 4 columns (ow | auto | w3-site, w3.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.22 | The tag bar and sort menu work with Tab, Enter or Space and the arrow keys; a se | auto | w3-site, w4.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
