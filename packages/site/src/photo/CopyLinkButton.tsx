@@ -8,22 +8,15 @@ export function usePhotoUrl(id: string): string {
   return new URL(href, window.location.origin).toString();
 }
 
-/** Uses the Web Share API where the device has it, otherwise copies the link (AC-8.11). */
-export function CopyLinkButton({ id, title }: { id: string; title: string }) {
+/**
+ * The "Share" button: copies the photo's link on every device, without the Web Share sheet,
+ * and shows a toast at the bottom right (AC-8.11, owner decision of 2026-12-25).
+ */
+export function CopyLinkButton({ id }: { id: string }) {
   const { t } = useTranslation();
   const url = usePhotoUrl(id);
   const [copied, setCopied] = useState(false);
-  const canShare = typeof navigator.share === "function";
   const onClick = async () => {
-    if (canShare) {
-      try {
-        await navigator.share({ url, title });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        // Sharing failed for another reason: fall back to copying.
-      }
-    }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -40,7 +33,7 @@ export function CopyLinkButton({ id, title }: { id: string; title: string }) {
         }}
       >
         <LinkIcon />
-        <span>{canShare ? t("photo.share") : t("photo.copyLink")}</span>
+        <span>{t("photo.share")}</span>
       </Button>
       <Toast open={copied} onOpenChange={setCopied} title={t("photo.linkCopied")} />
     </>
