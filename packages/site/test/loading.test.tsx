@@ -170,11 +170,12 @@ describe("load more", () => {
       const order = list.map((p) => p.id);
       expect(shownIds()).toEqual(order.slice(0, 30));
       const button = screen.getByRole("button", { name: label });
-      // The button follows the photos inside the photo area.
+      // The button sits in the footer that follows the photo area.
+      const footer = screen.getByRole("contentinfo");
+      expect(footer).toContainElement(button);
       const area = screen.getByRole("region", { name: lang === "en" ? /photos/i : /相片/ });
-      expect(area).toContainElement(button);
-      const lastPhoto = document.querySelector(`[data-photo-id="${order[29] ?? ""}"]`);
-      expect(lastPhoto?.compareDocumentPosition(button) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(area).not.toContainElement(button);
+      expect(area.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       await user.click(button);
       await waitFor(() => {
         expect(shownCount()).toBe(60);

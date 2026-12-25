@@ -232,20 +232,21 @@ export function GalleryPage() {
             }}
           />
         ) : null}
-        {hasMore && result.length > 0 ? (
-          <div data-testid="load-more" className="mt-6 flex justify-center">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
-              }}
-              className="w-full sm:w-auto sm:min-w-48"
-            >
-              {t("gallery.loadMore")}
-            </Button>
-          </div>
-        ) : null}
       </section>
+      {/* "Load more" sits alone in the wall's footer, centered (owner decision of 2026-12-25, AC-8.72). */}
+      {hasMore && result.length > 0 ? (
+        <footer data-testid="load-more" className="mx-auto flex w-full max-w-screen-2xl justify-center px-4 pb-10">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setPaging((p) => ({ ...p, limit: p.limit + WALL_PAGE_SIZE }));
+            }}
+            className="min-w-48"
+          >
+            {t("gallery.loadMore")}
+          </Button>
+        </footer>
+      ) : null}
     </>
   );
 }

@@ -67,7 +67,7 @@ async function pressLoadMoreUntil(page: Page, height: number): Promise<void> {
     const tall = await page.evaluate((h) => (document.querySelector<HTMLElement>("[data-columns]")?.offsetHeight ?? 0) >= h, height);
     if (tall) return;
     await page.evaluate(() => {
-      const button = document.querySelector<HTMLButtonElement>('[data-testid="load-more"] button');
+      const button = document.querySelector<HTMLButtonElement>('footer[data-testid="load-more"] button');
       if (!button) throw new Error("no Load more button");
       button.click();
     });
