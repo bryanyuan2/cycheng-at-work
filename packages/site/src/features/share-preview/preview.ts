@@ -2,6 +2,7 @@
 // time from the built index.html with the meta tags added. Node only.
 import { derivativeKey, type Photo } from "@gallery/shared";
 import { normalizeBase } from "../../base-path.ts";
+import { stripHomeMeta } from "../seo/home-meta.ts";
 
 export interface PreviewOptions {
   /** Site origin, for example https://user.github.io, no trailing slash. */
@@ -45,10 +46,11 @@ export function previewMeta(photo: Photo, options: PreviewOptions): string {
   return tags.map(([property, content]) => `    <meta property="${property}" content="${escapeAttr(content)}" />`).join("\n");
 }
 
-/** The built index.html with the photo's meta tags added to <head>. */
+/** The built index.html, without the home page's own description, canonical and Open Graph tags (AC-8.71), with the photo's meta tags added to <head>. */
 export function sharePageHtml(indexHtml: string, photo: Photo, options: PreviewOptions): string {
+  const html = stripHomeMeta(indexHtml);
   const meta = `${previewMeta(photo, options)}\n`;
-  const at = indexHtml.search(/<\/head>/i);
+  const at = html.search(/<\/head>/i);
   if (at < 0) throw new Error("index.html has no </head>");
-  return `${indexHtml.slice(0, at)}${meta}  ${indexHtml.slice(at)}`;
+  return `${html.slice(0, at)}${meta}  ${html.slice(at)}`;
 }
