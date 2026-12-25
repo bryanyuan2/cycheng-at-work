@@ -30,8 +30,8 @@ export function useWideLayout(): boolean {
 }
 
 /**
- * Dark pill with light text in every theme (owner request, 2026-12-25), so it stands out as an
- * invitation; on dark themes a light outline keeps it apart from the page.
+ * Dark pill with light text (owner request, 2026-12-25), so it stands out as an invitation; on the
+ * dark theme a light outline keeps it apart from the page, and the EVA theme fills it neon green.
  */
 const LINK_CLASS =
   "inline-flex shrink-0 items-center justify-center rounded-full border border-contact-link-border bg-contact-link text-contact-link-foreground shadow-sm transition-colors hover:bg-contact-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";

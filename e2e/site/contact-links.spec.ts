@@ -54,3 +54,17 @@ for (const w of WIDTHS) {
     });
   }
 }
+
+test("AC-8.40: in the EVA theme the contact buttons are the calendar toggle's neon green", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openWall(page, "", "en");
+  await page.getByRole("banner").getByRole("button", { name: "Toggle theme" }).click();
+  await page.getByRole("menuitemradio", { name: "EVA" }).click();
+  await expect(page.locator("html")).toHaveClass(/\beva\b/);
+  const links = page.getByRole("group", { name: TEXT.en.group }).getByRole("link");
+  await expect(links).toHaveCount(2);
+  for (const i of [0, 1]) {
+    await expect(links.nth(i)).toHaveCSS("background-color", "rgb(139, 240, 60)");
+    await expect(links.nth(i)).toHaveCSS("color", "rgb(18, 15, 28)");
+  }
+});

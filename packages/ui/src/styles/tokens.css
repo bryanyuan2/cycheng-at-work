@@ -206,6 +206,16 @@
   /* Button text and chevron. */
   --calendar-toggle-foreground: #120f1c;
 
+  /* Contact links (owner request, 2026-12-25): the same neon green as the calendar toggle, purple-black icon. */
+  /* Pill fill. */
+  --contact-link: #8bf03c;
+  /* Pill fill on hover: the calendar's level-3 green. */
+  --contact-link-hover: #4fae1f;
+  /* Pill outline. */
+  --contact-link-border: #8bf03c;
+  /* Pill text and icon. */
+  --contact-link-foreground: #120f1c;
+
   /* Day tooltip as a NERV terminal readout: neon green text on near-black, orange frame. */
   /* Tooltip fill, darker than the page so it stands out. */
   --tooltip-background: #0b0912;
