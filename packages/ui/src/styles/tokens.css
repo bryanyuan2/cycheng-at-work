@@ -91,8 +91,10 @@
   /* Canvas blend mode: ink over the page. */
   --aurora-blend: source-over;
   /* Strength of the streamlines and of the glow, 0 to 1. */
-  --aurora-line-alpha: 0.35;
+  --aurora-line-alpha: 0.2;
   --aurora-glow-alpha: 0.07;
+  /* Strength left behind the app name and tagline: low, as the lines are as dark as the text. */
+  --aurora-text-clear: 0.1;
 }
 
 .dark {
@@ -156,6 +158,8 @@
   /* Strength of the streamlines and of the glow, 0 to 1. */
   --aurora-line-alpha: 0.35;
   --aurora-glow-alpha: 0.1;
+  /* Strength left behind the app name and tagline. */
+  --aurora-text-clear: 0.3;
 }
 
 /*
@@ -222,6 +226,8 @@
   /* Strength of the streamlines and of the glow, 0 to 1. */
   --aurora-line-alpha: 0.35;
   --aurora-glow-alpha: 0.1;
+  /* Strength left behind the app name and tagline. */
+  --aurora-text-clear: 0.3;
 }
 
 @theme inline {
@@ -242,17 +248,28 @@
 }
 
 /*
- * Header aurora layers (shell/HeaderAurora.tsx, AC-12.11). They dim toward the bottom edge and
- * behind the app name, so the header text keeps its contrast. The streamline layer is softened by
+ * Header aurora layers (shell/HeaderAurora.tsx, AC-12.11). They dim toward the bottom edge and,
+ * down to --aurora-text-clear, behind the app name and tagline: --aurora-clear-w is that column's
+ * measured right edge, and full strength returns 80 px after it. The streamline layer is softened by
  * a blur, dropped at the low quality level where the cost matters most.
  */
 .header-aurora {
   -webkit-mask-image:
     linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 100%),
-    linear-gradient(to right, rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.3) min(22%, 260px), #000 min(45%, 520px));
+    linear-gradient(
+      to right,
+      rgb(0 0 0 / var(--aurora-text-clear)) 0,
+      rgb(0 0 0 / var(--aurora-text-clear)) var(--aurora-clear-w, 260px),
+      #000 calc(var(--aurora-clear-w, 260px) + 80px)
+    );
   mask-image:
     linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 100%),
-    linear-gradient(to right, rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.3) min(22%, 260px), #000 min(45%, 520px));
+    linear-gradient(
+      to right,
+      rgb(0 0 0 / var(--aurora-text-clear)) 0,
+      rgb(0 0 0 / var(--aurora-text-clear)) var(--aurora-clear-w, 260px),
+      #000 calc(var(--aurora-clear-w, 260px) + 80px)
+    );
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -261,6 +278,12 @@
 }
 .header-aurora[data-quality="low"] canvas[data-layer="lines"] {
   filter: none;
+}
+/* A soft halo in the page colour lifts the app name and tagline off the aurora (inherited). */
+.header-text-halo {
+  text-shadow:
+    0 0 2px var(--background),
+    0 0 6px var(--background);
 }
 
 /* Claude Code mascot in the shared header (shell/ClawdMascot.tsx), for site and admin. */

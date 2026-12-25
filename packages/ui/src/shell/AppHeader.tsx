@@ -2,7 +2,7 @@
 // the tagline and the Claude Code mascot on a second line under it, an optional navigation, then
 // the language menu and the theme menu on the right. Its look is the site header's from before
 // the move (AC-12.8), plus that second line.
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "../components/dropdown.tsx";
 import { useLanguage } from "../i18n/useLanguage.tsx";
@@ -75,15 +75,17 @@ export interface AppHeaderProps {
 }
 
 export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) {
+  // The app name and tagline column: the aurora keeps clear of it (AC-12.11 g).
+  const textRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const name = title ?? t("app.name");
   const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
   return (
     // `relative isolate overflow-hidden` holds the aurora layer behind the content (AC-12.11).
     <header className="relative isolate overflow-hidden border-b border-border">
-      <HeaderAurora />
+      <HeaderAurora textRef={textRef} />
       <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-3">
-        <div className="flex min-w-0 flex-col">
+        <div ref={textRef} className="header-text-halo flex min-w-0 flex-col">
           {renderTitle ? renderTitle(titleProps) : <span {...titleProps} />}
           <div data-testid="app-subtitle" className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground sm:text-sm">
             <span className="min-w-0 truncate">{t("app.tagline")}</span>

@@ -152,6 +152,30 @@ describe("header aurora (AC-12.11)", () => {
     });
   });
 
+  it("AC-12.11: the clear zone follows the app name and tagline column, which carries the text halo", async () => {
+    stubMotion(true);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const right = this.classList.contains("header-text-halo") ? 340 : 1200;
+      const left = this.classList.contains("header-text-halo") ? 16 : 0;
+      return { left, right, top: 0, bottom: 64, width: right - left, height: 64, x: left, y: 0, toJSON: () => ({}) };
+    });
+    await renderHeader();
+    const column = screen.getByTestId("app-subtitle").parentElement;
+    expect(column?.className.split(" ")).toContain("header-text-halo");
+    expect(aurora().style.getPropertyValue("--aurora-clear-w")).toBe("340px");
+  });
+
+  it("AC-12.11: the mask keeps the aurora at --aurora-text-clear up to the column, lower in light, and the halo uses the page colour", () => {
+    const value = (selector: string, name: string) => Number(new RegExp(`\\n\\s*${name}:\\s*([\\d.]+);`).exec(block(selector))?.[1]);
+    for (const name of ["--aurora-text-clear", "--aurora-line-alpha"]) {
+      for (const sel of [".dark", ".eva"]) expect(value(":root", name), `${name} ${sel}`).toBeLessThan(value(sel, name));
+    }
+    const mask = block(".header-aurora");
+    expect(mask).toMatch(/rgb\(0 0 0 \/ var\(--aurora-text-clear\)\) var\(--aurora-clear-w, 260px\)/);
+    expect(mask).toMatch(/#000 calc\(var\(--aurora-clear-w, 260px\) \+ 80px\)/);
+    expect(block(".header-text-halo")).toMatch(/text-shadow:[^;]*var\(--background\)/);
+  });
+
   it("AC-12.11: without a 2D canvas context it draws nothing and throws nothing", async () => {
     stubMotion(false);
     // The test setup's getContext returns null, as in a browser without canvas.

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { Aurora } from "./aurora-engine.ts";
 
 function prefersReducedMotion(): boolean {
@@ -10,8 +10,9 @@ function prefersReducedMotion(): boolean {
  * header content: a soft glow layer and a streamline layer (styles in tokens.css, `.header-aurora`).
  * The d3 engine loads with a dynamic import after the header renders; it pauses while the page is
  * hidden or the header is off screen, and draws one still frame under prefers-reduced-motion.
+ * Behind the app name and tagline (`textRef`) the mask keeps it faint, as wide as they are.
  */
-export function HeaderAurora() {
+export function HeaderAurora({ textRef }: { textRef?: RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLCanvasElement>(null);
   const linesRef = useRef<HTMLCanvasElement>(null);
@@ -24,6 +25,25 @@ export function HeaderAurora() {
     let aurora: Aurora | null = null;
     let disposed = false;
     const cleanups: (() => void)[] = [];
+
+    // The text column's right edge, from the container's left edge, for the mask (AC-12.11 g).
+    // Measured at once, before the engine loads, so the clear zone is right from the first paint.
+    const text = textRef?.current;
+    if (text) {
+      const measure = () => {
+        const clear = text.getBoundingClientRect().right - box.getBoundingClientRect().left;
+        box.style.setProperty("--aurora-clear-w", `${String(Math.max(0, Math.round(clear)))}px`);
+      };
+      measure();
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(measure);
+        ro.observe(text);
+        ro.observe(box);
+        cleanups.push(() => {
+          ro.disconnect();
+        });
+      }
+    }
 
     void import("./aurora-engine.ts").then(({ createAurora, initialLevel, readPalette }) => {
       if (disposed) return;
@@ -88,7 +108,7 @@ export function HeaderAurora() {
       for (const c of cleanups) c();
       aurora?.destroy();
     };
-  }, []);
+  }, [textRef]);
 
   return (
     <div ref={ref} aria-hidden="true" data-testid="header-aurora" className="header-aurora pointer-events-none absolute inset-0 -z-10">
