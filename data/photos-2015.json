@@ -18056,6 +18056,57 @@
     "description": "",
     "downloadable": true,
     "exif": {
+      "camera": "Apple iPhone 5c",
+      "exposureBias": 0,
+      "exposureTime": 0.05,
+      "fNumber": 2.4,
+      "focalLength": 4.1,
+      "focalLength35": 33,
+      "iso": 320,
+      "lens": "iPhone 5c back camera 4.12mm f/2.4"
+    },
+    "geo": {
+      "lat": 25.044,
+      "lng": 121.569
+    },
+    "height": 2448,
+    "hidden": false,
+    "id": "5d077e0e5dbc6ab3296199dd5d48e57f",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2407895,
+      "ext": "jpg",
+      "key": "originals/2015/11/5d077e0e5dbc6ab3296199dd5d48e57f.jpg",
+      "mime": "image/jpeg",
+      "name": "IMG_3427.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1536,
+        "width": 2048
+      },
+      "medium": {
+        "height": 768,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2015-11-18T18:35:30",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:56:25.184Z",
+    "width": 3264,
+    "year": 2015
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
       "camera": "Apple iPhone 6s",
       "exposureBias": 0,
       "exposureTime": 0.016666666666666666,
