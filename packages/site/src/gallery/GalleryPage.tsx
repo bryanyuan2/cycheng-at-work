@@ -112,7 +112,10 @@ export function GalleryPage() {
   }
   if (!index || !plan) return <Loading />;
 
+  // With a filter: the result once complete; with none: the index.json total at once (AC-8.65).
   const active = hasActiveFilters(filters);
+  const total = index.years.reduce((sum, y) => sum + y.count, 0) + index.undatedCount;
+  const count = active ? (complete ? result.length : undefined) : total;
   return (
     <>
       <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
@@ -144,21 +147,28 @@ export function GalleryPage() {
               setFilters(next);
             }}
           />
-          {/* Outside the chips' scrolling strip, at the far right; mt-1 aligns it with the chips (py-1). */}
-          <Button
-            variant="outline"
-            size="sm"
-            aria-expanded={calendarOpen}
-            aria-controls={calendarId}
-            onClick={() => {
-              setCalendarOpen((o) => !o);
-            }}
-            className="mt-1 shrink-0 gap-1 rounded-full font-normal leading-5 whitespace-nowrap"
-          >
-            <CalendarChevron up={calendarOpen} />
-            {t("gallery.calendar.toggle")}
-          </Button>
         </div>
+      </div>
+      {/* The count row (owner decision of 2026-12-25): the photo count on the left, the calendar button on the right. */}
+      <div data-testid="count-row" className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 pb-2">
+        {count !== undefined ? (
+          <p role="status" className="min-w-0 text-sm text-muted-foreground">
+            {t("gallery.result", { count })}
+          </p>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          aria-expanded={calendarOpen}
+          aria-controls={calendarId}
+          onClick={() => {
+            setCalendarOpen((o) => !o);
+          }}
+          className="ml-auto shrink-0 gap-1 rounded-full font-normal leading-5 whitespace-nowrap"
+        >
+          <CalendarChevron up={calendarOpen} />
+          {t("gallery.calendar.toggle")}
+        </Button>
       </div>
       <PhotoCalendar
         id={calendarId}
@@ -181,11 +191,6 @@ export function GalleryPage() {
               <span className="block h-full bg-primary" style={{ width: `${(loadedCount / Math.max(1, plan.years.length)) * 100}%` }} />
             </span>
           </div>
-        ) : null}
-        {active && complete ? (
-          <p role="status" className="mb-3 text-sm text-muted-foreground">
-            {t("gallery.result", { count: result.length })}
-          </p>
         ) : null}
         {result.length > 0 ? <Masonry photos={result} onOpen={openPhoto} /> : null}
         {complete && result.length === 0 ? (
