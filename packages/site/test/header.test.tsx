@@ -61,6 +61,28 @@ describe("site theme menu", () => {
   });
 });
 
+describe("site header contact tooltips", () => {
+  it("AC-8.40: only one contact tooltip shows at a time: hovering the second button hides the first one's", async () => {
+    const user = userEvent.setup();
+    await renderSite([makePhoto()], { url: "/", lang: "en" });
+    const group = within(screen.getByRole("banner")).getByRole("group", { name: en.site.contact.label });
+    const [linkedin, portfolio] = within(group).getAllByRole("link");
+    const tips = within(group).getAllByTestId("contact-tip");
+    const open = () => tips.map((tip) => tip.dataset.open);
+    expect(open()).toEqual(["false", "false"]);
+    if (!linkedin || !portfolio) throw new Error("missing links");
+    await user.click(linkedin);
+    await user.hover(linkedin);
+    expect(open()).toEqual(["true", "false"]);
+    await user.hover(portfolio);
+    expect(open()).toEqual(["false", "true"]);
+    await user.unhover(portfolio);
+    expect(open()).toEqual(["false", "false"]);
+    await user.keyboard("{Tab}");
+    expect(open().filter((v) => v === "true").length).toBeLessThanOrEqual(1);
+  });
+});
+
 describe("site header and tab title (W4.2)", () => {
   it("AC-8.39: the app name links home and document.title equals it on the home and not-found pages, following a language switch", async () => {
     const user = userEvent.setup();

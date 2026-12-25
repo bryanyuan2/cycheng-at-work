@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { BriefcaseIcon, LinkedInIcon, cn } from "@gallery/ui";
 
@@ -38,7 +38,16 @@ const LINK_CLASS =
 
 /** Hover and keyboard-focus tooltip, styled like the photo calendar's day tooltip (owner request, 2026-12-25). */
 const TIP_CLASS =
-  "pointer-events-none invisible absolute top-full left-1/2 z-40 mt-1.5 -translate-x-1/2 rounded-md border px-2 py-1 text-xs whitespace-nowrap opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100";
+  "pointer-events-none absolute top-full left-1/2 z-40 mt-1.5 -translate-x-1/2 rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-md transition-opacity";
+
+/** True when the element got focus from the keyboard (not from a click), where the browser can tell. */
+function keyboardFocus(el: Element): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
 
 /**
  * "Who is cycheng?" followed by the LinkedIn and personal site links: round, filled icon buttons
@@ -47,6 +56,11 @@ const TIP_CLASS =
  */
 export function ContactLinks({ row = false }: { row?: boolean }) {
   const { t } = useTranslation();
+  // One tooltip at a time (owner request, 2026-12-25): the last button hovered or keyboard-focused.
+  const [active, setActive] = useState<string | null>(null);
+  const clear = (key: string) => {
+    setActive((cur) => (cur === key ? null : cur));
+  };
   const items = [
     { key: "linkedin", href: CONTACT_LINKS.linkedin, label: t("site.contact.linkedin"), tip: t("site.contact.linkedinTip"), icon: <LinkedInIcon className="size-5" /> },
     { key: "portfolio", href: CONTACT_LINKS.portfolio, label: t("site.contact.portfolio"), tip: t("site.contact.portfolioTip"), icon: <BriefcaseIcon className="size-5" /> },
@@ -62,15 +76,37 @@ export function ContactLinks({ row = false }: { row?: boolean }) {
         {t("site.contact.lead")}
       </span>
       {items.map((item) => (
-        <span key={item.key} className="group relative inline-flex">
-          <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={item.label} className={cn(LINK_CLASS, row ? "size-9" : "size-10")}>
+        <span
+          key={item.key}
+          className="relative inline-flex"
+          onMouseEnter={() => {
+            setActive(item.key);
+          }}
+          onMouseLeave={() => {
+            clear(item.key);
+          }}
+        >
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={item.label}
+            className={cn(LINK_CLASS, row ? "size-9" : "size-10")}
+            onFocus={(e) => {
+              if (keyboardFocus(e.currentTarget)) setActive(item.key);
+            }}
+            onBlur={() => {
+              clear(item.key);
+            }}
+          >
             {item.icon}
           </a>
           {/* Same box and colors as the photo calendar's day tooltip; below the button, since the header is at the top. */}
           <span
             aria-hidden="true"
             data-testid="contact-tip"
-            className={TIP_CLASS}
+            data-open={active === item.key ? "true" : "false"}
+            className={cn(TIP_CLASS, active === item.key ? "visible opacity-100" : "invisible opacity-0")}
             style={{ background: "var(--tooltip-background)", color: "var(--tooltip-foreground)", borderColor: "var(--tooltip-border)" }}
           >
             {item.tip}

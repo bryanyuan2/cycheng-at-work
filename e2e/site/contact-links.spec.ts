@@ -48,12 +48,28 @@ for (const w of WIDTHS) {
         const tip = await tips.nth(i).boundingBox();
         expect(tip?.x ?? -1).toBeGreaterThanOrEqual(0);
         expect((tip?.x ?? 0) + (tip?.width ?? 0)).toBeLessThanOrEqual(w.width);
+        // Exclusive (2026-12-25): the other button's tooltip is hidden while this one shows.
+        await expect(tips.nth(1 - i)).toBeHidden();
         await page.mouse.move(0, w.height - 1);
         await expect(tips.nth(i)).toBeHidden();
       }
     });
   }
 }
+
+test("AC-8.40: after clicking one contact button, hovering the other shows only the other's tooltip", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openWall(page, "", "en");
+  const group = page.getByRole("group", { name: TEXT.en.group });
+  const links = group.getByRole("link");
+  const tips = group.getByTestId("contact-tip");
+  const popup = context.waitForEvent("page");
+  await links.nth(0).click();
+  await (await popup).close();
+  await links.nth(1).hover();
+  await expect(tips.nth(1)).toBeVisible();
+  await expect(tips.nth(0)).toBeHidden();
+});
 
 test("AC-8.40: in the EVA theme the contact buttons are the calendar toggle's neon green", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
