@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { LanguageProvider, THEME_STORAGE_KEY, ThemeProvider } from "@gallery/ui";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
@@ -152,25 +152,13 @@ describe("site header and tab title (W4.2)", () => {
           expect(tips[i]?.style.background).toBe("var(--tooltip-background)");
           expect(tips[i]?.style.color).toBe("var(--tooltip-foreground)");
         }
-        expect(group.closest("[data-testid='header-bottom-row']")).toBeNull();
+        // Desktop only (2026-12-25): hidden below the lg width (Tailwind `hidden lg:flex`).
+        expect(group).toHaveClass("hidden", "lg:flex");
         const language = within(banner).getByRole("button", { name: bundle.language.label });
         expect(group.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         r.unmount();
         window.history.replaceState(null, "", "/");
       }
-    }
-    // Below the lg width the group gets its own header row; it is still the header's only other links.
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
-    try {
-      const r = await renderSite([photo], { url: "/", lang: "en" });
-      const banner = screen.getByRole("banner");
-      const group = within(banner).getByRole("group", { name: en.site.contact.label });
-      expect(within(banner).getByTestId("header-bottom-row")).toContainElement(group);
-      expect(within(banner).getAllByRole("group", { name: en.site.contact.label })).toHaveLength(1);
-      expect(within(banner).getAllByRole("link")).toHaveLength(3);
-      r.unmount();
-    } finally {
-      vi.unstubAllGlobals();
     }
     for (const bundle of [zh, en] as Record<string, unknown>[]) {
       const nav = (bundle.nav ?? {}) as Record<string, unknown>;

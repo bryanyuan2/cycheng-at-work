@@ -1,5 +1,5 @@
-// AC-8.40: the header's contact buttons show a tooltip on hover, with the photo calendar day
-// tooltip's colors, below the button and inside the viewport.
+// AC-8.40: the header's contact buttons show on desktop only; there they show a tooltip on hover,
+// with the photo calendar day tooltip's colors, below the button and inside the viewport.
 import { expect, test } from "@playwright/test";
 import { openWall } from "./helpers.ts";
 import { guardPlaceholderImages } from "./placeholder-guard.ts";
@@ -7,8 +7,8 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const WIDTHS = [
-  { name: "phone", width: 375, height: 812 },
   { name: "desktop", width: 1280, height: 900 },
+  { name: "small desktop", width: 1024, height: 768 },
 ] as const;
 
 const TEXT = {
@@ -55,6 +55,18 @@ for (const w of WIDTHS) {
       }
     });
   }
+}
+
+for (const w of [
+  { name: "phone", width: 375, height: 812 },
+  { name: "tablet", width: 1023, height: 1024 },
+]) {
+  test(`AC-8.40: ${w.name} width: the contact links are not shown`, async ({ page }) => {
+    await page.setViewportSize({ width: w.width, height: w.height });
+    await openWall(page, "", "en");
+    await expect(page.getByTestId("contact-links")).toBeHidden();
+    await expect(page.getByRole("banner").getByRole("link")).toHaveCount(1);
+  });
 }
 
 test("AC-8.40: after clicking one contact button, hovering the other shows only the other's tooltip", async ({ page, context }) => {

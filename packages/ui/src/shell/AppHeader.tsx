@@ -71,11 +71,9 @@ export interface AppHeaderProps {
   nav?: ReactNode;
   /** Controls placed at the right, before the language menu (the site's sort menu, FR-8.1). */
   actions?: ReactNode;
-  /** A full-width row under the name and menus, inside the header (the site's contact links on narrow screens). */
-  bottomRow?: ReactNode;
 }
 
-export function AppHeader({ title, renderTitle, nav, actions, bottomRow }: AppHeaderProps) {
+export function AppHeader({ title, renderTitle, nav, actions }: AppHeaderProps) {
   const { t } = useTranslation();
   const name = title ?? t("app.name");
   const titleProps = { className: "shrink-0 text-lg font-semibold", children: name };
@@ -100,7 +98,6 @@ export function AppHeader({ title, renderTitle, nav, actions, bottomRow }: AppHe
           <ThemeMenu />
         </div>
       </div>
-      {bottomRow === undefined ? null : <div data-testid="header-bottom-row" className="mx-auto w-full max-w-screen-2xl px-4 pb-3">{bottomRow}</div>}
     </header>
   );
 }
