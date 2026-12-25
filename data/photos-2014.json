@@ -280,7 +280,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2014-10-15T10:54:26",
     "title": "",
     "uploadedAt": "2026-12-23T15:18:32.376Z",
