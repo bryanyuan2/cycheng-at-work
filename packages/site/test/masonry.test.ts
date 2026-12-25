@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assignColumns, columnsForWidth, layoutMasonry } from "../src/gallery/masonry.ts";
+import { assignColumns, columnsForWidth, wallImageSize, layoutMasonry } from "../src/gallery/masonry.ts";
 
 describe("masonry", () => {
   it("AC-8.17: each of 8 photos goes into the shortest column so far, ties to the lowest index", () => {
@@ -36,11 +36,19 @@ describe("masonry", () => {
     });
   });
 
-  it("AC-8.19: about 375 px shows 2 columns, tablet 3, desktop 4", () => {
+  it("AC-8.19: about 375 px shows 1 column, tablet 3, desktop 4", () => {
     // The photo area is the viewport minus 2 x 16 px padding.
-    expect(columnsForWidth(375 - 32)).toBe(2);
+    expect(columnsForWidth(320 - 32)).toBe(1);
+    expect(columnsForWidth(375 - 32)).toBe(1);
+    expect(columnsForWidth(430 - 32)).toBe(1);
     expect(columnsForWidth(768 - 32)).toBe(3);
     expect(columnsForWidth(1024 - 32)).toBe(4);
     expect(columnsForWidth(1440 - 32)).toBe(4);
+  });
+
+  it("AC-8.19: one column loads the medium size, 3 and 4 columns the thumb size", () => {
+    expect(wallImageSize(1)).toBe("medium");
+    expect(wallImageSize(3)).toBe("thumb");
+    expect(wallImageSize(4)).toBe("thumb");
   });
 });

@@ -3,7 +3,7 @@ import { useHref } from "react-router";
 import type { Photo } from "@gallery/shared";
 import { ThumbnailCard, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import { imageUrl } from "../env.ts";
-import { columnsForWidth, layoutMasonry } from "./masonry.ts";
+import { columnsForWidth, layoutMasonry, wallImageSize } from "./masonry.ts";
 
 const GAP = 12;
 
@@ -85,7 +85,7 @@ function intersects(top: number, height: number, [from, to]: [number, number]): 
   return top + height >= from && top <= to;
 }
 
-function Thumb({ photo, requested, onOpen }: { photo: Photo; requested: boolean; onOpen: (id: string) => void }) {
+function Thumb({ photo, size, requested, onOpen }: { photo: Photo; size: "thumb" | "medium"; requested: boolean; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const href = useHref(`/photo/${photo.id}`);
@@ -103,7 +103,7 @@ function Thumb({ photo, requested, onOpen }: { photo: Photo; requested: boolean;
     // The card's own link handles keyboard (Enter) and middle clicks; plain clicks become in-app navigation.
     <div onClick={onClick}>
       <ThumbnailCard
-        src={requested ? imageUrl("thumb", photo) : undefined}
+        src={requested ? imageUrl(size, photo) : undefined}
         loading="eager"
         alt={t("gallery.photoAlt", { title, date })}
         width={photo.sizes.thumb.width}
@@ -131,6 +131,7 @@ export function Masonry({ photos, onOpen }: MasonryProps) {
   const width = useWidth(ref);
   const viewport = useViewport(ref);
   const columns = columnsForWidth(width);
+  const size = wallImageSize(columns);
   const { placements, height } = useMemo(
     () => layoutMasonry(photos.map((p) => p.sizes.thumb), width, columns, GAP),
     [photos, width, columns],
@@ -162,7 +163,7 @@ export function Masonry({ photos, onOpen }: MasonryProps) {
                 className="absolute"
                 style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height }}
               >
-                <Thumb photo={photo} requested={requested.has(photo.id)} onOpen={onOpen} />
+                <Thumb photo={photo} size={size} requested={requested.has(photo.id)} onOpen={onOpen} />
               </div>
             );
           })
