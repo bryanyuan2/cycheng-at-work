@@ -184,7 +184,6 @@ export function GalleryPage() {
           </p>
         ) : null}
         <Button
-          variant="outline"
           size="sm"
           aria-expanded={calendarOpen}
           aria-controls={calendarId}

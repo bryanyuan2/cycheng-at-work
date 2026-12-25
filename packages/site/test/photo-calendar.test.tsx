@@ -111,7 +111,7 @@ const dayIds = (day: string) => Array.from({ length: DAYS[day] ?? 0 }, (_, i) =>
 
 describe("calendar toggle", () => {
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.55: a collapsed toggle button ends the count row below the year row; nothing of the box shows (${lang})`, async () => {
+    it(`AC-8.55: a collapsed, primary-colored toggle button ends the count row below the year row; nothing of the box shows (${lang})`, async () => {
       installIntersectionObserver();
       const { source } = await renderSite(photos(), { url: "/?year=2023", lang });
       await wallCount(2);
@@ -122,6 +122,9 @@ describe("calendar toggle", () => {
       expect(screen.getByTestId("year-row").contains(button)).toBe(false);
       expect(screen.getByTestId("year-row").compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(button).toHaveAttribute("aria-expanded", "false");
+      // Filled with the primary color so it stands out (owner decision of 2026-12-25).
+      expect(button).toHaveClass("bg-primary", "text-primary-foreground");
+      expect(button).not.toHaveClass("bg-background");
       expect(box(lang)).not.toBeVisible();
       expect(within(box(lang)).queryByRole("heading")).toBeNull();
       expect(within(box(lang)).queryByRole("button", { name: TEXT[lang].menu })).toBeNull();
