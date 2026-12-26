@@ -6,14 +6,14 @@ import { md5Bytes } from "@gallery/shared/node";
 import type { SaveRequest } from "../../core/index.ts";
 import { makePhoto } from "../../test/fixtures.ts";
 import { readToken, readUiConfig } from "../boot.ts";
-import { fakeApi, renderApp, thumbButton, tr } from "./helpers.tsx";
+import { fakeApi, renderApp, saveButton, thumbButton, tr, unfold } from "./helpers.tsx";
 
 const ids = [0, 1, 2].map((i) => md5Bytes(`panel-${i}`));
 const photos = (): Photo[] =>
   ids.map((id, i) => makePhoto({ id, takenAt: `2024-02-0${1 + i}T10:00:00`, tags: i === 0 ? ["trip", "cat"] : ["cat"] }));
 
 async function lastRequest(api: ReturnType<typeof fakeApi>, user: Awaited<ReturnType<typeof renderApp>>["user"]) {
-  await user.click(screen.getByRole("button", { name: tr("en", "admin.save.save") }));
+  await user.click(saveButton("en"));
   await waitFor(() => expect(api.preview).toHaveBeenCalled());
   const req = api.preview.mock.calls.at(-1)?.[0 as never] as unknown as SaveRequest;
   await user.click(screen.getByRole("button", { name: tr("en", "common.cancel") }));
@@ -46,7 +46,7 @@ describe("panels", () => {
   it("tag management renames, merges, deletes and edits aliases through the core operations", async () => {
     const api = fakeApi(photos(), { travel: ["journey"] });
     const { user } = await renderApp({ api, lang: "en" });
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.tags.manage") }));
+    await user.click(screen.getByRole("button", { name: tr("en", "admin.sidebar.manage") }));
     const dialog = await screen.findByRole("dialog", { name: tr("en", "admin.tags.manage") });
     const d = within(dialog);
     await user.click(d.getByRole("button", { name: /^trip/ }));
@@ -74,9 +74,11 @@ describe("panels", () => {
     await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(3));
     await user.click(thumbButton(ids[0] as string));
     const panel = within(screen.getByRole("complementary"));
-    await user.clear(panel.getByLabelText(tr("en", "admin.edit.takenAt")));
-    await user.type(panel.getByLabelText(tr("en", "admin.edit.takenAt")), "yesterday{Enter}");
-    expect(await screen.findByText(tr("en", "admin.error.invalid-taken-at"))).toBeInTheDocument();
+    unfold();
+    await user.type(panel.getByLabelText(tr("en", "admin.edit.lat")), "95");
+    await user.type(panel.getByLabelText(tr("en", "admin.edit.lng")), "10");
+    await user.click(panel.getByRole("button", { name: tr("en", "admin.edit.applyPlace") }));
+    expect(await screen.findByText(tr("en", "admin.error.invalid-geo"))).toBeInTheDocument();
     expect(screen.getByRole("button", { name: tr("en", "admin.history.undo") })).toBeDisabled();
 
     await user.click(panel.getByRole("button", { name: tr("en", "admin.photo.delete") }));
@@ -96,8 +98,9 @@ describe("panels", () => {
     window.dispatchEvent(clean);
     expect(clean.defaultPrevented).toBe(false);
     await user.click(thumbButton(ids[1] as string));
+    unfold();
     await user.click(within(screen.getByRole("complementary")).getByRole("checkbox", { name: tr("en", "admin.edit.public") }));
-    expect(screen.getByText(tr("en", "admin.save.unsaved", { count: 1 }))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: tr("en", "admin.save.saveCount", { count: 1 }) })).toBeInTheDocument();
     const dirty = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(dirty);
     expect(dirty.defaultPrevented).toBe(true);

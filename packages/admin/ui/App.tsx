@@ -3,11 +3,10 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
-import { AppHeader, Button, Toast, cn, formatDate, useLanguage, useTranslation } from "@gallery/ui";
+import { AppHeader, Button, ChevronLeftIcon, ChevronRightIcon, Toast, cn, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import { effectiveFeaturedTags, DEFAULT_FEATURED_LIMIT } from "@gallery/shared";
 import type { Config, Photo } from "@gallery/shared";
 import {
-  addCommonTag,
   allTagCounts,
   commonTagCounts,
   createEditorStore,
@@ -23,18 +22,19 @@ import type { Edit, EditorData, SavePreview } from "../core/index.ts";
 import { ApiError } from "./api.ts";
 import type { AdminApi } from "./api.ts";
 import type { UiConfig } from "./boot.ts";
+import { groupByDay } from "./days.ts";
 import { applyFilters, filingCountsOf, NO_FILTERS, yearCountsOf } from "./filters.ts";
 import type { Filters } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
-import { clickSelect, EMPTY_SELECTION, orderedSelection, selectAll, selectOnly, stepFrom } from "./selection.ts";
+import { addIds, clickSelect, EMPTY_SELECTION, orderedSelection, removeIds, selectAll, selectOnly, stepFrom } from "./selection.ts";
 import type { Selection } from "./selection.ts";
 import { fallbackThumbUrl, localThumbUrl } from "./thumbs.ts";
 import { BatchPanel } from "./components/BatchPanel.tsx";
 import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 import { EditPanel } from "./components/EditPanel.tsx";
-import { FilterBar } from "./components/FilterBar.tsx";
 import { SaveDialog } from "./components/SaveDialog.tsx";
 import type { SaveErrorKind } from "./components/SaveDialog.tsx";
+import { Sidebar } from "./components/Sidebar.tsx";
 import { SELECTION_TAG_INPUT_ID } from "./components/TagInput.tsx";
 import { TagManager } from "./components/TagManager.tsx";
 import { ThumbWall } from "./components/ThumbWall.tsx";
@@ -65,6 +65,8 @@ interface GpsConfirm {
 
 /** The tag bar settings of data/config.json. */
 type FeaturedConfig = Pick<Config, "featuredTags" | "featuredLimit">;
+
+const FILTER_SEPARATOR = " · ";
 
 const CLOSED_SAVE: SaveState = { open: false, busy: false };
 
@@ -156,16 +158,27 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   }, [dirty]);
 
   const all = useMemo(() => (data ? photoList(data) : []), [data]);
-  const visible = useMemo(() => applyFilters(all, filters), [all, filters]);
-  const order = useMemo(() => visible.map((p) => p.id), [visible]);
+  const groups = useMemo(() => groupByDay(applyFilters(all, filters)), [all, filters]);
+  /** Display order: every selection rule and Left and Right follow it. */
+  const order = useMemo(() => groups.flatMap((g) => g.photos.map((p) => p.id)), [groups]);
   const years = useMemo(() => yearCountsOf(all), [all]);
   const filing = useMemo(() => filingCountsOf(all), [all]);
+  const hiddenCount = useMemo(() => all.filter((p) => p.hidden).length, [all]);
   const tagCounts = useMemo(() => (data ? allTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   const tagNames = useMemo(() => tagCounts.map((x) => x.name), [tagCounts]);
   const commonCounts = useMemo(() => (data ? commonTagCounts(data).map((x) => ({ name: x.tag, count: x.count })) : []), [data]);
   // The edit panels offer the most-used tags; the tag field's autocomplete lists every tag in the same order.
   const topTagNames = useMemo(() => tagNames.slice(0, TOP_TAG_LIMIT), [tagNames]);
-  const featured = useMemo(() => effectiveFeaturedTags({ ...featuredConfig, tags: tagCounts }), [featuredConfig, tagCounts]);
+  // The sidebar lists the common tags, or the featured ones while there is no common tag.
+  const listedTags = useMemo(() => {
+    if (commonCounts.length > 0) return commonCounts;
+    const featured = effectiveFeaturedTags({ ...featuredConfig, tags: tagCounts });
+    return featured.map((name) => ({ name, count: tagCounts.find((x) => x.name === name)?.count ?? 0 }));
+  }, [commonCounts, featuredConfig, tagCounts]);
+  const everyTag = useMemo(
+    () => [...tagCounts, ...commonCounts.filter((c) => !tagCounts.some((x) => x.name === c.name))],
+    [tagCounts, commonCounts],
+  );
   const selectedIds = useMemo(() => (data ? [...selection.ids].filter((id) => id in data.photos) : []), [data, selection]);
   const selectedInOrder = useMemo(() => {
     const shown = orderedSelection(selection, order);
@@ -208,8 +221,14 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
     setCurrent(null);
   };
 
+  // Previous and next start from the photo the panel shows; the last clicked photo may no longer be selected.
+  const stepBase = selectedIds.length === 1 ? (selectedIds[0] ?? null) : (current ?? selection.anchor);
+  // The last display order that held that photo, so it keeps its place when an edit takes it off the wall.
+  const [lastOrder, setLastOrder] = useState<readonly string[]>([]);
+  if (stepBase !== null && order !== lastOrder && order.includes(stepBase)) setLastOrder(order);
+  const neighbour = (delta: -1 | 1) => stepFrom(order, lastOrder, stepBase, delta);
   const move = (delta: -1 | 1) => {
-    const next = stepFrom(order, current ?? selection.anchor, delta);
+    const next = neighbour(delta);
     if (next === undefined) return;
     setSelection(selectOnly(next));
     setCurrent(next);
@@ -292,8 +311,6 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
       return;
     }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      // The year row moves focus between its chips with these keys.
-      if (e.target instanceof Element && e.target.closest("[data-year-row]")) return;
       e.preventDefault();
       move(e.key === "ArrowLeft" ? -1 : 1);
     }
@@ -310,42 +327,58 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
 
   const thumbSrc = (photo: Photo) =>
     failedThumbs.has(photo.id) ? (fallbackThumbUrl(photo, { cdnBase, placeholder }) ?? localThumbUrl(photo.id)) : localThumbUrl(photo.id);
+  const onThumbError = (id: string) => {
+    setFailedThumbs((prev) => (prev.has(id) ? prev : new Set([...prev, id])));
+  };
   const pending = unsavedCount(saved, data);
+  const filterNames = [
+    ...(filters.filing === null ? [] : [t(`admin.filing.${filters.filing}`)]),
+    ...(filters.year === null ? [] : [filters.year === "unknown" ? t("admin.years.unknown") : String(filters.year)]),
+    ...(filters.hidden ? [t("admin.filter.hidden")] : []),
+    ...filters.tags,
+  ];
+  const filterText = filterNames.length === 0 ? t("admin.sidebar.all") : filterNames.join(FILTER_SEPARATOR);
   const single = selectedIds.length === 1 && data ? data.photos[selectedIds[0] as string] : undefined;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:h-screen">
-      {/* The admin name is longer than the site's: it may shrink and wrap on phones instead of pushing the menus out. */}
+      {/* The admin name is longer than the site's: it may shrink and wrap instead of pushing the controls out. */}
       <AppHeader
         title={t("admin.title")}
         renderTitle={({ className, children }) => <span className={cn(className, "min-w-0 shrink break-words")}>{children}</span>}
+        actions={
+          <div
+            role="toolbar"
+            aria-label={t("admin.toolbar.label")}
+            className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 sm:max-w-md lg:max-w-none"
+          >
+            {data !== null ? (
+              <div data-filing-progress="" className="mr-auto flex items-center gap-2 max-sm:w-full lg:mr-2">
+                <div
+                  role="progressbar"
+                  aria-label={t("admin.filing.filed")}
+                  aria-valuemin={0}
+                  aria-valuemax={all.length}
+                  aria-valuenow={filing.filed}
+                  className="hidden h-2 w-24 overflow-hidden rounded-full bg-muted lg:block"
+                >
+                  <div className="h-full bg-primary" style={{ width: `${all.length === 0 ? 0 : (filing.filed / all.length) * 100}%` }} />
+                </div>
+                <span className="whitespace-nowrap text-sm">{t("admin.filing.progress", { filed: filing.filed, total: all.length })}</span>
+              </div>
+            ) : null}
+            <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
+              {t("admin.history.undo")}
+            </Button>
+            <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
+              {t("admin.history.redo")}
+            </Button>
+            <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
+              {pending > 0 ? t("admin.save.saveCount", { count: pending }) : t("admin.save.save")}
+            </Button>
+          </div>
+        }
       />
-      <div className="border-b border-border">
-        <div
-          role="toolbar"
-          aria-label={t("admin.toolbar.label")}
-          className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-end gap-2 px-4 py-2"
-        >
-          {data !== null ? (
-            <span data-filing-progress="" className="mr-auto whitespace-nowrap text-sm">
-              {t("admin.filing.progress", { filed: filing.filed, total: all.length })}
-            </span>
-          ) : null}
-          {pending > 0 ? <span className="text-sm text-muted-foreground">{t("admin.save.unsaved", { count: pending })}</span> : null}
-          <Button size="sm" variant="outline" disabled={!canUndo} onClick={() => store.getState().undo()}>
-            {t("admin.history.undo")}
-          </Button>
-          <Button size="sm" variant="outline" disabled={!canRedo} onClick={() => store.getState().redo()}>
-            {t("admin.history.redo")}
-          </Button>
-          <Button size="sm" variant="outline" disabled={!data} onClick={() => setTagManagerOpen(true)}>
-            {t("admin.tags.manage")}
-          </Button>
-          <Button size="sm" disabled={!data} onClick={() => void openPreview()}>
-            {t("admin.save.save")}
-          </Button>
-        </div>
-      </div>
 
       {!config.creatorNameSet ? (
         <div role="status" className="border-b border-border bg-muted px-3 py-2 text-sm">
@@ -367,49 +400,95 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
 
       {data !== null ? (
         <>
-          <div className="border-b border-border">
-            <div className="mx-auto w-full max-w-screen-2xl px-4 py-2">
-              <FilterBar
-                filters={filters}
-                years={years}
-                filing={filing}
-                tagCounts={tagCounts}
-                featured={featured}
-                commonTags={commonCounts}
-                tagSuggestions={tagNames}
-                onAddCommonTag={(tag) => apply(addCommonTag(tag))}
-                resultCount={visible.length}
-                selectedCount={selectedIds.length}
-                onChange={changeFilters}
-                onSelectAll={() => setSelection(selectAll(order))}
-                onClearSelection={() => setSelection(EMPTY_SELECTION)}
-              />
-            </div>
-          </div>
           <div className="mx-auto flex min-h-0 w-full max-w-screen-2xl flex-1 flex-col lg:flex-row">
-            <main className="h-[60vh] min-w-0 lg:h-auto lg:flex-1">
-              <ThumbWall
-                photos={visible}
-                selected={selection.ids}
-                current={current}
-                lang={lang}
-                thumbSrc={thumbSrc}
-                onThumbError={(id) => setFailedThumbs((prev) => (prev.has(id) ? prev : new Set([...prev, id])))}
-                onClickThumb={(id, mods) => {
-                  setSelection((sel) => clickSelect(sel, id, mods, order));
-                  setCurrent(id);
-                }}
-              />
+            <Sidebar
+              filters={filters}
+              total={all.length}
+              hiddenCount={hiddenCount}
+              years={years}
+              filing={filing}
+              listedTags={listedTags}
+              allTags={everyTag}
+              current={filterText}
+              onChange={changeFilters}
+              onManageTags={() => setTagManagerOpen(true)}
+            />
+            <main className="flex h-[70vh] min-w-0 flex-col lg:h-auto lg:flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+                <h1 className="min-w-0 break-words text-xl font-semibold">{filterText}</h1>
+                <span className="text-sm text-muted-foreground">{t("admin.wall.count", { count: order.length })}</span>
+                <div role="group" aria-label={t("admin.selection.label")} className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
+                  {order.length > 0 ? (
+                    <Button size="sm" variant="outline" className="h-auto min-h-8 whitespace-normal" onClick={() => setSelection(selectAll(order))}>
+                      {t("admin.selection.selectAllInFilter", { count: order.length })}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 px-2">
+                <ThumbWall
+                  groups={groups}
+                  selected={selection.ids}
+                  current={current}
+                  lang={lang}
+                  thumbSrc={thumbSrc}
+                  onThumbError={onThumbError}
+                  onClickThumb={(id, mods) => {
+                    setSelection((sel) => clickSelect(sel, id, mods, order));
+                    setCurrent(id);
+                  }}
+                  onSelectIds={(ids, on) => {
+                    setSelection((sel) => (on ? addIds(sel, ids) : removeIds(sel, ids)));
+                    setCurrent(null);
+                  }}
+                />
+              </div>
             </main>
             <aside
               aria-label={t("admin.panel.label")}
-              className="w-full min-w-0 border-t border-border p-4 lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0"
+              className="w-full min-w-0 border-t border-border p-4 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-t-0 2xl:w-96"
             >
               {single ? (
                 <>
-                  <h2 className="mb-4 break-all text-base font-semibold">
-                    {single.title || (single.dateSource === "file" ? t("common.dateUnknown") : formatDate(single.takenAt, lang))}
-                  </h2>
+                  <img
+                    src={thumbSrc(single)}
+                    alt=""
+                    data-panel-preview=""
+                    width={single.sizes.thumb.width}
+                    height={single.sizes.thumb.height}
+                    className="mb-3 h-auto max-h-64 w-full rounded-md bg-muted object-contain"
+                    onError={() => onThumbError(single.id)}
+                  />
+                  <div className="mb-4 flex items-start gap-2">
+                    <div className="mr-auto min-w-0">
+                      <h2 className="break-words text-base font-semibold">
+                        {single.title || (single.dateSource === "file" ? t("common.dateUnknown") : formatDate(single.takenAt, lang))}
+                      </h2>
+                      <p data-file-name="" className="break-all text-xs text-muted-foreground">
+                        {single.original.name}
+                      </p>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-9 w-9 shrink-0 [&_svg]:size-4"
+                      aria-label={t("admin.panel.previous")}
+                      disabled={neighbour(-1) === undefined}
+                      onClick={() => move(-1)}
+                    >
+                      <ChevronLeftIcon />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-9 w-9 shrink-0 [&_svg]:size-4"
+                      aria-label={t("admin.panel.next")}
+                      disabled={neighbour(1) === undefined}
+                      onClick={() => move(1)}
+                    >
+                      <ChevronRightIcon />
+                    </Button>
+                  </div>
                   <EditPanel
                     photo={single}
                     lang={lang}
@@ -423,11 +502,14 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
                 </>
               ) : selectedIds.length > 1 ? (
                 <>
-                  <h2 className="mb-4 text-base font-semibold">
-                    {t("admin.batch.title")}
-                    {" · "}
-                    {t("admin.selection.count", { count: selectedIds.length })}
-                  </h2>
+                  <div className="mb-4 flex items-center gap-2">
+                    <h2 aria-live="polite" className="mr-auto text-lg font-semibold">
+                      {t("admin.selection.count", { count: selectedIds.length })}
+                    </h2>
+                    <Button size="sm" variant="outline" onClick={() => setSelection(EMPTY_SELECTION)}>
+                      {t("admin.selection.clear")}
+                    </Button>
+                  </div>
                   <BatchPanel
                     data={data}
                     ids={selectedInOrder}
@@ -456,6 +538,9 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
         onConfirm={() => void confirmSave()}
         onClose={() => setSave(CLOSED_SAVE)}
         onReload={() => void reloadAfterConflict()}
+        photoOf={(id) => save.sent?.photos[id] ?? saved?.photos[id]}
+        thumbSrc={thumbSrc}
+        onThumbError={onThumbError}
       />
 
       <ConfirmDialog

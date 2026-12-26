@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
 import { makePhoto } from "../../test/fixtures.ts";
-import { fakeApi, renderApp, thumbButton, thumbOf, tr } from "./helpers.tsx";
+import { entry, fakeApi, renderApp, sidebar, thumbButton, thumbOf, tr } from "./helpers.tsx";
 
 function manyPhotos(n: number): Photo[] {
   const out: Photo[] = [];
@@ -46,8 +46,8 @@ describe("thumbnail wall", () => {
     scrollWallTo(total - 768);
     await waitFor(() => expect(document.querySelector(`[role="row"][aria-rowindex="${rows}"]`)).not.toBeNull());
     expect(thumbs().length).toBeLessThanOrEqual(200);
-    // The last photo in display order is rendered at the end.
-    const last = [...photos].sort((a, b) => (a.takenAt < b.takenAt ? -1 : 1)).at(-1) as Photo;
+    // The oldest photo comes last in display order.
+    const last = [...photos].sort((a, b) => (a.takenAt < b.takenAt ? -1 : 1))[0] as Photo;
     expect(thumbOf(last.id)).toBeInTheDocument();
   });
 
@@ -117,15 +117,16 @@ describe("thumbnail wall", () => {
     const photos = manyPhotos(10);
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs().length).toBe(10));
-    const row = screen.getByRole("toolbar", { name: tr("en", "admin.years.label") });
-    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
+    const unfiled = () => entry(sidebar("en"), tr("en", "admin.filing.unfiled"));
+    const hidden = () => entry(sidebar("en"), tr("en", "admin.filter.hidden"));
+    await user.click(unfiled());
     await waitFor(() => expect(thumbs().length).toBe(5));
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
+    await user.click(hidden());
     expect(screen.getByText(tr("en", "admin.wall.empty"))).toBeInTheDocument();
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
+    await user.click(hidden());
+    await user.click(unfiled());
     await waitFor(() => expect(thumbs().length).toBe(10));
-    await user.click(screen.getByRole("button", { name: /^odd/ }));
+    await user.click(entry(sidebar("en"), "odd"));
     await waitFor(() => expect(thumbs().length).toBe(5));
   });
 });

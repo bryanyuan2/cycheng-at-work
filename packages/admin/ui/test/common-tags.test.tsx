@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// W4.2 admin requests (FR-7): the tab title, common tags (second row, filter panel, maintenance),
-// the most-used tags of the edit panels (owner decision 2026-12-24) and the public checkbox.
+// W4.2 admin requests (FR-7), with their W4.93 controls: the tab title, common tags (sidebar,
+// maintenance), the suggested tags of the edit panels and the public checkbox.
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,18 +15,18 @@ import type { SaveRequest } from "../../core/index.ts";
 import { listBackups } from "../../core/node.ts";
 import { makePhoto, recordsOf, snapshot, writeDataDir } from "../../test/fixtures.ts";
 import { ADMIN_TITLE_KEY } from "../Providers.tsx";
-import { fakeApi, realApi, renderApp, thumbButton, tr } from "./helpers.tsx";
+import { entriesIn, entry, fakeApi, realApi, renderApp, saveButton, sidebar, sidebarGroup, thumbButton, tr, unfold } from "./helpers.tsx";
 
 const LANGS = ["zh-TW", "en"] as const;
 const thumbs = () => [...document.querySelectorAll<HTMLElement>('[data-testid="thumb"]')].map((el) => el.dataset.id ?? "");
 const id = (n: number) => md5Bytes(`common-${n}`);
-// `hidden: true`: an open modal (side panel, tag management) hides the page behind it from the accessibility tree.
-const tagBar = (lang: Language) => screen.getByRole("toolbar", { name: tr(lang, "admin.filter.tagBar"), hidden: true });
-const commonRow = (lang: Language) => screen.getByRole("toolbar", { name: tr(lang, "admin.commonTags.title"), hidden: true });
+/** The sidebar's tag section. */
+const tagGroup = (lang: Language) => sidebarGroup(lang, "admin.commonTags.title");
+/** Its tag entries as "name count" texts. */
+const tagTexts = (lang: Language) => entriesIn(tagGroup(lang)).map((b) => b.textContent);
 /** Tag chips (pressable buttons) inside a container, as "name count" pairs. */
 const chipsIn = (el: HTMLElement) => within(el).queryAllByRole("button", { hidden: true }).filter((b) => b.hasAttribute("aria-pressed"));
 const chipNames = (el: HTMLElement) => chipsIn(el).map((b) => b.textContent);
-const chip = (el: HTMLElement, tag: string) => within(el).getByRole("button", { name: new RegExp(`^${tag}\\d*$`), hidden: true });
 
 /**
  * sea: 4 photos (one hidden), cat: 2, dog: 2, unused common tag zebra: 0; street (not common) on 5.
@@ -60,7 +60,7 @@ async function realApp(lang: Language, list: Photo[], common?: string[]) {
 }
 
 async function openPreview(user: Awaited<ReturnType<typeof renderApp>>["user"], lang: Language) {
-  await user.click(screen.getByRole("button", { name: tr(lang, "admin.save.save") }));
+  await user.click(saveButton(lang));
   return screen.findByRole("dialog", { name: tr(lang, "admin.save.preview") });
 }
 
@@ -83,69 +83,55 @@ describe("admin title", () => {
   });
 });
 
-describe("common tags row and filter panel", () => {
+describe("common tags in the sidebar", () => {
   for (const lang of LANGS) {
-    it(`AC-7.16: the second row lists every common tag by count (hidden included), then name, 0-photo tags last, on the tag bar's filter (${lang})`, async () => {
+    it(`AC-7.16: the tag section lists every common tag by count (hidden included), then name, 0-photo tags last, and filters (${lang})`, async () => {
       const list = photos();
       const { user } = await renderApp({ api: fakeApi(list, {}, ["zebra", "dog", "sea", "cat"]), lang });
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      const row = commonRow(lang);
-      expect(chipNames(row)).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
-      expect(within(row).getByRole("combobox", { name: tr(lang, "admin.commonTags.add") })).toBeInTheDocument();
+      expect(tagTexts(lang)).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
 
-      // Choosing a chip filters exactly like the tag bar, and the tag bar shows it selected.
-      await user.click(chip(row, "cat"));
-      await waitFor(() => expect(thumbs()).toEqual([id(4), id(5)]));
-      expect(chip(row, "cat")).toHaveAttribute("aria-pressed", "true");
-      expect(chip(tagBar(lang), "cat")).toHaveAttribute("aria-pressed", "true");
-      // Choosing it in the tag bar again clears it in both rows.
-      await user.click(chip(tagBar(lang), "cat"));
+      const cat = () => entry(tagGroup(lang), "cat");
+      await user.click(cat());
+      await waitFor(() => expect(thumbs()).toEqual([id(5), id(4)]));
+      expect(cat()).toHaveAttribute("aria-pressed", "true");
+      await user.click(cat());
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      expect(chip(row, "cat")).toHaveAttribute("aria-pressed", "false");
-      expect(within(tagBar(lang)).getByRole("button", { name: tr(lang, "admin.filter.allTags") })).toHaveAttribute("aria-pressed", "true");
+      expect(cat()).toHaveAttribute("aria-pressed", "false");
 
-      // A tag outside the featured chips (0 photos) joins the tag bar selected, and clears from the row.
-      await user.click(chip(row, "zebra"));
+      await user.click(entry(tagGroup(lang), "zebra"));
       await waitFor(() => expect(thumbs()).toEqual([]));
-      expect(chip(tagBar(lang), "zebra")).toHaveAttribute("aria-pressed", "true");
-      await user.click(chip(row, "zebra"));
-      await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      expect(within(tagBar(lang)).queryByRole("button", { name: /^zebra/ })).toBeNull();
+      await user.click(entry(tagGroup(lang), "zebra"));
 
+      // A tag that is not a common tag, found by search, is listed first while selected.
+      await user.type(within(tagGroup(lang)).getByRole("searchbox"), "str");
+      await user.click(entry(tagGroup(lang), "street"));
+      await user.clear(within(tagGroup(lang)).getByRole("searchbox"));
+      expect(tagTexts(lang)).toEqual(["street5", "sea4", "cat2", "dog2", "zebra0"]);
       // Two tags: photos having both.
-      await user.click(chip(row, "sea"));
-      await user.click(chip(tagBar(lang), "street"));
-      await waitFor(() => expect(thumbs()).toEqual([id(0), id(1), id(2)]));
+      await user.click(entry(tagGroup(lang), "sea"));
+      await waitFor(() => expect(thumbs()).toEqual([id(2), id(1), id(0)]));
+      await user.click(entry(tagGroup(lang), "street"));
+      expect(tagTexts(lang)).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
     });
   }
 
-  it("AC-7.16: without data/common-tags.json the row shows only the add control and the tool starts normally", async () => {
+  it("AC-7.16: without data/common-tags.json the section lists the featured tags and the tool starts normally", async () => {
     const list = photos();
     await realApp("en", list);
     expect(thumbs()).toHaveLength(list.length);
-    const row = commonRow("en");
-    expect(chipsIn(row)).toEqual([]);
-    expect(within(row).getByRole("combobox", { name: tr("en", "admin.commonTags.add") })).toBeInTheDocument();
-    expect(within(row).getByRole("button", { name: tr("en", "admin.edit.addTag") })).toBeInTheDocument();
+    expect(tagTexts("en")).toEqual(["street5", "sea4", "cat2", "dog2"]);
   });
 
   for (const lang of LANGS) {
-    it(`AC-7.20: the common tags row is the only copy, there is no Filter button or dialog, and its chips share the tag filter (${lang})`, async () => {
+    it(`AC-7.20: the sidebar has the only common tags section, and there is no Filter button or dialog (${lang})`, async () => {
       const list = photos();
-      const { user } = await renderApp({ api: fakeApi(list, {}, COMMON), lang });
+      await renderApp({ api: fakeApi(list, {}, COMMON), lang });
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      expect(screen.getAllByRole("toolbar", { name: tr(lang, "admin.commonTags.title") })).toHaveLength(1);
+      expect(screen.getAllByRole("group", { name: tr(lang, "admin.commonTags.title") })).toHaveLength(1);
+      expect(screen.getAllByText(tr(lang, "admin.commonTags.title"))).toHaveLength(1);
       expect(screen.queryByRole("button", { name: lang === "en" ? "Filter" : "篩選" })).toBeNull();
       expect(screen.queryByRole("dialog")).toBeNull();
-      expect(chipNames(commonRow(lang))).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
-
-      await user.click(chip(commonRow(lang), "dog"));
-      await waitFor(() => expect(thumbs()).toEqual([id(6), id(7)]));
-      expect(chip(commonRow(lang), "dog")).toHaveAttribute("aria-pressed", "true");
-      expect(chip(tagBar(lang), "dog")).toHaveAttribute("aria-pressed", "true");
-      await user.click(chip(commonRow(lang), "dog"));
-      await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-      expect(chip(commonRow(lang), "dog")).toHaveAttribute("aria-pressed", "false");
     });
   }
 });
@@ -155,43 +141,50 @@ describe("common tag maintenance", () => {
     const lang = "en";
     const { user } = await realApp(lang, photos(), ["sea"]);
     const before = snapshot(join(dir, "data"));
-    const row = () => commonRow(lang);
-    const field = () => within(row()).getByRole("combobox", { name: tr(lang, "admin.commonTags.add") });
+    const openManager = async () => {
+      await user.click(within(sidebar(lang)).getByRole("button", { name: tr(lang, "admin.sidebar.manage") }));
+      return screen.findByRole("dialog", { name: tr(lang, "admin.tags.manage") });
+    };
+    const closeManager = async () => {
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog", { name: tr(lang, "admin.tags.manage") })).toBeNull());
+    };
 
+    let manager = await openManager();
+    const field = () => within(manager).getByRole("combobox", { name: tr(lang, "admin.commonTags.add") });
     await user.type(field(), "cat{Enter}");
     await user.type(field(), "Night  Market");
-    await user.click(within(row()).getByRole("button", { name: tr(lang, "admin.edit.addTag") }));
+    await user.click(within(manager).getByRole("button", { name: tr(lang, "admin.edit.addTag") }));
     await user.type(field(), "TRIP{Enter}");
     expect(field()).toHaveValue("");
-    expect(chipNames(row())).toEqual(["sea4", "cat2", "night market0", "travel0"]);
+    expect(tagTexts(lang)).toEqual(["sea4", "cat2", "night market0", "travel0"]);
+    await closeManager();
 
     // Undo and redo the last add.
     await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-    expect(chipNames(row())).toEqual(["sea4", "cat2", "night market0"]);
+    expect(tagTexts(lang)).toEqual(["sea4", "cat2", "night market0"]);
     await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.redo") }));
-    expect(chipNames(row())).toEqual(["sea4", "cat2", "night market0", "travel0"]);
+    expect(tagTexts(lang)).toEqual(["sea4", "cat2", "night market0", "travel0"]);
 
     // Remove from tag management: cancel keeps it, confirm removes it.
-    await user.click(screen.getByRole("button", { name: tr(lang, "admin.tags.manage") }));
-    const manager = await screen.findByRole("dialog", { name: tr(lang, "admin.tags.manage") });
+    manager = await openManager();
     await user.click(within(manager).getByRole("button", { name: tr(lang, "admin.commonTags.remove", { tag: "sea" }) }));
     let confirm = await screen.findByRole("dialog", { name: tr(lang, "admin.commonTags.removeTitle") });
     expect(confirm).toHaveTextContent(tr(lang, "admin.commonTags.removeConfirm", { tag: "sea" }));
     await user.click(within(confirm).getByRole("button", { name: tr(lang, "common.cancel") }));
     await waitFor(() => expect(screen.queryByRole("dialog", { name: tr(lang, "admin.commonTags.removeTitle") })).toBeNull());
-    expect(chipNames(row())).toContain("sea4");
+    expect(tagTexts(lang)).toContain("sea4");
     await user.click(within(manager).getByRole("button", { name: tr(lang, "admin.commonTags.remove", { tag: "sea" }) }));
     confirm = await screen.findByRole("dialog", { name: tr(lang, "admin.commonTags.removeTitle") });
     await user.click(within(confirm).getByRole("button", { name: tr(lang, "admin.commonTags.removeAction") }));
-    await waitFor(() => expect(chipNames(row())).toEqual(["cat2", "night market0", "travel0"]));
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: tr(lang, "admin.tags.manage") })).toBeNull());
+    await waitFor(() => expect(tagTexts(lang)).toEqual(["cat2", "night market0", "travel0"]));
+    await closeManager();
 
     // Undo brings it back; redo removes it again.
     await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-    expect(chipNames(row())).toContain("sea4");
+    expect(tagTexts(lang)).toContain("sea4");
     await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.redo") }));
-    expect(chipNames(row())).toEqual(["cat2", "night market0", "travel0"]);
+    expect(tagTexts(lang)).toEqual(["cat2", "night market0", "travel0"]);
 
     // The diff preview lists every common tag change.
     const dialog = await openPreview(user, lang);
@@ -201,6 +194,12 @@ describe("common tag maintenance", () => {
       tr(lang, "admin.diff.commonTagAdded", { tag: "night market" }),
       tr(lang, "admin.diff.commonTagRemoved", { tag: "sea" }),
       tr(lang, "admin.diff.commonTagAdded", { tag: "travel" }),
+    ]);
+    expect([...dialog.querySelectorAll('[data-summary="commonTags"]')].map((el) => el.textContent)).toEqual([
+      tr(lang, "admin.summary.commonAdded", { value: "cat" }),
+      tr(lang, "admin.summary.commonAdded", { value: "night market" }),
+      tr(lang, "admin.summary.commonRemoved", { value: "sea" }),
+      tr(lang, "admin.summary.commonAdded", { value: "travel" }),
     ]);
     expect(within(dialog).getByText(COMMON_TAGS_FILE)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: tr(lang, "admin.save.confirm") }));
@@ -218,7 +217,7 @@ describe("common tag maintenance", () => {
     const list = photos();
     const { user } = await renderApp({ api: fakeApi(list, {}, COMMON), lang });
     await waitFor(() => expect(thumbs()).toHaveLength(list.length));
-    await user.click(screen.getByRole("button", { name: tr(lang, "admin.tags.manage") }));
+    await user.click(screen.getByRole("button", { name: tr(lang, "admin.sidebar.manage") }));
     const manager = await screen.findByRole("dialog", { name: tr(lang, "admin.tags.manage") });
     const pick = async (tag: string) => {
       const listed = within(manager).getAllByRole("button", { name: new RegExp(`^${tag}\\d+$`) });
@@ -236,35 +235,38 @@ describe("common tag maintenance", () => {
     await user.click(within(manager).getByRole("button", { name: tr(lang, "common.confirm") }));
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(chipNames(commonRow(lang))).toEqual(["sea6", "kitty2"]);
+    expect(tagTexts(lang)).toEqual(["sea6", "kitty2"]);
   });
 });
 
-describe("most-used tags in the edit panels", () => {
+describe("suggested tags in the edit panels", () => {
   for (const lang of LANGS) {
-    it(`AC-7.18: in the single edit panel a most-used tag chip adds the tag and a second click removes it, one undo step each (${lang})`, async () => {
+    it(`AC-7.18: in the single edit panel a suggested tag moves to the photo's tags, where a click removes it, one undo step each (${lang})`, async () => {
       const list = photos();
       const api = fakeApi(list, {}, COMMON);
       const { user } = await renderApp({ api, lang });
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
       await user.click(thumbButton(id(8)));
-      const section = within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
+      const panel = () => within(screen.getByRole("complementary"));
+      const suggested = () => chipNames(panel().getByRole("region", { name: tr(lang, "admin.tags.suggested") }));
+      const own = () => chipNames(panel().getByRole("region", { name: tr(lang, "admin.edit.tags") }));
       // Most-used tags, not the owner's common tag list: zebra (a common tag on no photo) is not offered.
-      expect(chipNames(section)).toEqual(["street", "sea", "cat", "dog"]);
-      const dog = within(section).getByRole("button", { name: "dog" });
-      expect(dog).toHaveAttribute("aria-pressed", "false");
-      await user.click(dog);
-      expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "true");
-      await user.click(within(section).getByRole("button", { name: "cat" }));
-      expect(within(section).getByRole("button", { name: "cat" })).toHaveAttribute("aria-pressed", "true");
-      await user.click(within(section).getByRole("button", { name: "dog" }));
-      expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "false");
+      expect(suggested()).toEqual(["street", "sea", "cat", "dog"]);
+      expect(own()).toEqual([]);
+      await user.click(panel().getByRole("button", { name: "dog" }));
+      expect(own()).toEqual(["dog"]);
+      expect(suggested()).toEqual(["street", "sea", "cat"]);
+      await user.click(panel().getByRole("button", { name: "cat" }));
+      expect(own()).toEqual(["cat", "dog"]);
+      await user.click(panel().getByRole("button", { name: tr(lang, "admin.edit.removeTag", { tag: "dog" }) }));
+      expect(own()).toEqual(["cat"]);
+      expect(suggested()).toContain("dog");
 
       // Three clicks, three steps.
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-      expect(within(section).getByRole("button", { name: "dog" })).toHaveAttribute("aria-pressed", "true");
+      expect(own()).toEqual(["cat", "dog"]);
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-      expect(within(section).getByRole("button", { name: "cat" })).toHaveAttribute("aria-pressed", "false");
+      expect(own()).toEqual(["dog"]);
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.redo") }));
       await openPreview(user, lang);
       const req = api.preview.mock.calls.at(-1)?.[0 as never] as unknown as SaveRequest;
@@ -273,7 +275,7 @@ describe("most-used tags in the edit panels", () => {
   }
 
   for (const lang of LANGS) {
-    it(`AC-7.18: with 12 tags in use both panels offer exactly the 10 most-used (most photos first, ties by name) and the tag field suggests all 12 in that order (${lang})`, async () => {
+    it(`AC-7.18: the panels suggest the 10 most-used tags (most photos first, ties by name) without those already listed, and the tag field lists every tag in that order (${lang})`, async () => {
       // t01 on 12 photos, t02 on 11, ... t12 on 1; b10 and a10 tie with t03 (10 photos each).
       const names = Array.from({ length: 12 }, (_, i) => `t${String(i + 1).padStart(2, "0")}`);
       const list = Array.from({ length: 12 }, (_, i) =>
@@ -283,9 +285,10 @@ describe("most-used tags in the edit panels", () => {
           tags: [...names.filter((_, k) => i < 12 - k), ...(i < 10 ? ["a10", "b10"] : [])],
         }),
       );
+      list.push(makePhoto({ id: md5Bytes("top-none"), takenAt: "2024-04-01T10:00:00" }), makePhoto({ id: md5Bytes("top-none-2"), takenAt: "2024-04-02T10:00:00" }));
       const api = fakeApi(list, {}, ["t12"]);
       const { user } = await renderApp({ api, lang });
-      await waitFor(() => expect(thumbs()).toHaveLength(12));
+      await waitFor(() => expect(thumbs()).toHaveLength(14));
       const usage = ["t01", "t02", "a10", "b10", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12"];
       /** Focuses the tag field and reads its suggestion list (the tag name of each option, without its count). */
       const suggestions = async () => {
@@ -294,19 +297,24 @@ describe("most-used tags in the edit panels", () => {
         const list = document.getElementById(field.getAttribute("aria-controls") ?? "");
         return within(list as HTMLElement).getAllByRole("option").map((o) => o.firstElementChild?.textContent);
       };
-      const section = () => within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
+      const section = () => within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.tags.suggested") });
 
-      // Single edit panel: the photo on 2 tags only still sees the global top 10.
+      // Single edit panel: the photo with only t01 is offered the other 9 of the top 10.
       let fieldName = tr(lang, "admin.edit.tags");
       await user.click(thumbButton(md5Bytes("top-11")));
-      expect(chipNames(section())).toEqual(usage.slice(0, 10));
+      expect(chipNames(section())).toEqual(usage.slice(1, 10));
       expect(await suggestions()).toEqual(usage);
 
-      // Batch panel: the same 10, each with its coverage of the selection.
+      // Batch panel of two photos without tags: all 10, and the section goes once all are listed above it.
       fieldName = tr(lang, "admin.batch.tagInput");
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 12 }) }));
-      const have = [12, 11, 10, 10, 10, 9, 8, 7, 6, 5];
-      expect(chipNames(section())).toEqual(usage.slice(0, 10).map((tag, i) => tr(lang, "admin.batch.tagCoverage", { tag, have: have[i] ?? 0, total: 12 })));
+      await user.click(thumbButton(md5Bytes("top-none")));
+      await user.keyboard("{Shift>}");
+      await user.click(thumbButton(md5Bytes("top-none-2")));
+      await user.keyboard("{/Shift}");
+      expect(chipNames(section())).toEqual(usage.slice(0, 10));
+      expect(await suggestions()).toEqual(usage);
+      await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 14 }) }));
+      expect(within(screen.getByRole("complementary")).queryByRole("region", { name: tr(lang, "admin.tags.suggested") })).toBeNull();
       expect(await suggestions()).toEqual(usage);
     });
   }
@@ -374,13 +382,12 @@ describe("most-used tags in the edit panels", () => {
       const { user } = await realApp(lang, list);
       const before = snapshot(join(dir, "data"));
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 30 }) }));
-      const section = within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.commonTags.title") });
+      const section = within(screen.getByRole("complementary")).getByRole("region", { name: tr(lang, "admin.edit.tags") });
       const coverage = (have: number) => within(section).getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "cat", have, total: 30 }) });
       expect(coverage(12)).toHaveAttribute("aria-pressed", "false");
       await user.click(coverage(12));
       expect(coverage(30)).toHaveAttribute("aria-pressed", "true");
       await user.click(coverage(30));
-      // No photo has cat any more, so it is no longer among the most-used tags.
       expect(within(section).queryByRole("button", { name: /^cat/ })).toBeNull();
       // Each click is one step.
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
@@ -413,6 +420,7 @@ describe("public checkbox", () => {
       const box = () => panel().getByRole("checkbox", { name: tr(lang, "admin.edit.public") });
 
       await user.click(thumbButton(id(51)));
+      unfold();
       expect(box()).not.toBeChecked();
       await user.click(thumbButton(id(50)));
       // A newly uploaded photo (hidden: false) shows it checked.
@@ -447,8 +455,7 @@ describe("public checkbox", () => {
       );
       // The hidden filter keeps its wording.
       await user.click(within(again).getByRole("button", { name: tr(lang, "common.cancel") }));
-      const yearRow = screen.getByRole("toolbar", { name: tr(lang, "admin.years.label") });
-      expect(within(yearRow).getByRole("button", { name: tr(lang, "admin.filter.hidden") })).toBeInTheDocument();
+      expect(entry(sidebar(lang), tr(lang, "admin.filter.hidden"))).toBeInTheDocument();
       expect(tr(lang, "admin.filter.hidden")).toBe(lang === "en" ? "Hidden" : "已隱藏");
     });
   }

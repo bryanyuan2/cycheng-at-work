@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Admin aligned with the site (FR-7, FR-12): shared header and theme menu, tag bar and filter
-// panel, the shared EXIF summaries, and placeholder thumbnails for the local preview.
+// Admin aligned with the site (FR-7, FR-12): shared header and theme menu, the tag filter, the
+// shared EXIF summaries, and placeholder thumbnails for the local preview.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -9,7 +9,7 @@ import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
 import { THEME_STORAGE_KEY, createI18n, exifSummary, shootingSummary } from "@gallery/ui";
 import { makePhoto } from "../../test/fixtures.ts";
-import { bundles, fakeApi, renderApp, thumbButton, thumbOf, tr } from "./helpers.tsx";
+import { bundles, entriesIn, entry, fakeApi, renderApp, sidebar, sidebarGroup, thumbButton, thumbOf, tr, unfold } from "./helpers.tsx";
 
 const thumbs = () => [...document.querySelectorAll<HTMLElement>('[data-testid="thumb"]')].map((el) => el.dataset.id ?? "");
 const selected = () => [...document.querySelectorAll('[data-testid="thumb"][aria-selected="true"]')];
@@ -24,41 +24,26 @@ function taggedPhotos(): Photo[] {
   });
 }
 
-describe("admin tag bar and filter panel", () => {
-  it("AC-7.14: a tag bar of chips with counts and More; two tags show exactly the photos having both", async () => {
+describe("admin tag filter", () => {
+  it("AC-7.14: the sidebar lists tags with counts; two tags show exactly the photos having both", async () => {
     const photos = taggedPhotos();
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(20));
-    const bar = screen.getByRole("toolbar", { name: tr("en", "admin.filter.tagBar") });
-    // "All" is pressed; chips carry their counts (a: 10, b: 7); default featuredLimit 8 sends the rest to More.
-    expect(within(bar).getByRole("button", { name: tr("en", "admin.filter.allTags") })).toHaveAttribute("aria-pressed", "true");
-    const chipA = within(bar).getByRole("button", { name: /^a/ });
-    const chipB = within(bar).getByRole("button", { name: /^b/ });
-    expect(chipA).toHaveTextContent("a10");
-    expect(chipB).toHaveTextContent("b7");
-    const chips = within(bar).getAllByRole("button", { pressed: false });
-    expect(chips).toHaveLength(8);
-    const more = within(bar).getByRole("button", { name: tr("en", "admin.filter.more") });
+    const tags = sidebarGroup("en", "admin.commonTags.title");
+    // No common tags: the default featuredLimit of 8, and a button for all 10.
+    expect(entriesIn(tags)).toHaveLength(8);
+    expect(entry(tags, "a")).toHaveTextContent("a10");
+    expect(entry(tags, "b")).toHaveTextContent("b7");
 
-    await user.click(chipA);
-    await user.click(chipB);
-    expect(chipA).toHaveAttribute("aria-pressed", "true");
-    expect(chipB).toHaveAttribute("aria-pressed", "true");
+    await user.click(entry(tags, "a"));
+    await user.click(entry(tags, "b"));
+    expect(entry(tags, "a")).toHaveAttribute("aria-pressed", "true");
+    expect(entry(tags, "b")).toHaveAttribute("aria-pressed", "true");
     const both = photos.filter((p) => p.tags.includes("a") && p.tags.includes("b")).map((p) => p.id);
     await waitFor(() => expect(thumbs().sort()).toEqual([...both].sort()));
-
-    // A tag from More joins the selection as a chip.
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.allTags") }));
-    await user.click(more);
-    const items = await screen.findAllByRole("menuitemradio");
-    const rare = items[0] as HTMLElement;
-    const tag = rare.textContent.replace(/^✓?/, "").split(" ")[0] ?? "";
-    await user.click(rare);
-    expect(within(bar).getByRole("button", { name: new RegExp(`^${tag}`) })).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.tags.includes(tag)).map((p) => p.id)));
   });
 
-  it("AC-7.14: there is no Filter button or panel; year, filing and hidden are chips, and changing filters clears the selection", async () => {
+  it("AC-7.14: there is no Filter button or panel, and changing filters clears the selection", async () => {
     const photos = taggedPhotos();
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(20));
@@ -71,23 +56,8 @@ describe("admin tag bar and filter panel", () => {
     }
     await user.click(thumbButton(id(0)));
     expect(selected()).toHaveLength(1);
-
-    // Changing a tag clears the selection.
-    await user.click(within(screen.getByRole("toolbar", { name: tr("en", "admin.filter.tagBar") })).getByRole("button", { name: /^a/ }));
+    await user.click(entry(sidebar("en"), "a"));
     expect(selected()).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.filter.allTags") }));
-
-    const row = screen.getByRole("toolbar", { name: tr("en", "admin.years.label") });
-    await user.click(thumbButton(id(1)));
-    expect(selected()).toHaveLength(1);
-    await user.click(within(row).getByRole("button", { name: /^2023/ }));
-    await waitFor(() => expect(thumbs().sort()).toEqual(photos.filter((p) => p.year === 2023).map((p) => p.id).sort()));
-    expect(selected()).toHaveLength(0);
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
-    await waitFor(() => expect(thumbs()).toEqual([id(18)]));
-    await user.click(within(row).getByRole("button", { name: tr("en", "admin.filter.hidden") }));
-    await user.click(within(row).getByRole("button", { name: new RegExp(`^${tr("en", "admin.filing.unfiled")}`) }));
-    await waitFor(() => expect(thumbs()).toEqual(photos.filter((p) => p.year === 2023 && p.tags.length === 0).map((p) => p.id)));
   });
 });
 
@@ -100,6 +70,7 @@ describe("admin EXIF section", () => {
       const { user } = await renderApp({ api: fakeApi([photo]), lang });
       await waitFor(() => expect(thumbs()).toHaveLength(1));
       await user.click(thumbButton(photo.id));
+      unfold();
       const panel = within(screen.getByRole("complementary"));
       const t = (await createI18n({ lang, resources: bundles })).t;
       expect(panel.getByTestId("exif-summary").textContent).toBe(exifSummary({ takenAt: photo.takenAt, camera: exif.camera, lens: exif.lens }, lang));
@@ -108,7 +79,7 @@ describe("admin EXIF section", () => {
         lang === "en" ? "35 mm (52 mm equiv.) · f/2.8 · 1/250 s · ISO 400 · -1.3 EV" : "35 mm（等效 52 mm） · f/2.8 · 1/250 s · ISO 400 · -1.3 EV",
       );
       // File name, size and GPS stay.
-      expect(panel.getByText(photo.original.name)).toBeInTheDocument();
+      expect(within(panel.getByRole("region", { name: tr(lang, "admin.edit.readonlyExif") })).getByText(photo.original.name)).toBeInTheDocument();
     });
   }
 
@@ -153,10 +124,13 @@ describe("admin app shell", () => {
     expect(banner).toHaveTextContent(tr("en", "admin.title"));
     expect(within(banner).getByRole("button", { name: tr("en", "language.label") })).toBeInTheDocument();
     expect(within(banner).getByRole("button", { name: tr("en", "theme.toggle") })).toBeInTheDocument();
-    // Editing actions sit in the toolbar row under the header.
+    // Editing actions sit in a toolbar inside the header, before its menus (W4.93); there is no other toolbar.
     const toolbar = screen.getByRole("toolbar", { name: tr("en", "admin.toolbar.label") });
-    expect(banner.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const key of ["admin.history.undo", "admin.history.redo", "admin.tags.manage", "admin.save.save"]) {
+    expect(banner).toContainElement(toolbar);
+    expect(screen.getAllByRole("toolbar")).toHaveLength(1);
+    const language = within(banner).getByRole("button", { name: tr("en", "language.label") });
+    expect(toolbar.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const key of ["admin.history.undo", "admin.history.redo", "admin.save.save"]) {
       expect(within(toolbar).getByRole("button", { name: tr("en", key) })).toBeInTheDocument();
     }
   });
