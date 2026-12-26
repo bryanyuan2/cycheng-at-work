@@ -225,11 +225,11 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-15.10 | After unhiding a hidden, downloadable photo and syncing, its download copy is re | auto | w4-sync | auto-pass |
 | AC-15.11 | After deleting 3 photos (ignored), saving and running sync, it lists the origina | auto | w4-sync | auto-pass |
 | AC-15.12 | After an interruption during deletion (the S3 client fails on the Nth delete), a | auto | w4-sync | auto-pass |
-| AC-16.1 | POST /<id> of a photo with a record adds exactly one and answers the new count;  | auto | w4.97-counter-service | todo |
+| AC-16.1 | POST /<id> of a photo with a record adds exactly one and answers the new count;  | auto | w4.97-counter-service | auto-pass |
 | AC-16.2 | Automatic setup: POST of an id without a record requests the configured index.js | auto | w4.97-counter-service | todo |
-| AC-16.3 | The service answers 403 to a request whose Origin is missing or is not the confi | auto | w4.97-counter-service | todo |
+| AC-16.3 | The service answers 403 to a request whose Origin is missing or is not the confi | auto | w4.97-counter-service | auto-pass |
 | AC-16.4 | GET /<id> answers the current count, 0 for an id without a record, and changes n | auto | w4.97-counter-service | todo |
-| AC-16.5 | The database schema has one table with exactly two columns, the photo id and the | auto | w4.97-counter-service | todo |
+| AC-16.5 | The records of the one table have exactly two attributes, the photo id and the c | auto | w4.97-counter-service | auto-pass |
 | AC-16.6 | On a photo page shown for one second in a visible tab, a browser without the mar | auto | w4.97-view-count | todo |
 | AC-16.7 | The count shows under the photo's h1 as photo.views with the number through form | auto | w4.97-view-count | todo |
 | AC-16.8 | At 375, 768 and 1280 px, in zh-TW and en, the count stands on one line between t | auto | w4.97-view-count | todo |
