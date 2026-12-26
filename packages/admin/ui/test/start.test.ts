@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { md5Bytes } from "@gallery/shared/node";
-import { injectPage, openerFor, startAdmin } from "../../src/index.ts";
+import { buildUi, injectPage, openerFor, startAdmin } from "../../src/index.ts";
 import type { StartedAdmin } from "../../src/index.ts";
 import { samplePhotos, writeDataDir } from "../../test/fixtures.ts";
 
@@ -50,6 +50,16 @@ describe("start script", () => {
     expect(html).toContain(`<script id="admin-config" type="application/json">{"creatorNameSet":true}</script>`);
     expect(html).not.toContain("Owner");
     expect((await get(`${started.url}/assets/app.js`)).status).toBe(200);
+  });
+
+  it("regression: a start replaces an older UI build instead of serving it", async () => {
+    const dist = join(root, "dist");
+    await buildUi(dist);
+    const html = readFileSync(join(dist, "index.html"), "utf8");
+    expect(html).toContain('<div id="root">');
+    const script = /src="\/(assets\/[^"]+\.js)"/.exec(html)?.[1] ?? "";
+    expect(existsSync(join(dist, script))).toBe(true);
+    expect(existsSync(join(dist, "assets", "app.js"))).toBe(false);
   });
 
   it("reports a missing creator name to the page", async () => {

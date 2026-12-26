@@ -4,7 +4,7 @@
 
 **Requirements**
 
-- `npm run admin` starts the local API (bound to 127.0.0.1 only) and the React UI together and opens the browser.
+- `npm run admin` starts the local API (bound to 127.0.0.1 only) and the React UI together and opens the browser. It builds the UI on every start, so the page always matches the checked-out code (owner decision 2026-12-26).
 - The local API must guard against requests that other pages in the browser send to localhost: each start generates a random token, every request must carry it, and the Host and Origin headers are checked; anything that does not match is refused. Only the tool's own page can obtain the token.
 - The thumbnail wall uses virtual scrolling. Thumbnails are read from the local `.cache/thumbs/` first, and from the CDN only when not cached, so the tool works offline.
 - Selection: click, Ctrl/Cmd to add, Shift for a range, a selection button on each thumbnail that adds or removes that photo, a button per day that selects or clears the whole day (W4.93), select all current filter results.

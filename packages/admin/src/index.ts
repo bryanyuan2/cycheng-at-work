@@ -113,11 +113,10 @@ export async function startAdmin(options: StartOptions): Promise<StartedAdmin> {
   return { server, url };
 }
 
-/** Builds the UI with Vite when dist/ has no index.html yet. */
-export async function ensureBuilt(distDir = join(packageDir, "dist")): Promise<void> {
-  if (existsSync(join(distDir, "index.html"))) return;
+/** Builds the UI with Vite on every start (under a second), so the page always matches the checked-out code. */
+export async function buildUi(distDir = join(packageDir, "dist")): Promise<void> {
   const { build } = await import("vite");
-  await build({ configFile: join(packageDir, "vite.config.ts"), logLevel: "warn" });
+  await build({ configFile: join(packageDir, "vite.config.ts"), logLevel: "warn", build: { outDir: distDir } });
 }
 
 /** The platform's opener for a URL. */
@@ -188,7 +187,7 @@ function portOption(argv: readonly string[]): number | undefined {
 
 async function main(argv: readonly string[]): Promise<void> {
   const options = parseCliOptions(argv);
-  if (options.distDir === undefined) await ensureBuilt();
+  if (options.distDir === undefined) await buildUi();
   else if (!existsSync(join(options.distDir, "index.html"))) throw new Error(`no UI build in ${options.distDir}`);
   const { server, url } = await startAdmin({
     dataDir: options.dataDir,

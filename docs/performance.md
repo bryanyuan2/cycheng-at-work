@@ -102,7 +102,7 @@ The photo page fails on mobile because of its image: the real 2048 px file was 3
 
 Requested by the owner after the redesign of W4.93. The admin listens on 127.0.0.1 only (AC-7.1), so no phone and no slow network ever loads it: its Performance score, which simulates such a network, is information, not a goal. Accessibility and Best Practices count as they do for the site.
 
-To repeat it: remove `packages/admin/dist` (the tool builds its page only when there is none), run `npm run admin`, then `npm run lighthouse -- --url <the printed address> --form desktop`.
+To repeat it: run `npm run admin`, then `npm run lighthouse -- --url <the printed address> --form desktop`.
 
 Lighthouse 13.9.1, production build, a copy of the real `data/` (2219 photos), generated thumbnails, median of 3 runs, before and after the fixes below:
 
