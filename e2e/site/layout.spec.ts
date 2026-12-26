@@ -61,8 +61,8 @@ for (const w of WIDTHS) {
   test(`AC-8.14 AC-8.13: ${w.name} width: every filter sits on one row under the header, inside the viewport`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
     const NAMES = {
-      "zh-TW": { tags: "依標籤篩選", photos: "相片", others: /^其他 \d+ 個標籤$/, sort: "排序方式", lang: "語言", theme: "切換主題" },
-      en: { tags: "Filter by tag", photos: "Photos", others: /^\d+ other tags$/, sort: "Sort by", lang: "Language", theme: "Toggle theme" },
+      "zh-TW": { tags: "依標籤篩選", photos: "相片", others: /^其他 \d+ 個標籤$/, lang: "語言", theme: "切換主題", menu: "選單" },
+      en: { tags: "Filter by tag", photos: "Photos", others: /^\d+ other tags$/, lang: "Language", theme: "Toggle theme", menu: "Menu" },
     } as const;
     for (const lang of ["zh-TW", "en"] as const) {
       const n = NAMES[lang];
@@ -80,13 +80,13 @@ for (const w of WIDTHS) {
         const menus = await banner.getByRole("button").evaluateAll((els) =>
           els.map((el) => ({ label: el.getAttribute("aria-label"), ...el.getBoundingClientRect().toJSON() as DOMRect })),
         );
-        expect(menus.map((m) => m.label)).toEqual(w.width < 640 ? [n.sort, n.lang, n.theme] : [n.lang, n.theme]);
+        expect(menus.map((m) => m.label)).toEqual(w.width < 640 ? [n.menu] : [n.lang, n.theme]);
         for (let i = 1; i < menus.length; i++) expect(menus[i]!.left).toBeGreaterThanOrEqual(menus[i - 1]!.right);
         for (const m of menus) {
           expect(m.left).toBeGreaterThanOrEqual(0);
           expect(m.right).toBeLessThanOrEqual(w.width);
         }
-        // Phones show the menus of AC-8.74 and AC-8.75 instead.
+        // The phone row is measured by the tests of AC-8.74 and AC-8.75.
         if (w.width < 640) continue;
         if (w.width === 1280 && !query.includes("date=")) expect(area.y).toBeLessThanOrEqual(140);
         // The tags of the shown year arrive with its file; the menu is the toolbar's last item.
@@ -122,7 +122,8 @@ for (const w of WIDTHS) {
     }
   });
 
-  test(`AC-8.14: ${w.name} width: opening a photo moves neither the language nor the theme menu`, async ({ page }) => {
+  // Phones have one menu, which moves into the photo page's toolbar (AC-8.86).
+  if (w.width >= 640) test(`AC-8.14: ${w.name} width: opening a photo moves neither the language nor the theme menu`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
     for (const lang of ["zh-TW", "en"] as const) {
       await openWall(page, "", lang);
@@ -130,7 +131,7 @@ for (const w of WIDTHS) {
       const boxes = () =>
         // The language and theme menus are always the header's last two buttons.
         banner.getByRole("button").evaluateAll((els) => els.slice(-2).map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
-      await expect(banner.getByRole("button")).toHaveCount(w.width < 640 ? 3 : 2);
+      await expect(banner.getByRole("button")).toHaveCount(2);
       const before = await boxes();
       await page.locator("[data-photo-id] a").first().click();
       await expect(page.getByTestId("photo-details")).toBeVisible();
@@ -143,7 +144,7 @@ for (const w of WIDTHS) {
   });
 }
 
-test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not cut off", async ({ page }) => {
+test("AC-13.9: in English at 375 px the header, chips and buttons are not cut off", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openWall(page, "?tag=sunset", "en");
   await noHorizontalScroll(page);
@@ -160,58 +161,65 @@ test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not c
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
   });
   expect(clipped).toEqual([]);
-  // The tag bar is one menu on phones (AC-8.74, 2026-12-25), and chips keep their text on one line.
+  // The chips scroll sideways on one line (AC-8.74) and keep their text on one line.
   const box = await toolbar.boundingBox();
   expect(box?.height ?? 0).toBeLessThan(100);
   const wrapped = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('[role="toolbar"] button')].filter((b) => b.getBoundingClientRect().height > 40).length,
+    [...document.querySelectorAll<HTMLElement>('[role="toolbar"] button')].filter((b) => b.getBoundingClientRect().height > 44).length,
   );
   expect(wrapped).toBe(0);
-  // The menu shows the selected tag on screen without scrolling.
-  await expect(toolbar.getByRole("button", { name: "Filter by tag: sunset" })).toBeInViewport();
+  // The selected tag is on screen without scrolling.
+  await expect(toolbar.getByRole("button", { name: /^sunset/ })).toBeInViewport({ ratio: 1 });
 });
 
 for (const lang of ["zh-TW", "en"] as const) {
-  test(`AC-8.74: ${lang}: at 375 px the tag bar is one menu inside the viewport; from 640 px the chips are back`, async ({ page }) => {
+  test(`AC-8.74: ${lang}: at 375 px the tag chips scroll sideways by themselves; from 640 px they fit the line`, async ({ page }) => {
     const n =
       lang === "en"
-        ? { tags: "Filter by tag", all: "All tags", current: "Filter by tag: " }
-        : { tags: "依標籤篩選", all: "全部標籤", current: "依標籤篩選：" };
+        ? { tags: "Filter by tag", others: /^\d+ other tags$/ }
+        : { tags: "依標籤篩選", others: /^其他 \d+ 個標籤$/ };
     await page.setViewportSize({ width: 375, height: 812 });
-    await openWall(page, "?year=all", lang);
+    // The rare "extra" tags are all of 2024, so a wall of 2022 has other tags (AC-8.79).
+    await openWall(page, "?year=2022", lang);
     const toolbar = page.getByRole("toolbar", { name: n.tags });
-    await expect(toolbar.getByRole("button")).toHaveCount(1);
-    const trigger = toolbar.getByRole("button", { name: `${n.current}${n.all}` });
-    // "All" followed by the number of public photos (AC-8.74).
-    await expect(trigger).toHaveText(new RegExp(`^${n.all}[\\d,]+$`));
-    await trigger.click();
+    const others = toolbar.getByRole("button", { name: n.others });
+    await expect(others).toHaveCount(1);
+    const overflow = () => toolbar.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(await overflow()).toBe(true);
+    await noHorizontalScroll(page);
+    for (const h of await toolbar.getByRole("button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+      expect(h).toBeGreaterThanOrEqual(44);
+    }
+
+    // The menu at the end of the line opens inside the viewport.
+    await toolbar.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    await others.click();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
-    // The opened menu lies inside the viewport and scrolls inside it when the tags do not fit.
-    const inside = await menu.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight;
-    });
-    expect(inside).toBe(true);
+    const m = await menu.boundingBox();
+    if (!m) throw new Error("menu missing");
+    expect(m.x).toBeGreaterThanOrEqual(0);
+    expect(m.x + m.width).toBeLessThanOrEqual(375);
+    expect(m.y).toBeGreaterThanOrEqual(0);
+    expect(m.y + m.height).toBeLessThanOrEqual(812);
     await noHorizontalScroll(page);
-    // Choosing a tag puts it on the button.
-    const option = page.getByRole("menuitemradio").nth(1);
-    const optionText = (await option.textContent()) ?? "";
-    const tag = optionText.replace(/ \(.*\)$/, "");
-    const count = optionText.replace(/^.* \((.*)\)$/, "$1");
-    await option.click();
-    await expect(toolbar.getByRole("button", { name: `${n.current}${tag}` })).toHaveText(`${tag}${count}`);
-    await expect(page).toHaveURL(new RegExp(`tag=${encodeURIComponent(tag)}`));
-    const triggerBox = await toolbar.getByRole("button").boundingBox();
-    if (!triggerBox) throw new Error("tag menu missing");
-    expect(triggerBox.x).toBeGreaterThanOrEqual(0);
-    expect(triggerBox.x + triggerBox.width).toBeLessThanOrEqual(375);
+    await page.keyboard.press("Escape");
+
+    // The line's last tag, chosen by URL, is brought into view without moving the page.
+    await openWall(page, "?year=all&tag=extra-12b", lang);
+    expect(await overflow()).toBe(true);
+    const chosen = toolbar.getByRole("button", { name: /^extra-12b/ });
+    await expect(chosen).toHaveAttribute("aria-pressed", "true");
+    await expect(chosen).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
     await noHorizontalScroll(page);
 
-    // From 640 px up the chips are back, with the chosen one pressed.
     await page.setViewportSize({ width: 640, height: 900 });
-    await expect(toolbar.getByRole("button", { name: new RegExp(`^${n.current}`) })).toHaveCount(0);
-    await expect(toolbar.getByRole("button", { name: new RegExp(`^${tag}`) }).first()).toHaveAttribute("aria-pressed", "true");
+    await expect(others).toBeVisible();
+    await expect.poll(overflow).toBe(false);
+    await expect(chosen).toHaveAttribute("aria-pressed", "true");
   });
 }
 
@@ -226,10 +234,7 @@ for (const w of WIDTHS) {
       await expect(banner.getByRole("link")).toHaveCount(w.width >= 1024 ? 3 : 1);
       await expect(name).toHaveText(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
       await expect(page).toHaveTitle(lang === "en" ? "cycheng-at-work" : "cycheng-at-work 工作相片記錄");
-      // The header is the app name over the tagline line (ce0f38c). The name may wrap to a second line
-      // on phones (Header.tsx TITLE_FIT_CLASS) but never to a third; the tagline wraps on phones too
-      // (owner request, 2026-12-25), to at most two lines on a row of its own, and stays one line from the sm width up;
-      // the name and the menus are on screen and not clipped.
+      // The app name over the tagline (ce0f38c), one line each; phones have the name only (AC-8.84).
       const lines = await banner.evaluate((h) => {
         const count = (el: Element | null) => {
           if (!el) return 0;
@@ -238,10 +243,7 @@ for (const w of WIDTHS) {
         };
         return { name: count(h.querySelector("a")), tagline: count(h.querySelector('[data-testid="app-subtitle"] span')) };
       });
-      expect(lines.name).toBeGreaterThanOrEqual(1);
-      expect(lines.name).toBeLessThanOrEqual(w.width < 640 ? 2 : 1);
-      expect(lines.tagline).toBeGreaterThanOrEqual(1);
-      expect(lines.tagline).toBeLessThanOrEqual(w.width < 640 ? 2 : 1);
+      expect(lines).toEqual({ name: 1, tagline: w.width < 640 ? 0 : 1 });
       const headerClipped = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("header a, header button")]
           .filter((el) => {

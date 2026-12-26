@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BriefcaseIcon, LinkedInIcon, cn } from "@gallery/ui";
-
-/** The owner's LinkedIn profile and personal site (owner request, 2026-12-25, AC-8.40). */
-export const CONTACT_LINKS = {
-  linkedin: "https://www.linkedin.com/in/bryanyuan2/",
-  portfolio: "https://bryanyuan2.github.io/",
-} as const;
+import { CONTACT_LINKS } from "./contact.ts";
 
 /**
  * Dark pill with light text (owner request, 2026-12-25), so it stands out as an invitation; on the
@@ -31,7 +26,7 @@ function keyboardFocus(el: Element): boolean {
 /**
  * "Who is cycheng?" followed by the LinkedIn and personal site links: round, filled icon buttons
  * (owner request, 2026-12-25: icons only, eye-catching), each named for screen readers and opening
- * in a new tab. Desktop only (owner request, 2026-12-25): hidden below the `lg` width.
+ * in a new tab. Shown from the `lg` width up; phones have the links in their menu (AC-8.84).
  */
 export function ContactLinks() {
   const { t } = useTranslation();

@@ -88,7 +88,7 @@ describe("thumbnail wall", () => {
     expect(screen.getByRole("button", { name: "全部標籤" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("AC-8.14: the filter row holds the years, tags, sort menu and calendar button in that order; on phones the sort menu is in the header", async () => {
+  it("AC-8.14: the filter row holds the years, tags, sort menu and calendar button in that order; on phones the row has the first two and the header one menu", async () => {
     installIntersectionObserver();
     await renderSite(photos(), { url: "/?year=all" });
     await wallReady();
@@ -118,8 +118,10 @@ describe("thumbnail wall", () => {
     }));
     await renderSite(photos(), { url: "/?year=all" });
     await wallReady();
-    expect(headerMenus(screen.getByRole("banner"))).toEqual(["排序方式", "語言", "切換主題"]);
-    expect(within(screen.getByTestId("filter-row")).queryByRole("button", { name: "排序方式" })).toBeNull();
+    expect(headerMenus(screen.getByRole("banner"))).toEqual(["選單"]);
+    const phoneRow = screen.getByTestId("filter-row");
+    expect([...phoneRow.children].map((el) => el.getAttribute("data-testid"))).toEqual(["year-bar", "tag-bar", null]);
+    expect(within(phoneRow).queryByRole("button", { name: "排序方式" })).toBeNull();
     vi.unstubAllGlobals();
   });
 

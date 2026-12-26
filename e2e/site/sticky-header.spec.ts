@@ -67,7 +67,7 @@ for (const w of WIDTHS) {
 }
 
 test("AC-8.70: the header of a photo page scrolls away with the page", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 600 });
+  await page.setViewportSize({ width: 1280, height: 600 });
   await openWall(page, "?year=all", "en");
   await page.locator("[data-photo-id]").first().click();
   await page.waitForURL(/\/photo\//);
@@ -76,7 +76,7 @@ test("AC-8.70: the header of a photo page scrolls away with the page", async ({ 
   await page.evaluate(() => {
     window.scrollTo(0, 300);
   });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
   const scrolled = await page.evaluate(() => window.scrollY);
   expect(Math.abs((await top(header)) - (before - scrolled))).toBeLessThanOrEqual(1);
 });

@@ -5,7 +5,7 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const VIEWPORTS = [
-  // Phones have no chips on the wall (AC-8.74); below about 700 px the menu may hold every tag.
+  { name: "phone", width: 375, height: 812 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;

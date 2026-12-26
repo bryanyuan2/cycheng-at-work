@@ -126,7 +126,6 @@ for (const lang of ["zh-TW", "en"] as const) {
     await page.setViewportSize({ width: 375, height: 812 });
     await openWall(page, "", lang);
     const toggle = page.getByRole("button", { name: text.toggle });
-    await expect(page.getByTestId("photo-count")).toBeVisible();
     await expect(toggle).toBeHidden();
     await expect(page.getByTestId("photo-calendar")).toBeHidden();
     // A valid day filter still filters the wall, without the calendar box.

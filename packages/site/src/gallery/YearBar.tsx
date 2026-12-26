@@ -50,16 +50,13 @@ export function YearBar({ index, selected, onChange, date, dateCount, onClearDat
   return (
     <div role="toolbar" aria-label={t("gallery.years.label")} data-testid="year-bar" className="flex shrink-0 items-center gap-2 py-1">
       <Dropdown
-        className={cn(
-          "h-8 rounded-full",
-          phone ? undefined : [YEAR_CHIP_CLASS, "gap-1.5 font-semibold hover:bg-foreground/85 data-[state=open]:bg-foreground/85"],
-        )}
+        className={cn("h-8 gap-1.5 rounded-full font-semibold", YEAR_CHIP_CLASS, "hover:bg-foreground/85 data-[state=open]:bg-foreground/85", phone && "h-11")}
         aria-label={t("gallery.years.current", { year: current })}
         label={
           <>
             <span className="whitespace-nowrap">{current}</span>
             {!dayOnButton && chosen ? <span className="opacity-80">{formatNumber(chosen.count, lang)}</span> : null}
-            {phone ? null : <CalendarChevron />}
+            <CalendarChevron />
           </>
         }
         options={options.map((o) => ({ value: o.value, label: `${o.text} (${formatNumber(o.count, lang)})` }))}

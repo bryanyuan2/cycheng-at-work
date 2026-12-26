@@ -36,7 +36,7 @@ const P = { tag: "tag", sort: "sort", year: "year", date: "date" } as const;
 const LEGACY_PARAMS = ["camera", "lens", "license"] as const;
 const FILTER_PARAMS: readonly string[] = [...Object.values(P), ...LEGACY_PARAMS];
 
-function isSort(v: string | null): v is SortKey {
+export function isSort(v: string | null): v is SortKey {
   return v !== null && (SORTS as readonly string[]).includes(v);
 }
 

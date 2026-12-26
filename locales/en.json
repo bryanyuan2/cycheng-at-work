@@ -37,7 +37,6 @@
     "filter": {
       "label": "Filter by tag",
       "all": "All tags",
-      "current": "Filter by tag: {{tag}}",
       "others_one": "{{count}} other tag",
       "others_other": "{{count}} other tags",
       "allYears": "{{tag}} ({{count}} in all years)"
@@ -488,7 +487,8 @@
       "lead": "Who is cycheng?",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "Personal site"
-    }
+    },
+    "menu": "Menu"
   },
   "download": {
     "button": "Download original",

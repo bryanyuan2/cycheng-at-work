@@ -37,7 +37,6 @@
     "filter": {
       "label": "依標籤篩選",
       "all": "全部標籤",
-      "current": "依標籤篩選：{{tag}}",
       "others_other": "其他 {{count}} 個標籤",
       "allYears": "{{tag}}（所有年份 {{count}}）"
     },
@@ -452,7 +451,8 @@
       "lead": "誰是 cycheng?",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "個人頁面"
-    }
+    },
+    "menu": "選單"
   },
   "download": {
     "button": "下載原始檔",

@@ -92,8 +92,8 @@ function ProgressiveImage({ src, alt, width, height, placeholderSrc }: Progressi
 /** The single photo page frame: controls on top, the photo at its own ratio with its side buttons, details below or beside. */
 export function PhotoFrame({ src, alt, width, height, placeholderSrc, controls, previous, next, below, details }: PhotoFrameProps) {
   return (
-    <article className="mx-auto flex w-full max-w-screen-2xl flex-col gap-3 px-4 py-3">
-      {controls ? <div className="flex items-center gap-2">{controls}</div> : null}
+    <article className="mx-auto flex w-full max-w-screen-2xl flex-col gap-3 px-4 py-3 max-sm:gap-0 max-sm:pt-0">
+      {controls ? <div className="flex items-center gap-2 max-sm:h-14 max-sm:shrink-0">{controls}</div> : null}
       <div className="flex flex-col gap-4 lg:flex-row lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="relative">

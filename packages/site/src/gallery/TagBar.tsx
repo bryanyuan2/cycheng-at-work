@@ -1,14 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { GalleryIndex } from "@gallery/shared";
-import { CheckIcon, Dropdown, FilterIcon, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
+import { CheckIcon, cn, Dropdown, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 import { fitTagBar, type FitResult } from "./tag-fit.ts";
 import { CalendarChevron } from "./PhotoCalendar.tsx";
-import { ALL_VALUE, usePhone } from "./use-phone.ts";
-import type { TagChoices, TagCount } from "./year-tags.ts";
+import { usePhone } from "./use-phone.ts";
+import type { TagChoices } from "./year-tags.ts";
 
 export interface TagBarProps {
-  /** Every tag, for the phone menu; `years` and `undatedCount` give its "All tags" a count (AC-8.74). */
-  index: Pick<GalleryIndex, "tags"> & Partial<Pick<GalleryIndex, "years" | "undatedCount">>;
   selected: readonly string[];
   /** The shown year's tags and the others (AC-8.78, AC-8.79). */
   choices: TagChoices;
@@ -22,10 +19,10 @@ export interface TagBarProps {
  * which switch the wall to every year (AC-8.69, AC-8.78, AC-8.79, W4.94). A chosen tag that does
  * not fit takes the place of the last chip(s) until it is cleared. One tag is selected at a time;
  * choosing the selected tag again clears it. Left and Right move focus between items. A hidden
- * copy of every chip measures their widths. On phones (below 640 px) one menu with every tag takes
- * the row's place, its button showing the chosen tag or "All tags" (AC-8.74).
+ * copy of every chip measures their widths. On phones (below 640 px) nothing is measured: the line
+ * scrolls sideways with every tag of the shown year on it (AC-8.74).
  */
-export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
+export function TagBar({ choices, selected, onChange }: TagBarProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
@@ -78,10 +75,20 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
     };
   }, [measure, lang, phone, menuMax, countKey]);
 
+  // On phones the chosen chip may be off the screen's edge: center it by moving only the line.
+  useLayoutEffect(() => {
+    const row = ref.current;
+    const chosen = phone ? row?.querySelector<HTMLElement>('[aria-pressed="true"]') : null;
+    if (!row || !chosen) return;
+    const r = row.getBoundingClientRect();
+    const c = chosen.getBoundingClientRect();
+    row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
+  }, [phone, selectedTag, tagKeys]);
+
   const byName = new Map(tags.map((x) => [x.name, x]));
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);
   const shown = fit ? pick(fit.shown) : tags;
-  const more = fit ? pick(fit.more) : [];
+  const more = fit && !phone ? pick(fit.more) : [];
 
   const isOutside = (tag: string) => choices.others.some((x) => x.name === tag);
   const toggle = (tag: string) => {
@@ -99,9 +106,11 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
     next?.focus();
   };
 
+  const size = phone ? "h-11" : undefined;
   const allChip = (
     <TagChip
       label={t("gallery.filter.all")}
+      className={size}
       selected={selected.length === 0}
       icon={<CheckIcon />}
       onClick={() => {
@@ -114,6 +123,7 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
       key={x.name}
       label={x.name}
       count={x.count}
+      className={size}
       selected={selected.includes(x.name)}
       icon={<CheckIcon />}
       onClick={() => {
@@ -127,7 +137,7 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
   ];
   const moreMenu = (options: typeof menu, count: number) => (
     <Dropdown
-      className="h-8 shrink-0 gap-1.5 rounded-full border-transparent px-2 whitespace-nowrap text-primary"
+      className={cn("h-8 shrink-0 gap-1.5 rounded-full border-transparent px-2 whitespace-nowrap text-primary", size)}
       label={
         <>
           {t("gallery.filter.others", { count })}
@@ -141,37 +151,19 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
   );
 
   if (phone) {
-    // Every tag over all years; a chosen tag with no public photo comes last with count 0.
-    const allTags: readonly TagCount[] =
-      selectedTag === undefined || index.tags.some((x) => x.name === selectedTag) ? index.tags : [...index.tags, { name: selectedTag, count: 0 }];
-    const current = selectedTag ?? t("gallery.filter.all");
-    // "All" counts every public photo; a tag its own photos (AC-8.74).
-    const total = index.years ? index.years.reduce((sum, y) => sum + y.count, 0) + (index.undatedCount ?? 0) : undefined;
-    const currentCount = selectedTag === undefined ? total : allTags.find((x) => x.name === selectedTag)?.count;
-    const withCount = (label: string, count: number | undefined) =>
-      count === undefined ? label : `${label} (${formatNumber(count, lang)})`;
+    // Every tag of the shown year is within a swipe, so the menu holds only the others (AC-8.74).
     return (
-      <div role="toolbar" aria-label={t("gallery.filter.label")} data-testid="tag-bar" className="flex min-w-0 flex-1 items-center py-1">
-        <Dropdown
-          className="h-8 max-w-full rounded-full"
-          aria-label={t("gallery.filter.current", { tag: current })}
-          label={
-            <>
-              <FilterIcon className="shrink-0" />
-              <span className="truncate">{current}</span>
-              {currentCount === undefined ? null : <span className="shrink-0 opacity-80">{formatNumber(currentCount, lang)}</span>}
-            </>
-          }
-          options={[
-            { value: ALL_VALUE, label: withCount(t("gallery.filter.all"), total) },
-            ...allTags.map((x) => ({ value: x.name, label: withCount(x.name, x.count) })),
-          ]}
-          value={selectedTag ?? ALL_VALUE}
-          onValueChange={(v) => {
-            if (v === ALL_VALUE) onChange([], false);
-            else onChange([v], isOutside(v));
-          }}
-        />
+      <div
+        ref={ref}
+        role="toolbar"
+        aria-label={t("gallery.filter.label")}
+        data-testid="tag-bar"
+        onKeyDown={onKeyDown}
+        className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto py-1 pr-4 pl-1 [scrollbar-width:none]"
+      >
+        {allChip}
+        {tags.map(chip)}
+        {others.length > 0 ? moreMenu(menu, others.length) : null}
       </div>
     );
   }

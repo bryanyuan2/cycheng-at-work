@@ -21,6 +21,7 @@ import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
 import { defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { usePhone } from "../gallery/use-phone.ts";
+import { PhoneMenu } from "../layout/PhoneMenu.tsx";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
@@ -163,86 +164,90 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
 
   return (
     <>
-      <PhotoFrame
-        src={src}
-        placeholderSrc={imageUrl("thumb", photo)}
-        alt={photoAlt(photo, t, lang)}
-        width={photo.sizes.large.width}
-        height={photo.sizes.large.height}
-        controls={
-          <>
-            <Button variant="ghost" className={cn(TOOL_BUTTON_CLASS, "-ml-3 font-semibold sm:px-3")} onClick={back}>
-              <ArrowLeftIcon />
-              <span className="max-sm:sr-only">{typeof shown?.year === "number" ? t("photo.closeYear", { year: shown.year }) : t("photo.close")}</span>
+      {/* On phones the toolbar lies over the app header's place (AC-8.86). */}
+      <div className={phone ? "-mt-14" : undefined}>
+        <PhotoFrame
+          src={src}
+          placeholderSrc={imageUrl("thumb", photo)}
+          alt={photoAlt(photo, t, lang)}
+          width={photo.sizes.large.width}
+          height={photo.sizes.large.height}
+          controls={
+            <>
+              <Button variant="ghost" className={cn(TOOL_BUTTON_CLASS, "-ml-3 font-semibold sm:px-3")} onClick={back}>
+                <ArrowLeftIcon />
+                <span className="max-sm:sr-only">{typeof shown?.year === "number" ? t("photo.closeYear", { year: shown.year }) : t("photo.close")}</span>
+              </Button>
+              {position ? (
+                <p data-testid="photo-position" className="text-sm whitespace-nowrap text-muted-foreground">
+                  <span className="max-sm:sr-only">{t("photo.position", position)}</span>
+                  <span aria-hidden="true" className="sm:hidden">
+                    {t("photo.positionShort", position)}
+                  </span>
+                </p>
+              ) : null}
+              <div data-phone-header={phone ? "" : undefined} className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
+                <CopyLinkButton id={photo.id} />
+                <DownloadSlot photo={photo} />
+                {phone ? <PhoneMenu /> : null}
+              </div>
+            </>
+          }
+          previous={
+            <Button
+              size="icon"
+              className={SIDE_BUTTON_CLASS}
+              aria-label={t("photo.prev")}
+              disabled={!place.prev}
+              onClick={() => {
+                go(place.prev);
+              }}
+            >
+              <ChevronLeftIcon className="size-6" />
             </Button>
-            {position ? (
-              <p data-testid="photo-position" className="text-sm whitespace-nowrap text-muted-foreground">
-                <span className="max-sm:sr-only">{t("photo.position", position)}</span>
-                <span aria-hidden="true" className="sm:hidden">
-                  {t("photo.positionShort", position)}
-                </span>
-              </p>
-            ) : null}
-            <div className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
-              <CopyLinkButton id={photo.id} />
-              <DownloadSlot photo={photo} />
+          }
+          next={
+            <Button
+              size="icon"
+              className={SIDE_BUTTON_CLASS}
+              aria-label={t("photo.next")}
+              disabled={!place.next && !failed}
+              onClick={goNext}
+            >
+              <ChevronRightIcon className="size-6" />
+            </Button>
+          }
+          below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
+          details={
+            <div data-testid="photo-details" className="flex flex-col gap-4">
+              <h1 className="text-xl font-semibold break-words">{name}</h1>
+              {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
+              {photo.tags.length > 0 ? (
+                <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">
+                  {photo.tags.map((tag) => (
+                    <TagChip
+                      key={tag}
+                      label={tag}
+                      // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
+                      selected
+                      icon={<CheckIcon />}
+                      onClick={() => {
+                        // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
+                        // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
+                        const search = serializeFilters({ ...wallFilters, tags: [tag] }).toString();
+                        void navigate({ pathname: "/", search: `?${search}` });
+                      }}
+                    />
+                  ))}
+                </section>
+              ) : null}
+              <ExifSection photo={photo} />
+              <LicenseInfo license={photo.license} config={config} />
+              <MapSlot photo={photo} />
             </div>
-          </>
-        }
-        previous={
-          <Button
-            size="icon"
-            className={SIDE_BUTTON_CLASS}
-            aria-label={t("photo.prev")}
-            disabled={!place.prev}
-            onClick={() => {
-              go(place.prev);
-            }}
-          >
-            <ChevronLeftIcon className="size-6" />
-          </Button>
-        }
-        next={
-          <Button
-            size="icon"
-            className={SIDE_BUTTON_CLASS}
-            aria-label={t("photo.next")}
-            disabled={!place.next && !failed}
-            onClick={goNext}
-          >
-            <ChevronRightIcon className="size-6" />
-          </Button>
-        }
-        below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
-        details={
-          <div data-testid="photo-details" className="flex flex-col gap-4">
-            <h1 className="text-xl font-semibold break-words">{name}</h1>
-            {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
-            {photo.tags.length > 0 ? (
-              <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">
-                {photo.tags.map((tag) => (
-                  <TagChip
-                    key={tag}
-                    label={tag}
-                    // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
-                    selected
-                    icon={<CheckIcon />}
-                    onClick={() => {
-                      // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
-                      // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
-                      const search = serializeFilters({ ...wallFilters, tags: [tag] }).toString();
-                      void navigate({ pathname: "/", search: `?${search}` });
-                    }}
-                  />
-                ))}
-              </section>
-            ) : null}
-            <ExifSection photo={photo} />
-            <LicenseInfo license={photo.license} config={config} />
-            <MapSlot photo={photo} />
-          </div>
-        }
-      />
+          }
+        />
+      </div>
       <div className="mx-auto w-full max-w-screen-2xl px-4">
         <CommentsSlot photo={photo} />
       </div>
