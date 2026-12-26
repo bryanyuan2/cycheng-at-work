@@ -73,4 +73,6 @@ Further definitions:
 | data/config.json | creatorName, creatorUrl | string | Author name for attribution and an optional link |
 | data/common-tags.json | (whole file) | string array | The owner's common tags (UI: 常用標籤 / Common tags): canonical, normalized tags, no duplicates, stored sorted by name (`compareStrings`). Maintained in the admin tool and written on save; read by the admin tool and validated by `scripts/validate-data.mjs`; the site does not use it (W4.7). A missing file means an empty list. A tag may be listed before any photo uses it |
 
+The view counts exported each day are not in `data/`: `counts.json` and `daily-YYYY.json` are on the branch `stats`, and the build publishes `data/stats.json` from them (FR-17). Their schemas are in shared.
+
 A single photo's link uses the full 32-character MD5 as its id, never shortened.

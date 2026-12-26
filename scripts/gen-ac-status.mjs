@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 const specDir = "docs/spec";
 const taskDir = "docs/tasks";
 const out = `${taskDir}/ac-status.md`;
-const manual = new Set(["AC-7.2", "AC-8.6", "AC-8.12", "AC-9.1", "AC-9.2", "AC-11.1", "AC-11.8", "AC-16.9"]);
+const manual = new Set(["AC-7.2", "AC-8.6", "AC-8.12", "AC-9.1", "AC-9.2", "AC-11.1", "AC-11.8", "AC-16.9", "AC-17.12"]);
 const real = new Set(["AC-6.1", "AC-6.2", "AC-6.3", "AC-6.5", "AC-6.6", "AC-6.7", "AC-8.25", "AC-8.26", "AC-8.27", "AC-10.1", "AC-10.2", "AC-10.3"]);
 
 const prev = new Map();

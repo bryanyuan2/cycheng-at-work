@@ -4,7 +4,7 @@
 
 **Requirements**
 
-- Every single photo page shows how many people have seen that photo (owner request of 2026-12-26). Each photo has its own count; there is no total for the gallery and no count on the wall.
+- Every single photo page shows how many people have seen that photo (owner request of 2026-12-26). Each photo has its own count; there is no count on the wall. The statistics page of FR-17 ranks the photos and shows the daily total of the gallery (owner decision of 2026-12-27; before, there was no total).
 - A person is a browser: each browser counts once per photo, however often it opens the photo (owner decision of 2026-12-26). The number is therefore an approximation: another device, a private window or cleared browser data counts again, and Safari clears the mark after seven days without a visit.
 - A photo counts once it has been shown for one second in a visible tab, so photos passed quickly with the previous and next buttons do not count.
 - The count comes from a small service, a Cloudflare Worker with a D1 database (owner decision of 2026-12-26), in the new package `packages/counter`. The site stays static and holds no gallery data in the service; without the service everything else on the site works.
@@ -12,7 +12,7 @@
 - The photo id is the MD5 of the original, so a new title, tag, date or year keeps the count.
 - The service stores only photo ids and counts: no IP address, no cookie, no visitor id.
 - The count stands on a line of its own under the photo's title (owner decision of 2026-12-26), an eye icon and 「1,284 人看過」 / "Seen by 1,284 people", in the muted text style of the page. Space for the line is kept while the number loads, so nothing moves when it arrives.
-- The counts are not in git; the owner exports the D1 database regularly, together with the comment backup.
+- The counts are not on `main`; the daily export of FR-17 keeps a copy on the branch `stats`.
 
 **Service contract**
 
