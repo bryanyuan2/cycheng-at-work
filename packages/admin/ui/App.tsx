@@ -161,7 +161,6 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
   const groups = useMemo(() => groupByDay(applyFilters(all, filters)), [all, filters]);
   /** Display order: every selection rule and Left and Right follow it. */
   const order = useMemo(() => groups.flatMap((g) => g.photos.map((p) => p.id)), [groups]);
-  const everything = useMemo(() => groupByDay(all).flatMap((g) => g.photos.map((p) => p.id)), [all]);
   const years = useMemo(() => yearCountsOf(all), [all]);
   const filing = useMemo(() => filingCountsOf(all), [all]);
   const hiddenCount = useMemo(() => all.filter((p) => p.hidden).length, [all]);
@@ -222,7 +221,12 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
     setCurrent(null);
   };
 
-  const neighbour = (delta: -1 | 1) => stepFrom(order, everything, current ?? selection.anchor, delta);
+  // Previous and next start from the photo the panel shows; the last clicked photo may no longer be selected.
+  const stepBase = selectedIds.length === 1 ? (selectedIds[0] ?? null) : (current ?? selection.anchor);
+  // The last display order that held that photo, so it keeps its place when an edit takes it off the wall.
+  const [lastOrder, setLastOrder] = useState<readonly string[]>([]);
+  if (stepBase !== null && order !== lastOrder && order.includes(stepBase)) setLastOrder(order);
+  const neighbour = (delta: -1 | 1) => stepFrom(order, lastOrder, stepBase, delta);
   const move = (delta: -1 | 1) => {
     const next = neighbour(delta);
     if (next === undefined) return;

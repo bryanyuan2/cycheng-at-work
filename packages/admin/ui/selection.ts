@@ -105,20 +105,20 @@ export const rowHeight = (layout: GridLayout, heading: boolean): number => (head
 
 /**
  * Left and Right: the photo before or after the current one in display order, or undefined at the end.
- * A current photo that an edit took out of the filter (tagged while "Unfiled" is on) keeps its place in
- * `everything`, the display order without filters, so the next photo is the one that followed it.
+ * A current photo that an edit took off the wall (tagged while "Unfiled" is on, or given another year) keeps
+ * its place in `lastOrder`, the last display order that held it, so the next photo is the one that followed it.
  */
 export function stepFrom(
   order: readonly string[],
-  everything: readonly string[],
+  lastOrder: readonly string[],
   current: string | null,
   delta: -1 | 1,
 ): string | undefined {
   if (current === null) return delta > 0 ? order[0] : order[order.length - 1];
   const i = order.indexOf(current);
   if (i >= 0) return order[i + delta];
-  const at = everything.indexOf(current);
+  const at = lastOrder.indexOf(current);
   const shown = new Set(order);
-  if (delta > 0) return everything.slice(at + 1).find((id) => shown.has(id));
-  return at < 0 ? order[order.length - 1] : everything.slice(0, at).findLast((id) => shown.has(id));
+  if (delta > 0) return lastOrder.slice(at + 1).find((id) => shown.has(id));
+  return at < 0 ? order[order.length - 1] : lastOrder.slice(0, at).findLast((id) => shown.has(id));
 }

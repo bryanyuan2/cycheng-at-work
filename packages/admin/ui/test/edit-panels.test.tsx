@@ -39,6 +39,24 @@ async function setup(list: Photo[], lang: Language = "en") {
 }
 
 describe("batch panel rows", () => {
+  it("AC-7.27: a tag chosen from the list with the mouse is added with the button beside the field", async () => {
+    const { user, sent } = await setup([
+      makePhoto({ id: id(0), tags: ["sea"] }),
+      makePhoto({ id: id(1) }),
+      makePhoto({ id: id(2) }),
+    ]);
+    await user.click(thumbButton(id(1)));
+    await user.keyboard("{Control>}");
+    await user.click(thumbButton(id(2)));
+    await user.keyboard("{/Control}");
+    const field = within(panel()).getByRole("combobox");
+    await user.click(field);
+    await user.click(within(panel()).getByRole("option", { name: /sea/ }));
+    await user.click(within(panel()).getByRole("button", { name: tr("en", "admin.edit.addTag") }));
+    expect(field).toHaveValue("");
+    expect((await sent()).photos.map((p) => p.tags)).toEqual([["sea"], ["sea"], ["sea"]]);
+  });
+
   const mixed = () => [
     makePhoto({ id: id(0), takenAt: "2024-01-01T10:00:00", tags: ["sea"], license: "by", geoOverride: { lat: 1, lng: 2 } }),
     makePhoto({ id: id(1), takenAt: "2024-01-02T10:00:00", tags: ["sea", "cat"], hidden: true }),
@@ -187,6 +205,30 @@ describe("single edit panel", () => {
     await waitFor(() => expect(thumbs()).toEqual([id(2), id(3)]));
     await user.click(within(panel()).getByRole("button", { name: tr("en", "admin.panel.next") }));
     expect(selected()).toEqual([id(3)]);
+  });
+
+  it("AC-7.28: an undated photo given a date leaves the wall, and previous and next still start from its old place", async () => {
+    const { user } = await setup([1, 2, 3, 4].map((n) => makePhoto({ id: id(n), dateSource: "file" })));
+    await user.click(entry(sidebar("en"), tr("en", "admin.years.unknown")));
+    const before = thumbs();
+    await user.click(thumbButton(before[2] ?? ""));
+    pick([dateField(), "2020-05-06"]);
+    await waitFor(() => expect(thumbs()).toEqual([before[0], before[1], before[3]]));
+    await user.click(within(panel()).getByRole("button", { name: tr("en", "admin.panel.next") }));
+    expect(selected()).toEqual([before[3]]);
+  });
+
+  it("AC-7.28: previous and next start from the photo shown, not from the one just taken out of the selection", async () => {
+    const { user } = await setup(list());
+    const [first, second, third] = thumbs();
+    await user.click(thumbButton(first ?? ""));
+    await user.keyboard("{Control>}");
+    await user.click(thumbButton(second ?? ""));
+    await user.click(thumbButton(first ?? ""));
+    await user.keyboard("{/Control}");
+    expect(selected()).toEqual([second]);
+    await user.click(within(panel()).getByRole("button", { name: tr("en", "admin.panel.next") }));
+    expect(selected()).toEqual([third]);
   });
 
   it("AC-7.28: date and time commit once when both are left, keeping seconds and the UTC offset", async () => {

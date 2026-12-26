@@ -54,9 +54,9 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
   const counts = batchTagCounts(data, ids);
   const present = new Set(counts.map((c) => c.tag));
   const suggested = topTags.filter((tag) => !present.has(tag));
-  /** Runs a tag edit with the row's own field; only Replace accepts an empty field (clears the tags). */
-  const runOnField = (make: (tags: string[]) => Edit, allowEmpty = false) => () => {
-    const field = document.getElementById(otherTagsId) as HTMLInputElement | null;
+  /** Runs a tag edit with the tags of a field, then clears it; only Replace accepts an empty field (clears the tags). */
+  const runOnField = (fieldId: string, make: (tags: string[]) => Edit, allowEmpty = false) => () => {
+    const field = document.getElementById(fieldId) as HTMLInputElement | null;
     const tags = field ? splitTags(field.value) : [];
     if (!field || (tags.length === 0 && !allowEmpty)) return;
     if (apply(make(tags))) field.value = "";
@@ -115,17 +115,25 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
             })}
           </ul>
         )}
-        <TagInput
-          id={SELECTION_TAG_INPUT_ID}
-          label={t("admin.batch.tagInput")}
-          placeholder={t("admin.batch.tagPlaceholder", { count: ids.length })}
-          suggestions={tagSuggestions}
-          multiple
-          onSubmit={(text) => {
-            const tags = splitTags(text);
-            return tags.length > 0 && apply(addTags(ids, tags));
-          }}
-        />
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <TagInput
+              id={SELECTION_TAG_INPUT_ID}
+              label={t("admin.batch.tagInput")}
+              placeholder={t("admin.batch.tagPlaceholder", { count: ids.length })}
+              suggestions={tagSuggestions}
+              multiple
+              onSubmit={(text) => {
+                const tags = splitTags(text);
+                return tags.length > 0 && apply(addTags(ids, tags));
+              }}
+            />
+          </div>
+          {/* Choosing a suggestion only completes the text, so touch and mouse need a way to add it. */}
+          <Button variant="outline" onClick={runOnField(SELECTION_TAG_INPUT_ID, (tags) => addTags(ids, tags))}>
+            {t("admin.edit.addTag")}
+          </Button>
+        </div>
       </section>
 
       {suggested.length > 0 ? (
@@ -163,10 +171,10 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
             {t("admin.batch.otherTagsHint")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={runOnField((tags) => removeTags(ids, tags))}>
+            <Button size="sm" variant="outline" onClick={runOnField(otherTagsId, (tags) => removeTags(ids, tags))}>
               {t("admin.batch.removeTags")}
             </Button>
-            <Button size="sm" variant="outline" onClick={runOnField((tags) => replaceTags(ids, tags), true)}>
+            <Button size="sm" variant="outline" onClick={runOnField(otherTagsId, (tags) => replaceTags(ids, tags), true)}>
               {t("admin.batch.replaceTag")}
             </Button>
           </div>
