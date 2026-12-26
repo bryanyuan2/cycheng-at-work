@@ -99,3 +99,27 @@ for (const lang of LANGS) {
     });
   }
 }
+
+test("AC-8.74: a finger that starts a swipe on the other-tags menu does not open it, a tap does", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await openWall(page, "?year=2022", "en");
+  const others = page.getByTestId("tag-bar").getByRole("button", { name: /^\d+ other tags$/ });
+  await others.scrollIntoViewIfNeeded();
+  const b = await others.boundingBox();
+  if (!b) throw new Error("menu button missing");
+  const scrolled = () => page.getByTestId("tag-bar").evaluate((el) => el.scrollLeft);
+  const before = await scrolled();
+  const [x, y] = [b.x + 20, b.y + b.height / 2];
+  const touch = await context.newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 8; i++) await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + i * 12, y }] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect.poll(scrolled).toBeLessThan(before);
+  await expect(page.getByRole("menu")).toHaveCount(0);
+
+  await others.scrollIntoViewIfNeeded();
+  await others.tap();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await context.close();
+});
