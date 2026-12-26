@@ -1,9 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { photoId } from "../../packages/site/test/fixtures.ts";
 import { stubImages } from "./helpers.ts";
 import { guardPlaceholderImages } from "./placeholder-guard.ts";
 
 guardPlaceholderImages(test);
+
+/** The table is folded when the page opens (AC-8.80). */
+async function openTable(page: Page, lang: "zh-TW" | "en") {
+  await page.getByRole("button", { name: lang === "en" ? "Full photo details" : "完整拍攝資訊" }).click();
+}
 
 const VIEWPORTS = [
   { name: "phone", width: 375, height: 812 },
@@ -12,10 +17,11 @@ const VIEWPORTS = [
 
 for (const lang of ["zh-TW", "en"] as const) {
   for (const v of VIEWPORTS) {
-    test(`AC-8.48: the EXIF table fits its container and the long lens name wraps (${lang}, ${v.name})`, async ({ page }) => {
+    test(`AC-8.48: the opened EXIF table fits its container and the long lens name wraps (${lang}, ${v.name})`, async ({ page }) => {
       await page.setViewportSize({ width: v.width, height: v.height });
       await stubImages(page);
       await page.goto(`./photo/${photoId("exif-table")}?lang=${lang}`);
+      await openTable(page, lang);
       const table = page.getByTestId("exif-table");
       await table.waitFor();
       const m = await page.evaluate(() => {
@@ -57,6 +63,7 @@ for (const lang of ["zh-TW", "en"] as const) {
       await page.setViewportSize({ width: v.width, height: v.height });
       await stubImages(page);
       await page.goto(`./photo/${photoId("undated-1")}?lang=${lang}`);
+      await openTable(page, lang);
       const row = page.locator('[data-testid="exif-table"] tr[data-row="taken"] td');
       await expect(row).toHaveText(lang === "en" ? "Unknown" : "未知");
       const m = await page.evaluate(() => {
