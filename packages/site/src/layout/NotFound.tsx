@@ -20,8 +20,8 @@ import {
   type Filters,
 } from "../gallery/filters.ts";
 import { sortLabel } from "../gallery/labels.ts";
+import { FilterRow } from "../gallery/FilterRow.tsx";
 import { TagBar } from "../gallery/TagBar.tsx";
-import { usePhone } from "../gallery/use-phone.ts";
 import { YEAR_CHIP_CLASS, YearBar } from "../gallery/YearBar.tsx";
 import { isPhotoLocationState } from "./scroll-memory.ts";
 
@@ -94,7 +94,7 @@ export function FilterBox({
           <TagChip
             label={filters.year === UNKNOWN_YEAR ? t("gallery.years.unknown") : String(filters.year)}
             selected
-            className={YEAR_CHIP_CLASS.selected}
+            className={YEAR_CHIP_CLASS}
             icon={<CheckIcon />}
             onClick={() => {
               // Dropping the year means every year, not the default one (AC-8.68).
@@ -107,7 +107,7 @@ export function FilterBox({
             label={formatDate(filters.date, lang)}
             title={t("gallery.calendar.date")}
             selected
-            className={YEAR_CHIP_CLASS.selected}
+            className={YEAR_CHIP_CLASS}
             icon={<CheckIcon />}
             onClick={() => {
               onChange(without("date"));
@@ -143,7 +143,7 @@ function useCarriedFilters(): Filters {
 
 /**
  * Friendly not-found page: "photo" for unknown or hidden photo ids, "page" for other paths.
- * The wall's tag bar row and year row sit on top, unchanged; a pixel camera, the message, the
+ * The wall's year menu and tag chips sit on top; a pixel camera, the message, the
  * carried filters as chips (choosing one drops it and goes back to the wall) and a link home follow.
  */
 export function NotFound({ variant }: { variant: "photo" | "page" }) {
@@ -153,9 +153,8 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   const { snapshot } = useGallery();
   const { index } = snapshot;
   const photo = variant === "photo";
-  const phone = usePhone();
   const filters = useCarriedFilters();
-  // The year row shows the default year for a missing `year`, as on the wall (AC-8.68).
+  // The year menu shows the default year for a missing `year`, as on the wall (AC-8.68).
   const fallback = useMemo(() => (index ? defaultYear(index, new Date()) : undefined), [index]);
   const shown = resolveYear(filters, fallback);
   // Parameters that are not filters (such as `lang`) always come from the page's own URL.
@@ -196,20 +195,20 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   return (
     <div data-testid="not-found">
       {index ? (
-        <>
-          <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
+        <FilterRow
+          years={yearBar}
+          tags={
             <TagBar
               index={index}
+              // No year file is loaded here, so the counts are of every year, and so is the wall a tag leads to (AC-8.60).
+              choices={{ own: index.tags, others: [], loading: false }}
               selected={filters.tags}
               onChange={(tags) => {
-                go({ ...filters, tags });
+                go(tags.length > 0 ? { tags, sort: filters.sort, allYears: true } : { ...filters, tags });
               }}
             />
-            {/* Phones: one row of two menus, tags at the left and years at the right (AC-8.75). */}
-            {phone ? yearBar : null}
-          </div>
-          {phone ? null : <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">{yearBar}</div>}
-        </>
+          }
+        />
       ) : null}
 
       <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-4 px-4 py-10 text-center sm:py-16">

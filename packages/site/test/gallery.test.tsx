@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Photo } from "@gallery/shared";
@@ -47,7 +47,7 @@ function expectedIds(search: string, list = photos()): string[] {
 }
 
 describe("thumbnail wall", () => {
-  it("AC-8.13: header, tag bar and photo area are stacked with nothing else above the photos", async () => {
+  it("AC-8.13: header, filter row and photo area are stacked with nothing else above the photos", async () => {
     installIntersectionObserver();
     await renderSite(photos(), { url: "/?year=all" });
     await wallReady();
@@ -57,9 +57,9 @@ describe("thumbnail wall", () => {
     expect(header.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(toolbar.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const main = screen.getByRole("main");
-    // The only things in <main> before the photo area are the rows; no heading or text block
-    // besides the count row's status count (AC-8.65).
-    const count = within(screen.getByTestId("count-row")).getByRole("status");
+    // The only thing in <main> before the photo area is the row; no heading or text block
+    // besides the status count (AC-8.65).
+    const count = screen.getByTestId("photo-count");
     const before = [...main.querySelectorAll("*")].filter((el) => el.compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING && !area.contains(el) && el !== count && !count.contains(el));
     expect(before.some((el) => /^(H[1-6]|P)$/.test(el.tagName))).toBe(false);
     expect(before.every((el) => el.contains(toolbar) || toolbar.contains(el) || el.closest("button") || el.tagName === "DIV" || el.tagName === "svg" || el.closest("svg"))).toBe(true);
@@ -85,28 +85,52 @@ describe("thumbnail wall", () => {
     await user.click(screen.getByRole("button", { name: /^street/ }));
     await wallReady(12);
     expect(location()).toBe("/?year=all");
-    expect(screen.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "全部標籤" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("AC-8.14: the header holds the sort, language and theme menus in that order; the tag bar row has no sort menu", async () => {
+  it("AC-8.14: the filter row holds the years, tags, sort menu and calendar button in that order; on phones the sort menu is in the header", async () => {
     installIntersectionObserver();
     await renderSite(photos(), { url: "/?year=all" });
     await wallReady();
     const header = screen.getByRole("banner");
-    const menus = within(header).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(menus).toEqual(["排序方式", "語言", "切換主題"]);
-    const toolbar = screen.getByRole("toolbar", { name: "依標籤篩選" });
-    expect(toolbar.parentElement?.querySelector('[aria-label="排序方式"]')).toBeNull();
+    const headerMenus = (el: HTMLElement) => within(el).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(headerMenus(header)).toEqual(["語言", "切換主題"]);
+    const row = screen.getByTestId("filter-row");
+    const parts = [
+      within(row).getByRole("toolbar", { name: "拍攝年份" }),
+      within(row).getByRole("toolbar", { name: "依標籤篩選" }),
+      within(row).getByRole("button", { name: "排序方式" }),
+      within(row).getByRole("button", { name: "年曆檢視" }),
+    ];
+    parts.slice(1).forEach((el, i) => {
+      expect((parts[i] as HTMLElement).compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+    expect(row.lastElementChild).toBe(parts[3]);
+    // The button shows the short name, the menu the full ones.
+    expect(parts[2]).toHaveTextContent(/^由新到舊$/);
+    cleanup();
+
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    await renderSite(photos(), { url: "/?year=all" });
+    await wallReady();
+    expect(headerMenus(screen.getByRole("banner"))).toEqual(["排序方式", "語言", "切換主題"]);
+    expect(within(screen.getByTestId("filter-row")).queryByRole("button", { name: "排序方式" })).toBeNull();
+    vi.unstubAllGlobals();
   });
 
-  it("AC-8.16: clicking All clears every tag filter", async () => {
+  it("AC-8.16: clicking All tags clears every tag filter", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?tag=cat&sort=oldest&year=all" });
     await wallReady(6);
-    await user.click(screen.getByRole("button", { name: "全部" }));
+    await user.click(screen.getByRole("button", { name: "全部標籤" }));
     expect(location()).toBe("/?sort=oldest&year=all");
-    expect(screen.getByRole("button", { name: "全部" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "全部標籤" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -260,7 +284,7 @@ describe("thumbnail wall", () => {
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?year=all" });
     await wallReady();
-    const all = screen.getByRole("button", { name: "全部" });
+    const all = screen.getByRole("button", { name: "全部標籤" });
     all.focus();
     await user.keyboard("{ArrowRight}");
     const cat = screen.getByRole("button", { name: /^cat/ });
@@ -305,7 +329,7 @@ describe("thumbnail wall", () => {
         // Literal strings: the keys are gone. Exact match, so the tag bar and "Clear filters" do not count.
         expect(screen.queryByRole("button", { name: lang === "en" ? /^Filter$/ : /^篩選$/ })).toBeNull();
         expect(screen.queryByRole("dialog")).toBeNull();
-        // The sort menu is still there, in the header (since 2026-12-25).
+        // The sort menu is still there, in the filter row (W4.94).
         expect(screen.getByRole("button", { name: lang === "en" ? "Sort by" : "排序方式" })).toBeInTheDocument();
         r.unmount();
       }
@@ -319,7 +343,7 @@ describe("thumbnail wall", () => {
       expect(json.gallery.filter).not.toHaveProperty("clear");
       expect(json.gallery.filter).toHaveProperty("label");
       expect(json.gallery.filter).toHaveProperty("all");
-      expect(json.gallery.filter).toHaveProperty("more");
+      expect(json.gallery.filter).toHaveProperty("others_other");
     }
   });
 

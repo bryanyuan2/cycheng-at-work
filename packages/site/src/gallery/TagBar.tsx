@@ -2,36 +2,45 @@ import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } fr
 import type { GalleryIndex } from "@gallery/shared";
 import { CheckIcon, Dropdown, FilterIcon, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 import { fitTagBar, type FitResult } from "./tag-fit.ts";
+import { CalendarChevron } from "./PhotoCalendar.tsx";
 import { ALL_VALUE, usePhone } from "./use-phone.ts";
+import type { TagChoices, TagCount } from "./year-tags.ts";
 
 export interface TagBarProps {
-  /** `years` and `undatedCount` give the phone menu's "All" its count (AC-8.74). */
+  /** Every tag, for the phone menu; `years` and `undatedCount` give its "All tags" a count (AC-8.74). */
   index: Pick<GalleryIndex, "tags"> & Partial<Pick<GalleryIndex, "years" | "undatedCount">>;
   selected: readonly string[];
-  onChange: (tags: string[]) => void;
+  /** The shown year's tags and the others (AC-8.78, AC-8.79). */
+  choices: TagChoices;
+  /** `outside`: no photo of the shown year has the chosen tag, so the wall needs every year (AC-8.79). */
+  onChange: (tags: string[], outside: boolean) => void;
 }
 
 /**
- * "All", then the tags in usage order (index.json `tags`, all years) with their counts, filling two
- * lines at every width, and a "More" menu with the rest as the second line's last item. A chosen
- * tag that does not fit takes the place of the last chip(s) until it is cleared (AC-8.69, owner
- * decision of 2026-12-25; featuredTags and featuredLimit no longer apply). One tag is selected at
- * a time, like the year row; choosing the selected tag again clears it. Left and Right move focus
- * between items. A hidden copy of every chip measures their widths. On phones (below 640 px) the
- * row is one menu instead, its button showing the chosen tag or "All" (AC-8.74, owner request of
- * 2026-12-25).
+ * "All tags", then the shown year's tags with that year's counts on one line, most used first, and
+ * a menu with the rest: the shown year's own tags that do not fit, then the tags of other years,
+ * which switch the wall to every year (AC-8.69, AC-8.78, AC-8.79, W4.94). A chosen tag that does
+ * not fit takes the place of the last chip(s) until it is cleared. One tag is selected at a time;
+ * choosing the selected tag again clears it. Left and Right move focus between items. A hidden
+ * copy of every chip measures their widths. On phones (below 640 px) one menu with every tag takes
+ * the row's place, its button showing the chosen tag or "All tags" (AC-8.74).
  */
-export function TagBar({ index, selected, onChange }: TagBarProps) {
+export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const selectedTag = selected[0];
-  // A chosen tag with no public photo still shows, pressed, with count 0 (AC-8.69).
-  const tags =
-    selectedTag === undefined || index.tags.some((x) => x.name === selectedTag)
-      ? index.tags
-      : [...index.tags, { name: selectedTag, count: 0 }];
+  // A chosen tag the shown year does not have still shows, pressed, with count 0 (AC-8.69), or
+  // with no count while the year is loading (AC-8.78).
+  const tags: readonly { name: string; count: number | undefined }[] =
+    selectedTag === undefined || choices.own.some((x) => x.name === selectedTag)
+      ? choices.own
+      : [...choices.own, { name: selectedTag, count: choices.loading ? undefined : 0 }];
+  const others = choices.others.filter((x) => x.name !== selectedTag);
+  const hasOthers = others.length > 0;
+  // The most tags the menu can hold: its button is measured with this number.
+  const menuMax = tags.length + others.length;
   const tagKeys = tags.map((x) => x.name).join("\n");
   const [fit, setFit] = useState<FitResult | null>(null);
   const phone = usePhone();
@@ -50,10 +59,11 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       all: widths.get("all") ?? 0,
       chips: tagKeys === "" ? [] : tagKeys.split("\n").map((key) => ({ key, width: widths.get(`tag:${key}`) ?? 0 })),
       more: widths.get("more") ?? 0,
+      hasOthers,
       selected: selectedTag,
     });
     setFit((prev) => (prev && prev.shown.join("\n") === next.shown.join("\n") && prev.more.join("\n") === next.more.join("\n") ? prev : next));
-  }, [tagKeys, selectedTag]);
+  }, [tagKeys, selectedTag, hasOthers]);
 
   useLayoutEffect(() => {
     measure();
@@ -64,15 +74,17 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
     return () => {
       ro.disconnect();
     };
-  }, [measure, lang, phone]);
+  }, [measure, lang, phone, menuMax]);
 
   const byName = new Map(tags.map((x) => [x.name, x]));
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);
   const shown = fit ? pick(fit.shown) : tags;
   const more = fit ? pick(fit.more) : [];
 
+  const isOutside = (tag: string) => choices.others.some((x) => x.name === tag);
   const toggle = (tag: string) => {
-    onChange(selected.includes(tag) ? [] : [tag]);
+    if (selected.includes(tag)) onChange([], false);
+    else onChange([tag], isOutside(tag));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -91,7 +103,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       selected={selected.length === 0}
       icon={<CheckIcon />}
       onClick={() => {
-        onChange([]);
+        onChange([], false);
       }}
     />
   );
@@ -107,22 +119,33 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       }}
     />
   );
-  const moreMenu = (options: typeof tags) => (
+  const menu = [
+    ...more.map((x) => ({ value: x.name, label: x.count === undefined ? x.name : `${x.name} (${formatNumber(x.count, lang)})` })),
+    ...others.map((x) => ({ value: x.name, label: t("gallery.filter.allYears", { tag: x.name, count: x.count }) })),
+  ];
+  const moreMenu = (options: typeof menu, count: number) => (
     <Dropdown
-      className="ml-auto h-8 shrink-0 rounded-full"
-      aria-label={t("gallery.filter.more")}
-      label={t("gallery.filter.more")}
-      options={options.map((x) => ({ value: x.name, label: `${x.name} (${formatNumber(x.count, lang)})` }))}
+      className="h-8 shrink-0 gap-1.5 rounded-full border-transparent px-2 whitespace-nowrap text-primary"
+      label={
+        <>
+          {t("gallery.filter.others", { count })}
+          <CalendarChevron />
+        </>
+      }
+      options={options}
       value=""
       onValueChange={toggle}
     />
   );
 
   if (phone) {
+    // Every tag over all years; a chosen tag with no public photo comes last with count 0.
+    const allTags: readonly TagCount[] =
+      selectedTag === undefined || index.tags.some((x) => x.name === selectedTag) ? index.tags : [...index.tags, { name: selectedTag, count: 0 }];
     const current = selectedTag ?? t("gallery.filter.all");
     // "All" counts every public photo; a tag its own photos (AC-8.74).
     const total = index.years ? index.years.reduce((sum, y) => sum + y.count, 0) + (index.undatedCount ?? 0) : undefined;
-    const currentCount = selectedTag === undefined ? total : byName.get(selectedTag)?.count;
+    const currentCount = selectedTag === undefined ? total : allTags.find((x) => x.name === selectedTag)?.count;
     const withCount = (label: string, count: number | undefined) =>
       count === undefined ? label : `${label} (${formatNumber(count, lang)})`;
     return (
@@ -139,11 +162,12 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
           }
           options={[
             { value: ALL_VALUE, label: withCount(t("gallery.filter.all"), total) },
-            ...tags.map((x) => ({ value: x.name, label: withCount(x.name, x.count) })),
+            ...allTags.map((x) => ({ value: x.name, label: withCount(x.name, x.count) })),
           ]}
           value={selectedTag ?? ALL_VALUE}
           onValueChange={(v) => {
-            onChange(v === ALL_VALUE ? [] : [v]);
+            if (v === ALL_VALUE) onChange([], false);
+            else onChange([v], isOutside(v));
           }}
         />
       </div>
@@ -162,9 +186,9 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
       >
         {allChip}
         {shown.map(chip)}
-        {more.length > 0 ? moreMenu(more) : null}
+        {menu.length > 0 ? moreMenu(menu, menu.length) : null}
       </div>
-      {/* Every chip at its natural width, out of sight, for the two-line fit. */}
+      {/* Every chip at its natural width, out of sight, for the one-line fit; the menu with its largest number. */}
       <div
         ref={measureRef}
         aria-hidden="true"
@@ -181,7 +205,7 @@ export function TagBar({ index, selected, onChange }: TagBarProps) {
           </div>
         ))}
         <div data-fit-key="more" className="inline-flex">
-          {moreMenu([])}
+          {moreMenu([], menuMax)}
         </div>
       </div>
     </div>

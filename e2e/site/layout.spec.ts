@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openWall } from "./helpers.ts";
+import { openWall, stubImages } from "./helpers.ts";
 import { guardPlaceholderImages } from "./placeholder-guard.ts";
 
 guardPlaceholderImages(test);
@@ -58,65 +58,63 @@ for (const w of WIDTHS) {
     }
   });
 
-  test(`AC-8.14 AC-8.13: ${w.name} width: sort, language and theme sit in the header; the tag bar fills two lines and "More" closes it`, async ({ page }) => {
+  test(`AC-8.14 AC-8.13: ${w.name} width: every filter sits on one row under the header, inside the viewport`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
     const NAMES = {
-      "zh-TW": { tags: "依標籤篩選", photos: "相片", more: "更多", sort: "排序方式", lang: "語言", theme: "切換主題" },
-      en: { tags: "Filter by tag", photos: "Photos", more: "More", sort: "Sort by", lang: "Language", theme: "Toggle theme" },
+      "zh-TW": { tags: "依標籤篩選", photos: "相片", others: /^其他 \d+ 個標籤$/, sort: "排序方式", lang: "語言", theme: "切換主題" },
+      en: { tags: "Filter by tag", photos: "Photos", others: /^\d+ other tags$/, sort: "Sort by", lang: "Language", theme: "Toggle theme" },
     } as const;
     for (const lang of ["zh-TW", "en"] as const) {
       const n = NAMES[lang];
-      // No tag, then "extra-12b": the least used tag (one photo, last by name), always in "More" (AC-8.69).
-      for (const query of ["?year=all", "?tag=extra-12b&year=all"]) {
+      // No tag; "extra-12b", the least used tag, always in the menu until chosen (AC-8.69); a chosen day.
+      for (const query of ["?year=all", "", "?tag=extra-12b&year=all", "?tag=extra-12b&date=2024-12-20"]) {
         await openWall(page, query, lang);
         const banner = page.getByRole("banner");
         const header = await banner.boundingBox();
-        const toolbar = await page.getByRole("toolbar", { name: n.tags }).boundingBox();
+        const row = await page.getByTestId("filter-row").boundingBox();
         const area = await page.getByRole("region", { name: n.photos }).boundingBox();
-        if (!header || !toolbar || !area) throw new Error("layout element missing");
-        // Stacked: header, then the tag bar row, then the photo area.
-        expect(toolbar.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
-        expect(area.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 1);
-        // Header menus, left to right: sort, language, theme; all inside the viewport.
+        if (!header || !row || !area) throw new Error("layout element missing");
+        // Stacked: header, then the filter row, then the photo area.
+        expect(row.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+        expect(area.y).toBeGreaterThanOrEqual(row.y + row.height - 1);
         const menus = await banner.getByRole("button").evaluateAll((els) =>
           els.map((el) => ({ label: el.getAttribute("aria-label"), ...el.getBoundingClientRect().toJSON() as DOMRect })),
         );
-        expect(menus.map((m) => m.label)).toEqual([n.sort, n.lang, n.theme]);
+        expect(menus.map((m) => m.label)).toEqual(w.width < 640 ? [n.sort, n.lang, n.theme] : [n.lang, n.theme]);
         for (let i = 1; i < menus.length; i++) expect(menus[i]!.left).toBeGreaterThanOrEqual(menus[i - 1]!.right);
         for (const m of menus) {
           expect(m.left).toBeGreaterThanOrEqual(0);
           expect(m.right).toBeLessThanOrEqual(w.width);
         }
-        await expect(page.getByRole("main").getByRole("button", { name: n.sort })).toHaveCount(0);
-        // Phones show the tag menu of AC-8.74 instead of the chips (owner request, 2026-12-25).
+        // Phones show the menus of AC-8.74 and AC-8.75 instead.
         if (w.width < 640) continue;
-        // "More" is the toolbar's last item, at the right end of the second line.
-        await expect(page.getByRole("toolbar", { name: n.tags }).getByRole("button").last()).toHaveAttribute("aria-label", n.more);
-        const layout = await page.evaluate((label) => {
-          const bar = document.querySelector<HTMLElement>(`[role="toolbar"][aria-label="${label}"]`)!;
-          const buttons = [...bar.querySelectorAll<HTMLElement>("button")];
-          const more = buttons.at(-1)!;
-          const chips = buttons.slice(0, -1).map((b) => ({ text: b.textContent, ...b.getBoundingClientRect().toJSON() as DOMRect }));
-          const m = more.getBoundingClientRect();
-          const row = bar.getBoundingClientRect();
-          const last = chips.at(-1)!;
+        if (w.width === 1280 && !query.includes("date=")) expect(area.y).toBeLessThanOrEqual(140);
+        // The tags of the shown year arrive with its file; the menu is the toolbar's last item.
+        const tags = page.getByRole("toolbar", { name: n.tags });
+        await expect(tags.getByRole("button").last()).toHaveText(n.others);
+        const layout = await page.getByTestId("filter-row").evaluate((el, label) => {
+          const bar = el.querySelector<HTMLElement>(`[role="toolbar"][aria-label="${label}"]`)!;
+          const buttons = [...el.querySelectorAll<HTMLElement>("button")].filter((b) => !b.closest("[inert]"));
           return {
-            moreRightGap: row.right - m.right,
-            moreCenterOff: Math.abs(m.top + m.height / 2 - (last.top + last.height / 2)),
-            moreInView: m.left >= 0 && m.right <= window.innerWidth,
-            lines: new Set([...chips.map((c) => Math.round(c.top)), Math.round(m.top)]).size,
-            chipsInside: chips.every((c) => c.left >= row.left - 1 && c.right <= row.right + 1),
+            boxes: buttons.map((b) => ({ text: b.textContent, ...b.getBoundingClientRect().toJSON() as DOMRect })),
+            chips: [...bar.querySelectorAll<HTMLElement>("button")].map((b) => b.textContent),
             noScroll: bar.scrollWidth <= bar.clientWidth,
-            lastChip: last.text,
           };
         }, n.tags);
-        expect(layout.moreRightGap).toBeLessThanOrEqual(16);
-        expect(layout.moreCenterOff).toBeLessThanOrEqual(2);
-        expect(layout.moreInView).toBe(true);
-        expect(layout.lines).toBe(2);
-        expect(layout.chipsInside).toBe(true);
         expect(layout.noScroll).toBe(true);
-        if (query.includes("extra-12b")) expect(layout.lastChip).toMatch(/^extra-12b/);
+        await noHorizontalScroll(page);
+        for (const b of layout.boxes) {
+          expect(b.left).toBeGreaterThanOrEqual(row.x);
+          expect(b.right).toBeLessThanOrEqual(row.x + row.width);
+        }
+        if (query.includes("extra-12b")) expect(layout.chips.at(-2)).toMatch(/^extra-12b/);
+        // A tablet has no room for a chosen day and a chosen tag on one line: the tags may wrap.
+        if (w.width === 768 && query.includes("date=")) continue;
+        const [first] = layout.boxes;
+        layout.boxes.forEach((b, i) => {
+          expect(Math.abs(b.top + b.height / 2 - (first!.top + first!.height / 2))).toBeLessThanOrEqual(2);
+          expect(b.left).toBeGreaterThanOrEqual(i === 0 ? row.x : layout.boxes[i - 1]!.right);
+        });
       }
     }
   });
@@ -129,7 +127,7 @@ for (const w of WIDTHS) {
       const boxes = () =>
         // The language and theme menus are always the header's last two buttons.
         banner.getByRole("button").evaluateAll((els) => els.slice(-2).map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
-      await expect(banner.getByRole("button")).toHaveCount(3);
+      await expect(banner.getByRole("button")).toHaveCount(w.width < 640 ? 3 : 2);
       const before = await boxes();
       await page.locator("[data-photo-id] a").first().click();
       await expect(page.getByTestId("photo-details")).toBeVisible();
@@ -174,8 +172,8 @@ for (const lang of ["zh-TW", "en"] as const) {
   test(`AC-8.74: ${lang}: at 375 px the tag bar is one menu inside the viewport; from 640 px the chips are back`, async ({ page }) => {
     const n =
       lang === "en"
-        ? { tags: "Filter by tag", all: "All", current: "Filter by tag: " }
-        : { tags: "依標籤篩選", all: "全部", current: "依標籤篩選：" };
+        ? { tags: "Filter by tag", all: "All tags", current: "Filter by tag: " }
+        : { tags: "依標籤篩選", all: "全部標籤", current: "依標籤篩選：" };
     await page.setViewportSize({ width: 375, height: 812 });
     await openWall(page, "?year=all", lang);
     const toolbar = page.getByRole("toolbar", { name: n.tags });
@@ -284,5 +282,29 @@ for (const width of [320, 375]) {
       const [backBox, prevBox] = await Promise.all([back.boundingBox(), prev.boundingBox()]);
       expect(Math.abs((backBox?.y ?? 0) - (prevBox?.y ?? -100))).toBeLessThanOrEqual(1);
     }
+  });
+}
+
+for (const width of [640, 1280]) {
+  test(`AC-8.78: at ${String(width)} px the tags of the shown year arrive without moving the photo area`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/photos-2024.json*", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await stubImages(page);
+    await page.goto("./?lang=en");
+    const tags = page.getByTestId("tag-bar").getByRole("button");
+    await expect(tags).toHaveText(["All tags"]);
+    const top = () => page.getByRole("region", { name: "Photos" }).evaluate((el) => el.getBoundingClientRect().top);
+    const before = await top();
+    release();
+    await expect(tags.last()).toHaveText(/^\d+ other tags$/);
+    await page.locator("[data-photo-id]").first().waitFor();
+    expect(await top()).toBe(before);
   });
 }

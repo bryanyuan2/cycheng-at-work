@@ -5,8 +5,8 @@ import { guardPlaceholderImages } from "./placeholder-guard.ts";
 guardPlaceholderImages(test);
 
 const VIEWPORTS = [
-  // Phones have no chips on the wall since AC-8.74 and AC-8.75; 640 px is the smallest width with them.
-  { name: "small tablet", width: 640, height: 900 },
+  // Phones have no chips on the wall (AC-8.74); below about 700 px the menu may hold every tag.
+  { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 
@@ -15,7 +15,9 @@ for (const lang of ["zh-TW", "en"] as const) {
     test(`AC-12.9: a tag chip keeps its height when selected (${lang}, ${v.name})`, async ({ page }) => {
       await page.setViewportSize({ width: v.width, height: v.height });
       await openWall(page, "", lang);
-      const chip = page.getByRole("button", { name: /^sunset/ });
+      // The first tag after "All tags": on a tablet only a few fit the line.
+      const label = await page.getByTestId("tag-bar").getByRole("button").nth(1).locator("span").first().innerText();
+      const chip = page.getByTestId("tag-bar").getByRole("button", { name: new RegExp(`^${label}`) });
       await chip.waitFor();
       const before = await chip.boundingBox();
       await chip.click();

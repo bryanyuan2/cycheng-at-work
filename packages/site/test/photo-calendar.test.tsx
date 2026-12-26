@@ -5,7 +5,7 @@ import { buildIndex, type Photo, photoYearKey, type YearKey } from "@gallery/sha
 import { formatDate } from "@gallery/ui";
 import { buildWeeks } from "../src/gallery/calendar.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
-import { installIntersectionObserver, location, renderSite, wallIds, type FakeSource } from "./render.tsx";
+import { installIntersectionObserver, location, renderSite, wallIds, type FakeSource, chooseYear, yearButton } from "./render.tsx";
 
 type Lang = "zh-TW" | "en";
 
@@ -111,16 +111,16 @@ const dayIds = (day: string) => Array.from({ length: DAYS[day] ?? 0 }, (_, i) =>
 
 describe("calendar toggle", () => {
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.55: a collapsed, calendar-green toggle button ends the count row below the year row; nothing of the box shows (${lang})`, async () => {
+    it(`AC-8.55: a collapsed, calendar-green toggle button ends the filter row; nothing of the box shows (${lang})`, async () => {
       installIntersectionObserver();
       const { source } = await renderSite(photos(), { url: "/?year=2023", lang });
       await wallCount(2);
       const button = toggle(lang);
-      const row = screen.getByTestId("count-row");
+      const row = screen.getByTestId("filter-row");
       expect(row.lastElementChild).toBe(button);
       expect(yearRow(lang).contains(button)).toBe(false);
-      expect(screen.getByTestId("year-row").contains(button)).toBe(false);
-      expect(screen.getByTestId("year-row").compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(row.contains(yearRow(lang))).toBe(true);
+      expect(button.previousElementSibling).toBe(within(row).getByRole("button", { name: lang === "en" ? "Sort by" : "排序方式" }));
       expect(button).toHaveAttribute("aria-expanded", "false");
       // Filled with a calendar green so it stands out (owner decision of 2026-12-25).
       expect(button).toHaveClass("bg-calendar-toggle", "text-calendar-toggle-foreground");
@@ -135,7 +135,7 @@ describe("calendar toggle", () => {
     });
   }
 
-  it("AC-8.55: mouse, Enter and Space open and close the box between the count row and the photo area; the URL is untouched", async () => {
+  it("AC-8.55: mouse, Enter and Space open and close the box between the filter row and the photo area; the URL is untouched", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const url = "/?tag=cat&sort=oldest&year=all";
@@ -145,7 +145,7 @@ describe("calendar toggle", () => {
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
     expect(box()).toBeVisible();
     expect(await within(box()).findByRole("heading")).toBeInTheDocument();
-    const row = screen.getByTestId("count-row");
+    const row = screen.getByTestId("filter-row");
     const area = screen.getByRole("region", { name: TEXT["zh-TW"].photos });
     expect(row.compareDocumentPosition(box()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(box().compareDocumentPosition(area) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -319,8 +319,8 @@ describe("calendar year", () => {
     });
     expect(calls(source)).toEqual(["index.json", "photos-2025.json", "photos-2023.json"]);
 
-    // Changing the year row makes the calendar follow the filters again.
-    await user.click(within(yearRow()).getByRole("button", { name: "所有年份" }));
+    // Choosing a year in the filter row makes the calendar follow the filters again.
+    await chooseYear(user, "所有年份");
     await waitFor(() => {
       expect(location()).toBe("/?year=all");
     });
@@ -376,40 +376,41 @@ describe("day filter", () => {
     expect([...wallIds()].sort()).toEqual(dayIds("2025-03-04"));
     expect(cell("2025-03-04")).toHaveAttribute("aria-pressed", "true");
     expect(dayCells().filter((c) => c.getAttribute("aria-pressed") === "true")).toEqual([cell("2025-03-04")]);
-    // The date chip follows the year chips, pressed, with the check icon; the 2025 chip is pressed too.
+    // The date chip follows the year menu, pressed, with the check icon and the count; the menu keeps the year.
     const chips = within(yearRow("en")).getAllByRole("button");
     const dateChip = chips.at(-1);
-    expect(dateChip).toHaveTextContent(formatDate("2025-03-04", "en"));
+    expect(chips).toHaveLength(2);
+    expect(dateChip).toHaveTextContent(`${formatDate("2025-03-04", "en")}3`);
     expect(dateChip).toHaveAttribute("aria-pressed", "true");
     expect(dateChip?.querySelector("svg")).not.toBeNull();
-    expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
+    expect(yearButton()).toHaveTextContent(/^2025106$/);
 
     // The chosen day again removes date and keeps year; 2025 is this fixture's default year
-    // (2026 has no dated photo), so it stays out of the URL (AC-8.68) and its chip stays pressed.
+    // (2026 has no dated photo), so it stays out of the URL (AC-8.68) and the menu keeps showing it.
     await user.click(cell("2025-03-04"));
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest");
     });
-    expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(yearRow("en")).queryByRole("button", { name: formatDate("2025-03-04", "en") })).toBeNull();
+    expect(yearButton()).toHaveTextContent(/^2025106$/);
+    expect(within(yearRow("en")).getAllByRole("button")).toHaveLength(1);
 
     // The date chip removes date and keeps year.
     await user.click(cell("2025-02-03"));
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=2025&date=2025-02-03");
     });
-    await user.click(within(yearRow("en")).getByRole("button", { name: formatDate("2025-02-03", "en") }));
+    await user.click(within(yearRow("en")).getByRole("button", { pressed: true }));
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest");
     });
-    expect(within(yearRow("en")).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
+    expect(yearButton()).toHaveTextContent(/^2025106$/);
 
-    // A year chip or "All years" removes date too.
+    // Another year or "All years" removes date too.
     await user.click(cell("2025-02-03"));
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=2025&date=2025-02-03");
     });
-    await user.click(within(yearRow("en")).getByRole("button", { name: /^2023/ }));
+    await chooseYear(user, "2023");
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=2023");
     });
@@ -420,7 +421,7 @@ describe("day filter", () => {
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=2023&date=2023-06-01");
     });
-    await user.click(within(yearRow("en")).getByRole("button", { name: "All years" }));
+    await chooseYear(user, "All years");
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=all");
     });
@@ -441,8 +442,7 @@ describe("day filter", () => {
     expect(wallIds()).toEqual([photoId("2025-03-04-1")]);
     expect(calls(first.source)).toEqual(["index.json", "photos-2025.json"]);
     // year=unknown is replaced by the date's year.
-    expect(within(yearRow()).getByRole("button", { name: /^2025\d+$/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(yearRow()).getByRole("button", { name: /^未知年份/ })).toHaveAttribute("aria-pressed", "false");
+    expect(yearButton()).toHaveTextContent(/^2025106$/);
     first.unmount();
     const second = await renderSite(photos(), { url: "/?date=2025-03-04" });
     await wallCount(3);
@@ -620,12 +620,11 @@ function pendingYears(list: readonly Photo[]): FakeSource {
   };
 }
 
-describe("count row", () => {
-  const countRow = () => screen.getByTestId("count-row");
-  const count = () => within(countRow()).queryByRole("status");
+describe("photo count", () => {
+  const count = () => screen.queryByTestId("photo-count");
 
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.65: with no filter the count row shows the index.json total before any year file answers, also for sort=added (${lang})`, async () => {
+    it(`AC-8.65: with no filter the count is the index.json total before any year file answers, also for sort=added (${lang})`, async () => {
       installIntersectionObserver();
       const total = lang === "en" ? "110 photos" : "共 110 張相片";
       // A plain / is the default year (AC-8.68): "no filter" is year=all.
@@ -635,14 +634,16 @@ describe("count row", () => {
           expect(count()).toHaveTextContent(total);
         });
         expect(wallIds()).toHaveLength(0);
-        // The status text comes before the calendar button, inside the row.
-        expect(countRow().lastElementChild).toBe(toggle(lang));
-        expect(count()?.compareDocumentPosition(toggle(lang)) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        // A status text before the photo area, for screen readers only from 640 px up.
+        expect(count()).toHaveAttribute("role", "status");
+        expect(count()).toHaveClass("sm:sr-only");
+        const area = screen.getByRole("region", { name: TEXT[lang].photos });
+        expect(count()?.compareDocumentPosition(area) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         r.unmount();
       }
     });
 
-    it(`AC-8.65: with a filter the count row shows the result length once complete, nothing while loading, and the photo area has no count (${lang})`, async () => {
+    it(`AC-8.65: with a filter the count is the result length once complete, nothing while loading, and the photo area has no count (${lang})`, async () => {
       installIntersectionObserver();
       const pending = await renderSite(photos(), { url: "/?year=2023", lang, source: pendingYears(photos()) });
       expect(count()).toBeNull();

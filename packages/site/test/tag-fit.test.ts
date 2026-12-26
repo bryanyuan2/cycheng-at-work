@@ -4,9 +4,9 @@ import { fitTagBar, lineCount, type FitInput } from "../src/gallery/tag-fit.ts";
 const chips = (keys: string[], width = 60) => keys.map((key) => ({ key, width }));
 const TAGS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"];
 
-/** Bar 300 wide, gap 10: "All" 80, chips 60, "More" 70. */
+/** Line 540 wide, gap 10: "All tags" 80, chips 60, the menu 70: "All tags" and 6 chips fit, or 5 with the menu. */
 function input(extra: Partial<FitInput> = {}): FitInput {
-  return { width: 300, gap: 10, all: 80, chips: chips(TAGS), more: 70, ...extra };
+  return { width: 540, gap: 10, all: 80, chips: chips(TAGS), more: 70, ...extra };
 }
 
 describe("tag bar fit (unit)", () => {
@@ -19,28 +19,35 @@ describe("tag bar fit (unit)", () => {
     expect(lineCount([30, 30, 30, 30, 30], 100, 10)).toBe(3);
   });
 
-  it("AC-8.69: every tag that fits on two lines with All is shown, with no More", () => {
-    // Line 1: All + 3 chips (290); line 2: 4 chips (270).
-    const seven = ["a", "b", "c", "d", "e", "f", "g"];
-    expect(fitTagBar(input({ chips: chips(seven) }))).toEqual({ shown: seven, more: [] });
+  it("AC-8.69: every tag that fits on one line with All tags is shown, with no menu", () => {
+    // 80 + 6 * 70 = 500.
+    const six = ["a", "b", "c", "d", "e", "f"];
+    expect(fitTagBar(input({ chips: chips(six) }))).toEqual({ shown: six, more: [] });
     // With zero widths (no layout yet) everything is shown.
     expect(fitTagBar({ width: 0, gap: 0, all: 0, chips: chips(TAGS, 0), more: 0 })).toEqual({ shown: TAGS, more: [] });
   });
 
-  it("AC-8.69: otherwise the longest prefix of the usage order that fits with All and More; the rest in More, in order", () => {
-    // Line 1: All 80 + 3 chips (290). Line 2: 60+70+70+70 = 270 → 3 chips + More.
-    expect(fitTagBar(input())).toEqual({ shown: ["a", "b", "c", "d", "e", "f"], more: ["g", "h", "i", "j", "k"] });
+  it("AC-8.69: with tags of other years the menu always takes its room", () => {
+    const six = ["a", "b", "c", "d", "e", "f"];
+    // 80 + 6 * 70 + 80 = 580 > 540: the last chip gives way to the menu.
+    expect(fitTagBar(input({ chips: chips(six), hasOthers: true }))).toEqual({ shown: six.slice(0, 5), more: ["f"] });
+    expect(fitTagBar(input({ width: 580, chips: chips(six), hasOthers: true }))).toEqual({ shown: six, more: [] });
   });
 
-  it("AC-8.69: a chosen tag in More replaces the last shown chip; a wider one replaces two", () => {
+  it("AC-8.69: otherwise the longest prefix of the usage order that fits with All tags and the menu; the rest in the menu, in order", () => {
+    // 80 + 5 * 70 + 80 = 510.
+    expect(fitTagBar(input())).toEqual({ shown: ["a", "b", "c", "d", "e"], more: ["f", "g", "h", "i", "j", "k"] });
+  });
+
+  it("AC-8.69: a chosen tag in the menu replaces the last shown chip; a wider one replaces two", () => {
     expect(fitTagBar(input({ selected: "i" }))).toEqual({
-      shown: ["a", "b", "c", "d", "e", "i"],
-      more: ["f", "g", "h", "j", "k"],
+      shown: ["a", "b", "c", "d", "i"],
+      more: ["e", "f", "g", "h", "j", "k"],
     });
     const wide = input({ selected: "k", chips: [...chips(TAGS.slice(0, -1)), { key: "k", width: 120 }] });
     expect(fitTagBar(wide)).toEqual({
-      shown: ["a", "b", "c", "d", "k"],
-      more: ["e", "f", "g", "h", "i", "j"],
+      shown: ["a", "b", "c", "k"],
+      more: ["d", "e", "f", "g", "h", "i", "j"],
     });
   });
 
