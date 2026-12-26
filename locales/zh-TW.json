@@ -136,7 +136,16 @@
         "dimensions": "尺寸",
         "offset": "(UTC{{offset}})",
         "size": "{{width}} × {{height}} px"
-      }
+      },
+      "more": "完整拍攝資訊",
+      "separator": "，"
+    },
+    "closeYear": "回到 {{year}} 年相片",
+    "position": "第 {{position}} 張，共 {{total}} 張",
+    "positionShort": "{{position}} / {{total}}",
+    "sameDay": {
+      "label": "同一天",
+      "count_other": "{{count}} 張"
     }
   },
   "map": {

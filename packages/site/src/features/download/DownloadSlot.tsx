@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { downloadKey, type Photo } from "@gallery/shared";
-import { Button, useLanguage, useTranslation, type Language } from "@gallery/ui";
+import { Button, DownloadIcon, useLanguage, useTranslation, type Language } from "@gallery/ui";
 import { cdnBaseUrl } from "../../env.ts";
+import { TOOL_BUTTON_CLASS } from "../../photo/toolbar.ts";
 
 export interface DownloadSlotProps {
   photo: Photo;
@@ -39,10 +40,11 @@ export const DownloadSlot: (props: DownloadSlotProps) => ReactNode = ({ photo })
   if (!photo.downloadable || photo.hidden) return null;
   const details = t("download.details", { format: downloadFormat(photo), size: downloadSize(photo.original.bytes, lang) });
   return (
-    <Button asChild variant="outline" className="whitespace-nowrap">
+    <Button asChild variant="outline" className={TOOL_BUTTON_CLASS}>
       <a href={downloadUrl(photo)} download={photo.original.name}>
-        <span>{t("download.button")}</span>
-        <span className="text-muted-foreground">{details}</span>
+        <DownloadIcon />
+        <span className="max-sm:sr-only">{t("download.button")}</span>
+        <span className="text-muted-foreground max-md:sr-only">{details}</span>
       </a>
     </Button>
   );

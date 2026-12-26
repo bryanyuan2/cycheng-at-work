@@ -328,7 +328,7 @@ describe("load more", () => {
     });
     await screen.findByTestId("photo-details");
     scrollTo.mockClear();
-    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await user.click(screen.getByRole("button", { name: "回到 2024 年相片" }));
     await waitFor(() => {
       expect(location()).toBe("/?year=2024");
     });

@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { LanguageProvider, formatDate, formatTime, createI18n, shootingSummary, type Language } from "@gallery/ui";
@@ -33,6 +34,8 @@ async function openPhoto(photo: Photo, lang: Language) {
   installIntersectionObserver();
   const r = await renderSite([photo], { url: `/photo/${ID}`, lang });
   await screen.findByTestId("photo-details");
+  // The table is folded when the page opens (AC-8.80).
+  await userEvent.click(screen.getByRole("button", { name: lang === "en" ? "Full photo details" : "完整拍攝資訊" }));
   return r;
 }
 
@@ -68,9 +71,8 @@ describe("EXIF table", () => {
       const follows = (a: Element, b: Element) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
       expect(follows(screen.getByLabelText(lang === "en" ? "Tags" : "標籤"), table)).toBe(true);
       expect(follows(table, screen.getByRole("heading", { name: /授權|License/ }))).toBe(true);
-      // No summary lines under the title: the table is the page's only EXIF display.
-      expect(screen.queryByTestId("exif-summary")).toBeNull();
-      expect(screen.queryByTestId("shooting-summary")).toBeNull();
+      expect(follows(screen.getByTestId("exif-summary"), table)).toBe(true);
+      // The admin's summary lines are not used here.
       expect(screen.getByTestId("photo-details")).not.toHaveTextContent(`${formatDate(takenAt, lang)} · Fujifilm X-T5`);
       expect(screen.getByTestId("photo-details")).not.toHaveTextContent("f/2.8 · 1/250 s");
     });
