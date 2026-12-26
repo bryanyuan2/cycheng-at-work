@@ -62,6 +62,13 @@ router starts, so reloading `/photo/<id>` shows the photo page.
 - A year filter loads only that year.
 - `/photo/<id>` looks up `photoYears` in `index.json` and loads only that year.
 
+## Resource hints
+
+`src/features/preload/` adds to the built `index.html` a preconnect to the CDN, a modulepreload of the
+zh-TW locale chunk and a preload of `data/index.json`; share pages add their year file and large image
+(AC-8.76). A preload only helps when its URL and its `crossorigin` match the real request exactly, so
+change both together. Rules and budgets: `docs/performance.md`.
+
 ## Slots for W4
 
 - `src/features/download/DownloadSlot.tsx`: the download original button

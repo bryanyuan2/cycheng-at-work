@@ -150,6 +150,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar | auto-pass |
 | AC-8.74 | Phone tag menu (owner request of 2026-12-25). Below 640 px wide, the toolbar nam | auto | w4.2-site | auto-pass |
 | AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide, the toolbar na | auto | w4.6-year-row | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

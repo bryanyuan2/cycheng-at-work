@@ -125,6 +125,28 @@ describe("site build", () => {
     expect(total).toBeLessThanOrEqual(51_200);
   });
 
+  it("AC-8.76: the main script stays within its size budget and holds no Leaflet code", () => {
+    const html = readFileSync(join(dist, "index.html"), "utf8");
+    const main = /<script type="module"[^>]* src="\/gallery\/([^"]+)"/.exec(html)?.[1];
+    const js = readFileSync(join(dist, main ?? "missing"));
+    expect(gzipSync(js).length).toBeLessThanOrEqual(205_000);
+    // A class name only Leaflet's own code writes; it must be in a chunk, and not in this one.
+    const holders = walk(join(dist, "assets")).filter((f) => f.endsWith(".js") && readFileSync(f, "utf8").includes("leaflet-zoom-animated"));
+    expect(holders).toHaveLength(1);
+    expect(relative(dist, holders[0] ?? "")).not.toBe(main);
+  });
+
+  it("AC-8.76: index.html hints the CDN, the locale chunk and index.json once each, and no year file or image", () => {
+    const html = readFileSync(join(dist, "index.html"), "utf8");
+    const head = html.slice(0, html.indexOf("</head>"));
+    const links = [...head.matchAll(/<link rel="(preconnect|modulepreload|preload)"[^>]*>/g)].map((m) => m[0]);
+    expect(links).toHaveLength(3);
+    expect(links[0]).toBe('<link rel="preconnect" href="https://cdn.example.test" />');
+    const locale = /^<link rel="modulepreload" crossorigin href="\/gallery\/(assets\/zh-TW-[^"]+\.js)" \/>$/.exec(links[1] ?? "")?.[1];
+    expect(readFileSync(join(dist, locale ?? "missing"), "utf8")).toContain("工作相片記錄");
+    expect(links[2]).toBe('<link rel="preload" href="/gallery/data/index.json" as="fetch" crossorigin="anonymous" />');
+  });
+
   it("AC-12.2: changing --primary in the ui tokens changes the site's built CSS", async () => {
     const tokens = readFileSync(tokensPath, "utf8");
     expect(tokens).toMatch(/--primary: #1d4ed8;/);

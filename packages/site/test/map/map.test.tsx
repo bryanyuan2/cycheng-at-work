@@ -7,7 +7,7 @@ import { circleMarker, map as leafletMap } from "leaflet";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../../locales/en.json";
 import zh from "../../../../locales/zh-TW.json";
-import { MAP_CLASS, MARKER_CLASS } from "../../src/features/map/MapSlot.tsx";
+import { MAP_CLASS, MARKER_CLASS } from "../../src/features/map/map-config.ts";
 import { makePhoto, photoId } from "../fixtures.ts";
 import { installIntersectionObserver, renderSite } from "../render.tsx";
 

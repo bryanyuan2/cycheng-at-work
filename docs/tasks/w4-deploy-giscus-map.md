@@ -45,6 +45,7 @@ Every AC below has a matching automated test that passes:
 - AC-8.30
 - Configuration checks: workflow contents, Giscus settings; items that need real runs (AC-9.1, 9.2, 11.1, 11.8, 8.12) go into the manual checklist of w5-verify
 - AC-8.71 (feature change feat/home-seo)
+- AC-8.76 (feature change, Lighthouse audit of 2026-12-26)
 
 ## Out of scope
 
