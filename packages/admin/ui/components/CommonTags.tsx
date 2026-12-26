@@ -1,42 +1,8 @@
-// Common tags (常用標籤 / Common tags, FR-7): the filter chips shared by the second row under the
-// tag bar and the "Filter" side panel, and the "Add common tag" control at the end of the row.
+// The "Add common tag" control (常用標籤 / Common tags, FR-7) of the tag management dialog.
 
 import { useId } from "react";
 import type { KeyboardEvent } from "react";
-import { Button, CheckIcon, Input, TagChip, useTranslation } from "@gallery/ui";
-
-export interface CommonTagCount {
-  name: string;
-  count: number;
-}
-
-export interface CommonTagFilterChipsProps {
-  /** Common tags in display order (most photos first, ties by name, 0-photo tags last). */
-  items: readonly CommonTagCount[];
-  /** The tag filter shared with the tag bar. */
-  selected: readonly string[];
-  onToggle: (tag: string) => void;
-}
-
-/** One chip per common tag with its count; selected when the tag filter has the tag. */
-export function CommonTagFilterChips({ items, selected, onToggle }: CommonTagFilterChipsProps) {
-  return (
-    <>
-      {items.map((x) => (
-        <TagChip
-          key={x.name}
-          label={x.name}
-          count={x.count}
-          selected={selected.includes(x.name)}
-          icon={<CheckIcon />}
-          onClick={() => {
-            onToggle(x.name);
-          }}
-        />
-      ))}
-    </>
-  );
-}
+import { Button, Input, useTranslation } from "@gallery/ui";
 
 export interface CommonTagAddProps {
   /** Existing tags offered as autocomplete. */
@@ -60,14 +26,14 @@ export function CommonTagAdd({ suggestions, onAdd }: CommonTagAddProps) {
     submit(e.currentTarget);
   };
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex items-center gap-2">
       <Input
         id={fieldId}
         aria-label={t("admin.commonTags.add")}
         placeholder={t("admin.commonTags.add")}
         list={listId}
         autoComplete="off"
-        className="h-8 w-40"
+        className="min-w-0 flex-1"
         onKeyDown={onKeyDown}
       />
       <datalist id={listId}>
@@ -78,7 +44,7 @@ export function CommonTagAdd({ suggestions, onAdd }: CommonTagAddProps) {
       <Button
         size="sm"
         variant="outline"
-        className="h-8 shrink-0"
+        className="h-10 shrink-0"
         onClick={() => {
           submit(document.getElementById(fieldId) as HTMLInputElement | null);
         }}

@@ -1,4 +1,4 @@
-// Browser layout checks of the admin tool (AC-12.4). Each run starts its own admin server on a
+// Browser layout checks of the admin tool (AC-12.4, AC-7.26). Each run starts its own admin server on a
 // temp data dir; no webServer entry. Run with `npm run e2e` (not in CI).
 
 import { mkdtempSync, rmSync } from "node:fs";
@@ -30,10 +30,10 @@ test.beforeAll(async () => {
   await build({ configFile: join(import.meta.dirname, "../../packages/admin/vite.config.ts"), logLevel: "warn" });
   root = mkdtempSync(join(tmpdir(), "admin-e2e-"));
   // No creatorName: the reminder banner is part of the layout under test.
-  // One photo without an EXIF date so the Unknown year chip shows in the year row.
+  // One photo without an EXIF date so the sidebar has its Unknown year entry.
   const photos = samplePhotos(80).map((p, i) => (i === 0 ? withDerivedYear({ ...p, dateSource: "file" as const }) : p));
   await writeDataDir(join(root, "data"), photos, { travel: ["trip"] }, {});
-  // Enough common tags to overflow a phone row, which must scroll inside itself.
+  // Enough common tags to overflow a phone row, which the sidebar must wrap or cut inside itself.
   const common = ["sunset", "family", "street", "night", "food", "sea", "a rather long common tag name", "never used yet"];
   await writeJsonFile(join(root, "data", COMMON_TAGS_FILE), common, commonTagsDocument);
   admin = await startAdmin({ dataDir: join(root, "data"), cacheDir: join(root, ".cache") });
@@ -52,16 +52,7 @@ async function expectNoHorizontalOverflow(page: Page, width: number) {
   }));
   expect(sizes.doc).toBeLessThanOrEqual(sizes.inner);
   expect(sizes.body).toBeLessThanOrEqual(sizes.inner);
-  // The year row is a toolbar of its own (its name differs per language), found by its All years chip.
-  const yearRow = page.locator('[data-year-row]');
-  await expect(yearRow).toBeVisible();
-  const yearBox = await yearRow.boundingBox();
-  expect(yearBox).not.toBeNull();
-  if (yearBox) {
-    expect(yearBox.x).toBeGreaterThanOrEqual(0);
-    expect(yearBox.x + yearBox.width).toBeLessThanOrEqual(width + 0.5);
-  }
-  for (const selector of ['[role="grid"]', "aside", '[role="toolbar"]', '[role="toolbar"]:has(input)', '[role="group"]']) {
+  for (const selector of ['[role="grid"]', "aside", "nav", '[role="toolbar"]', 'main [role="group"]', "h1"]) {
     const box = await page.locator(selector).first().boundingBox();
     expect(box, selector).not.toBeNull();
     if (box) {
@@ -85,7 +76,7 @@ for (const theme of ["light", "dark"] as const) {
         await expect(thumbs.first()).toBeVisible();
         await expectNoHorizontalOverflow(page, vp.width);
 
-        // Filing status (AC-7.24): the progress count fits the toolbar row on one line, and the
+        // Filing status (AC-7.24): the progress count fits the header on one line, and the
         // Unfiled badge stays inside its thumbnail.
         const progress = page.locator("[data-filing-progress]");
         await expect(progress).toBeVisible();
@@ -109,20 +100,84 @@ for (const theme of ["light", "dark"] as const) {
           expect(badgeBox.y + badgeBox.height).toBeLessThanOrEqual(cellBox.y + cellBox.height + 0.5);
         }
 
+        // Day headings (AC-7.25): the thumbnails of a row share one line, under its headings.
+        const rowTops = await page.locator('[role="row"]').evaluateAll((rows) =>
+          rows.map((row) => ({
+            cells: [...row.querySelectorAll('[role="gridcell"]')].map((el) => el.getBoundingClientRect().top),
+            headings: [...row.querySelectorAll("[data-day]")].map((el) => el.getBoundingClientRect().bottom),
+          })),
+        );
+        expect(rowTops.some((r) => r.headings.length > 1)).toBe(true);
+        for (const { cells, headings } of rowTops) {
+          expect(Math.max(...cells) - Math.min(...cells)).toBeLessThan(1);
+          for (const bottom of headings) expect(Math.min(...cells)).toBeGreaterThanOrEqual(bottom - 0.5);
+        }
+
         // Single edit panel.
-        await thumbs.first().locator("button").click();
+        await thumbs.first().locator("button").first().click();
         await expect(page.locator("aside input").first()).toBeVisible();
+        // The longest save label and every folded row open.
+        await page.locator("aside [aria-pressed=false]").first().click();
+        await page.locator("aside details").evaluateAll((rows) => {
+          for (const row of rows as HTMLDetailsElement[]) row.open = true;
+        });
         await expectNoHorizontalOverflow(page, vp.width);
 
         // Batch edit panel with tag counts.
-        await page.locator('[role="group"] button').filter({ hasText: /80/ }).click();
+        await page.locator('main [role="group"] button').filter({ hasText: /80/ }).click();
         await expect(page.locator('aside [aria-pressed]').first()).toBeVisible();
+        await page.locator("aside [aria-pressed=false]").first().click();
+        await page.locator("aside details").evaluateAll((rows) => {
+          for (const row of rows as HTMLDetailsElement[]) row.open = true;
+        });
         await expectNoHorizontalOverflow(page, vp.width);
+
+        // The save dialog, with its full diff open.
+        await page.locator('[role="toolbar"] button').last().click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog.locator("[data-summary]").first()).toBeVisible();
+        await dialog.locator("summary").click();
+        const dialogBox = await dialog.boundingBox();
+        expect(dialogBox).not.toBeNull();
+        if (dialogBox) {
+          expect(dialogBox.x).toBeGreaterThanOrEqual(0);
+          expect(dialogBox.x + dialogBox.width).toBeLessThanOrEqual(vp.width + 0.5);
+          expect(dialogBox.y).toBeGreaterThanOrEqual(0);
+          expect(dialogBox.y + dialogBox.height).toBeLessThanOrEqual(vp.height + 0.5);
+        }
+        expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        await page.keyboard.press("Escape");
 
         // The wall stays virtual: far fewer cells than photos.
         expect(await thumbs.count()).toBeLessThan(80);
         expect(await thumbs.count()).toBeGreaterThan(0);
       });
     }
+  }
+}
+
+for (const lang of ["zh-TW", "en"] as const) {
+  for (const vp of VIEWPORTS) {
+    test(`AC-7.26: the sidebar is folded behind a button below 1024 px and always in view at desktop width (${vp.name}, ${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(`${admin.url}/?lang=${lang}`);
+      await page.locator('[data-testid="thumb"]').first().waitFor();
+      const sidebar = page.locator("nav");
+      const unfiled = sidebar.getByRole("button", { name: lang === "en" ? /^Unfiled/ : /^未歸檔/ });
+      const toggle = sidebar.locator("button[aria-expanded]");
+      if (vp.width < 1024) {
+        await expect(unfiled).toBeHidden();
+        await expect(toggle).toHaveText(lang === "en" ? "Showing: All photos" : "顯示：全部相片");
+        await toggle.click();
+        await unfiled.click();
+        await expect(toggle).toHaveText(lang === "en" ? "Showing: Unfiled" : "顯示：未歸檔");
+        await expectNoHorizontalOverflow(page, vp.width);
+      } else {
+        await expect(toggle).toBeHidden();
+        const entries = sidebar.getByRole("group").filter({ has: page.locator("ul") }).locator("ul button");
+        // To do (Unfiled, Unknown year) and Photos (All, Filed, Hidden) come first.
+        for (let i = 0; i < 5; i++) await expect(entries.nth(i)).toBeInViewport({ ratio: 1 });
+      }
+    });
   }
 }

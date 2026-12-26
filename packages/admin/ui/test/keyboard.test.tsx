@@ -10,7 +10,7 @@ import { diffFields } from "../../core/index.ts";
 import type { AdminServer } from "../../server/index.ts";
 import { makePhoto, recordsOf, snapshot, writeDataDir } from "../../test/fixtures.ts";
 import { SELECTION_TAG_INPUT_ID } from "../components/TagInput.tsx";
-import { fakeApi, realApi, renderApp, thumbButton, tr } from "./helpers.tsx";
+import { fakeApi, pick, realApi, renderApp, thumbButton, tr, unfold } from "./helpers.tsx";
 
 const ids = [0, 1, 2, 3].map((i) => md5Bytes(`kbd-${i}`));
 function photos(): Photo[] {
@@ -44,12 +44,11 @@ describe("diff preview and keyboard shortcuts", () => {
     await user.click(thumbButton(id));
 
     const p = within(panel());
+    unfold();
     await user.clear(p.getByLabelText(tr("en", "admin.edit.title")));
     await user.type(p.getByLabelText(tr("en", "admin.edit.title")), "Harbour{Enter}");
     await user.type(p.getByLabelText(tr("en", "admin.edit.description")), "Evening walk");
-    await user.click(p.getByLabelText(tr("en", "admin.edit.takenAt")));
-    await user.clear(p.getByLabelText(tr("en", "admin.edit.takenAt")));
-    await user.type(p.getByLabelText(tr("en", "admin.edit.takenAt")), "2023-12-31T23:00:00+08:00{Enter}");
+    pick([p.getByLabelText(tr("en", "admin.edit.takenAt")), "2023-12-31"], [p.getByLabelText(tr("en", "admin.edit.time")), "23:00:00"]);
     await user.keyboard("t");
     expect(document.activeElement?.id).toBe(SELECTION_TAG_INPUT_ID);
     await user.keyboard("harbor{Enter}");
@@ -70,6 +69,11 @@ describe("diff preview and keyboard shortcuts", () => {
       if (!el) throw new Error("photo change not listed yet");
       return el;
     });
+    // The full diff is folded under the summary.
+    const diff = item.closest("details") as HTMLDetailsElement;
+    expect(diff.open).toBe(false);
+    await user.click(within(dialog).getByText(tr("en", "admin.save.fullDiff")));
+    expect(diff.open).toBe(true);
     const listed = [...item.querySelectorAll("[data-field]")].map((el) => el.getAttribute("data-field")).sort();
     expect(listed).toEqual(["dateSource", "description", "downloadable", "geoOverride", "hidden", "license", "tags", "takenAt", "title", "year"]);
     expect(within(item as HTMLElement).getByText(tr("en", "admin.diff.moved", { from: 2024, to: 2023 }))).toBeInTheDocument();
@@ -139,15 +143,16 @@ describe("diff preview and keyboard shortcuts", () => {
   it("AC-7.10: Left and Right switch photos, T then Enter adds a tag, Ctrl+Z undoes and Ctrl+Shift+Z redoes", async () => {
     const { user } = await renderApp({ api: fakeApi(photos()), lang: "en" });
     await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(4));
-    await user.click(thumbButton(ids[1] as string));
-    expect(selectedIds()).toEqual([ids[1]]);
+    // Newest first: Right goes to the older photo.
+    await user.click(thumbButton(ids[2] as string));
+    expect(selectedIds()).toEqual([ids[2]]);
     await user.keyboard("{ArrowRight}");
-    expect(selectedIds()).toEqual([ids[2]]);
-    expect(screen.getByRole("heading", { name: "photo 2" })).toBeInTheDocument();
+    expect(selectedIds()).toEqual([ids[1]]);
+    expect(screen.getByRole("heading", { name: "photo 1" })).toBeInTheDocument();
     await user.keyboard("{ArrowRight}{ArrowRight}");
-    expect(selectedIds()).toEqual([ids[3]]);
+    expect(selectedIds()).toEqual([ids[0]]);
     await user.keyboard("{ArrowLeft}");
-    expect(selectedIds()).toEqual([ids[2]]);
+    expect(selectedIds()).toEqual([ids[1]]);
 
     await user.keyboard("t");
     expect(document.activeElement?.id).toBe(SELECTION_TAG_INPUT_ID);
@@ -170,14 +175,14 @@ describe("diff preview and keyboard shortcuts", () => {
     const { user } = await renderApp({ api: fakeApi(photos()), lang: "zh-TW" });
     await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(4));
     // Keyboard only: Tab to the first thumbnail, Enter selects it, Shift+Enter on the next extends the range.
-    const first = thumbButton(ids[0] as string);
+    const first = thumbButton(ids[3] as string);
     while (document.activeElement !== first) await user.tab();
     await user.keyboard("{Enter}");
     await user.tab();
     await user.keyboard("{Shift>}{Enter}{/Shift}");
     await user.tab();
     await user.keyboard("{Shift>}{Enter}{/Shift}");
-    expect(selectedIds()).toEqual(ids.slice(0, 3));
+    expect(selectedIds()).toEqual([ids[3], ids[2], ids[1]]);
     await user.keyboard("t");
     expect(document.activeElement.id).toBe(SELECTION_TAG_INPUT_ID);
     await user.keyboard("sea{Enter}");

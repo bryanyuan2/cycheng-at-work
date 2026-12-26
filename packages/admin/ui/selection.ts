@@ -51,6 +51,17 @@ export function clickSelect(sel: Selection, id: string, mods: ClickModifiers, or
   return selectOnly(id);
 }
 
+/** Adds every given id to the selection. */
+export function addIds(sel: Selection, ids: readonly string[]): Selection {
+  return { ids: new Set([...sel.ids, ...ids]), anchor: ids[0] ?? sel.anchor };
+}
+
+/** Takes every given id out of the selection. */
+export function removeIds(sel: Selection, ids: readonly string[]): Selection {
+  const out = new Set(ids);
+  return { ids: new Set([...sel.ids].filter((id) => !out.has(id))), anchor: sel.anchor !== null && out.has(sel.anchor) ? null : sel.anchor };
+}
+
 /** Every photo in the current filter results. */
 export function selectAll(order: readonly string[]): Selection {
   return { ids: new Set(order), anchor: order[0] ?? null };
@@ -86,16 +97,28 @@ export function gridLayout(width: number, target = TARGET_CELL, gap = GRID_GAP, 
   return { columns, cell, gap, padding };
 }
 
-export const rowCount = (count: number, layout: GridLayout): number => Math.ceil(count / layout.columns);
+/** Height of the headings above the cells of a row where day groups start, in px. */
+export const HEADING_HEIGHT = 40;
 
-/** Height of one virtual row: a cell plus the gap below it. */
-export const rowHeight = (layout: GridLayout): number => layout.cell + layout.gap;
+/** Height of one virtual row: its headings, a cell and the gap below it. */
+export const rowHeight = (layout: GridLayout, heading: boolean): number => (heading ? HEADING_HEIGHT : 0) + layout.cell + layout.gap;
 
-/** Left and Right: the photo before or after the current one in display order. */
-export function stepFrom(order: readonly string[], current: string | null, delta: -1 | 1): string | undefined {
-  if (order.length === 0) return undefined;
-  const i = current === null ? -1 : order.indexOf(current);
-  if (i < 0) return delta > 0 ? order[0] : order[order.length - 1];
-  const j = Math.min(order.length - 1, Math.max(0, i + delta));
-  return order[j];
+/**
+ * Left and Right: the photo before or after the current one in display order, or undefined at the end.
+ * A current photo that an edit took out of the filter (tagged while "Unfiled" is on) keeps its place in
+ * `everything`, the display order without filters, so the next photo is the one that followed it.
+ */
+export function stepFrom(
+  order: readonly string[],
+  everything: readonly string[],
+  current: string | null,
+  delta: -1 | 1,
+): string | undefined {
+  if (current === null) return delta > 0 ? order[0] : order[order.length - 1];
+  const i = order.indexOf(current);
+  if (i >= 0) return order[i + delta];
+  const at = everything.indexOf(current);
+  const shown = new Set(order);
+  if (delta > 0) return everything.slice(at + 1).find((id) => shown.has(id));
+  return at < 0 ? order[order.length - 1] : everything.slice(0, at).findLast((id) => shown.has(id));
 }

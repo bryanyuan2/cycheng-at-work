@@ -1,11 +1,12 @@
-// Tag management: global rename, merge, delete, the alias table and removing common tags
+// Tag management: global rename, merge, delete, the alias table, adding common tags and removing them
 // (after a confirmation dialog). Data operations come from core.
 
 import { useId, useState } from "react";
-import { Button, Dialog, Input, TagChip, useTranslation } from "@gallery/ui";
+import { Button, CheckIcon, Dialog, Input, TagChip, useTranslation } from "@gallery/ui";
 import { normalizeTag } from "@gallery/shared";
-import { addAlias, allTagCounts, deleteTag, mergeTags, removeAlias, removeCommonTag, renameTag } from "../../core/index.ts";
+import { addAlias, addCommonTag, allTagCounts, deleteTag, mergeTags, removeAlias, removeCommonTag, renameTag } from "../../core/index.ts";
 import type { Edit, EditorData } from "../../core/index.ts";
+import { CommonTagAdd } from "./CommonTags.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 
 export interface TagManagerProps {
@@ -14,8 +15,6 @@ export interface TagManagerProps {
   data: EditorData;
   apply: (edit: Edit) => boolean;
 }
-
-const CHECK_MARK = "\u2713";
 
 export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps) {
   const { t } = useTranslation();
@@ -64,6 +63,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
               </li>
             ))}
           </ul>
+          <CommonTagAdd suggestions={tags.map((x) => x.tag)} onAdd={(tag) => apply(addCommonTag(tag))} />
         </section>
 
         {listed.length === 0 ? <p className="text-muted-foreground">{t("admin.tags.empty")}</p> : null}
@@ -74,7 +74,7 @@ export function TagManager({ open, onOpenChange, data, apply }: TagManagerProps)
                 label={x.tag}
                 count={x.count}
                 selected={x.tag === selected}
-                icon={<span aria-hidden="true">{CHECK_MARK}</span>}
+                icon={<CheckIcon />}
                 title={t("admin.tags.usage", { count: x.count })}
                 className="max-w-full whitespace-normal break-all"
                 onClick={() => {

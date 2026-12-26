@@ -5,7 +5,7 @@ import type { Photo } from "@gallery/shared";
 import { md5Bytes } from "@gallery/shared/node";
 import type { SaveRequest } from "../../core/index.ts";
 import { makePhoto } from "../../test/fixtures.ts";
-import { fakeApi, renderApp, tr } from "./helpers.tsx";
+import { fakeApi, renderApp, saveButton, tr } from "./helpers.tsx";
 
 function photos30(): Photo[] {
   return Array.from({ length: 30 }, (_, i) =>
@@ -18,7 +18,7 @@ function photos30(): Photo[] {
 }
 
 async function previewRequest(api: ReturnType<typeof fakeApi>, user: Awaited<ReturnType<typeof renderApp>>["user"], lang: "en" | "zh-TW") {
-  await user.click(screen.getByRole("button", { name: tr(lang, "admin.save.save") }));
+  await user.click(saveButton(lang));
   await waitFor(() => expect(api.preview).toHaveBeenCalled());
   const req = api.preview.mock.calls.at(-1)?.[0 as never] as unknown as SaveRequest;
   await user.click(screen.getByRole("button", { name: tr(lang, "common.cancel") }));
@@ -31,7 +31,7 @@ describe("batch panel", () => {
       const api = fakeApi(photos30());
       const { user } = await renderApp({ api, lang });
       await user.click(await screen.findByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 30 }) }));
-      // The selection's own tags (the most-used tags section below may repeat a chip).
+      // The selection's own tags.
       const panel = within(screen.getByRole("complementary", { name: tr(lang, "admin.panel.label") })).getByRole("region", { name: tr(lang, "admin.edit.tags") });
       const cat = within(panel).getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "cat", have: 12, total: 30 }) });
       expect(cat).toHaveAttribute("aria-pressed", "false");
@@ -60,11 +60,11 @@ describe("batch panel", () => {
     const api = fakeApi(photos30());
     const { user } = await renderApp({ api, lang: "en" });
     await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(30));
-    const buttons = [...document.querySelectorAll<HTMLElement>('[data-testid="thumb"] button')];
-    // Photos 10..14: two with "cat" (10 and 11), five with "street".
-    await user.click(buttons[10] as HTMLElement);
+    // Newest first, one photo a day: positions 15 to 19 are photos 14 to 10; two have "cat" (11 and 10), five "street".
+    const buttons = [...document.querySelectorAll('[data-testid="thumb"]')].map((el) => el.querySelector("button"));
+    await user.click(buttons[15] as HTMLElement);
     await user.keyboard("{Shift>}");
-    await user.click(buttons[14] as HTMLElement);
+    await user.click(buttons[19] as HTMLElement);
     await user.keyboard("{/Shift}");
     const panel = within(screen.getByRole("complementary", { name: tr("en", "admin.panel.label") })).getByRole("region", { name: tr("en", "admin.edit.tags") });
     expect(within(panel).getByRole("button", { name: tr("en", "admin.batch.tagCoverage", { tag: "cat", have: 2, total: 5 }) })).toBeInTheDocument();

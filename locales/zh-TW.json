@@ -146,10 +146,7 @@
   "admin": {
     "title": "cycheng-at-work 工作相片管理",
     "filter": {
-      "hidden": "已隱藏",
-      "allTags": "全部標籤",
-      "tagBar": "依標籤篩選",
-      "more": "更多"
+      "hidden": "已隱藏"
     },
     "selection": {
       "count_other": "已選取 {{count}} 張",
@@ -167,23 +164,20 @@
       "geoOverride": "修正地點",
       "readonlyExif": "拍攝資訊（唯讀）",
       "license": "授權",
-      "takenAt": "拍攝時間",
-      "takenAtHint": "格式：YYYY-MM-DDTHH:MM:SS",
+      "takenAt": "拍攝日期",
       "download": "開放下載原始檔",
       "lat": "緯度",
       "lng": "經度",
       "applyPlace": "套用地點",
       "clearPlace": "清除修正",
       "addTag": "加入",
-      "removeTag": "移除標籤「{{tag}}」"
+      "removeTag": "移除標籤「{{tag}}」",
+      "titlePlaceholder": "選填，未填時網站顯示相片編號",
+      "time": "時間"
     },
     "batch": {
-      "title": "批次編輯",
-      "addTags": "加入標籤",
       "removeTags": "移除標籤",
       "replaceTag": "取代標籤",
-      "setVisibility": "設定公開狀態",
-      "setLocation": "修正地點",
       "tagCoverage": "{{tag}}（{{have}}/{{total}}）",
       "addToAll": "全部加上",
       "removeFromAll": "全部移除",
@@ -194,7 +188,18 @@
       "hide": "隱藏",
       "show": "公開",
       "tagInput": "標籤",
-      "delete_other": "刪除 {{count}} 張相片"
+      "delete_other": "刪除 {{count}} 張相片",
+      "tagPlaceholder_other": "輸入標籤，套用到 {{count}} 張",
+      "otherTags": "移除或取代標籤",
+      "otherTagsHint": "用逗號分隔多個標籤。取代會先清掉選取相片原有的標籤。",
+      "allPublic": "全部公開",
+      "allHidden": "全部隱藏",
+      "someHidden": "{{shown}} 張公開，{{hidden}} 張隱藏",
+      "allDownload": "全部開放",
+      "noDownload": "全部不開放",
+      "someDownload": "{{on}} / {{total}} 開放",
+      "varies": "各張不同",
+      "noPlace": "未修正"
     },
     "tags": {
       "manage": "標籤管理",
@@ -210,10 +215,10 @@
       "addAlias": "加入別名",
       "aliasInput": "「{{tag}}」的別名",
       "removeAlias": "移除別名「{{alias}}」",
-      "empty": "還沒有任何標籤"
+      "empty": "還沒有任何標籤",
+      "suggested": "建議標籤"
     },
     "save": {
-      "unsaved_other": "有 {{count}} 張相片尚未儲存",
       "save": "儲存",
       "preview": "預覽變更",
       "saved": "已儲存",
@@ -225,7 +230,10 @@
       "conflict": "磁碟上的資料在載入後已被修改，這次儲存沒有寫入。請重新載入後再編輯。",
       "invalid": "資料格式不正確，這次儲存沒有寫入。",
       "reload": "重新載入",
-      "reloadConfirm": "重新載入會捨棄所有未儲存的變更，確定嗎？"
+      "reloadConfirm": "重新載入會捨棄所有未儲存的變更，確定嗎？",
+      "saveCount_other": "儲存 {{count}} 張的變更",
+      "note": "儲存前會自動備份。儲存後還要同步並發佈，網站才會更新。",
+      "fullDiff": "逐張比對與檔案異動"
     },
     "history": {
       "undo": "還原",
@@ -250,11 +258,27 @@
     },
     "wall": {
       "label": "相片牆",
-      "empty": "沒有符合篩選條件的相片"
+      "empty": "沒有符合篩選條件的相片",
+      "count_other": "{{count}} 張",
+      "dayHeading": "{{date}}（{{weekday}}）",
+      "selectDay": "選取這一天",
+      "clearDay": "取消這一天",
+      "selectPhoto": "加入選取",
+      "deselectPhoto": "移出選取"
     },
     "panel": {
       "label": "編輯面板",
-      "empty": "選取相片後即可編輯"
+      "empty": "選取相片後即可編輯",
+      "previous": "上一張",
+      "next": "下一張",
+      "publicAndDownload": "公開與下載",
+      "place": "地點",
+      "notSet": "未填",
+      "hidden": "隱藏",
+      "downloadOn": "可下載",
+      "downloadOff": "不開放下載",
+      "placeCorrected": "已修正",
+      "placeExif": "來自 GPS"
     },
     "exif": {
       "camera": "相機",
@@ -334,13 +358,50 @@
     },
     "years": {
       "label": "拍攝年份",
-      "all": "所有年份",
-      "unknown": "未知年份"
+      "unknown": "未知年份",
+      "showAll_other": "顯示全部 {{count}} 個年份",
+      "showFewer": "只顯示最近年份"
     },
     "filing": {
       "unfiled": "未歸檔",
       "filed": "已歸檔",
       "progress": "已歸檔 {{filed}} / {{total}}"
+    },
+    "sidebar": {
+      "label": "選擇要看的相片",
+      "toggle": "顯示：{{current}}",
+      "todo": "待整理",
+      "photos": "相片",
+      "all": "全部相片",
+      "manage": "管理",
+      "searchTags_other": "搜尋 {{count}} 個標籤",
+      "allTags_other": "顯示全部 {{count}} 個標籤",
+      "fewerTags": "只顯示常用標籤",
+      "noTagFound": "沒有符合的標籤"
+    },
+    "summary": {
+      "tagAdded_other": "{{count}} 張加上標籤「{{value}}」",
+      "tagRemoved_other": "{{count}} 張移除標籤「{{value}}」",
+      "shown_other": "{{count}} 張改為公開",
+      "hidden_other": "{{count}} 張改為隱藏",
+      "downloadOn_other": "{{count}} 張開放下載原始檔",
+      "downloadOff_other": "{{count}} 張關閉下載原始檔",
+      "license_other": "{{count}} 張授權改為 {{value}}",
+      "title_other": "{{count}} 張標題改為「{{value}}」",
+      "titleCleared_other": "{{count}} 張清除標題",
+      "description_other": "{{count}} 張描述改為「{{value}}」",
+      "descriptionCleared_other": "{{count}} 張清除描述",
+      "takenAt_other": "{{count}} 張拍攝時間改為 {{value}}",
+      "takenAtCleared_other": "{{count}} 張清除拍攝時間",
+      "place_other": "{{count}} 張地點修正為 {{value}}",
+      "placeCleared_other": "{{count}} 張清除地點修正",
+      "other_other": "{{count}} 張修改「{{value}}」",
+      "deleted_other": "{{count}} 張刪除",
+      "aliases": "標籤「{{value}}」的別名有變更",
+      "commonAdded": "常用標籤加入「{{value}}」",
+      "commonRemoved": "常用標籤移除「{{value}}」",
+      "more": "另外 {{count}} 張",
+      "label": "變更摘要"
     }
   },
   "ui": {

@@ -7,7 +7,7 @@ import { md5Bytes } from "@gallery/shared/node";
 import type { Language } from "@gallery/ui";
 import { makePhoto } from "../../test/fixtures.ts";
 import type { SaveRequest } from "../../core/index.ts";
-import { fakeApi, renderApp, thumbButton, tr } from "./helpers.tsx";
+import { entriesIn, fakeApi, pick, renderApp, saveButton, sidebarGroup, thumbButton, tr } from "./helpers.tsx";
 
 const id = (n: number) => md5Bytes(`admin-undated-${String(n)}`);
 const thumbs = () => [...document.querySelectorAll<HTMLElement>('[data-testid="thumb"]')].map((el) => el.dataset.id ?? "");
@@ -20,11 +20,14 @@ function photos(): Photo[] {
   ];
 }
 
-const row = (lang: Language) => screen.getByRole("toolbar", { name: tr(lang, "admin.years.label") });
-/** The year chips only: the row ends with Unfiled, Filed and Hidden (AC-7.24), not looked at here. */
-const chipTexts = (lang: Language) => within(row(lang)).getAllByRole("button").slice(0, -3).map((c) => c.textContent);
+/** The years of the sidebar, then its Unknown year entry when there is one. */
+const yearTexts = (lang: Language) => [
+  ...entriesIn(sidebarGroup(lang, "admin.years.label")).map((c) => c.textContent),
+  ...entriesIn(sidebarGroup(lang, "admin.sidebar.todo")).slice(1).map((c) => c.textContent),
+];
 const panel = (lang: Language) => within(screen.getByRole("complementary", { name: tr(lang, "admin.panel.label") }));
 const dateField = (lang: Language) => panel(lang).getByLabelText(tr(lang, "admin.edit.takenAt"));
+const timeField = (lang: Language) => panel(lang).getByLabelText(tr(lang, "admin.edit.time"));
 
 async function setup(lang: Language) {
   const list = photos();
@@ -35,10 +38,10 @@ async function setup(lang: Language) {
 
 describe("admin: undated photos", () => {
   for (const lang of ["en", "zh-TW"] as const) {
-    it(`AC-7.22: an undated photo has an empty date field and an Unknown summary date; dating it moves it to its year chip, and undo restores it (${lang})`, async () => {
+    it(`AC-7.22: an undated photo has an empty date field and an Unknown summary date; dating it moves it to its year, and undo restores it (${lang})`, async () => {
       const { user } = await setup(lang);
       const unknown = tr(lang, "admin.years.unknown");
-      expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`]);
+      expect(yearTexts(lang)).toEqual(["20241", `${unknown}2`]);
 
       await user.click(thumbButton(id(1)));
       expect(dateField(lang)).toHaveValue("");
@@ -46,13 +49,13 @@ describe("admin: undated photos", () => {
       expect(summary).toBe(`${tr(lang, "common.dateUnknown")} · Acme`);
       expect(summary).not.toContain("2026");
 
-      await user.click(dateField(lang));
-      await user.type(dateField(lang), "2019-07-08T09:10:11{Enter}");
-      await waitFor(() => expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", "20191", `${unknown}1`]));
-      expect(dateField(lang)).toHaveValue("2019-07-08T09:10:11");
+      pick([dateField(lang), "2019-07-08"], [timeField(lang), "09:10:11"]);
+      await waitFor(() => expect(yearTexts(lang)).toEqual(["20241", "20191", `${unknown}1`]));
+      expect(dateField(lang)).toHaveValue("2019-07-08");
+      expect(timeField(lang)).toHaveValue("09:10:11");
 
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-      await waitFor(() => expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`]));
+      await waitFor(() => expect(yearTexts(lang)).toEqual(["20241", `${unknown}2`]));
       expect(dateField(lang)).toHaveValue("");
     });
 
@@ -60,20 +63,18 @@ describe("admin: undated photos", () => {
       const { user } = await setup(lang);
       const unknown = tr(lang, "admin.years.unknown");
       await user.click(thumbButton(id(0)));
-      expect(dateField(lang)).toHaveValue("2024-05-01T10:00:00");
-      await user.clear(dateField(lang));
-      await user.keyboard("{Enter}");
-      await waitFor(() => expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), `${unknown}3`]));
+      expect(dateField(lang)).toHaveValue("2024-05-01");
+      pick([dateField(lang), ""]);
+      await waitFor(() => expect(yearTexts(lang)).toEqual([`${unknown}3`]));
       expect(dateField(lang)).toHaveValue("");
       expect(panel(lang).getByTestId("exif-summary").textContent).toBe(`${tr(lang, "common.dateUnknown")} · Acme`);
       await user.click(screen.getByRole("button", { name: tr(lang, "admin.history.undo") }));
-      await waitFor(() => expect(dateField(lang)).toHaveValue("2024-05-01T10:00:00"));
+      await waitFor(() => expect(dateField(lang)).toHaveValue("2024-05-01"));
 
       await user.click(thumbButton(id(2)));
-      await user.click(dateField(lang));
-      await user.keyboard("{Enter}");
-      expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`]);
-      expect(screen.queryByText(tr(lang, "admin.save.unsaved", { count: 1 }))).toBeNull();
+      pick([dateField(lang), ""]);
+      expect(yearTexts(lang)).toEqual(["20241", `${unknown}2`]);
+      expect(saveButton(lang)).toHaveAccessibleName(tr(lang, "admin.save.save"));
     });
 
     it(`AC-7.23: dating an undated photo and clearing it again before saving restores its file time (${lang})`, async () => {
@@ -83,12 +84,10 @@ describe("admin: undated photos", () => {
       await waitFor(() => expect(thumbs()).toHaveLength(list.length));
       const unknown = tr(lang, "admin.years.unknown");
       await user.click(thumbButton(id(1)));
-      await user.click(dateField(lang));
-      await user.type(dateField(lang), "2019-07-08T09:10:11{Enter}");
-      await waitFor(() => expect(dateField(lang)).toHaveValue("2019-07-08T09:10:11"));
-      await user.clear(dateField(lang));
-      await user.keyboard("{Enter}");
-      await waitFor(() => expect(chipTexts(lang)).toEqual([tr(lang, "admin.years.all"), "20241", `${unknown}2`]));
+      pick([dateField(lang), "2019-07-08"], [timeField(lang), "09:10:11"]);
+      await waitFor(() => expect(timeField(lang)).toHaveValue("09:10:11"));
+      pick([dateField(lang), ""]);
+      await waitFor(() => expect(yearTexts(lang)).toEqual(["20241", `${unknown}2`]));
       expect(dateField(lang)).toHaveValue("");
       expect(panel(lang).getByTestId("exif-summary").textContent).toBe(`${tr(lang, "common.dateUnknown")} · Acme`);
 

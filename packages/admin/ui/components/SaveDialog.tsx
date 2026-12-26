@@ -1,8 +1,17 @@
-// Diff preview before saving: every changed file, photo field, alias, common tag and the derived index counts.
+// Preview before saving: the changes merged into sentences (W4.93, ../summary.ts), and folded under them
+// the full diff: every changed file, photo field, alias, common tag and the derived index counts.
 // The preview comes from POST /api/preview, computed from the same bytes the save writes.
 
-import { Button, Dialog, useTranslation } from "@gallery/ui";
+import { Button, Dialog, formatDate, formatTime, useLanguage, useTranslation } from "@gallery/ui";
+import type { License, Photo } from "@gallery/shared";
 import type { FieldChange, SavePreview } from "../../core/index.ts";
+import { licenseLabel } from "../license.tsx";
+import { summarizePhotos } from "../summary.ts";
+import type { PhotoSummary } from "../summary.ts";
+import { FoldedRow } from "./FoldedRow.tsx";
+
+/** Thumbnails shown per sentence. */
+export const SUMMARY_THUMBS = 5;
 
 /** Photo fields with a translated label; any other field is shown by its JSON name. */
 const LABELLED_FIELDS = new Set([
@@ -27,6 +36,10 @@ export interface SaveDialogProps {
   onConfirm: () => void;
   onClose: () => void;
   onReload: () => void;
+  /** The record of a changed photo; a deleted photo's saved one. */
+  photoOf: (id: string) => Photo | undefined;
+  thumbSrc: (photo: Photo) => string;
+  onThumbError: (id: string) => void;
 }
 
 const json = (v: unknown) => JSON.stringify(v);
@@ -68,7 +81,50 @@ function FieldRow({ change }: { change: FieldChange }) {
   );
 }
 
-export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onReload }: SaveDialogProps) {
+function SummaryItem({
+  item,
+  photoOf,
+  thumbSrc,
+  onThumbError,
+}: { item: PhotoSummary } & Pick<SaveDialogProps, "photoOf" | "thumbSrc" | "onThumbError">) {
+  const { t } = useTranslation();
+  const { lang } = useLanguage();
+  const valueText = (): string => {
+    switch (item.kind) {
+      case "license":
+        return licenseLabel(item.value as License, t(`photo.license.${item.value}`));
+      case "takenAt":
+        return `${formatDate(item.value, lang)} ${formatTime(item.value, lang)}`;
+      case "other":
+        return LABELLED_FIELDS.has(item.value) ? t(`admin.diff.field.${item.value}`) : item.value;
+      default:
+        return item.value;
+    }
+  };
+  const photos = item.ids.slice(0, SUMMARY_THUMBS).flatMap((id) => photoOf(id) ?? []);
+  const rest = item.ids.length - photos.length;
+  return (
+    <li data-summary={item.kind} className="flex min-w-0 flex-col gap-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
+      <p className="line-clamp-3 break-words">{t(`admin.summary.${item.kind}`, { count: item.ids.length, value: valueText() })}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {photos.map((p) => (
+          <img
+            key={p.id}
+            src={thumbSrc(p)}
+            alt=""
+            className="size-14 rounded bg-muted object-cover"
+            onError={() => {
+              onThumbError(p.id);
+            }}
+          />
+        ))}
+        {rest > 0 ? <span className="text-muted-foreground">{t("admin.summary.more", { count: rest })}</span> : null}
+      </div>
+    </li>
+  );
+}
+
+export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onReload, photoOf, thumbSrc, onThumbError }: SaveDialogProps) {
   const { t } = useTranslation();
   // photos-unknown.json holds undated photos (W4.91): named like the year row's chip.
   const yearName = (year: number | string | undefined) => (year === "unknown" ? t("admin.years.unknown") : String(year));
@@ -90,6 +146,7 @@ export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onR
         if (!o) onClose();
       }}
       title={t("admin.save.preview")}
+      description={t("admin.save.note")}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
@@ -119,6 +176,22 @@ export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onR
         {empty ? <p>{t("admin.save.nothing")}</p> : null}
         {preview && !empty ? (
           <>
+            <ul aria-label={t("admin.summary.label")} className="flex flex-col gap-3">
+              {summarizePhotos(preview.photos).map((item) => (
+                <SummaryItem key={`${item.kind}-${item.value}`} item={item} photoOf={photoOf} thumbSrc={thumbSrc} onThumbError={onThumbError} />
+              ))}
+              {preview.aliases.map((a) => (
+                <li key={`alias-${a.tag}`} data-summary="aliases" className="break-words">
+                  {t("admin.summary.aliases", { value: a.tag })}
+                </li>
+              ))}
+              {preview.commonTags.map((c) => (
+                <li key={`common-${c.tag}`} data-summary="commonTags" className="break-words">
+                  {t(c.action === "add" ? "admin.summary.commonAdded" : "admin.summary.commonRemoved", { value: c.tag })}
+                </li>
+              ))}
+            </ul>
+            <FoldedRow label={t("admin.save.fullDiff")}>
             <section>
               <h3 className="mb-1 font-semibold">{t("admin.diff.files")}</h3>
               <ul className="flex flex-col gap-1">
@@ -180,6 +253,7 @@ export function SaveDialog({ open, busy, preview, error, onConfirm, onClose, onR
             ) : null}
             {preview.index.length > 0 ? <p>{t("admin.diff.index")}</p> : null}
             {preview.ledger.length > 0 ? <p>{t("admin.diff.ledger", { count: preview.ledger.length })}</p> : null}
+            </FoldedRow>
           </>
         ) : null}
       </div>

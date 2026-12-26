@@ -1,5 +1,5 @@
-// Admin half of AC-12.9: a common tag chip in the second row under the tag bar keeps its rendered
-// height when selected. Starts its own admin server on a temp data dir, with the UI built into its
+// Admin half of AC-12.9: a tag chip of the tag management dialog keeps its rendered height when
+// selected (the filters are sidebar entries since W4.93). Starts its own admin server on a temp data dir, with the UI built into its
 // own temp directory so it never races the layout spec's build. Run with `npm run e2e` (not in CI).
 
 import { mkdtempSync, rmSync } from "node:fs";
@@ -44,11 +44,14 @@ test.afterAll(async () => {
 
 for (const lang of ["zh-TW", "en"] as const) {
   for (const v of VIEWPORTS) {
-    test(`AC-12.9: an admin common tag chip keeps its height when selected (${lang}, ${v.name})`, async ({ page }) => {
+    test(`AC-12.9: an admin tag chip keeps its height when selected (${lang}, ${v.name})`, async ({ page }) => {
       await page.setViewportSize({ width: v.width, height: v.height });
       await page.goto(`${admin.url}/?lang=${lang}`);
       await page.locator('[data-testid="thumb"]').first().waitFor();
-      const row = page.getByRole("toolbar", { name: lang === "en" ? "Common tags" : "常用標籤" });
+      const toggle = page.locator("nav button[aria-expanded]");
+      if (await toggle.isVisible()) await toggle.click();
+      await page.locator("nav").getByRole("button", { name: lang === "en" ? "Manage" : "管理", exact: true }).click();
+      const row = page.getByRole("dialog");
       const chip = row.getByRole("button", { name: /^sunset\s*\d+$/ });
       await chip.waitFor();
       await expect(chip).toHaveAttribute("aria-pressed", "false");

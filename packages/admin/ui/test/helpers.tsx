@@ -1,6 +1,6 @@
 // Rendering helpers for admin UI tests.
 
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import type { Language } from "@gallery/ui";
@@ -80,4 +80,43 @@ export function thumbButton(id: string): HTMLElement {
   const button = thumbOf(id).querySelector("button");
   if (!button) throw new Error(`thumb ${id} has no button`);
   return button;
+}
+
+/** The filter sidebar. `hidden: true`: an open dialog hides the page behind it from the accessibility tree. */
+export const sidebar = (lang: Language): HTMLElement => screen.getByRole("navigation", { name: tr(lang, "admin.sidebar.label"), hidden: true });
+
+/** A named group of the sidebar, for example `admin.commonTags.title`. */
+export const sidebarGroup = (lang: Language, key: string): HTMLElement =>
+  within(sidebar(lang)).getByRole("group", { name: tr(lang, key), hidden: true });
+
+/** The filter entries of a sidebar group or of the whole sidebar (its other buttons carry no aria-pressed). */
+export const entriesIn = (el: HTMLElement): HTMLElement[] => [...el.querySelectorAll<HTMLElement>("button[aria-pressed]")];
+
+/** One filter entry by its label. */
+export function entry(el: HTMLElement, label: string): HTMLElement {
+  const found = entriesIn(el).filter((b) => b.firstElementChild?.textContent === label);
+  if (found.length !== 1 || !found[0]) throw new Error(`${found.length} sidebar entries named ${label}`);
+  return found[0];
+}
+
+/** The header's save button; its name carries the number of changed photos. */
+export const saveButton = (lang: Language): HTMLElement =>
+  within(screen.getByRole("toolbar", { name: tr(lang, "admin.toolbar.label") })).getByRole("button", {
+    name: lang === "en" ? /^Save/ : /^儲存/,
+  });
+
+/** Opens every folded row on the page. */
+export function unfold(): void {
+  for (const el of document.querySelectorAll("details")) el.open = true;
+}
+
+/** Sets the date and time pickers, moving from one to the next, then leaves them, as choosing values in the browser does. */
+export function pick(...values: [field: HTMLElement, value: string][]): void {
+  act(() => {
+    for (const [field, value] of values) {
+      field.focus();
+      fireEvent.change(field, { target: { value } });
+    }
+    values.at(-1)?.[0].blur();
+  });
 }

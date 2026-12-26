@@ -150,10 +150,7 @@
   "admin": {
     "title": "cycheng-at-work admin",
     "filter": {
-      "hidden": "Hidden",
-      "allTags": "All tags",
-      "tagBar": "Filter by tag",
-      "more": "More"
+      "hidden": "Hidden"
     },
     "selection": {
       "count_one": "{{count}} selected",
@@ -173,22 +170,19 @@
       "readonlyExif": "Camera info (read-only)",
       "license": "License",
       "takenAt": "Date taken",
-      "takenAtHint": "Format: YYYY-MM-DDTHH:MM:SS",
       "download": "Allow original download",
       "lat": "Latitude",
       "lng": "Longitude",
       "applyPlace": "Apply location",
       "clearPlace": "Clear correction",
       "addTag": "Add",
-      "removeTag": "Remove tag \"{{tag}}\""
+      "removeTag": "Remove tag \"{{tag}}\"",
+      "titlePlaceholder": "Optional; the site shows the photo ID if empty",
+      "time": "Time"
     },
     "batch": {
-      "title": "Batch edit",
-      "addTags": "Add tags",
       "removeTags": "Remove tags",
       "replaceTag": "Replace tag",
-      "setVisibility": "Set visibility",
-      "setLocation": "Correct location",
       "tagCoverage": "{{tag}} ({{have}}/{{total}})",
       "addToAll": "Add to all",
       "removeFromAll": "Remove from all",
@@ -200,7 +194,19 @@
       "show": "Show",
       "tagInput": "Tag",
       "delete_one": "Delete {{count}} photo",
-      "delete_other": "Delete {{count}} photos"
+      "delete_other": "Delete {{count}} photos",
+      "tagPlaceholder_one": "Type a tag for {{count}} photo",
+      "tagPlaceholder_other": "Type a tag for {{count}} photos",
+      "otherTags": "Remove or replace tags",
+      "otherTagsHint": "Separate tags with commas. Replace clears the selected photos' own tags first.",
+      "allPublic": "All public",
+      "allHidden": "All hidden",
+      "someHidden": "{{shown}} public, {{hidden}} hidden",
+      "allDownload": "All allowed",
+      "noDownload": "None allowed",
+      "someDownload": "{{on}} of {{total}} allowed",
+      "varies": "Varies",
+      "noPlace": "Not corrected"
     },
     "tags": {
       "manage": "Manage tags",
@@ -218,11 +224,10 @@
       "addAlias": "Add alias",
       "aliasInput": "Alias for \"{{tag}}\"",
       "removeAlias": "Remove alias \"{{alias}}\"",
-      "empty": "No tags yet"
+      "empty": "No tags yet",
+      "suggested": "Suggested tags"
     },
     "save": {
-      "unsaved_one": "{{count}} photo has unsaved changes",
-      "unsaved_other": "{{count}} photos have unsaved changes",
       "save": "Save",
       "preview": "Review changes",
       "saved": "Saved",
@@ -234,7 +239,11 @@
       "conflict": "The data on disk changed after it was loaded, so nothing was written. Reload and edit again.",
       "invalid": "The data format is invalid, so nothing was written.",
       "reload": "Reload",
-      "reloadConfirm": "Reloading discards every unsaved change. Continue?"
+      "reloadConfirm": "Reloading discards every unsaved change. Continue?",
+      "saveCount_one": "Save changes to {{count}} photo",
+      "saveCount_other": "Save changes to {{count}} photos",
+      "note": "A backup is made first. The site changes only after you sync and publish.",
+      "fullDiff": "Full diff and changed files"
     },
     "history": {
       "undo": "Undo",
@@ -260,11 +269,28 @@
     },
     "wall": {
       "label": "Photo wall",
-      "empty": "No photos match the filters"
+      "empty": "No photos match the filters",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos",
+      "dayHeading": "{{weekday}}, {{date}}",
+      "selectDay": "Select day",
+      "clearDay": "Clear day",
+      "selectPhoto": "Add to selection",
+      "deselectPhoto": "Remove from selection"
     },
     "panel": {
       "label": "Edit panel",
-      "empty": "Select photos to edit them"
+      "empty": "Select photos to edit them",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "publicAndDownload": "Visibility and download",
+      "place": "Location",
+      "notSet": "Empty",
+      "hidden": "Hidden",
+      "downloadOn": "Downloads on",
+      "downloadOff": "Downloads off",
+      "placeCorrected": "Corrected",
+      "placeExif": "From GPS"
     },
     "exif": {
       "camera": "Camera",
@@ -346,13 +372,70 @@
     },
     "years": {
       "label": "Year taken",
-      "all": "All years",
-      "unknown": "Unknown year"
+      "unknown": "Unknown year",
+      "showAll_one": "Show all {{count}} year",
+      "showAll_other": "Show all {{count}} years",
+      "showFewer": "Show recent years only"
     },
     "filing": {
       "unfiled": "Unfiled",
       "filed": "Filed",
       "progress": "Filed {{filed}} / {{total}}"
+    },
+    "sidebar": {
+      "label": "Choose photos to show",
+      "toggle": "Showing: {{current}}",
+      "todo": "To do",
+      "photos": "Photos",
+      "all": "All photos",
+      "manage": "Manage",
+      "searchTags_one": "Search {{count}} tag",
+      "searchTags_other": "Search {{count}} tags",
+      "allTags_one": "Show all {{count}} tag",
+      "allTags_other": "Show all {{count}} tags",
+      "fewerTags": "Show common tags only",
+      "noTagFound": "No tag matches"
+    },
+    "summary": {
+      "tagAdded_one": "{{count}} photo: tag \"{{value}}\" added",
+      "tagAdded_other": "{{count}} photos: tag \"{{value}}\" added",
+      "tagRemoved_one": "{{count}} photo: tag \"{{value}}\" removed",
+      "tagRemoved_other": "{{count}} photos: tag \"{{value}}\" removed",
+      "shown_one": "{{count}} photo: now public",
+      "shown_other": "{{count}} photos: now public",
+      "hidden_one": "{{count}} photo: now hidden",
+      "hidden_other": "{{count}} photos: now hidden",
+      "downloadOn_one": "{{count}} photo: original download allowed",
+      "downloadOn_other": "{{count}} photos: original download allowed",
+      "downloadOff_one": "{{count}} photo: original download turned off",
+      "downloadOff_other": "{{count}} photos: original download turned off",
+      "license_one": "{{count}} photo: license set to {{value}}",
+      "license_other": "{{count}} photos: license set to {{value}}",
+      "title_one": "{{count}} photo: title set to \"{{value}}\"",
+      "title_other": "{{count}} photos: title set to \"{{value}}\"",
+      "titleCleared_one": "{{count}} photo: title cleared",
+      "titleCleared_other": "{{count}} photos: title cleared",
+      "description_one": "{{count}} photo: description set to \"{{value}}\"",
+      "description_other": "{{count}} photos: description set to \"{{value}}\"",
+      "descriptionCleared_one": "{{count}} photo: description cleared",
+      "descriptionCleared_other": "{{count}} photos: description cleared",
+      "takenAt_one": "{{count}} photo: date taken set to {{value}}",
+      "takenAt_other": "{{count}} photos: date taken set to {{value}}",
+      "takenAtCleared_one": "{{count}} photo: date taken cleared",
+      "takenAtCleared_other": "{{count}} photos: date taken cleared",
+      "place_one": "{{count}} photo: location set to {{value}}",
+      "place_other": "{{count}} photos: location set to {{value}}",
+      "placeCleared_one": "{{count}} photo: location correction cleared",
+      "placeCleared_other": "{{count}} photos: location correction cleared",
+      "other_one": "{{count}} photo: \"{{value}}\" changed",
+      "other_other": "{{count}} photos: \"{{value}}\" changed",
+      "deleted_one": "{{count}} photo: deleted",
+      "deleted_other": "{{count}} photos: deleted",
+      "aliases": "Aliases of \"{{value}}\" changed",
+      "commonAdded": "Common tag \"{{value}}\" added",
+      "commonRemoved": "Common tag \"{{value}}\" removed",
+      "more": "{{count}} more",
+      "label": "Summary of changes"
     }
   },
   "ui": {

@@ -11,7 +11,7 @@ import { md5Bytes, writeJsonFile } from "@gallery/shared/node";
 import type { AdminServer } from "../../server/index.ts";
 import { makePhoto, recordsOf, snapshot, writeDataDir } from "../../test/fixtures.ts";
 import { LICENSE_SHORT_NAMES } from "../license.tsx";
-import { bundles, realApi, renderApp, thumbButton, tr } from "./helpers.tsx";
+import { bundles, entry, realApi, renderApp, saveButton, sidebar, thumbButton, tr, unfold } from "./helpers.tsx";
 
 const ids = Array.from({ length: 6 }, (_, i) => md5Bytes(`flow-${i}`));
 const TAGS = ["street", "台北"];
@@ -83,16 +83,14 @@ describe("main admin flows in both languages", () => {
       await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(6));
       expectOnlyLocaleText(lang);
 
-      // Filter: year 2024, in the year row.
-      const yearRow = screen.getByRole("toolbar", { name: tr(lang, "admin.years.label") });
-      expectOnlyLocaleText(lang);
-      await user.click(within(yearRow).getByRole("button", { name: /^2024/ }));
+      // Filter: year 2024, in the sidebar.
+      await user.click(entry(sidebar(lang), "2024"));
       await waitFor(() => expect(document.querySelectorAll('[data-testid="thumb"]').length).toBe(3));
 
       // Select: click, then Shift-click.
-      await user.click(thumbButton(ids[3] as string));
-      await user.keyboard("{Shift>}");
       await user.click(thumbButton(ids[5] as string));
+      await user.keyboard("{Shift>}");
+      await user.click(thumbButton(ids[3] as string));
       await user.keyboard("{/Shift}");
       const panel = within(screen.getByRole("complementary"));
       expect(screen.getAllByText(tr(lang, "admin.selection.count", { count: 3 })).length).toBeGreaterThan(0);
@@ -101,11 +99,11 @@ describe("main admin flows in both languages", () => {
       await user.type(panel.getByRole("combobox", { name: tr(lang, "admin.batch.tagInput") }), "harbor{Enter}");
       const batchTags = within(panel.getByRole("region", { name: tr(lang, "admin.edit.tags") }));
       expect(batchTags.getByRole("button", { name: tr(lang, "admin.batch.tagCoverage", { tag: "harbor", have: 3, total: 3 }) })).toBeInTheDocument();
-      expect(screen.getByText(tr(lang, "admin.save.unsaved", { count: 3 }))).toBeInTheDocument();
+      expect(saveButton(lang)).toHaveTextContent(tr(lang, "admin.save.saveCount", { count: 3 }));
       expectOnlyLocaleText(lang);
 
       // Preview diff.
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.save.save") }));
+      await user.click(saveButton(lang));
       const dialog = await screen.findByRole("dialog", { name: tr(lang, "admin.save.preview") });
       await waitFor(() => expect(dialog.querySelectorAll("[data-photo]")).toHaveLength(3));
       expect(within(dialog).getAllByText(tr(lang, "admin.diff.field.tags"))).toHaveLength(3);
@@ -123,8 +121,10 @@ describe("main admin flows in both languages", () => {
       // The files change on disk behind the tool's back; the next save is refused with 409.
       await writeJsonFile(join(dir, "config.json"), { creatorName: "Someone else" }, configDocument);
       const before = snapshot(dir);
+      unfold();
+      expectOnlyLocaleText(lang);
       await user.click(panel.getByRole("button", { name: tr(lang, "admin.batch.hide") }));
-      await user.click(screen.getByRole("button", { name: tr(lang, "admin.save.save") }));
+      await user.click(saveButton(lang));
       const again = await screen.findByRole("dialog", { name: tr(lang, "admin.save.preview") });
       const confirm = within(again).getByRole("button", { name: tr(lang, "admin.save.confirm") });
       await waitFor(() => expect(within(again).queryByRole("alert") ?? (confirm.hasAttribute("disabled") ? null : confirm)).not.toBeNull());
@@ -137,7 +137,7 @@ describe("main admin flows in both languages", () => {
       // Reload picks up the new revision; the edit is discarded and nothing was written.
       await user.click(within(alert).getByRole("button", { name: tr(lang, "admin.save.reload") }));
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-      await waitFor(() => expect(screen.queryByText(tr(lang, "admin.save.unsaved", { count: 3 }))).toBeNull());
+      await waitFor(() => expect(saveButton(lang)).toHaveAccessibleName(tr(lang, "admin.save.save")));
       expect(snapshot(dir)).toEqual(before);
     });
   }

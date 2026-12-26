@@ -1,14 +1,13 @@
-// Batch edit panel: tag counts (12/30) that toggle on click, add, remove and replace tags,
-// most-used tag chips (12/30), hide or show, download, license and place for the whole selection.
+// Batch edit panel (W4.93, AC-7.27): tag counts (12/30) that toggle on click, one field that adds tags,
+// suggested tags, then folded rows with the current value for everything else.
 
 import { useId } from "react";
-import { Button, CheckIcon, Dropdown, TagChip, useTranslation } from "@gallery/ui";
+import { Button, CheckIcon, Dropdown, Input, TagChip, useTranslation } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License } from "@gallery/shared";
 import {
   addTags,
   batchTagCounts,
-  countWithTag,
   removeTags,
   replaceTags,
   setGeoOverride,
@@ -17,12 +16,11 @@ import {
   toggleBatchTag,
 } from "../../core/index.ts";
 import type { Edit, EditorData } from "../../core/index.ts";
-import { LicenseText, licenseLabel } from "../license.tsx";
+import { LICENSE_SHORT_NAMES, LicenseText, licenseLabel } from "../license.tsx";
+import { FoldedRow } from "./FoldedRow.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
 import { SELECTION_TAG_INPUT_ID, TagInput } from "./TagInput.tsx";
 import type { TagSuggestion } from "./TagInput.tsx";
-
-const CHECK_MARK = "\u2713";
 
 export interface BatchPanelProps {
   data: EditorData;
@@ -30,7 +28,7 @@ export interface BatchPanelProps {
   ids: string[];
   /** Every tag, most-used first: the tag field's autocomplete. */
   tagSuggestions: readonly TagSuggestion[];
-  /** The most-used tags (most photos first); a chip adds its tag to all, or removes it from all when all have it. */
+  /** The most-used tags (most photos first); those no selected photo has are suggested. */
   topTags: readonly string[];
   apply: (edit: Edit) => boolean;
   onSetDownloadable: (ids: string[], on: boolean) => void;
@@ -50,21 +48,46 @@ const splitTags = (text: string) =>
 export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDownloadable, onDelete }: BatchPanelProps) {
   const { t } = useTranslation();
   const tagsId = useId();
-  const topId = useId();
+  const suggestedId = useId();
+  const otherTagsId = useId();
+  const otherHintId = useId();
   const counts = batchTagCounts(data, ids);
-  const readTagField = () => (document.getElementById(SELECTION_TAG_INPUT_ID) as HTMLInputElement | null) ?? undefined;
-  /** Runs a tag edit with the field's tags; only Replace accepts an empty field (clears the tags). */
+  const present = new Set(counts.map((c) => c.tag));
+  const suggested = topTags.filter((tag) => !present.has(tag));
+  /** Runs a tag edit with the row's own field; only Replace accepts an empty field (clears the tags). */
   const runOnField = (make: (tags: string[]) => Edit, allowEmpty = false) => () => {
-    const field = readTagField();
+    const field = document.getElementById(otherTagsId) as HTMLInputElement | null;
     const tags = field ? splitTags(field.value) : [];
     if (!field || (tags.length === 0 && !allowEmpty)) return;
     if (apply(make(tags))) field.value = "";
   };
-  const licenses = new Set(ids.map((id) => data.photos[id]?.license));
+
+  const photos = ids.map((id) => data.photos[id]).filter((p) => p !== undefined);
+  const total = photos.length;
+  const hidden = photos.filter((p) => p.hidden).length;
+  const downloads = photos.filter((p) => p.downloadable).length;
+  const licenses = new Set(photos.map((p) => p.license));
   const [onlyLicense] = licenses.size === 1 ? [...licenses] : [undefined];
+  const places = new Set(photos.map((p) => (p.geoOverride ? `${p.geoOverride.lat}, ${p.geoOverride.lng}` : "")));
+  const [onlyPlace] = places.size === 1 ? [...places] : [undefined];
+
+  const publicValue =
+    hidden === 0
+      ? t("admin.batch.allPublic")
+      : hidden === total
+        ? t("admin.batch.allHidden")
+        : t("admin.batch.someHidden", { shown: total - hidden, hidden });
+  const downloadValue =
+    downloads === total
+      ? t("admin.batch.allDownload")
+      : downloads === 0
+        ? t("admin.batch.noDownload")
+        : t("admin.batch.someDownload", { on: downloads, total });
+  const licenseValue =
+    onlyLicense === undefined ? t("admin.batch.varies") : LICENSE_SHORT_NAMES[onlyLicense] || t(`photo.license.${onlyLicense}`);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <section aria-labelledby={tagsId} className={sectionClass}>
         <h3 id={tagsId} className={headingClass}>
           {t("admin.edit.tags")}
@@ -80,7 +103,7 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
                   <TagChip
                     label={t("admin.batch.tagCoverage", { tag: c.tag, have: c.count, total: c.total })}
                     selected={all}
-                    icon={<span aria-hidden="true">{CHECK_MARK}</span>}
+                    icon={<CheckIcon />}
                     title={all ? t("admin.batch.removeFromAll") : `${t("admin.batch.mixed")} · ${t("admin.batch.addToAll")}`}
                     className="max-w-full whitespace-normal break-all text-left"
                     onClick={() => {
@@ -95,7 +118,7 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
         <TagInput
           id={SELECTION_TAG_INPUT_ID}
           label={t("admin.batch.tagInput")}
-          placeholder={t("admin.edit.tagsPlaceholder")}
+          placeholder={t("admin.batch.tagPlaceholder", { count: ids.length })}
           suggestions={tagSuggestions}
           multiple
           onSubmit={(text) => {
@@ -103,121 +126,129 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
             return tags.length > 0 && apply(addTags(ids, tags));
           }}
         />
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={runOnField((tags) => addTags(ids, tags))}>
-            {t("admin.batch.addTags")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={runOnField((tags) => removeTags(ids, tags))}>
-            {t("admin.batch.removeTags")}
-          </Button>
-          <Button size="sm" variant="outline" onClick={runOnField((tags) => replaceTags(ids, tags), true)}>
-            {t("admin.batch.replaceTag")}
-          </Button>
-        </div>
       </section>
 
-      {topTags.length > 0 ? (
-        <section aria-labelledby={topId} className={sectionClass}>
-          <h3 id={topId} className={headingClass}>
-            {t("admin.commonTags.title")}
+      {suggested.length > 0 ? (
+        <section aria-labelledby={suggestedId} className={sectionClass}>
+          <h3 id={suggestedId} className="text-xs text-muted-foreground">
+            {t("admin.tags.suggested")}
           </h3>
           <ul className="flex flex-wrap gap-2">
-            {topTags.map((tag) => {
-              const have = countWithTag(data, ids, tag);
-              const all = have === ids.length;
-              return (
-                <li key={tag}>
-                  <TagChip
-                    label={t("admin.batch.tagCoverage", { tag, have, total: ids.length })}
-                    selected={all}
-                    icon={<CheckIcon />}
-                    title={all ? t("admin.batch.removeFromAll") : t("admin.batch.addToAll")}
-                    className="max-w-full whitespace-normal break-all text-left"
-                    onClick={() => {
-                      apply(toggleBatchTag(ids, tag));
-                    }}
-                  />
-                </li>
-              );
-            })}
+            {suggested.map((tag) => (
+              <li key={tag} className="max-w-full">
+                <TagChip
+                  label={tag}
+                  title={t("admin.batch.addToAll")}
+                  className="max-w-full"
+                  onClick={() => {
+                    apply(addTags(ids, [tag]));
+                  }}
+                />
+              </li>
+            ))}
           </ul>
         </section>
       ) : null}
 
-      <section className={sectionClass}>
-        <h3 className={headingClass}>{t("admin.batch.setVisibility")}</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              apply(setHidden(ids, true));
-            }}
-          >
-            {t("admin.batch.hide")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              apply(setHidden(ids, false));
-            }}
-          >
-            {t("admin.batch.show")}
-          </Button>
-        </div>
-      </section>
+      <div>
+        <FoldedRow label={t("admin.batch.otherTags")}>
+          <Input
+            id={otherTagsId}
+            aria-label={t("admin.batch.otherTags")}
+            aria-describedby={otherHintId}
+            placeholder={t("admin.batch.tagInput")}
+            autoComplete="off"
+          />
+          <p id={otherHintId} className="text-xs text-muted-foreground">
+            {t("admin.batch.otherTagsHint")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={runOnField((tags) => removeTags(ids, tags))}>
+              {t("admin.batch.removeTags")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={runOnField((tags) => replaceTags(ids, tags), true)}>
+              {t("admin.batch.replaceTag")}
+            </Button>
+          </div>
+        </FoldedRow>
 
-      <section className={sectionClass}>
-        <h3 className={headingClass}>{t("admin.batch.setDownload")}</h3>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              onSetDownloadable(ids, true);
-            }}
-          >
-            {t("admin.download.enable")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              onSetDownloadable(ids, false);
-            }}
-          >
-            {t("admin.download.disable")}
-          </Button>
-        </div>
-      </section>
+        <FoldedRow label={t("admin.edit.public")} value={publicValue}>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                apply(setHidden(ids, false));
+              }}
+            >
+              {t("admin.batch.show")}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                apply(setHidden(ids, true));
+              }}
+            >
+              {t("admin.batch.hide")}
+            </Button>
+          </div>
+        </FoldedRow>
 
-      <section className={sectionClass}>
-        <h3 className={headingClass}>{t("admin.batch.setLicense")}</h3>
-        <Dropdown
-          aria-label={t("admin.batch.setLicense")}
-          label={onlyLicense ? <LicenseText license={onlyLicense} fullName={t(`photo.license.${onlyLicense}`)} /> : t("admin.batch.setLicense")}
-          options={LICENSES.map((l) => ({ value: l, label: licenseLabel(l, t(`photo.license.${l}`)) }))}
-          value={onlyLicense ?? ""}
-          onValueChange={(v) => {
-            apply(setLicense(ids, v as License));
-          }}
-          className="h-auto min-h-10 w-full justify-start whitespace-normal py-2 text-left"
-        />
-      </section>
+        <FoldedRow label={t("admin.batch.setDownload")} value={downloadValue}>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                onSetDownloadable(ids, true);
+              }}
+            >
+              {t("admin.download.enable")}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                onSetDownloadable(ids, false);
+              }}
+            >
+              {t("admin.download.disable")}
+            </Button>
+          </div>
+        </FoldedRow>
 
-      <section className={sectionClass}>
-        <h3 className={headingClass}>{t("admin.batch.setLocation")}</h3>
-        <PlaceEditor
-          value={undefined}
-          onApply={(geo) => {
-            apply(setGeoOverride(ids, geo));
-          }}
-        />
-      </section>
+        <FoldedRow label={t("admin.edit.license")} value={licenseValue}>
+          <Dropdown
+            aria-label={t("admin.batch.setLicense")}
+            label={
+              onlyLicense ? <LicenseText license={onlyLicense} fullName={t(`photo.license.${onlyLicense}`)} /> : t("admin.batch.setLicense")
+            }
+            options={LICENSES.map((l) => ({ value: l, label: licenseLabel(l, t(`photo.license.${l}`)) }))}
+            value={onlyLicense ?? ""}
+            onValueChange={(v) => {
+              apply(setLicense(ids, v as License));
+            }}
+            className="h-auto min-h-10 w-full justify-start whitespace-normal py-2 text-left"
+          />
+        </FoldedRow>
+
+        <FoldedRow
+          label={t("admin.panel.place")}
+          value={onlyPlace === undefined ? t("admin.batch.varies") : onlyPlace || t("admin.batch.noPlace")}
+        >
+          <PlaceEditor
+            value={undefined}
+            onApply={(geo) => {
+              apply(setGeoOverride(ids, geo));
+            }}
+          />
+        </FoldedRow>
+      </div>
 
       <Button
-        variant="destructive"
+        variant="ghost"
+        className="-ml-4 self-start text-destructive"
         onClick={() => {
           onDelete(ids);
         }}

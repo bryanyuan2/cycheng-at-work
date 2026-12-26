@@ -22,6 +22,10 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { year: null, tags: [], filing: null, hidden: false };
 
+export function hasFilters(f: Filters): boolean {
+  return f.year !== null || f.tags.length > 0 || f.filing !== null || f.hidden;
+}
+
 export function matchesFilters(p: Photo, f: Filters): boolean {
   if (f.year === "unknown") {
     if (p.dateSource !== "file") return false;
