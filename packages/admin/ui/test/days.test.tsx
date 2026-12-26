@@ -77,6 +77,18 @@ describe("the wall by day", () => {
     });
   }
 
+  it("regression: heading levels are not skipped, and thumbnails in the DOM are not lazy", async () => {
+    await renderApp({ api: fakeApi(photos()) });
+    await waitFor(() => expect(thumbs()).toHaveLength(7));
+    let previous = 0;
+    for (const h of screen.getAllByRole("heading")) {
+      const level = Number(h.tagName.slice(1));
+      if (previous > 0) expect(level, h.textContent).toBeLessThanOrEqual(previous + 1);
+      previous = level;
+    }
+    for (const img of document.querySelectorAll('[data-testid="thumb"] img')) expect(img).toHaveAttribute("loading", "eager");
+  });
+
   it("AC-7.25: under a filter the day button selects only the photos shown", async () => {
     const { user } = await renderApp({ api: fakeApi(photos()), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(7));

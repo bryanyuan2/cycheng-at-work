@@ -178,9 +178,9 @@ function DayHeading({ group, column, span, lang, allSelected, onSelectIds }: Day
       className="flex min-w-0 items-center gap-2"
       style={{ gridRow: 1, gridColumn: `${column + 1} / span ${span}` }}
     >
-      <h3 className="min-w-0 truncate text-sm font-semibold" title={date}>
+      <h2 className="min-w-0 truncate text-sm font-semibold" title={date}>
         {date}
-      </h3>
+      </h2>
       {count > 1 ? (
         <>
           <span className="shrink-0 text-xs text-muted-foreground">{t("admin.wall.count", { count })}</span>
@@ -232,6 +232,7 @@ function Thumb({ photo: p, cell, gridRow, gridColumn, isSelected, selecting, lan
     >
       <ThumbnailCard
         src={src}
+        loading="eager" // only rows near the viewport are in the DOM, so nothing is left to defer
         alt={p.title || (p.dateSource === "file" ? t("common.dateUnknown") : formatDate(p.takenAt, lang))}
         width={p.sizes.thumb.width}
         height={p.sizes.thumb.height}
