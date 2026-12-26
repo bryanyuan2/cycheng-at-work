@@ -13,9 +13,13 @@ export function columnsForWidth(width: number): number {
   return 4;
 }
 
-/** Image size on the wall: one column spans a phone's width, where thumb (320 px) would be upscaled. */
-export function wallImageSize(columns: number): "thumb" | "medium" {
-  return columns === 1 ? "medium" : "thumb";
+/**
+ * Image size on the wall: thumb unless it would be upscaled. One column spans a phone's width, where
+ * thumb (320 px) always would; with more columns a thumb narrower than its box (a portrait's thumb is
+ * 240 px wide or less) loads medium too (owner request of 2026-12-26, Lighthouse image-size-responsive).
+ */
+export function wallImageSize(columns: number, thumbWidth = Infinity, boxWidth = 0): "thumb" | "medium" {
+  return columns === 1 || thumbWidth < boxWidth ? "medium" : "thumb";
 }
 
 /** Column index per photo. Heights accumulate as height / width (every column has the same width). */

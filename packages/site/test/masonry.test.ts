@@ -51,4 +51,12 @@ describe("masonry", () => {
     expect(wallImageSize(3)).toBe("thumb");
     expect(wallImageSize(4)).toBe("thumb");
   });
+
+  it("AC-8.19: with 3 or 4 columns a thumb narrower than its box loads medium; one as wide or wider stays thumb", () => {
+    expect(wallImageSize(4, 240, 296)).toBe("medium");
+    expect(wallImageSize(3, 180, 230)).toBe("medium");
+    expect(wallImageSize(4, 320, 296)).toBe("thumb");
+    expect(wallImageSize(4, 296, 296)).toBe("thumb");
+    expect(wallImageSize(1, 320, 300)).toBe("medium");
+  });
 });
