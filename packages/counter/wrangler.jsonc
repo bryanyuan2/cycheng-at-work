@@ -1,0 +1,23 @@
+{
+  "name": "gallery-counter",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "SITE_ORIGIN": "https://bryanyuan2.github.io",
+    "INDEX_URL": "https://bryanyuan2.github.io/cycheng-at-work/data/index.json"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gallery-counter",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } }
+  ]
+}
