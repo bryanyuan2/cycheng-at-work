@@ -17,6 +17,8 @@ import {
   LocationProbe,
   renderSite,
   type FakeSource,
+  chooseYear,
+  yearButton,
 } from "./render.tsx";
 
 const DAY = "2024-05-01";
@@ -125,7 +127,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
   for (const lang of ["zh-TW", "en"] as const) {
     const text = TEXT[lang];
     for (const variant of ["page", "photo"] as const) {
-      it(`AC-8.60: ${variant} variant, ${lang}: the tag bar row and year row sit above the heading, with no calendar`, async () => {
+      it(`AC-8.60: ${variant} variant, ${lang}: the year menu and tag chips share one row above the heading, with no calendar`, async () => {
         const url =
           variant === "page"
             ? `/nope?${FILTERED}`
@@ -157,13 +159,19 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
         expect(
           within(tags).getByRole("button", { name: /^cat/ }),
         ).toHaveAttribute("aria-pressed", "true");
+        expect(yearButton()).toHaveTextContent(/^20241$/);
+        const row = screen.getByTestId("filter-row");
+        expect(row.contains(tags) && row.contains(years)).toBe(true);
+        // Every tag, with its count over all years: no year file is loaded here.
         expect(
-          within(years).getByRole("button", { name: /^2024\d*$/ }),
-        ).toHaveAttribute("aria-pressed", "true");
+          within(tags)
+            .getAllByRole("button")
+            .map((b) => b.textContent),
+        ).toEqual([lang === "en" ? "All tags" : "全部標籤", "cat2", "dog1"]);
         expect(
           within(years).getByRole("button", { name: formatDate(DAY, lang) }),
         ).toBeInTheDocument();
-        // No sort menu on this page: it lives in the wall's header only (AC-8.14, 2026-12-25).
+        // No sort menu on this page: it belongs to the wall only (AC-8.14).
         expect(
           screen.queryByRole("button", { name: text.sort }),
         ).not.toBeInTheDocument();
@@ -234,7 +242,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
     expect(chipNames(box())).toEqual(["dog", "2022", "最近新增"]);
   });
 
-  it("AC-8.60: choosing a tag, All, a year chip, All years or the date chip navigates to / keeping lang", async () => {
+  it("AC-8.60: choosing a tag, All tags, a year, All years or the date chip navigates to / keeping lang", async () => {
     const user = userEvent.setup();
     const url = `/nope?lang=en&${FILTERED}`;
     const text = TEXT.en;
@@ -250,29 +258,31 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
 
     for (const [click, expected] of [
       [
-        () => within(years()).getByRole("button", { name: /^All years/ }),
+        () => chooseYear(user, "All years"),
         "/?lang=en&tag=cat&sort=oldest&year=all",
       ],
       [
         () =>
-          within(years()).getByRole("button", { name: formatDate(DAY, "en") }),
+          user.click(
+            within(years()).getByRole("button", { name: formatDate(DAY, "en") }),
+          ),
         "/?lang=en&tag=cat&sort=oldest&year=2024",
       ],
       [
-        () => within(years()).getByRole("button", { name: /^2024\d*$/ }),
-        "/?lang=en&tag=cat&sort=oldest&year=all",
+        () => chooseYear(user, "2022"),
+        "/?lang=en&tag=cat&sort=oldest&year=2022",
       ],
     ] as const) {
       const r = await renderDirect(url, "page", "en");
-      await user.click(click());
+      await click();
       expect(location()).toBe(expected);
       r.unmount();
     }
 
-    // Choosing another tag replaces the carried one (one tag at a time, AC-8.15).
+    // Another tag replaces the carried one and leads to all years, where its count holds.
     await renderDirect(url, "page", "en");
     await user.click(within(tags()).getByRole("button", { name: /^dog/ }));
-    expect(location()).toBe(`/?lang=en&tag=dog&sort=oldest&year=2024&date=${DAY}`);
+    expect(location()).toBe("/?lang=en&tag=dog&sort=oldest&year=all");
   });
 
   it("AC-8.60: the rows take their non-filter parameters from the page's own URL, not the history state", async () => {
@@ -351,7 +361,7 @@ describe("not-found page: filter rows and filter box (AC-8.60, AC-8.61)", () => 
         rowChip(TEXT[lang].tags, /^cat/).className,
       );
       expect(chips[1]?.className).toBe(
-        rowChip(TEXT[lang].years, /^2024\d*$/).className,
+        rowChip(TEXT[lang].years, formatDate(DAY, lang)).className,
       );
       expect(chips[2]?.className).toBe(
         rowChip(TEXT[lang].years, formatDate(DAY, lang)).className,
