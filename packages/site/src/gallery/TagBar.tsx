@@ -32,16 +32,18 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
   const measureRef = useRef<HTMLDivElement>(null);
   const selectedTag = selected[0];
   // A chosen tag the shown year does not have still shows, pressed, with count 0 (AC-8.69), or
-  // with no count while the year is loading (AC-8.78).
+  // with no count while that year is not loaded (AC-8.78).
   const tags: readonly { name: string; count: number | undefined }[] =
     selectedTag === undefined || choices.own.some((x) => x.name === selectedTag)
       ? choices.own
-      : [...choices.own, { name: selectedTag, count: choices.loading ? undefined : 0 }];
+      : [...choices.own, { name: selectedTag, count: choices.known ? 0 : undefined }];
   const others = choices.others.filter((x) => x.name !== selectedTag);
   const hasOthers = others.length > 0;
   // The most tags the menu can hold: its button is measured with this number.
   const menuMax = tags.length + others.length;
   const tagKeys = tags.map((x) => x.name).join("\n");
+  // Counts change a chip's width too, so another year with the same tags is measured again.
+  const countKey = tags.map((x) => String(x.count)).join(" ");
   const [fit, setFit] = useState<FitResult | null>(null);
   const phone = usePhone();
 
@@ -74,7 +76,7 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
     return () => {
       ro.disconnect();
     };
-  }, [measure, lang, phone, menuMax]);
+  }, [measure, lang, phone, menuMax, countKey]);
 
   const byName = new Map(tags.map((x) => [x.name, x]));
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);

@@ -108,12 +108,15 @@ for (const w of WIDTHS) {
           expect(b.right).toBeLessThanOrEqual(row.x + row.width);
         }
         if (query.includes("extra-12b")) expect(layout.chips.at(-2)).toMatch(/^extra-12b/);
-        // A tablet has no room for a chosen day and a chosen tag on one line: the tags may wrap.
-        if (w.width === 768 && query.includes("date=")) continue;
-        const [first] = layout.boxes;
-        layout.boxes.forEach((b, i) => {
+        // Below `lg` a chosen day gives the tags a line of their own under the other controls.
+        const ownLine = w.width < 1024 && query.includes("date=");
+        const isTag = (b: { text: string | null }) => layout.chips.includes(b.text ?? "");
+        const line = ownLine ? layout.boxes.filter((b) => !isTag(b)) : layout.boxes;
+        if (ownLine) for (const b of layout.boxes.filter(isTag)) expect(b.top).toBeGreaterThanOrEqual(line[0]!.bottom - 1);
+        const [first] = line;
+        line.forEach((b, i) => {
           expect(Math.abs(b.top + b.height / 2 - (first!.top + first!.height / 2))).toBeLessThanOrEqual(2);
-          expect(b.left).toBeGreaterThanOrEqual(i === 0 ? row.x : layout.boxes[i - 1]!.right);
+          expect(b.left).toBeGreaterThanOrEqual(i === 0 ? row.x : line[i - 1]!.right);
         });
       }
     }

@@ -217,6 +217,7 @@ export function GalleryPage() {
       {/* The filter row stays pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
       <div ref={pinnedRef} data-testid="sticky-filters" className="sticky top-[var(--site-header-h,0px)] z-20 bg-background">
         <FilterRow
+          roomy={filters.date !== undefined}
           years={yearBar}
           tags={
             <TagBar
@@ -238,7 +239,7 @@ export function GalleryPage() {
           {/* Phones have the sort menu in the header (AC-8.14) and no calendar (AC-8.73). */}
           {phone ? null : (
             <SortMenu
-              className="h-8 shrink-0 rounded-full"
+              className="ml-auto h-8 shrink-0 rounded-full"
               value={filters.sort}
               onChange={(sort) => {
                 setFilters({ ...filters, sort });

@@ -12,8 +12,8 @@ export interface TagChoices {
   own: readonly TagCount[];
   /** Tags no photo of the shown year has, with their counts over all years, in index.json order. */
   others: readonly TagCount[];
-  /** True while the shown year's file is on its way, so its tags are not known yet. */
-  loading: boolean;
+  /** False while the shown year's file is on its way or failed, so that year's counts are not known. */
+  known: boolean;
 }
 
 /** Tags of one year's photos with their counts, in index.json's order: by count, ties by name. */
@@ -36,10 +36,11 @@ export function tagChoices(
   photos: readonly Photo[] | undefined,
   failed: boolean,
 ): TagChoices {
-  if (year === undefined) return { own: index.tags, others: [], loading: false };
+  if (year === undefined) return { own: index.tags, others: [], known: true };
   const hasPhotos = year === UNKNOWN_YEAR ? (index.undatedCount ?? 0) > 0 : index.years.some((y) => y.year === year && y.count > 0);
-  if (photos === undefined && hasPhotos && !failed) return { own: [], others: [], loading: true };
+  const missing = photos === undefined && hasPhotos;
+  if (missing && !failed) return { own: [], others: [], known: false };
   const own = tagsOfYear(photos ?? [], year);
   const names = new Set(own.map((x) => x.name));
-  return { own, others: index.tags.filter((x) => !names.has(x.name)), loading: false };
+  return { own, others: index.tags.filter((x) => !names.has(x.name)), known: !missing };
 }

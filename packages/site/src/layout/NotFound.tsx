@@ -196,12 +196,13 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
     <div data-testid="not-found">
       {index ? (
         <FilterRow
+          roomy={shown.date !== undefined}
           years={yearBar}
           tags={
             <TagBar
               index={index}
               // No year file is loaded here, so the counts are of every year, and so is the wall a tag leads to (AC-8.60).
-              choices={{ own: index.tags, others: [], loading: false }}
+              choices={{ own: index.tags, others: [], known: true }}
               selected={filters.tags}
               onChange={(tags) => {
                 go(tags.length > 0 ? { tags, sort: filters.sort, allYears: true } : { ...filters, tags });

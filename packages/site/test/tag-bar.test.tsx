@@ -265,10 +265,10 @@ describe("tags of the shown year", () => {
   it("AC-8.78 AC-8.79: tagChoices: all tags for every year, loading while the file is pending, every tag as another one when it failed or the year is empty", () => {
     const list = yearPhotos();
     const index = indexOf(list);
-    expect(tagChoices(index, undefined, undefined, false)).toEqual({ own: index.tags, others: [], loading: false });
-    expect(tagChoices(index, 2025, undefined, false)).toEqual({ own: [], others: [], loading: true });
-    expect(tagChoices(index, 2025, undefined, true)).toEqual({ own: [], others: index.tags, loading: false });
-    expect(tagChoices(index, 1999, undefined, false)).toEqual({ own: [], others: index.tags, loading: false });
+    expect(tagChoices(index, undefined, undefined, false)).toEqual({ own: index.tags, others: [], known: true });
+    expect(tagChoices(index, 2025, undefined, false)).toEqual({ own: [], others: [], known: false });
+    expect(tagChoices(index, 2025, undefined, true)).toEqual({ own: [], others: index.tags, known: false });
+    expect(tagChoices(index, 1999, undefined, false)).toEqual({ own: [], others: index.tags, known: true });
     expect(tagChoices(index, 2025, list, false).others).toEqual([
       { name: "team", count: 2 },
       { name: "scan", count: 1 },
@@ -320,9 +320,42 @@ describe("tags of the shown year", () => {
       expect(chipTexts()).toEqual(["全部標籤", "trip"]);
     });
     first.unmount();
-    await renderSite(list, { url: "/?year=2025", source: fakeSource(list, {}, { failYears: [2025] }) });
+    const second = await renderSite(list, { url: "/?year=2025", source: fakeSource(list, {}, { failYears: [2025] }) });
     await waitFor(() => {
       expect(chipTexts()).toEqual(["全部標籤", "其他 5 個標籤"]);
+    });
+    second.unmount();
+    // A failed year's count is unknown, not 0.
+    await renderSite(list, { url: "/?tag=trip&year=2025", source: fakeSource(list, {}, { failYears: [2025] }) });
+    await waitFor(() => {
+      expect(chipTexts()).toEqual(["全部標籤", "trip", "其他 4 個標籤"]);
+    });
+  });
+
+  it("AC-8.69: regression: another year with the same tags but wider counts is fitted again", async () => {
+    // A chip is 40 wide plus 10 per digit of its count: 80 + 8 + 50 + 8 + 50 = 196 of 200, but two digits need 216.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const el = this as HTMLElement;
+      const key = el.dataset.fitKey;
+      const digits = /\d*$/.exec(el.textContent)?.[0].length ?? 0;
+      const width = el.dataset.testid === "tag-bar" ? 200 : key === "all" ? 80 : key === "more" ? 40 : key === undefined ? 0 : 40 + 10 * digits;
+      return { x: 0, y: 0, top: 0, left: 0, right: width, bottom: 0, width, height: 0, toJSON: () => ({}) };
+    });
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const make = (year: number, n: number) =>
+      Array.from({ length: n }, (_, i) => makePhoto({ id: photoId(`${String(year)}-${String(i)}`), takenAt: `${String(year)}-06-01T10:00:00+08:00`, tags: ["one", "two"] }));
+    await renderSite([...make(2024, 1), ...make(2025, 10)], { url: "/?year=2024" });
+    await waitFor(() => {
+      expect(chipTexts()).toEqual(["全部標籤", "one1", "two1"]);
+    });
+    await chooseYear(user, "2025");
+    await waitFor(() => {
+      expect(chipTexts()).toEqual(["全部標籤", "one10", "其他 1 個標籤"]);
+    });
+    await chooseYear(user, "2024");
+    await waitFor(() => {
+      expect(chipTexts()).toEqual(["全部標籤", "one1", "two1"]);
     });
   });
 
