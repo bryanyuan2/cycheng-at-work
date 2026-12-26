@@ -34,7 +34,7 @@ for (const w of WIDTHS) {
     test(`AC-8.70: ${w.name} width, ${lang}: header and filter row stay pinned while the wall scrolls`, async ({ page }) => {
       const text = TEXT[lang];
       await page.setViewportSize({ width: w.width, height: w.height });
-      await openWall(page, "?year=all", lang);
+      await openWall(page, "", lang);
       const header = page.getByRole("banner");
       const tags = page.getByRole("toolbar", { name: text.tags });
       const years = page.getByRole("toolbar", { name: text.years });
@@ -68,7 +68,7 @@ for (const w of WIDTHS) {
 
 test("AC-8.70: the header of a photo page scrolls away with the page", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 600 });
-  await openWall(page, "?year=all", "en");
+  await openWall(page, "", "en");
   await page.locator("[data-photo-id]").first().click();
   await page.waitForURL(/\/photo\//);
   const header = page.getByRole("banner");

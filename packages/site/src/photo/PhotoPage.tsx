@@ -19,7 +19,7 @@ import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
-import { defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
+import { parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { usePhone } from "../gallery/use-phone.ts";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
@@ -97,8 +97,7 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
 
   // Previous and next follow the wall's filters and order; a pasted link uses the default order.
   const wallFilters = useMemo(() => (fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS), [fromWall]);
-  // The wall showed the default year for a missing `year`; stay inside it (AC-8.68).
-  const shown = useMemo(() => (fromWall ? resolveYear(wallFilters, defaultYear(index, new Date())) : undefined), [fromWall, wallFilters, index]);
+  const shown = fromWall ? wallFilters : undefined;
   const place = useMemo(() => photoPlace(photo, shown, index, snapshot), [photo, shown, index, snapshot]);
   const sameDay = useMemo(() => sameDayPhotos(photo, wallFilters.sort, snapshot), [photo, wallFilters.sort, snapshot]);
 

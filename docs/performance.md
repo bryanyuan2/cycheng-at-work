@@ -35,7 +35,7 @@ npm run lighthouse -- --url https://<user>.github.io/<repo>/   # the deployed si
 ## 3. Loading rules
 
 1. **Keep the main script small.** A library that one page or one feature needs is loaded with `React.lazy` (as `LocationMap` and `PixelCamera` are), with a placeholder of the final size.
-2. **No request chains.** A file that every visit needs is announced in `<head>` (`packages/site/src/features/preload/`), not found only after the script has run. Preload nothing that some visits do not use: it takes bandwidth from what they do use. The default year's file is therefore not preloaded on the wall, as the URL's filters may ask for another.
+2. **No request chains.** A file that every visit needs is announced in `<head>` (`packages/site/src/features/preload/`), not found only after the script has run. Preload nothing that some visits do not use: it takes bandwidth from what they do use. The first year file is therefore not preloaded on the wall, as the URL's filters may ask for another.
 3. **A hint must match the request.** The URL and `crossorigin` must be the same as in the real request, or the file loads twice: `crossorigin="anonymous"` for `fetch()`, none for a plain `<img>`.
 4. **The main image comes first.** The large image of a photo page is never `loading="lazy"`. Wall thumbnails outside the request range of AC-8.36 are not requested.
 5. **Reserve space** for everything that arrives late (images, map, comments), so CLS stays near 0.

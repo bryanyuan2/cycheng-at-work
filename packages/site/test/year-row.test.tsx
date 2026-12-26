@@ -100,7 +100,7 @@ describe("year menu", () => {
     it(`AC-8.52: one dark menu button before the tags; All years, dated years newest first with counts, then Unknown year (${lang})`, async () => {
       installIntersectionObserver();
       const user = userEvent.setup();
-      await renderSite(photos(), { lang, url: "/?sort=added&year=all" });
+      await renderSite(photos(), { lang, url: "/?sort=added" });
       await wallCount(visible().length);
       const row = yearRow(lang);
       const tagBar = screen.getByRole("toolbar", { name: lang === "en" ? "Filter by tag" : "依標籤篩選" });
@@ -127,7 +127,7 @@ describe("year menu", () => {
   it("AC-8.52: choosing a year sets year=, keeps tags and sort; the checked one again changes nothing; counts ignore tags", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&sort=oldest&year=all" });
+    await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
     await wallCount(4);
     // Counts come from index.json, unchanged by the tag filter.
     expect((await menuItems(user)).map((i) => i.textContent)).toEqual(["✓所有年份 (10)", "2026 (1)", "2024 (3)", "2020 (1)", "未知年份 (5)"]);
@@ -145,7 +145,7 @@ describe("year menu", () => {
     expect(yearButton()).toHaveTextContent(/^未知年份5$/);
     await chooseYear(user, "所有年份");
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=oldest&year=all");
+      expect(location()).toBe("/?tag=cat&sort=oldest");
     });
   });
 
@@ -163,7 +163,7 @@ describe("year menu", () => {
       expect(items.map((i) => i.textContent)).toEqual(labels);
       await user.click(screen.getByRole("menuitemradio", { name: /所有年份/ }));
       await waitFor(() => {
-        expect(location()).toBe("/?tag=cat&year=all");
+        expect(location()).toBe("/?tag=cat");
       });
       expect((await menuItems(user)).some((i) => i.textContent.includes(String(year)))).toBe(false);
     });
@@ -202,13 +202,11 @@ describe("year filter on the wall", () => {
     expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("AC-8.53: an invalid year value is ignored, leaving the default year (AC-8.68)", async () => {
-    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-25T12:00:00") });
+  it("AC-8.53: an invalid year value is ignored, leaving every year (AC-8.68)", async () => {
     installIntersectionObserver();
     await renderSite(photos(), { url: "/?year=20x6&sort=added" });
-    await wallCount(1);
-    expect(yearButton()).toHaveTextContent(/^20261$/);
-    vi.useRealTimers();
+    await wallCount(visible().length);
+    expect(yearButton()).toHaveTextContent(/^所有年份10$/);
   });
 
   for (const lang of ["zh-TW", "en"] as const) {
@@ -296,7 +294,7 @@ describe("year filter on the wall", () => {
 
 describe("the filter row keeps its height", () => {
   it("AC-12.9: regression: neither the year menu nor the tag chips have a scrollbar, so choosing never grows their row", async () => {
-    await renderSite(photos(), { lang: "en", url: "/?sort=added&year=all" });
+    await renderSite(photos(), { lang: "en", url: "/?sort=added" });
     await wallCount(visible().length);
     for (const row of [yearRow("en"), screen.getByTestId("tag-bar")]) {
       expect(row.className.split(/\s+/).some((c) => c.startsWith("overflow-x-"))).toBe(false);
@@ -304,85 +302,87 @@ describe("the filter row keeps its height", () => {
   });
 });
 
-describe("default year", () => {
+describe("default filters", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
   const today = (iso: string) => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(iso) });
   };
-  it("AC-8.68: / shows the current year when it has dated photos, loading only that year; else the newest such year", async () => {
+  const allTags = () => screen.getByRole("button", { name: "全部標籤" });
+
+  it("AC-8.68: / shows every year and every tag whatever the clock, loading by the all-years plan", async () => {
+    // 2026 has a dated photo: from 2026-12-25 to 2026-12-26 this was the default year.
     today("2026-12-25T12:00:00");
     installIntersectionObserver();
     const first = await renderSite(photos(), { url: "/" });
-    await wallCount(1);
-    expect(wallIds()).toEqual([photoId("26-exif")]);
-    expect(yearButton()).toHaveTextContent(/^20261/);
-    expect(calls(first.source)).toEqual(["index.json", "photos-2026.json"]);
+    // Newest first: undated photos lead, then 2026; nothing else is loaded before "Load more".
+    const shown = visible().filter((p) => p.dateSource === "file" || p.year === 2026);
+    await wallCount(shown.length);
+    expect(wallIds().sort()).toEqual(ids(shown));
+    expect(yearButton()).toHaveTextContent(/^所有年份10/);
+    expect(allTags()).toHaveAttribute("aria-pressed", "true");
+    expect([...calls(first.source)].sort()).toEqual(["index.json", "photos-2026.json", "photos-unknown.json"]);
     expect(location()).toBe("/");
     first.unmount();
 
-    // 2025 has no dated photo: the newest year with one (2026 is in the future here, so use a set without it).
-    today("2025-06-01T12:00:00");
-    const noCurrent = photos().filter((p) => p.year !== 2026);
-    const second = await renderSite(noCurrent, { url: "/" });
-    await wallCount(noCurrent.filter((p) => p.year === 2024 && p.dateSource !== "file" && !p.hidden).length);
-    expect(yearButton()).toHaveTextContent(/^20243/);
-    expect(calls(second.source)).toEqual(["index.json", "photos-2024.json"]);
-    second.unmount();
-
-    // No dated public photo at all: All years and the plain all-years plan.
-    const undatedOnly = photos().filter((p) => p.dateSource === "file" && !p.hidden);
-    await renderSite(undatedOnly, { url: "/" });
-    await wallCount(undatedOnly.length);
-    expect(yearButton()).toHaveTextContent(/^所有年份/);
+    // Every public photo of every year once all years load.
+    await renderSite(photos(), { url: "/?sort=added" });
+    await wallCount(visible().length);
+    expect(wallIds().sort()).toEqual(ids(visible()));
+    expect(yearButton()).toHaveTextContent(/^所有年份10/);
+    expect(allTags()).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("AC-8.68: year=all shows every year; the default year writes no year, All years writes year=all", async () => {
+  it("AC-8.68: All years writes no year; year=all shows the same as no year and the next change drops it", async () => {
     today("2026-12-25T12:00:00");
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?year=all&sort=added" });
+    await renderSite(photos(), { url: "/?sort=added" });
     await wallCount(visible().length);
-    expect(yearButton()).toHaveTextContent(/^所有年份/);
 
-    await chooseYear(user, "2024");
-    await waitFor(() => {
-      expect(location()).toBe("/?sort=added&year=2024");
-    });
     await chooseYear(user, "2026");
+    await waitFor(() => {
+      expect(location()).toBe("/?sort=added&year=2026");
+    });
+    await chooseYear(user, "所有年份");
     await waitFor(() => {
       expect(location()).toBe("/?sort=added");
     });
-    expect(yearButton()).toHaveTextContent(/^20261/);
-    await chooseYear(user, "所有年份");
+    expect(yearButton()).toHaveTextContent(/^所有年份10/);
+    await wallCount(visible().length);
+  });
+
+  it("AC-8.68: an old year=all link shows every year, and the next filter change drops it", async () => {
+    today("2026-12-25T12:00:00");
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    await renderSite(photos(), { url: "/?sort=added&year=all" });
+    await wallCount(visible().length);
+    expect(yearButton()).toHaveTextContent(/^所有年份10/);
+    await user.click(screen.getByRole("button", { name: /^cat/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=added&year=all");
-    });
-    await chooseYear(user, "2020");
-    await chooseYear(user, "所有年份");
-    await waitFor(() => {
-      expect(location()).toBe("/?sort=added&year=all");
+      expect(location()).toBe("/?tag=cat&sort=added");
     });
   });
 
-  it("AC-8.68: a tag keeps the year (default, chosen or all), a year keeps the tag, and clearing the empty state leads to year=all", async () => {
+  it("AC-8.68: a tag keeps the year (chosen or every year), a year keeps the tag, and clearing the empty state keeps only the sort", async () => {
     today("2026-12-25T12:00:00");
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/?sort=oldest" });
-    await wallCount(1);
+    await screen.findByRole("button", { name: /^cat/ });
     await user.click(screen.getByRole("button", { name: /^cat/ }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=cat&sort=oldest");
     });
-    expect(yearButton()).toHaveTextContent(/^20261/);
+    expect(yearButton()).toHaveTextContent(/^所有年份/);
     await chooseYear(user, "2024");
     await waitFor(() => {
       expect(location()).toBe("/?tag=cat&sort=oldest&year=2024");
     });
     expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "true");
-    await user.click(screen.getByRole("button", { name: "全部標籤" }));
+    await user.click(allTags());
     await waitFor(() => {
       expect(location()).toBe("/?sort=oldest&year=2024");
     });
@@ -393,31 +393,24 @@ describe("default year", () => {
     await screen.findByText("沒有符合的相片");
     await user.click(screen.getByRole("button", { name: "清除篩選" }));
     await waitFor(() => {
-      expect(location()).toBe("/?sort=oldest&year=all");
+      expect(location()).toBe("/?sort=oldest");
     });
   });
 
-  it("AC-8.68: on a photo opened from the default-year wall, previous and next stay inside the default year", async () => {
+  it("AC-8.68: on a photo opened from /, previous and next move among the photos of every year", async () => {
     today("2026-12-25T12:00:00");
     installIntersectionObserver();
     const user = userEvent.setup();
-    // 2024 is loaded first, then the default year (2026, one dated photo) is chosen: 2024 stays loaded.
-    await renderSite(photos(), { url: "/?year=2024" });
-    await wallCount(3);
-    await chooseYear(user, "2026");
-    await waitFor(() => {
-      expect(location()).toBe("/");
-    });
-    await wallCount(1);
+    await renderSite(photos(), { url: "/" });
+    await wallCount(visible().filter((p) => p.dateSource === "file" || p.year === 2026).length);
     const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${photoId("26-exif")}"] a`);
     if (!link) throw new Error("no link");
     await user.click(link);
     await screen.findByTestId("photo-details");
-    expect(screen.getByRole("button", { name: "上一張" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+    // Undated photos come first in newest first, so 2026's only dated photo has one before it.
+    expect(screen.getByRole("button", { name: "上一張" })).toBeEnabled();
   });
 });
-
 
 /** A phone-width viewport for the media query of the tag and year rows (jsdom has no layout). */
 function stubPhone() {
@@ -447,12 +440,12 @@ describe("phone year menu", () => {
       const user = userEvent.setup();
       const text = TEXT[lang];
       await renderSite(photos(), { lang, url: "/?tag=cat&sort=oldest" });
-      // One button: the default year 2026 with its count, named after the row.
+      // One button: every year (no `year`, AC-8.68) with its count, named after the row.
       const row = yearRow(lang);
       expect(within(row).getAllByRole("button")).toHaveLength(1);
       const button = within(row).getByRole("button");
-      expect(button).toHaveTextContent(/^20261$/);
-      expect(button).toHaveAccessibleName(text.current("2026"));
+      expect(button).toHaveTextContent(`${text.all}10`);
+      expect(button).toHaveAccessibleName(text.current(text.all));
       // The tag menu and the year menu share one row, tags first.
       const tagBar = screen.getByTestId("tag-bar");
       expect(tagBar.parentElement).toBe(row.parentElement);
@@ -468,7 +461,7 @@ describe("phone year menu", () => {
         "2020 (1)",
         `${text.unknown} (5)`,
       ]);
-      expect(options[1]).toHaveAttribute("aria-checked", "true");
+      expect(options[0]).toHaveAttribute("aria-checked", "true");
 
       await user.click(screen.getByRole("menuitemradio", { name: `${text.unknown} (5)` }));
       await waitFor(() => {
@@ -479,7 +472,7 @@ describe("phone year menu", () => {
       await user.click(within(yearRow(lang)).getByRole("button"));
       await user.click(await screen.findByRole("menuitemradio", { name: `${text.all} (10)` }));
       await waitFor(() => {
-        expect(location()).toBe("/?tag=cat&sort=oldest&year=all");
+        expect(location()).toBe("/?tag=cat&sort=oldest");
       });
       expect(within(yearRow(lang)).getByRole("button")).toHaveTextContent(`${text.all}10`);
     });

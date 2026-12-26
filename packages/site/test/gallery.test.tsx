@@ -49,7 +49,7 @@ function expectedIds(search: string, list = photos()): string[] {
 describe("thumbnail wall", () => {
   it("AC-8.13: header, filter row and photo area are stacked with nothing else above the photos", async () => {
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     const header = screen.getByRole("banner");
     const toolbar = screen.getByRole("toolbar", { name: "依標籤篩選" });
@@ -68,7 +68,7 @@ describe("thumbnail wall", () => {
   it("AC-8.15: one tag shows only its photos and the count matches the chip; a second tag replaces it; the selected tag again clears", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     const cat = screen.getByRole("button", { name: /^cat/ });
     expect(cat).toHaveTextContent("6");
@@ -79,18 +79,18 @@ describe("thumbnail wall", () => {
     await user.click(screen.getByRole("button", { name: /^street/ }));
     await wallReady(4);
     expect(wallIds().sort()).toEqual(expectedIds("?tag=street").sort());
-    expect(location()).toBe("/?tag=street&year=all");
+    expect(location()).toBe("/?tag=street");
     expect(screen.getByRole("button", { name: /^street/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "false");
     await user.click(screen.getByRole("button", { name: /^street/ }));
     await wallReady(12);
-    expect(location()).toBe("/?year=all");
+    expect(location()).toBe("/");
     expect(screen.getByRole("button", { name: "全部標籤" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("AC-8.14: the filter row holds the years, tags, sort menu and calendar button in that order; on phones the sort menu is in the header", async () => {
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     const header = screen.getByRole("banner");
     const headerMenus = (el: HTMLElement) => within(el).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
@@ -116,7 +116,7 @@ describe("thumbnail wall", () => {
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
     }));
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     expect(headerMenus(screen.getByRole("banner"))).toEqual(["排序方式", "語言", "切換主題"]);
     expect(within(screen.getByTestId("filter-row")).queryByRole("button", { name: "排序方式" })).toBeNull();
@@ -126,10 +126,10 @@ describe("thumbnail wall", () => {
   it("AC-8.16: clicking All tags clears every tag filter", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&sort=oldest&year=all" });
+    await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
     await wallReady(6);
     await user.click(screen.getByRole("button", { name: "全部標籤" }));
-    expect(location()).toBe("/?sort=oldest&year=all");
+    expect(location()).toBe("/?sort=oldest");
     expect(screen.getByRole("button", { name: "全部標籤" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: /^cat/ })).toHaveAttribute("aria-pressed", "false");
   });
@@ -137,7 +137,7 @@ describe("thumbnail wall", () => {
   it("AC-8.17: after a sort change the DOM order equals the data order and columns follow the layout", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&year=all" });
+    await renderSite(photos(), { url: "/?tag=cat" });
     await wallReady(6);
     expect(wallIds()).toEqual(expectedIds("?tag=cat"));
     await user.click(screen.getByRole("button", { name: "排序方式" }));
@@ -160,7 +160,7 @@ describe("thumbnail wall", () => {
     ];
     for (const lang of ["zh-TW", "en"] as const) {
       installIntersectionObserver();
-      const r = await renderSite(list, { lang, url: "/?year=all" });
+      const r = await renderSite(list, { lang, url: "/" });
       await wallReady(2);
       const card = document.querySelector<HTMLElement>(`[data-photo-id="${untitled}"]`);
       expect(card).not.toBeNull();
@@ -178,7 +178,7 @@ describe("thumbnail wall", () => {
 
   it("AC-8.18: thumbnails reserve space from width and height and are never cropped", async () => {
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     for (const img of document.querySelectorAll<HTMLImageElement>("[data-photo-id] img")) {
       const w = Number(img.getAttribute("width"));
@@ -192,13 +192,13 @@ describe("thumbnail wall", () => {
   it("AC-8.20: tag and sort state are written to the URL and restored when it is opened again", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    const first = await renderSite(photos(), { url: "/?year=all" });
+    const first = await renderSite(photos(), { url: "/" });
     await wallReady();
     await user.click(screen.getByRole("button", { name: /^street/ }));
     await user.click(screen.getByRole("button", { name: "排序方式" }));
     await user.click(await screen.findByRole("menuitemradio", { name: "拍攝時間：由舊到新" }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=street&sort=oldest&year=all");
+      expect(location()).toBe("/?tag=street&sort=oldest");
     });
     const url = location();
     first.unmount();
@@ -233,7 +233,7 @@ describe("thumbnail wall", () => {
     expect(wallIds()).toEqual([]);
     await user.click(screen.getByRole("button", { name: "清除篩選" }));
     await wallReady();
-    expect(location()).toBe("/?year=all");
+    expect(location()).toBe("/");
     expect(screen.queryByText("沒有符合的相片")).toBeNull();
   });
 
@@ -275,14 +275,14 @@ describe("thumbnail wall", () => {
     await user.click((await box()).getByRole("button", { name: "2023" }));
     // Dropping the year means every year, not the default one (AC-8.68).
     await waitFor(() => {
-      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}&year=all`);
+      expect(location()).toBe(`/?tag=${encodeURIComponent("台北")}`);
     });
   });
 
   it("AC-8.22: chips and the sort menu work with the keyboard and mark selection beyond color", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await wallReady();
     const all = screen.getByRole("button", { name: "全部標籤" });
     all.focus();
@@ -324,7 +324,7 @@ describe("thumbnail wall", () => {
       for (const width of [375, 1280]) {
         Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
         installIntersectionObserver();
-        const r = await renderSite(photos(), { lang, url: "/?year=all" });
+        const r = await renderSite(photos(), { lang, url: "/" });
         await wallReady();
         // Literal strings: the keys are gone. Exact match, so the tag bar and "Clear filters" do not count.
         expect(screen.queryByRole("button", { name: lang === "en" ? /^Filter$/ : /^篩選$/ })).toBeNull();
@@ -351,12 +351,12 @@ describe("thumbnail wall", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const clean = expectedIds("/?sort=added");
-    await renderSite(photos(), { url: "/?camera=Sony+ILCE-7M4&lens=FE+24-70mm+F2.8+GM+II&license=by&lang=en&sort=added&year=all" });
+    await renderSite(photos(), { url: "/?camera=Sony+ILCE-7M4&lens=FE+24-70mm+F2.8+GM+II&license=by&lang=en&sort=added" });
     await wallReady(clean.length);
     expect(wallIds()).toEqual(clean);
     await user.click(screen.getByRole("button", { name: /^cat/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?lang=en&tag=cat&sort=added&year=all");
+      expect(location()).toBe("/?lang=en&tag=cat&sort=added");
     });
   });
 
@@ -364,20 +364,20 @@ describe("thumbnail wall", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     const clean = expectedIds("/?sort=added");
-    await renderSite(photos(), { url: "/?license=CC-BY-4.0&sort=added&year=all" });
+    await renderSite(photos(), { url: "/?license=CC-BY-4.0&sort=added" });
     await wallReady(clean.length);
     expect(wallIds()).toEqual(clean);
     await user.click(screen.getByRole("button", { name: "排序方式" }));
     await user.click(await screen.findByRole("menuitemradio", { name: /由新到舊/ }));
     await waitFor(() => {
-      expect(location()).toBe("/?year=all");
+      expect(location()).toBe("/");
     });
   });
 
   it("AC-13.10: owner titles and tags show as typed in both languages", async () => {
     for (const lang of ["zh-TW", "en"] as const) {
       installIntersectionObserver();
-      const r = await renderSite(photos(), { lang, url: "/?year=all" });
+      const r = await renderSite(photos(), { lang, url: "/" });
       await wallReady();
       expect(await screen.findByRole("button", { name: /^台北/ })).toBeInTheDocument();
       expect(screen.getAllByText("台北 101 & <夜景>").length).toBeGreaterThan(0);
@@ -388,7 +388,7 @@ describe("thumbnail wall", () => {
   it("AC-12.5: Enter on a focused thumbnail opens the photo", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=cat&year=all" });
+    await renderSite(photos(), { url: "/?tag=cat" });
     await wallReady(6);
     const first = wallIds()[0] ?? "";
     const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${first}"] a`);
@@ -406,7 +406,7 @@ describe("thumbnail wall", () => {
     const scrollTo = vi.fn();
     vi.stubGlobal("scrollTo", scrollTo);
     window.scrollTo = scrollTo;
-    await renderSite(photos(), { url: "/?tag=cat&sort=oldest&year=all" });
+    await renderSite(photos(), { url: "/?tag=cat&sort=oldest" });
     await wallReady(6);
     Object.defineProperty(window, "scrollY", { value: 640, configurable: true });
     const id = wallIds()[2] ?? "";
@@ -420,7 +420,7 @@ describe("thumbnail wall", () => {
     scrollTo.mockClear();
     await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=cat&sort=oldest&year=all");
+      expect(location()).toBe("/?tag=cat&sort=oldest");
     });
     await wallReady(6);
     expect(scrollTo).toHaveBeenCalledWith(0, 640);

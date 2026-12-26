@@ -111,7 +111,7 @@ for (const w of WIDTHS) {
   }
 }
 
-test("AC-8.63: choosing the year chip of the filter box lands on / with the tag and sort kept and year=all", async ({
+test("AC-8.63: choosing the year chip of the filter box lands on / with the tag and sort kept and no year", async ({
   page,
 }) => {
   await stubImages(page);
@@ -121,6 +121,6 @@ test("AC-8.63: choosing the year chip of the filter box lands on / with the tag 
     .getByTestId("not-found-filters")
     .getByRole("button", { name: "2022" })
     .click();
-  await expect(page).toHaveURL(/\/gallery\/?\?lang=en&tag=cat&sort=oldest&year=all$/);
+  await expect(page).toHaveURL(/\/gallery\/?\?lang=en&tag=cat&sort=oldest$/);
   await page.locator("[data-photo-id]").first().waitFor();
 });
