@@ -1,6 +1,7 @@
 // Undated photos (W4.91, AC-8.64): first in both date sorts, never shown with a day, loaded from
 // photos-unknown.json.
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
 import { formatDate } from "@gallery/ui";
@@ -100,6 +101,7 @@ describe("undated photos on the wall and the photo page", () => {
       const r = await renderSite(photos(), { url: `/photo/${id("u1")}`, lang });
       await screen.findByTestId("photo-details");
       expect(calls(r.source)).toEqual(["index.json", "photos-unknown.json"]);
+      await userEvent.click(screen.getByRole("button", { name: lang === "en" ? "Full photo details" : "完整拍攝資訊" }));
       const table = screen.getByRole("table", { name: lang === "en" ? "EXIF details" : "EXIF 資訊" });
       const taken = within(table).getByRole("rowheader", { name: lang === "en" ? "Taken" : "拍攝時間" });
       expect(taken.closest("tr")?.querySelector("td")?.textContent).toBe(UNKNOWN[lang]);

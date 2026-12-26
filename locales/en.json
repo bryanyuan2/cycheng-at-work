@@ -141,7 +141,17 @@
         "dimensions": "Dimensions",
         "offset": "(UTC{{offset}})",
         "size": "{{width}} × {{height}} px"
-      }
+      },
+      "more": "Full photo details",
+      "separator": ", "
+    },
+    "closeYear": "Back to {{year}} photos",
+    "position": "Photo {{position}} of {{total}}",
+    "positionShort": "{{position}} / {{total}}",
+    "sameDay": {
+      "label": "Same day",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos"
     }
   },
   "map": {

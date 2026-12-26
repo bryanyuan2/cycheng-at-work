@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { isMd5, photoYearKey, type Photo } from "@gallery/shared";
+import { isMd5, type GalleryIndex, type Photo } from "@gallery/shared";
 import {
   ArrowLeftIcon,
   Button,
@@ -8,8 +8,9 @@ import {
   ChevronRightIcon,
   PhotoFrame,
   CheckIcon,
+  cn,
   TagChip,
-  formatDate,
+  formatNumber,
   useLanguage,
   useTranslation,
 } from "@gallery/ui";
@@ -18,15 +19,22 @@ import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
-import { applyFilters, defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
+import { defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { usePhone } from "../gallery/use-phone.ts";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
-import { ExifTable } from "./ExifTable.tsx";
+import { ExifSection } from "./ExifSection.tsx";
 import { CopyLinkButton, usePhotoUrl } from "./CopyLinkButton.tsx";
 import { imageObjectJsonLd, scriptSafeJson } from "./jsonld.ts";
+import { photoAlt, photoName } from "./labels.ts";
 import { LicenseInfo } from "./LicenseInfo.tsx";
+import { photoPlace, sameDayPhotos } from "./place.ts";
+import { SameDayStrip } from "./SameDayStrip.tsx";
+import { TOOL_BUTTON_CLASS } from "./toolbar.ts";
+
+/** Round button over a side of the photo; the inverted colors read on any picture, in both themes. */
+const SIDE_BUTTON_CLASS = "size-11 rounded-full bg-foreground/80 text-background shadow-md hover:bg-foreground sm:size-12";
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -73,32 +81,32 @@ export function PhotoPage() {
   }
   const photo = photos.find((p) => p.id === id && !p.hidden);
   if (!photo) return <NotFound variant="photo" />;
-  return <PhotoView photo={photo} />;
+  return <PhotoView photo={photo} index={index} />;
 }
 
-function PhotoView({ photo }: { photo: Photo }) {
+function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const config = useSiteConfig();
   const phone = usePhone();
   const navigate = useNavigate();
   const location = useLocation();
-  const { snapshot } = useGallery();
+  const { store, snapshot } = useGallery();
   const state: unknown = location.state;
   const fromWall = isPhotoLocationState(state) ? state : undefined;
 
   // Previous and next follow the wall's filters and order; a pasted link uses the default order.
   const wallFilters = useMemo(() => (fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS), [fromWall]);
-  const { index } = snapshot;
-  const neighbours = useMemo(() => {
-    // The wall showed the default year for a missing `year`; stay inside it (AC-8.68).
-    const filters = fromWall && index ? resolveYear(wallFilters, defaultYear(index, new Date())) : wallFilters;
-    const loaded = [...snapshot.years.values()].flat();
-    let list = applyFilters(loaded, filters);
-    if (!list.some((p) => p.id === photo.id)) list = applyFilters(snapshot.years.get(photoYearKey(photo)) ?? [], { ...DEFAULT_FILTERS, sort: filters.sort });
-    const at = list.findIndex((p) => p.id === photo.id);
-    return { prev: at > 0 ? list[at - 1] : undefined, next: at >= 0 ? list[at + 1] : undefined };
-  }, [wallFilters, fromWall, index, snapshot.years, photo]);
+  // The wall showed the default year for a missing `year`; stay inside it (AC-8.68).
+  const shown = useMemo(() => (fromWall ? resolveYear(wallFilters, defaultYear(index, new Date())) : undefined), [fromWall, wallFilters, index]);
+  const place = useMemo(() => photoPlace(photo, shown, index, snapshot), [photo, shown, index, snapshot]);
+  const sameDay = useMemo(() => sameDayPhotos(photo, wallFilters.sort, snapshot), [photo, wallFilters.sort, snapshot]);
+
+  // The last photo of the loaded files with more to come (all years): load the next file, so "next" goes on.
+  const { nextYear } = place;
+  useEffect(() => {
+    if (nextYear !== undefined) void store.ensureYears([nextYear]);
+  }, [nextYear, store]);
 
   const go = useCallback(
     (target: Photo | undefined) => {
@@ -118,17 +126,17 @@ function PhotoView({ photo }: { photo: Photo }) {
 
   // The listener reads the latest handlers through a ref, so a key pressed right after a
   // navigation never acts on the previous photo's neighbours.
-  const keys = useRef({ go, back, neighbours });
+  const keys = useRef({ go, back, place });
   useLayoutEffect(() => {
-    keys.current = { go, back, neighbours };
+    keys.current = { go, back, place };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
       if (document.querySelector('[role="menu"], [role="dialog"]')) return;
       const k = keys.current;
-      if (e.key === "ArrowLeft") k.go(k.neighbours.prev);
-      else if (e.key === "ArrowRight") k.go(k.neighbours.next);
+      if (e.key === "ArrowLeft") k.go(k.place.prev);
+      else if (e.key === "ArrowRight") k.go(k.place.next);
       else if (e.key === "Escape") k.back();
       else return;
       e.preventDefault();
@@ -139,14 +147,11 @@ function PhotoView({ photo }: { photo: Photo }) {
     };
   }, []);
 
-  // An undated photo's date is never shown as a day (AC-8.64).
-  const date = photo.dateSource === "file" ? t("common.dateUnknown") : formatDate(photo.takenAt, lang);
-  const hasTitle = photo.title.trim() !== "";
-  // An untitled photo is labelled with its full id (AC-8.49).
-  const name = hasTitle ? photo.title : photo.id;
+  const name = photoName(photo);
   const pageUrl = usePhotoUrl(photo.id);
   // Phones show the medium image (AC-8.77); structured data always names the large one.
   const src = imageUrl(phone ? "medium" : "large", photo);
+  const position = place.position && { position: formatNumber(place.position.at, lang), total: formatNumber(place.position.total, lang) };
   const jsonLd = imageObjectJsonLd({ name, contentUrl: imageUrl("large", photo), pageUrl, license: photo.license, lang, config });
 
   return (
@@ -154,43 +159,56 @@ function PhotoView({ photo }: { photo: Photo }) {
       <PhotoFrame
         src={src}
         placeholderSrc={imageUrl("thumb", photo)}
-        alt={t("gallery.photoAlt", { title: name, date })}
+        alt={photoAlt(photo, t, lang)}
         width={photo.sizes.large.width}
         height={photo.sizes.large.height}
         controls={
           <>
-            <Button variant="ghost" className="shrink-0 self-start whitespace-nowrap" onClick={back}>
+            <Button variant="ghost" className={cn(TOOL_BUTTON_CLASS, "-ml-3 font-semibold sm:px-3")} onClick={back}>
               <ArrowLeftIcon />
-              <span>{t("photo.close")}</span>
+              <span className="max-sm:sr-only">{typeof shown?.year === "number" ? t("photo.closeYear", { year: shown.year }) : t("photo.close")}</span>
             </Button>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t("photo.prev")}
-                disabled={!neighbours.prev}
-                onClick={() => {
-                  go(neighbours.prev);
-                }}
-              >
-                <ChevronLeftIcon />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t("photo.next")}
-                disabled={!neighbours.next}
-                onClick={() => {
-                  go(neighbours.next);
-                }}
-              >
-                <ChevronRightIcon />
-              </Button>
+            {position ? (
+              <p data-testid="photo-position" className="text-sm whitespace-nowrap text-muted-foreground">
+                <span className="max-sm:sr-only">{t("photo.position", position)}</span>
+                <span aria-hidden="true" className="sm:hidden">
+                  {t("photo.positionShort", position)}
+                </span>
+              </p>
+            ) : null}
+            <div className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
               <CopyLinkButton id={photo.id} />
               <DownloadSlot photo={photo} />
             </div>
           </>
         }
+        previous={
+          <Button
+            size="icon"
+            className={SIDE_BUTTON_CLASS}
+            aria-label={t("photo.prev")}
+            disabled={!place.prev}
+            onClick={() => {
+              go(place.prev);
+            }}
+          >
+            <ChevronLeftIcon className="size-6" />
+          </Button>
+        }
+        next={
+          <Button
+            size="icon"
+            className={SIDE_BUTTON_CLASS}
+            aria-label={t("photo.next")}
+            disabled={!place.next}
+            onClick={() => {
+              go(place.next);
+            }}
+          >
+            <ChevronRightIcon className="size-6" />
+          </Button>
+        }
+        below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
         details={
           <div data-testid="photo-details" className="flex flex-col gap-4">
             <h1 className="text-xl font-semibold break-words">{name}</h1>
@@ -214,13 +232,13 @@ function PhotoView({ photo }: { photo: Photo }) {
                 ))}
               </section>
             ) : null}
-            <ExifTable photo={photo} />
+            <ExifSection photo={photo} />
             <LicenseInfo license={photo.license} config={config} />
             <MapSlot photo={photo} />
           </div>
         }
       />
-      <div className="mx-auto w-full max-w-6xl px-4">
+      <div className="mx-auto w-full max-w-screen-2xl px-4">
         <CommentsSlot photo={photo} />
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptSafeJson(jsonLd) }} />

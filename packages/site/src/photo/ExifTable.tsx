@@ -17,8 +17,8 @@ function text(v: string | undefined): string | undefined {
   return s ? s : undefined;
 }
 
-/** EXIF table of the single photo page (AC-8.46, AC-8.47): rows without a value are left out. */
-export function ExifTable({ photo }: { photo: Photo }) {
+/** The table's rows as [key, field name, value]; a field without a value has no row (AC-8.46, AC-8.47). */
+export function useExifRows(photo: Photo): [string, string, string][] {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const { exif } = photo;
@@ -50,7 +50,13 @@ export function ExifTable({ photo }: { photo: Photo }) {
     ["bias", t("photo.exif.table.bias"), biasText(exif, t)],
     ["dimensions", t("photo.exif.table.dimensions"), dimensions],
   ];
-  const present = rows.filter((r): r is [string, string, string] => r[2] !== undefined);
+  return rows.filter((r): r is [string, string, string] => r[2] !== undefined);
+}
+
+/** EXIF table of the single photo page; nothing without a row. */
+export function ExifTable({ photo }: { photo: Photo }) {
+  const { t } = useTranslation();
+  const present = useExifRows(photo);
   if (present.length === 0) return null;
 
   return (

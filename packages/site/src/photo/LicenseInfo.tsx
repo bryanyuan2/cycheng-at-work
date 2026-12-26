@@ -12,10 +12,10 @@ export function LicenseInfo({ license, config }: { license: License; config: Sit
   const creator = config.creatorName?.trim();
   return (
     <section aria-label={t("photo.license.label")} className="flex flex-col gap-1 text-sm">
-      <h2 className="font-medium">{t("photo.license.label")}</h2>
+      <h2 className="font-semibold">{t("photo.license.label")}</h2>
       {short && url ? (
         <>
-          <a href={url} rel="license" className="font-medium text-primary underline underline-offset-2" target="_blank">
+          <a href={url} rel="license" className="text-primary underline underline-offset-2" target="_blank">
             {short}
           </a>
           <span>{t(`photo.license.${license}`)}</span>
