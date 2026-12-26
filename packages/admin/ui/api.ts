@@ -121,3 +121,20 @@ export function createApi({ token, baseUrl = "", fetch: fetchImpl = (...args) =>
     save: (req) => call("/save", parseSaveResult, req),
   };
 }
+
+/**
+ * Requests the data now, while the page still loads its locale file, instead of after the first
+ * render. The first `load()` gets that answer; later ones (retry, reload after a conflict) ask again.
+ */
+export function startLoad(api: AdminApi): AdminApi {
+  let first: Promise<LoadedData> | undefined = api.load();
+  first.catch(() => undefined); // a failure is reported by the load() that receives it
+  return {
+    ...api,
+    load: () => {
+      const started = first ?? api.load();
+      first = undefined;
+      return started;
+    },
+  };
+}
