@@ -102,11 +102,13 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
   const place = useMemo(() => photoPlace(photo, shown, index, snapshot), [photo, shown, index, snapshot]);
   const sameDay = useMemo(() => sameDayPhotos(photo, wallFilters.sort, snapshot), [photo, wallFilters.sort, snapshot]);
 
-  // The last photo of the loaded files with more to come (all years): load the next file, so "next" goes on.
-  const { nextYear } = place;
+  // The last photo of the loaded files with more to come: load what follows, so "next" goes on. A
+  // failed file is not asked for again by itself; the next button stays enabled and retries it.
+  const { missing } = place;
+  const failed = missing.some((y) => snapshot.failed.has(y));
   useEffect(() => {
-    if (nextYear !== undefined) void store.ensureYears([nextYear]);
-  }, [nextYear, store]);
+    if (missing.length > 0 && !failed) void store.ensureYears(missing);
+  }, [missing, failed, store]);
 
   const go = useCallback(
     (target: Photo | undefined) => {
@@ -114,6 +116,11 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
     },
     [navigate, state],
   );
+
+  const goNext = useCallback(() => {
+    if (place.next) go(place.next);
+    else if (failed) void store.ensureYears(missing);
+  }, [place.next, go, failed, missing, store]);
 
   const back = useCallback(() => {
     if (fromWall) void navigate(-1);
@@ -126,9 +133,9 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
 
   // The listener reads the latest handlers through a ref, so a key pressed right after a
   // navigation never acts on the previous photo's neighbours.
-  const keys = useRef({ go, back, place });
+  const keys = useRef({ go, goNext, back, place });
   useLayoutEffect(() => {
-    keys.current = { go, back, place };
+    keys.current = { go, goNext, back, place };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -136,7 +143,7 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
       if (document.querySelector('[role="menu"], [role="dialog"]')) return;
       const k = keys.current;
       if (e.key === "ArrowLeft") k.go(k.place.prev);
-      else if (e.key === "ArrowRight") k.go(k.place.next);
+      else if (e.key === "ArrowRight") k.goNext();
       else if (e.key === "Escape") k.back();
       else return;
       e.preventDefault();
@@ -200,10 +207,8 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
             size="icon"
             className={SIDE_BUTTON_CLASS}
             aria-label={t("photo.next")}
-            disabled={!place.next}
-            onClick={() => {
-              go(place.next);
-            }}
+            disabled={!place.next && !failed}
+            onClick={goNext}
           >
             <ChevronRightIcon className="size-6" />
           </Button>

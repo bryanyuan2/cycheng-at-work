@@ -1,7 +1,8 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Photo } from "@gallery/shared";
+import type { DataSource } from "../src/data/source.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
@@ -18,10 +19,10 @@ async function open(list: Photo[], options: Parameters<typeof renderSite>[1] = {
 }
 
 /** Renders the wall at `url` and opens a photo from it. */
-async function openFromWall(list: Photo[], url: string, id = ID) {
+async function openFromWall(list: Photo[], url: string, id = ID, source?: DataSource) {
   const user = userEvent.setup();
   installIntersectionObserver();
-  const r = await renderSite(list, { url });
+  const r = await renderSite(list, { url, ...(source ? { source } : {}) });
   const link = await waitFor(() => {
     const a = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${id}"] a`);
     expect(a).not.toBeNull();
@@ -126,6 +127,42 @@ describe("position and return button", () => {
     await user.click(screen.getByRole("button", { name: "下一張" }));
     expect(await screen.findByText("第 4 張，共 4 張")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "下一張" })).toBeDisabled();
+  });
+});
+
+describe("next photo in a file that failed to load", () => {
+  it("AC-8.81: the next button stays enabled and asks for the file again", async () => {
+    const list = [makePhoto({ id: ID, takenAt: "2024-05-01T09:00:00" }), makePhoto({ id: photoId("old"), takenAt: "2021-02-01T09:00:00" })];
+    const good = fakeSource(list);
+    let online = false;
+    let tries = 0;
+    const source = {
+      loadIndex: () => good.loadIndex(),
+      loadYear: (year: Parameters<typeof good.loadYear>[0]) => {
+        if (year !== 2021) return good.loadYear(year);
+        tries++;
+        return online ? good.loadYear(year) : Promise.reject(new Error("offline"));
+      },
+    };
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { user } = await openFromWall(list, "/?year=all", ID, source);
+    await waitFor(() => {
+      expect(tries).toBe(1);
+    });
+    const next = await screen.findByRole("button", { name: "下一張" });
+    await waitFor(() => {
+      expect(next).toBeEnabled();
+    });
+    online = true;
+    await user.click(next);
+    await waitFor(() => {
+      expect(tries).toBe(2);
+    });
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => {
+      expect(location()).toBe(`/photo/${photoId("old")}`);
+    });
+    error.mockRestore();
   });
 });
 

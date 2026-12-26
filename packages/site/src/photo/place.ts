@@ -1,7 +1,7 @@
 import { photoYearKey, type GalleryIndex, type Photo, type YearKey } from "@gallery/shared";
 import type { GallerySnapshot } from "../data/store.ts";
 import { applyFilters, DEFAULT_FILTERS, matchesFilters, type Filters, type SortKey } from "../gallery/filters.ts";
-import { loadPlan, nextYearToLoad, planComplete, shownPhotos } from "../gallery/loading.ts";
+import { loadPlan, planComplete, shownPhotos } from "../gallery/loading.ts";
 
 /** Where a photo stands among the photos it is browsed with (AC-8.81). */
 export interface PhotoPlace {
@@ -9,8 +9,8 @@ export interface PhotoPlace {
   next: Photo | undefined;
   /** Counted from 1; undefined when the loaded files do not tell. */
   position: { at: number; total: number } | undefined;
-  /** The photo ends the loaded run and more follow: the year file to load for "next". */
-  nextYear: YearKey | undefined;
+  /** No next photo is loaded but more may follow: the year files to load for it. Empty otherwise. */
+  missing: YearKey[];
 }
 
 type Loaded = Pick<GallerySnapshot, "years">;
@@ -24,7 +24,7 @@ function neighbours(list: readonly Photo[], id: string) {
 function placeInYear(photo: Photo, sort: SortKey, snapshot: Loaded): PhotoPlace {
   const list = applyFilters(snapshot.years.get(photoYearKey(photo)) ?? [], { ...DEFAULT_FILTERS, sort });
   const { at, prev, next } = neighbours(list, photo.id);
-  return { prev, next, position: at >= 0 ? { at: at + 1, total: list.length } : undefined, nextYear: undefined };
+  return { prev, next, position: at >= 0 ? { at: at + 1, total: list.length } : undefined, missing: [] };
 }
 
 /**
@@ -36,15 +36,18 @@ export function photoPlace(photo: Photo, wall: Filters | undefined, index: Pick<
   const plan = loadPlan(index, wall);
   const run = applyFilters(shownPhotos(plan, snapshot), wall);
   const { at, prev, next } = neighbours(run, photo.id);
+  if (planComplete(plan, snapshot.years)) return { prev, next, position: { at: at + 1, total: run.length }, missing: [] };
+  const unloaded = plan.years.filter((y) => !snapshot.years.has(y));
+  // A tag or "recently added" over all years mixes the files, so any of them may hold the next photo.
+  if (plan.mode === "all") return { prev, next, position: undefined, missing: next ? [] : unloaded };
   if (at < 0) {
     // A file before the photo is missing (a reload with all years): its neighbours are known, its position is not.
     const loaded = neighbours(applyFilters([...snapshot.years.values()].flat(), wall), photo.id);
-    return { prev: loaded.prev, next: loaded.next, position: undefined, nextYear: undefined };
+    const after = plan.years.slice(plan.years.indexOf(photoYearKey(photo)) + 1).find((y) => !snapshot.years.has(y));
+    return { prev: loaded.prev, next: loaded.next, position: undefined, missing: loaded.next || after === undefined ? [] : [after] };
   }
-  if (planComplete(plan, snapshot.years)) return { prev, next, position: { at: at + 1, total: run.length }, nextYear: undefined };
-  if (plan.mode === "all") return { prev, next, position: undefined, nextYear: undefined };
   const total = index.years.reduce((n, y) => n + y.count, index.undatedCount);
-  return { prev, next, position: { at: at + 1, total }, nextYear: next ? undefined : nextYearToLoad(plan, snapshot.years) };
+  return { prev, next, position: { at: at + 1, total }, missing: next ? [] : unloaded.slice(0, 1) };
 }
 
 /** Every public dated photo of the photo's day, the photo included; empty for an undated photo (AC-8.83). */
