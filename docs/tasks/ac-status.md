@@ -155,13 +155,13 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.74 | Phone tag row (owner decision of 2026-12-26, W4.96; one tag menu before). Below  | auto | w4.2-site, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide the toolbar nam | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
-| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone, w4.97-view-count | auto-pass |
 | AC-8.77 | Image size on phones (owner decision of 2026-12-26). Below 640 px wide the singl | auto | w4-deploy-giscus-map, w4.95-photo-page | auto-pass |
 | AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94; on phones too since | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.80 | EXIF summary and folded table (owner decision of 2026-12-26, W4.95), in zh-TW an | auto | w4.95-photo-page | todo |
 | AC-8.81 | Position (owner decision of 2026-12-26, W4.95), in zh-TW and en. The toolbar's d | auto | w4.95-photo-page | todo |
-| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.96-phone | todo |
+| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.96-phone, w4.97-view-count | todo |
 | AC-8.83 | Same-day strip (owner decision of 2026-12-26, W4.95), in zh-TW and en. When at l | auto | w4.95-photo-page | todo |
 | AC-8.84 | Phone header (owner decision of 2026-12-26, W4.96), in zh-TW and en. Below 640 p | auto | w4.96-phone | todo |
 | AC-8.85 | Captions under the photos (owner decision of 2026-12-26, W4.96), in zh-TW and en | auto | w4.96-phone | todo |
@@ -225,3 +225,13 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-15.10 | After unhiding a hidden, downloadable photo and syncing, its download copy is re | auto | w4-sync | auto-pass |
 | AC-15.11 | After deleting 3 photos (ignored), saving and running sync, it lists the origina | auto | w4-sync | auto-pass |
 | AC-15.12 | After an interruption during deletion (the S3 client fails on the Nth delete), a | auto | w4-sync | auto-pass |
+| AC-16.1 | POST /<id> of a photo with a record adds exactly one and answers the new count;  | auto | w4.97-counter-service | todo |
+| AC-16.2 | Automatic setup: POST of an id without a record requests the configured index.js | auto | w4.97-counter-service | todo |
+| AC-16.3 | The service answers 403 to a request whose Origin is missing or is not the confi | auto | w4.97-counter-service | todo |
+| AC-16.4 | GET /<id> answers the current count, 0 for an id without a record, and changes n | auto | w4.97-counter-service | todo |
+| AC-16.5 | The database schema has one table with exactly two columns, the photo id and the | auto | w4.97-counter-service | todo |
+| AC-16.6 | On a photo page shown for one second in a visible tab, a browser without the mar | auto | w4.97-view-count | todo |
+| AC-16.7 | The count shows under the photo's h1 as photo.views with the number through form | auto | w4.97-view-count | todo |
+| AC-16.8 | At 375, 768 and 1280 px, in zh-TW and en, the count stands on one line between t | auto | w4.97-view-count | todo |
+| AC-16.9 | On the deployed site a photo opened for the first time shows its count, a reload | manual | w5-verify | todo |
+| AC-16.10 | The wall and the not-found page (an unknown id or a hidden photo) send no reques | auto | w4.97-view-count | todo |
