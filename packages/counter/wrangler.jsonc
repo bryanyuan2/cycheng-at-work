@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "gallery-counter",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c40be055-c010-4280-a3e2-183a84932b7a",
       "migrations_dir": "migrations"
     }
   ],
