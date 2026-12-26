@@ -3,9 +3,13 @@ import { useHref } from "react-router";
 import type { Photo } from "@gallery/shared";
 import { ThumbnailCard, formatDate, useLanguage, useTranslation } from "@gallery/ui";
 import { imageUrl } from "../env.ts";
+import { formatDay } from "./labels.ts";
 import { columnsForWidth, layoutMasonry, wallImageSize } from "./masonry.ts";
 
 const GAP = 12;
+/** With one column: the caption line under each photo, and a wider gap so it reads with its own photo (AC-8.85). */
+const CAPTION_HEIGHT = 26;
+const CAPTIONED_GAP = 18;
 
 /** Where the photo area is relative to the viewport: how far it has scrolled past the top, and the viewport height. */
 interface Viewport {
@@ -85,7 +89,18 @@ function intersects(top: number, height: number, [from, to]: [number, number]): 
   return top + height >= from && top <= to;
 }
 
-function Thumb({ photo, size, requested, onOpen }: { photo: Photo; size: "thumb" | "medium"; requested: boolean; onOpen: (id: string) => void }) {
+interface ThumbProps {
+  photo: Photo;
+  size: "thumb" | "medium";
+  requested: boolean;
+  /** Date and tags on a line under the photo instead of over it. */
+  captioned: boolean;
+  /** The wall shows one year, so a caption's date leaves the year out. */
+  oneYear: boolean;
+  onOpen: (id: string) => void;
+}
+
+function Thumb({ photo, size, requested, captioned, oneYear, onOpen }: ThumbProps) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const href = useHref(`/photo/${photo.id}`);
@@ -95,7 +110,7 @@ function Thumb({ photo, size, requested, onOpen }: { photo: Photo; size: "thumb"
   const title = photo.title.trim() === "" ? photo.id.slice(0, 8) : photo.title;
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (!(e.target instanceof Element) || !e.target.closest("a")) return;
+    if (!(e.target instanceof Element) || !e.target.closest("a, [data-testid=photo-caption]")) return;
     e.preventDefault();
     onOpen(photo.id);
   };
@@ -108,16 +123,23 @@ function Thumb({ photo, size, requested, onOpen }: { photo: Photo; size: "thumb"
         alt={t("gallery.photoAlt", { title, date })}
         width={photo.sizes.thumb.width}
         height={photo.sizes.thumb.height}
-        title={title}
-        subtitle={date}
+        {...(captioned ? {} : { title, subtitle: date })}
         href={href}
       />
+      {captioned ? (
+        <p data-testid="photo-caption" className="flex cursor-pointer justify-between gap-3 pt-1.5 text-sm leading-5">
+          <span className="shrink-0">{oneYear && photo.dateSource !== "file" ? formatDay(photo.takenAt, lang) : date}</span>
+          <span className="truncate text-muted-foreground">{photo.title.trim() === "" ? photo.tags.join(t("photo.exif.separator")) : title}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export interface MasonryProps {
   photos: readonly Photo[];
+  /** The wall shows one year only. */
+  oneYear?: boolean;
   onOpen: (id: string) => void;
 }
 
@@ -126,15 +148,17 @@ export interface MasonryProps {
  * its final size before its image loads (AC-8.37). Only boxes near the viewport are mounted, and
  * only those in the request range get an image URL; once requested, a thumbnail keeps it.
  */
-export function Masonry({ photos, onOpen }: MasonryProps) {
+export function Masonry({ photos, oneYear = false, onOpen }: MasonryProps) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
   const viewport = useViewport(ref);
   const columns = columnsForWidth(width);
   const size = wallImageSize(columns);
+  const captioned = columns === 1;
+  const caption = captioned ? CAPTION_HEIGHT : 0;
   const { placements, height } = useMemo(
-    () => layoutMasonry(photos.map((p) => p.sizes.thumb), width, columns, GAP),
-    [photos, width, columns],
+    () => layoutMasonry(photos.map((p) => p.sizes.thumb), width, columns, captioned ? CAPTIONED_GAP : GAP, caption),
+    [photos, width, columns, captioned, caption],
   );
   // Photos in the request range now; once requested, a thumbnail keeps its URL (state adjusted during render).
   const wanted = useMemo(() => {
@@ -161,9 +185,9 @@ export function Masonry({ photos, onOpen }: MasonryProps) {
                 data-photo-id={photo.id}
                 data-column={pl.column}
                 className="absolute"
-                style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height }}
+                style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height + caption }}
               >
-                <Thumb photo={photo} size={size} requested={requested.has(photo.id)} onOpen={onOpen} />
+                <Thumb photo={photo} size={size} requested={requested.has(photo.id)} captioned={captioned} oneYear={oneYear} onOpen={onOpen} />
               </div>
             );
           })

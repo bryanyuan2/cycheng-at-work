@@ -1,5 +1,5 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "../lib/utils.ts";
 
 const CHECK_MARK = "\u2713";
@@ -20,9 +20,18 @@ export interface DropdownProps {
 }
 
 export function Dropdown({ label, options, value, onValueChange, className, ...rest }: DropdownProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <Menu.Root>
+    <Menu.Root open={open} onOpenChange={setOpen}>
       <Menu.Trigger
+        // Radix opens on pointerdown, so a swipe that starts on the button would open the menu
+        // instead of scrolling the row it is in (AC-8.74). A finger opens it with a tap.
+        onPointerDown={(e) => {
+          if (e.pointerType === "touch") e.preventDefault();
+        }}
+        onClick={(e) => {
+          if ((e.nativeEvent as PointerEvent).pointerType === "touch") setOpen((o) => !o);
+        }}
         aria-label={rest["aria-label"]}
         className={cn(
           "inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 text-sm transition-colors hover:border-foreground/50 hover:bg-muted data-[state=open]:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",

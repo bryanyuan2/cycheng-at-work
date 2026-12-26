@@ -634,9 +634,9 @@ describe("photo count", () => {
           expect(count()).toHaveTextContent(total);
         });
         expect(wallIds()).toHaveLength(0);
-        // A status text before the photo area, for screen readers only from 640 px up.
+        // A status text before the photo area, for screen readers only.
         expect(count()).toHaveAttribute("role", "status");
-        expect(count()).toHaveClass("sm:sr-only");
+        expect(count()).toHaveClass("sr-only");
         const area = screen.getByRole("region", { name: TEXT[lang].photos });
         expect(count()?.compareDocumentPosition(area) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         r.unmount();

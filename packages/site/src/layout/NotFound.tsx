@@ -200,7 +200,6 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
           years={yearBar}
           tags={
             <TagBar
-              index={index}
               // No year file is loaded here, so the counts are of every year, and so is the wall a tag leads to (AC-8.60).
               choices={{ own: index.tags, others: [], known: true }}
               selected={filters.tags}

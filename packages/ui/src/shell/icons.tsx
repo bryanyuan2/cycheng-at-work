@@ -117,6 +117,15 @@ export function DownloadIcon(props: IconProps) {
   );
 }
 
+/** Three dots, for a menu that holds what does not fit. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path strokeWidth="3" d="M5 12v.01M12 12v.01M19 12v.01" />
+    </Svg>
+  );
+}
+
 export function CloseIcon(props: IconProps) {
   return (
     <Svg {...props}>

@@ -142,16 +142,14 @@ function stubPhone(matches: boolean) {
   }));
 }
 
-describe("phone tag menu", () => {
+describe("phone tag row", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  const CURRENT = { "zh-TW": (tag: string) => `依標籤篩選：${tag}`, en: (tag: string) => `Filter by tag: ${tag}` } as const;
-
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.74: below 640 px the tag bar is one menu showing the current tag; choosing sets and clears it (${lang})`, async () => {
+    it(`AC-8.74: below 640 px every tag of the shown year is a chip and there is no menu without other tags (${lang})`, async () => {
       stubPhone(true);
       installIntersectionObserver();
       const user = userEvent.setup();
@@ -159,53 +157,17 @@ describe("phone tag menu", () => {
       await waitFor(() => {
         expect(wallIds()).toHaveLength(12);
       });
-      // One button, no chip; its text is "All" and its name says it filters by tag.
-      expect(within(bar()).getAllByRole("button")).toHaveLength(1);
-      const menuButton = within(bar()).getByRole("button");
-      // "All" with the number of public photos after it.
-      expect(menuButton).toHaveTextContent(new RegExp(`^${ALL[lang]}12$`));
-      expect(menuButton).toHaveAccessibleName(CURRENT[lang](ALL[lang]));
-      expect(within(bar()).queryAllByRole("button", { pressed: true })).toHaveLength(0);
-
-      await user.click(menuButton);
-      const options = await screen.findAllByRole("menuitemradio");
-      expect(options.map((o) => o.textContent)).toEqual([
-        `\u2713${ALL[lang]} (12)`,
-        ...NAMES.map((n, i) => `${n} (${String(12 - i)})`),
-      ]);
-      expect(options[0]).toHaveAttribute("aria-checked", "true");
-
-      await user.click(screen.getByRole("menuitemradio", { name: "tag-i (4)" }));
-      await waitFor(() => {
-        expect(location()).toBe("/?tag=tag-i&sort=oldest&year=all");
-      });
-      const trigger = within(bar()).getByRole("button");
-      expect(trigger).toHaveTextContent(/^tag-i4$/);
-      expect(trigger).toHaveAccessibleName(CURRENT[lang]("tag-i"));
-      await user.click(trigger);
-      expect(await screen.findByRole("menuitemradio", { name: /tag-i \(4\)/ })).toHaveAttribute("aria-checked", "true");
-
-      await user.click(screen.getByRole("menuitemradio", { name: new RegExp(ALL[lang]) }));
-      await waitFor(() => {
-        expect(location()).toBe("/?sort=oldest&year=all");
-      });
-      expect(within(bar()).getByRole("button")).toHaveTextContent(new RegExp(`^${ALL[lang]}12$`));
+      expect(items()).toEqual([ALL[lang], ...NAMES]);
+      const chips = within(bar()).getAllByRole("button");
+      expect(chips[1]).toHaveTextContent(/^tag-a12$/);
+      for (const chip of chips) expect(chip).toHaveClass("h-11");
+      await user.click(within(bar()).getByRole("button", { name: /^tag-i/ }));
+      expect(location()).toBe("/?tag=tag-i&sort=oldest&year=all");
+      expect(within(bar()).getByRole("button", { name: /^tag-i/ })).toHaveAttribute("aria-pressed", "true");
+      await user.click(within(bar()).getByRole("button", { name: ALL[lang] }));
+      expect(location()).toBe("/?sort=oldest&year=all");
     });
   }
-
-  it("AC-8.74: a URL tag with no public photo is shown on the button and listed last with count 0", async () => {
-    stubPhone(true);
-    installIntersectionObserver();
-    const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=nowhere&year=all" });
-    await waitFor(() => {
-      expect(within(bar()).getByRole("button")).toHaveTextContent(/^nowhere0$/);
-    });
-    await user.click(within(bar()).getByRole("button"));
-    const options = await screen.findAllByRole("menuitemradio");
-    expect(options.at(-1)).toHaveTextContent("nowhere (0)");
-    expect(options.at(-1)).toHaveAttribute("aria-checked", "true");
-  });
 
   it("AC-8.74: from 640 px up the chips show and there is no tag menu", async () => {
     stubPhone(false);
@@ -394,7 +356,7 @@ describe("tags of the shown year", () => {
     });
   }
 
-  it("AC-8.79 AC-8.74: the phone tag menu switches to all years for a tag the shown year does not have, and keeps the year otherwise", async () => {
+  it("AC-8.79 AC-8.74 AC-8.78: on phones the chips are the shown year's tags and the menu holds only the others, which switch to all years", async () => {
     stubPhone(true);
     installIntersectionObserver();
     const user = userEvent.setup();
@@ -402,15 +364,15 @@ describe("tags of the shown year", () => {
     await waitFor(() => {
       expect(wallIds()).toHaveLength(2);
     });
-    const choose = async (name: string) => {
-      await user.click(within(bar()).getByRole("button"));
-      await user.click(await screen.findByRole("menuitemradio", { name }));
-    };
-    await choose("trip (5)");
-    await waitFor(() => {
-      expect(location()).toBe("/?tag=trip&year=2023");
-    });
-    await choose("food (1)");
+    await user.click(within(bar()).getByRole("button", { name: /^trip/ }));
+    expect(location()).toBe("/?tag=trip&year=2023");
+    const own = within(bar()).getAllByRole("button").map((b) => b.textContent);
+    expect(own.slice(0, 3)).toEqual(["全部標籤", expect.stringMatching(/^team/), expect.stringMatching(/^trip/)]);
+    expect(own[3]).toBe(others(3));
+    await user.click(within(bar()).getByRole("button", { name: others(3) }));
+    const options = await screen.findAllByRole("menuitemradio");
+    expect(options).toHaveLength(3);
+    await user.click(screen.getByRole("menuitemradio", { name: "food（所有年份 1）" }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=food&year=all");
     });

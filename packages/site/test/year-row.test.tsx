@@ -441,7 +441,7 @@ describe("phone year menu", () => {
   } as const;
 
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.75: below 640 px the year row is one menu with counts, in the tag bar's row; choosing sets the year (${lang})`, async () => {
+    it(`AC-8.75: below 640 px the year is one menu with counts at the left of the tags; choosing sets the year (${lang})`, async () => {
       stubPhone();
       installIntersectionObserver();
       const user = userEvent.setup();
@@ -453,10 +453,10 @@ describe("phone year menu", () => {
       const button = within(row).getByRole("button");
       expect(button).toHaveTextContent(/^20261$/);
       expect(button).toHaveAccessibleName(text.current("2026"));
-      // The tag menu and the year menu share one row, tags first.
+      // The year menu and the tag chips share one row, the year first.
       const tagBar = screen.getByTestId("tag-bar");
       expect(tagBar.parentElement).toBe(row.parentElement);
-      expect(tagBar.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(row.compareDocumentPosition(tagBar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(screen.queryByTestId("year-row")).toBeNull();
 
       await user.click(button);

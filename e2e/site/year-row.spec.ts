@@ -1,4 +1,4 @@
-// AC-8.54: from 640 px the year is one menu that opens inside the viewport and never widens the page. AC-8.75: at 375 px the tag and year menus share one row.
+// AC-8.54: from 640 px the year is one menu that opens inside the viewport and never widens the page. AC-8.75: at 375 px the year menu stands at the left of the scrolling tag chips.
 // The e2e data set (make-data.ts) has ten dated years plus photos without an EXIF date.
 import { expect, test } from "@playwright/test";
 import { openWall } from "./helpers.ts";
@@ -43,7 +43,7 @@ for (const w of WIDTHS) {
 }
 
 for (const lang of ["zh-TW", "en"] as const) {
-  test(`AC-8.75: ${lang}: at 375 px the tag menu and the year menu share one row, tags at the left`, async ({ page }) => {
+  test(`AC-8.75: ${lang}: at 375 px the year menu stands at the left of the tag chips and stays there`, async ({ page }) => {
     const text = TEXT[lang];
     await page.setViewportSize({ width: 375, height: 812 });
     await openWall(page, "?year=all", lang);
@@ -53,15 +53,18 @@ for (const lang of ["zh-TW", "en"] as const) {
     const yearButton = years.getByRole("button");
     // "All years" followed by its count.
     await expect(yearButton).toHaveText(new RegExp(`^${lang === "en" ? "All years" : "所有年份"}[\\d,]+$`));
-    const t = await tags.getByRole("button").boundingBox();
+    const t = await tags.boundingBox();
     const y = await yearButton.boundingBox();
-    const row = await tags.evaluate((el) => el.parentElement?.getBoundingClientRect().toJSON() as DOMRect);
     if (!t || !y) throw new Error("menus missing");
     expect(Math.abs(t.y + t.height / 2 - (y.y + y.height / 2))).toBeLessThanOrEqual(2);
-    expect(t.x + t.width).toBeLessThanOrEqual(y.x);
-    expect(row.right - (y.x + y.width)).toBeLessThanOrEqual(16);
-    expect(t.x).toBeGreaterThanOrEqual(0);
-    expect(y.x + y.width).toBeLessThanOrEqual(375);
+    expect(y.x).toBeGreaterThanOrEqual(0);
+    expect(y.height).toBeGreaterThanOrEqual(44);
+    expect(y.x + y.width).toBeLessThanOrEqual(t.x);
+    expect(t.x + t.width).toBeLessThanOrEqual(375);
+    await tags.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    expect(await yearButton.boundingBox()).toEqual(y);
 
     await yearButton.click();
     const menu = page.getByRole("menu");

@@ -37,8 +37,8 @@ export interface Placement {
   height: number;
 }
 
-/** Pixel positions for a container width; each photo keeps its own aspect ratio. */
-export function layoutMasonry(items: readonly Size[], containerWidth: number, columns: number, gap: number): { placements: Placement[]; height: number } {
+/** Pixel positions for a container width; each photo keeps its own aspect ratio, with `caption` px left free under it. */
+export function layoutMasonry(items: readonly Size[], containerWidth: number, columns: number, gap: number, caption = 0): { placements: Placement[]; height: number } {
   const colWidth = Math.max(0, (containerWidth - gap * (columns - 1)) / columns);
   const tops = new Array<number>(columns).fill(0);
   const cols = assignColumns(items, columns);
@@ -46,7 +46,7 @@ export function layoutMasonry(items: readonly Size[], containerWidth: number, co
     const column = cols[i] ?? 0;
     const height = (colWidth * item.height) / item.width;
     const top = tops[column] ?? 0;
-    tops[column] = top + height + gap;
+    tops[column] = top + height + caption + gap;
     return { column, left: column * (colWidth + gap), top, width: colWidth, height };
   });
   return { placements, height: Math.max(0, ...tops.map((t) => t - gap)) };

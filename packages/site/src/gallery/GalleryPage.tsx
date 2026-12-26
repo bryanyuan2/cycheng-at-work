@@ -221,7 +221,6 @@ export function GalleryPage() {
           years={yearBar}
           tags={
             <TagBar
-              index={index}
               choices={choices}
               selected={filters.tags}
               onChange={(tags, outside) => {
@@ -236,7 +235,7 @@ export function GalleryPage() {
             />
           }
         >
-          {/* Phones have the sort menu in the header (AC-8.14) and no calendar (AC-8.73). */}
+          {/* Phones have the sort in the header's menu (AC-8.84) and no calendar (AC-8.73). */}
           {phone ? null : (
             <SortMenu
               className="ml-auto h-8 shrink-0 rounded-full"
@@ -260,9 +259,9 @@ export function GalleryPage() {
           </Button>
         </FilterRow>
       </div>
-      {/* From 640 px up the row's own counts say this, so the text is for screen readers only (AC-8.65). */}
+      {/* The row's own counts say this, so the text is for screen readers only (AC-8.65). */}
       {count !== undefined ? (
-        <p role="status" data-testid="photo-count" className="mx-auto w-full max-w-screen-2xl px-4 pb-2 text-sm text-muted-foreground sm:sr-only">
+        <p role="status" data-testid="photo-count" className="sr-only">
           {t("gallery.result", { count })}
         </p>
       ) : null}
@@ -288,7 +287,7 @@ export function GalleryPage() {
             </span>
           </div>
         ) : null}
-        {shown.length > 0 ? <Masonry photos={shown} onOpen={openPhoto} /> : null}
+        {shown.length > 0 ? <Masonry photos={shown} oneYear={filters.year !== undefined} onOpen={openPhoto} /> : null}
         {complete && result.length === 0 ? (
           <EmptyState
             filters={filters}
