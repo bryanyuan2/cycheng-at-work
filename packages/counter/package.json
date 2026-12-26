@@ -2,5 +2,9 @@
   "name": "@gallery/counter",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "deploy": "node scripts/deploy.mjs",
+    "import": "node scripts/import.mjs"
+  }
 }

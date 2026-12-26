@@ -67,7 +67,7 @@ Test data: `tests/fixtures/` holds about 10 small test images covering JPEG, PNG
 | Resizing | sharp; `heic-convert` for HEIC | Owner decision before W2: `heic-convert` (pure JS, no system tool, testable in CI). RAW (exiftool embedded preview) is P2 |
 | Component library | shadcn/ui (Radix plus Tailwind) in the ui package | Open question #11, decided before W2 |
 | Sync | State snapshot comparison | See `fr-15-sync.md` |
-| View count | Cloudflare Worker plus D1 | Owner decision of 2026-12-26; see `fr-16-view-count.md`. The only backend, and it holds no gallery data |
+| View count | AWS Lambda plus DynamoDB | Owner decision of 2026-12-26, in place of the Cloudflare Worker and D1 database of wave 4.97, so the gallery keeps to one cloud account; see `fr-16-view-count.md`. The only backend, and it holds no gallery data |
 
 ## 5. Technical details decided during implementation
 
