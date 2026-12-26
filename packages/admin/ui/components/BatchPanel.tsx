@@ -255,8 +255,8 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
       </div>
 
       <Button
-        variant="ghost"
-        className="-ml-4 self-start text-destructive"
+        variant="destructive"
+        className="w-full"
         onClick={() => {
           onDelete(ids);
         }}

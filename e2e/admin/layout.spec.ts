@@ -122,6 +122,7 @@ for (const theme of ["light", "dark"] as const) {
           for (const row of rows as HTMLDetailsElement[]) row.open = true;
         });
         await expectNoHorizontalOverflow(page, vp.width);
+        await expectDeleteFullWidth(page);
 
         // Batch edit panel with tag counts.
         await page.locator('main [role="group"] button').filter({ hasText: /80/ }).click();
@@ -131,6 +132,7 @@ for (const theme of ["light", "dark"] as const) {
           for (const row of rows as HTMLDetailsElement[]) row.open = true;
         });
         await expectNoHorizontalOverflow(page, vp.width);
+        await expectDeleteFullWidth(page);
 
         // The save dialog, with its full diff open.
         await page.locator('[role="toolbar"] button').last().click();
@@ -154,6 +156,13 @@ for (const theme of ["light", "dark"] as const) {
       });
     }
   }
+}
+
+/** The panel's last button (delete) fills the width of the folded rows above it. */
+async function expectDeleteFullWidth(page: Page) {
+  const remove = await page.locator("aside button").last().boundingBox();
+  const row = await page.locator("aside details").last().boundingBox();
+  expect(remove && row && Math.abs(remove.width - row.width)).toBeLessThan(1);
 }
 
 for (const lang of ["zh-TW", "en"] as const) {

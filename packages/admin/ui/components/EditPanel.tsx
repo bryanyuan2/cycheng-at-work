@@ -265,8 +265,8 @@ export function EditPanel({ photo, lang, tagSuggestions, topTags, apply, fileTim
       </div>
 
       <Button
-        variant="ghost"
-        className="-ml-4 self-start text-destructive"
+        variant="destructive"
+        className="w-full"
         onClick={() => {
           onDelete(ids);
         }}
