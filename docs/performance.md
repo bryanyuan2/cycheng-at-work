@@ -74,13 +74,24 @@ The photo page's first text comes about 0.45 s later, since its image now shares
 
 The main script went from 237 KB to 194 KB gzipped (Leaflet, 43 KB, moved out).
 
+The deployed site, before AC-8.76 was merged (`--url`, median of 3, comments blocked by the network it was measured from):
+
+| Page | Performance | Accessibility | Best Practices | SEO | LCP | TBT |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wall, mobile | 92 | 100 | 96 | 100 | 3231 ms | 42 ms |
+| Wall, desktop | 99 | 100 | 96 | 100 | 711 ms | 0 ms |
+| Photo, mobile | 84 (fails) | 100 | 96 | 91 | 4368 ms (fails) | 126 ms |
+| Photo, desktop | 99 | 100 | 96 | 91 | 993 ms | 0 ms |
+
+The photo page fails on mobile because of its image: the real 2048 px file was 396 KB, larger than the generated ones of the local run. Measure it again after the deploy.
+
 ### Known and open
 
 | Finding | State |
 | --- | --- |
-| Photo page, "Improve image delivery" (about 240 KB) | Open, owner decision: the page always loads the 2048 px image, by spec. A `srcset` with the 1024 px image would save most of it on phones, at the cost of detail when zooming in. |
+| Photo page, "Improve image delivery" (318 KB on the deployed site) | Open, owner decision: the page always loads the 2048 px image, by spec. A `srcset` with the 1024 px image would save most of it on phones, at the cost of detail when zooming in. |
 | Photo page, no meta description (SEO 91) | Open, owner decision: AC-8.71 says share pages have none. |
-| `favicon.ico` 404 in the console (Best Practices 96) | Seen on the local server. The site has no icon of its own; on GitHub Pages the browser asks the domain root, which this repo does not control. An icon needs a design from the owner. |
+| `favicon.ico` 404 in the console (Best Practices 96) | Open: the site declares no icon, so the browser asks the domain root, which has none (confirmed on the deployed site). An icon needs a design from the owner. |
 | Accessible name without the visible text: the language button, and the phone tag and year buttons with their counts | Open: the names are fixed by the spec (AC-8.74, AC-8.75), so this is a feature change. |
 | Cache lifetime of 10 minutes on scripts and data | Cannot be changed on GitHub Pages. The images on CloudFront are cached for a year. |
 | "Reduce unused JavaScript" (about 97 KB) | Accepted: mostly react-dom, zod (rule 1 of `CLAUDE.md`) and i18next, all used after the first paint. |
