@@ -66,8 +66,8 @@ Further definitions:
 
 | File | Field | Type | Description |
 | --- | --- | --- | --- |
-| data/config.json | featuredTags | string array | Featured tags, in array order. Defined by the owner later; when empty, the featuredLimit most used tags. Since the owner decision of 2026-12-25 the site's tag bar ignores it (usage order, two full lines, FR-8.1) |
-| data/config.json | featuredLimit | integer | Maximum number of featured tags; default 8. Since the owner decision of 2026-12-25 the site's tag bar ignores it (FR-8.1) |
+| data/config.json | featuredTags | string array | Featured tags, in array order. Defined by the owner later; when empty, the featuredLimit most used tags. Since the owner decision of 2026-12-25 the site's tag chips ignore it (usage order, FR-8.1) |
+| data/config.json | featuredLimit | integer | Maximum number of featured tags; default 8. Since the owner decision of 2026-12-25 the site's tag chips ignore it (FR-8.1) |
 | data/aliases.json | canonical tag | string array | Lookup table: keys are canonical tags, values are alias lists. On upload and on save in the admin tool, aliases are turned into canonical tags. The initial list comes from the owner |
 | data/config.json | defaultLicense | license code | Default license of newly uploaded photos; default by-nc-sa; a change affects only later uploads |
 | data/config.json | creatorName, creatorUrl | string | Author name for attribution and an optional link |
