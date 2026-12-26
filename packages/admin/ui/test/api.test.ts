@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { configSchema } from "@gallery/shared";
 import { makePhoto } from "../../test/fixtures.ts";
-import { ApiError, createApi } from "../api.ts";
+import { ApiError, createApi, startLoad } from "../api.ts";
+import { fakeApi } from "./helpers.tsx";
 
 function apiReturning(body: unknown) {
   const fetchImpl = () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
@@ -45,5 +46,25 @@ describe("admin API response validation", () => {
       const err = await apiReturning({ ...data, commonTags }).load().catch((e: unknown) => e);
       expect((err as ApiError).code, JSON.stringify(commonTags)).toBe("invalid-response");
     }
+  });
+});
+
+describe("startLoad", () => {
+  it("requests the data at once, hands that answer to the first load() and asks again after it", async () => {
+    const api = fakeApi([makePhoto({})]);
+    const started = startLoad(api);
+    expect(api.load).toHaveBeenCalledTimes(1);
+    await started.load();
+    expect(api.load).toHaveBeenCalledTimes(1);
+    await started.load();
+    expect(api.load).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes a failed first request to the first load(), so a retry can succeed", async () => {
+    const api = fakeApi([makePhoto({})]);
+    const load = vi.fn(api.load).mockRejectedValueOnce(new ApiError(0, "network", "down"));
+    const started = startLoad({ ...api, load });
+    await expect(started.load()).rejects.toThrow("down");
+    await expect(started.load()).resolves.toMatchObject({ revision: "rev-1" });
   });
 });

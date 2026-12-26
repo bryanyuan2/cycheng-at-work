@@ -1,6 +1,6 @@
 # Performance standard
 
-The public site is measured with [Google Lighthouse](https://developer.chrome.com/docs/lighthouse/overview). This file holds the budgets, the loading rules that keep them, and the last audit. The admin tool runs on the owner's machine and is out of scope.
+The public site is measured with [Google Lighthouse](https://developer.chrome.com/docs/lighthouse/overview). This file holds the budgets, the loading rules that keep them, and the last audit. The admin tool runs on the owner's machine and has no budgets; its audit is in §6.
 
 ## 1. Budgets
 
@@ -97,3 +97,28 @@ The photo page fails on mobile because of its image: the real 2048 px file was 3
 | Accessible name without the visible text: the language button, and the phone tag and year buttons with their counts | Open: the names are fixed by the spec (AC-8.74, AC-8.75), so this is a feature change. |
 | Cache lifetime of 10 minutes on scripts and data | Cannot be changed on GitHub Pages. The images on CloudFront are cached for a year. |
 | "Reduce unused JavaScript" (about 97 KB) | Accepted: mostly react-dom, zod (rule 1 of `CLAUDE.md`) and i18next, all used after the first paint. |
+
+## 6. Admin tool audit of 2026-12-26
+
+Requested by the owner after the redesign of W4.93. The admin listens on 127.0.0.1 only (AC-7.1), so no phone and no slow network ever loads it: its Performance score, which simulates such a network, is information, not a goal. Accessibility and Best Practices count as they do for the site.
+
+To repeat it: remove `packages/admin/dist` (the tool builds its page only when there is none), run `npm run admin`, then `npm run lighthouse -- --url <the printed address> --form desktop`.
+
+Lighthouse 13.9.1, production build, a copy of the real `data/` (2219 photos), generated thumbnails, median of 3 runs, before and after the fixes below:
+
+| Form | Performance | Accessibility | Best Practices | SEO | LCP (simulated) | TBT |
+| --- | --- | --- | --- | --- | --- | --- |
+| Desktop | 96 → 96 | 99 → 100 | 96 → 100 | 91 → 91 | 1366 → 1360 ms | 0 → 1 ms |
+| Mobile | 75 → 75 | 98 → 100 | 96 → 100 | 91 → 91 | 7431 → 7399 ms | 104 → 110 ms |
+
+Without simulated throttling, as the owner sees it, LCP went from about 345 to 305 ms (median of 9 loads, two rounds). The wall, single edit, batch edit, tag management and save views, in both languages and both themes, all score Accessibility 100 (snapshot mode, 1350 px wide).
+
+| Finding | State |
+| --- | --- |
+| Headings skipped from `h1` to `h3` on the wall | Fixed: day and sidebar headings are `h2`. |
+| `favicon.ico` 404 in the console | Fixed: the page declares an empty icon. |
+| Thumbnails at the top were `loading="lazy"` | Fixed: the wall is virtual, so what is in the DOM loads at once. |
+| Data requested only after the locale file and the first render | Fixed: `startLoad` requests it as soon as the script runs. |
+| Uncompressed responses (1.7 MB of JSON, 640 KB of script) | Accepted: loopback has no bandwidth to save. Compression would raise the simulated score, not the real speed. |
+| Accessible name of the language button without its visible text | Open, as on the site (§5): shared `AppHeader`. |
+| No meta description (SEO 91) | Accepted: no search engine can reach the page. |
