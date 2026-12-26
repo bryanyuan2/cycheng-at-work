@@ -9,8 +9,8 @@ Run every command below in `packages/counter`. Wrangler, Cloudflare's command-li
 ## First deployment
 
 1. Create a free Cloudflare account at <https://dash.cloudflare.com/sign-up>, then sign in from the terminal: `npx wrangler login`.
-2. Create the database: `npx wrangler d1 create gallery-counter`. If the command offers to change `wrangler.jsonc`, decline.
-3. Put the `database_id` it prints into `wrangler.jsonc`, in place of the zeros, and commit that through a PR. The id is not a secret: it is of no use without your Cloudflare sign-in.
+2. Create the database: `npx wrangler d1 create cycheng-at-work-counter`. If the command offers to change `wrangler.jsonc`, decline.
+3. Put the `database_id` it prints into `wrangler.jsonc`, in place of the id there, and commit that through a PR. The id is not a secret: it is of no use without your Cloudflare sign-in.
 4. Create the table: `npx wrangler d1 migrations apply DB --remote`.
 5. Deploy: `npx wrangler deploy`. The first time, it asks you to choose a `workers.dev` name. It prints the service's address, `https://gallery-counter.<name>.workers.dev`.
 6. Check it with any photo id from the address of a photo page. The answer is `{"people":0}`, and nothing is counted:

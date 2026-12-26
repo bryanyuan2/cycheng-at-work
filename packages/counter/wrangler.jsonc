@@ -12,8 +12,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "gallery-counter",
-      "database_id": "c40be055-c010-4280-a3e2-183a84932b7a",
+      "database_name": "cycheng-at-work-counter",
+      "database_id": "fc7fb5db-7b37-498a-954d-7ac0216486fd",
       "migrations_dir": "migrations"
     }
   ],
