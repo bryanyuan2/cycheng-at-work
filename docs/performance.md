@@ -61,7 +61,9 @@ Lighthouse's standard mobile and desktop settings (simulated throttling), before
 | Wall, desktop | 100 → 100 | 585 → 552 ms | 0 → 0 ms | 0 → 0 |
 | Photo, desktop | 100 → 100 | 704 → 680 ms | 0 → 0 ms | 0 → 0 |
 
-Both versions scored Accessibility 100 and Best Practices 96; SEO was 100 on the wall and 91 on the photo page.
+The photo page then took the 1024 px image on phones (AC-8.77, owner decision of 2026-12-26). Same local run with that change: photo on mobile **98, LCP 2197 ms**, 339 KB in total instead of 548; the other three rows stay the same within noise. The slowed-network table below was measured before it.
+
+All versions scored Accessibility 100 and Best Practices 96; SEO was 100 on the wall and 91 on the photo page.
 
 With the network really slowed down (`--throttling-method=devtools`, mobile), where the order of requests shows:
 
@@ -74,7 +76,7 @@ The photo page's first text comes about 0.45 s later, since its image now shares
 
 The main script went from 237 KB to 194 KB gzipped (Leaflet, 43 KB, moved out).
 
-The deployed site, before AC-8.76 was merged (`--url`, median of 3, comments blocked by the network it was measured from):
+The deployed site, before AC-8.76 and AC-8.77 were merged (`--url`, median of 3, comments blocked by the network it was measured from):
 
 | Page | Performance | Accessibility | Best Practices | SEO | LCP | TBT |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -89,7 +91,7 @@ The photo page fails on mobile because of its image: the real 2048 px file was 3
 
 | Finding | State |
 | --- | --- |
-| Photo page, "Improve image delivery" (318 KB on the deployed site) | Open, owner decision: the page always loads the 2048 px image, by spec. A `srcset` with the 1024 px image would save most of it on phones, at the cost of detail when zooming in. |
+| Photo page, "Improve image delivery" | Fixed on phones (AC-8.77). Open on desktop (about 240 KB in the local run): the 2048 px image is kept there for detail, by spec. |
 | Photo page, no meta description (SEO 91) | Open, owner decision: AC-8.71 says share pages have none. |
 | `favicon.ico` 404 in the console (Best Practices 96) | Open: the site declares no icon, so the browser asks the domain root, which has none (confirmed on the deployed site). An icon needs a design from the owner. |
 | Accessible name without the visible text: the language button, and the phone tag and year buttons with their counts | Open: the names are fixed by the spec (AC-8.74, AC-8.75), so this is a feature change. |

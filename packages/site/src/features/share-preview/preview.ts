@@ -2,6 +2,7 @@
 // time from the built index.html with the meta tags added. Node only.
 import { derivativeKey, photosFileName, photoYearKey, type Photo } from "@gallery/shared";
 import { normalizeBase } from "../../base-path.ts";
+import { PHONE_QUERY } from "../../gallery/phone-query.ts";
 import { escapeAttr } from "../escape-attr.ts";
 import { fetchPreload, imagePreload } from "../preload/preload.ts";
 import { stripHomeMeta } from "../seo/home-meta.ts";
@@ -44,11 +45,13 @@ export function previewMeta(photo: Photo, options: PreviewOptions): string {
   return tags.map(([property, content]) => `    <meta property="${property}" content="${escapeAttr(content)}" />`).join("\n");
 }
 
-/** Preloads of what this photo page shows first: its year's JSON and its large image (AC-8.76). */
+/** Preloads of what this photo page shows first: its year's JSON and its image (AC-8.76). */
 export function photoPreloads(photo: Photo, { cdnUrl, base }: Pick<PreviewOptions, "cdnUrl" | "base">): string {
   return [
     fetchPreload(`${normalizeBase(base)}data/${photosFileName(photoYearKey(photo))}`),
-    imagePreload(`${cdnUrl}/${derivativeKey("large", photo.id)}`),
+    // The same choice as PhotoPage: medium on phones, large elsewhere (AC-8.77).
+    imagePreload(`${cdnUrl}/${derivativeKey("medium", photo.id)}`, PHONE_QUERY),
+    imagePreload(`${cdnUrl}/${derivativeKey("large", photo.id)}`, `not all and ${PHONE_QUERY}`),
   ]
     .map((tag) => `    ${tag}`)
     .join("\n");

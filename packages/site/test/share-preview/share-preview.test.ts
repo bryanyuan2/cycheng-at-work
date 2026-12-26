@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { PHONE_QUERY } from "../../src/gallery/phone-query.ts";
 import { withPreloads } from "../../src/features/preload/preload.ts";
 import { writeSharePages } from "../../src/features/share-preview/plugin.ts";
 import { sharePageHtml } from "../../src/features/share-preview/preview.ts";
@@ -48,15 +49,16 @@ describe("share previews", () => {
     }
   });
 
-  it("AC-8.76: a share page preloads its photo's year file and large image, as the photo page requests them", () => {
+  it("AC-8.76: a share page preloads its photo's year file and, per viewport, the image the photo page requests", () => {
     const dated = makePhoto({ id: photoId("p"), takenAt: "2024-03-03T10:00:00+08:00" });
     const html = sharePageHtml(withPreloads(INDEX_HTML, { ...options, localeFile: "assets/zh-TW-x.js" }), dated, options);
     const head = html.slice(0, html.indexOf("</head>"));
     expect(head).toContain('<link rel="preload" href="/gallery/data/photos-2024.json" as="fetch" crossorigin="anonymous" />');
-    expect(head).toContain(`<link rel="preload" href="https://cdn.example.test/large/${dated.id}.webp" as="image" fetchpriority="high" />`);
+    expect(head).toContain(`<link rel="preload" href="https://cdn.example.test/medium/${dated.id}.webp" as="image" media="${PHONE_QUERY}" fetchpriority="high" />`);
+    expect(head).toContain(`<link rel="preload" href="https://cdn.example.test/large/${dated.id}.webp" as="image" media="not all and ${PHONE_QUERY}" fetchpriority="high" />`);
     expect(head).toContain('<link rel="preload" href="/gallery/data/index.json" as="fetch" crossorigin="anonymous" />');
     expect(head).toContain('<link rel="modulepreload" crossorigin href="/gallery/assets/zh-TW-x.js" />');
-    expect(head.match(/rel="preload"/g)).toHaveLength(3);
+    expect(head.match(/rel="preload"/g)).toHaveLength(4);
     const undated = makePhoto({ id: photoId("u"), dateSource: "file" });
     expect(sharePageHtml(INDEX_HTML, undated, options)).toContain('href="/gallery/data/photos-unknown.json"');
   });

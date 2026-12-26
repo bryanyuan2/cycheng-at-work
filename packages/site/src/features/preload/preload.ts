@@ -9,9 +9,9 @@ export function fetchPreload(href: string): string {
   return `<link rel="preload" href="${escapeAttr(href)}" as="fetch" crossorigin="anonymous" />`;
 }
 
-/** Preload for the page's main image. No `crossorigin`: an `<img>` without it would load the file again. */
-export function imagePreload(href: string): string {
-  return `<link rel="preload" href="${escapeAttr(href)}" as="image" fetchpriority="high" />`;
+/** Preload for the page's main image. No `crossorigin`: an `<img>` without it would load the file again. `media` limits it to the viewports that show it. */
+export function imagePreload(href: string, media: string): string {
+  return `<link rel="preload" href="${escapeAttr(href)}" as="image" media="${escapeAttr(media)}" fetchpriority="high" />`;
 }
 
 export interface PreloadOptions {

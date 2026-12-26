@@ -65,8 +65,8 @@ router starts, so reloading `/photo/<id>` shows the photo page.
 ## Resource hints
 
 `src/features/preload/` adds to the built `index.html` a preconnect to the CDN, a modulepreload of the
-zh-TW locale chunk and a preload of `data/index.json`; share pages add their year file and large image
-(AC-8.76). A preload only helps when its URL and its `crossorigin` match the real request exactly, so
+zh-TW locale chunk and a preload of `data/index.json`; share pages add their year file and main image
+(medium on phones, large elsewhere; AC-8.76, AC-8.77). A preload only helps when its URL and its `crossorigin` match the real request exactly, so
 change both together. Rules and budgets: `docs/performance.md`.
 
 ## Slots for W4

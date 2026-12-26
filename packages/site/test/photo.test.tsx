@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { License, Photo } from "@gallery/shared";
 import { ArrowLeftIcon, CloseIcon, exifSummary } from "@gallery/ui";
+import { PHONE_QUERY } from "../src/gallery/phone-query.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
 import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
 
@@ -57,6 +58,28 @@ describe("EXIF summary", () => {
 });
 
 describe("single photo page", () => {
+  it.each([
+    { width: "phone", phone: true, size: "medium" },
+    { width: "wider", phone: false, size: "large" },
+  ])("AC-8.77: the main image is $size on a $width viewport, in the large image's box, and JSON-LD names the large one", async ({ phone, size }) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: phone && query === PHONE_QUERY,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      await openPhoto();
+      const img = screen.getByRole("img", { name: /Morning 早晨/ });
+      expect(img).toHaveAttribute("src", `https://cdn.example.test/${size}/${ID}.webp`);
+      expect(img).toHaveAttribute("width", "2048");
+      expect(img).toHaveAttribute("height", "1365");
+      expect(jsonLd().contentUrl).toBe(`https://cdn.example.test/large/${ID}.webp`);
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("AC-8.8: a pasted link shows the photo and its EXIF table, loading only index.json and that year", async () => {
     const { source } = await openPhoto();
     expect(screen.getByRole("table", { name: "EXIF 資訊" })).toBeInTheDocument();
