@@ -94,12 +94,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site, w4.95-photo-page | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
 | AC-8.13 | Header, filter row and photo area are stacked top to bottom, with no other title | auto | w3-site, w4.94-home-filters | auto-pass |
-| AC-8.14 | From 640 px up the filter row (data-testid="filter-row", owner decision of 2026- | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.94-home-filters | auto-pass |
+| AC-8.14 | From 640 px up the filter row (data-testid="filter-row", owner decision of 2026- | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once the needed years ar | auto | w3-site, w4.94-home-filters | auto-pass |
 | AC-8.16 | Clicking "All tags" clears every tag filter. | auto | w3-site, w4.94-home-filters | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
 | AC-8.18 | Photos in the masonry keep their original aspect ratio, with no cropping or dist | auto | w3-site, w3.1-ui | auto-pass |
-| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 1, 3 and 4 columns (ow | auto | w3-site, w3.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
+| AC-8.19 | Phone (about 375 px wide), tablet and desktop widths show 1, 3 and 4 columns (ow | auto | w3-site, w3.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.96-phone | auto-pass |
 | AC-8.20 | Tag and sort state are written to the URL; opening that URL or reloading shows t | auto | w3-site, w4.2-site | auto-pass |
 | AC-8.21 | When nothing matches, an empty state with a clear filters button is shown; click | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.94-home-filters | auto-pass |
 | AC-8.22 | The tag chips and sort menu work with Tab, Enter or Space and the arrow keys; a  | auto | w3-site, w4.1-ui, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.94-home-filters | auto-pass |
@@ -116,12 +116,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site, w4.91-undated-file | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
-| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
-| AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
+| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui, w4.96-phone | auto-pass |
+| AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui, w4.96-phone | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
-| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site | auto-pass |
-| AC-8.41 | The single photo page's return button has the ui package's left arrow icon (not  | auto | w4.2-site, w4.95-photo-page | auto-pass |
+| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site, w4.96-phone | auto-pass |
+| AC-8.41 | The single photo page's return button has the ui package's left arrow icon (not  | auto | w4.2-site, w4.95-photo-page, w4.96-phone | auto-pass |
 | AC-8.42 | The default sort is date taken, newest first (owner decision of 2026-12-25; "rec | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
 | AC-8.44 | The site shows no common tags section, and the bundled site config (virtual:site | auto | w4.2-site, w4.7-site-no-panel | auto-pass |
@@ -143,26 +143,29 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found, w4.94-home-filters | auto-pass |
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found, w4.94-home-filters | auto-pass |
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
-| AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found, w4.94-home-filters | auto-pass |
+| AC-8.63 | At 375 px and at desktop width (1280 px), in zh-TW and en, in the light, dark an | auto | w4.9-not-found, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file, w4.95-photo-page | auto-pass |
-| AC-8.65 | The wall holds, before the photo area, one role="status" text with gallery.resul | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
+| AC-8.65 | The wall holds, before the photo area, one role="status" text with gallery.resul | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.66 | On the single photo page every tag chip of the tags section (photo.tags) has ari | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.68 | Default year (owner decision of 2026-12-25), with the clock faked: with a dated  | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.69 | One-line fit of the tag chips (owner decision of 2026-12-26, W4.94). For given w | auto | w4.2-site, w4.94-home-filters | auto-pass |
-| AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters | auto-pass |
+| AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |
-| AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en. Page size (owner decisio | auto | w3-site, w4.94-home-filters | auto-pass |
-| AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
-| AC-8.74 | Phone tag menu (owner request of 2026-12-25). Below 640 px wide, the toolbar nam | auto | w4.2-site, w4.94-home-filters | auto-pass |
-| AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide, the toolbar na | auto | w4.6-year-row, w4.94-home-filters | auto-pass |
-| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page | auto-pass |
+| AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en. Page size (owner decisio | auto | w3-site, w4.94-home-filters, w4.96-phone | auto-pass |
+| AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
+| AC-8.74 | Phone tag row (owner decision of 2026-12-26, W4.96; one tag menu before). Below  | auto | w4.2-site, w4.94-home-filters, w4.96-phone | auto-pass |
+| AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide the toolbar nam | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone | auto-pass |
 | AC-8.77 | Image size on phones (owner decision of 2026-12-26). Below 640 px wide the singl | auto | w4-deploy-giscus-map, w4.95-photo-page | auto-pass |
-| AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94). From 640 px up, wi | auto | w4.94-home-filters | todo |
-| AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters | todo |
+| AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94; on phones too since | auto | w4.94-home-filters, w4.96-phone | todo |
+| AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.80 | EXIF summary and folded table (owner decision of 2026-12-26, W4.95), in zh-TW an | auto | w4.95-photo-page | todo |
 | AC-8.81 | Position (owner decision of 2026-12-26, W4.95), in zh-TW and en. The toolbar's d | auto | w4.95-photo-page | todo |
-| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page | todo |
+| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.96-phone | todo |
 | AC-8.83 | Same-day strip (owner decision of 2026-12-26, W4.95), in zh-TW and en. When at l | auto | w4.95-photo-page | todo |
+| AC-8.84 | Phone header (owner decision of 2026-12-26, W4.96), in zh-TW and en. Below 640 p | auto | w4.96-phone | todo |
+| AC-8.85 | Captions under the photos (owner decision of 2026-12-26, W4.96), in zh-TW and en | auto | w4.96-phone | todo |
+| AC-8.86 | Phone photo page header (owner decision of 2026-12-26, W4.96). Below 640 px, on  | auto | w4.96-phone | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
@@ -185,7 +188,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-12.7 | In both site and admin the header has a theme menu with system, light, dark and  | auto | w3.1-ui, w4.1-ui | auto-pass |
 | AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found, w4.93-admin-redesign | auto-pass |
-| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
+| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin, w4.93-admin-redesign, w4.96-phone | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
@@ -195,7 +198,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-13.6 | Dates and numbers follow the language (for example Traditional Chinese 2025/11/1 | auto | w2-ui-locales | auto-pass |
 | AC-13.7 | Strings with counts handle English singular and plural correctly (1 photo, 2 pho | auto | w2-ui-locales | auto-pass |
 | AC-13.8 | After switching the site language to English, the Giscus script element still ha | auto | w4-deploy-giscus-map | auto-pass |
-| AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.94-home-filters, w4.95-photo-page | auto-pass |
+| AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.94-home-filters, w4.95-photo-page, w4.96-phone | auto-pass |
 | AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | auto-pass |
 | AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
 | AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | auto-pass |
