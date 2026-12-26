@@ -5,7 +5,7 @@ import { buildIndex, type GalleryIndex, type Photo, photoYearKey } from "@galler
 import type { DataSource } from "../src/data/source.ts";
 import { wallPageSize } from "../src/gallery/loading.ts";
 import { makePhoto, photoId } from "./fixtures.ts";
-import { fakeSource, installIntersectionObserver, location, renderSite } from "./render.tsx";
+import { fakeSource, installIntersectionObserver, location, renderSite, chooseYear } from "./render.tsx";
 
 /** Three photos per year, 2021..2024; "cat" only on 2021 and 2023. */
 function photos(): Photo[] {
@@ -161,9 +161,9 @@ describe("loading years", () => {
     expect(source.calls.every((c) => c === "index.json" || /^photos-\d{4}\.json$/.test(c))).toBe(true);
   });
 
-  it("AC-8.1: tag counts come from index.json (all years) even when one year is loaded", async () => {
+  it("AC-8.1: with every year shown, tag counts come from index.json even when one year is loaded", async () => {
     installIntersectionObserver();
-    await renderSite(photos());
+    await renderSite(photos(), { url: "/?year=all" });
     const chip = await screen.findByRole("button", { name: /cat/ });
     expect(chip).toHaveTextContent("6");
     expect(screen.getByRole("button", { name: /sea/ })).toHaveTextContent("6");
@@ -281,7 +281,7 @@ describe("load more", () => {
       expect(shownCount()).toBe(30);
     });
     await more(38);
-    await user.click(screen.getByRole("button", { name: /^2023/ }));
+    await chooseYear(user, "2023");
     await waitFor(() => {
       expect(shownCount()).toBe(30);
     });
@@ -328,7 +328,7 @@ describe("load more", () => {
     });
     await screen.findByTestId("photo-details");
     scrollTo.mockClear();
-    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await user.click(screen.getByRole("button", { name: "回到 2024 年相片" }));
     await waitFor(() => {
       expect(location()).toBe("/?year=2024");
     });

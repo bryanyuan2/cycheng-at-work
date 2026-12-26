@@ -1,5 +1,5 @@
-// AC-8.70: on the wall the header, the tag bar row and the year row stay pinned to the top while
-// the page scrolls; the count row and the photos scroll under them. A photo page does not pin.
+// AC-8.70: on the wall the header and the filter row stay pinned to the top while
+// the page scrolls; the photos scroll under them. A photo page does not pin.
 import { expect, test, type Locator } from "@playwright/test";
 import { openWall } from "./helpers.ts";
 import { guardPlaceholderImages } from "./placeholder-guard.ts";
@@ -12,8 +12,8 @@ const WIDTHS = [
 ] as const;
 
 const TEXT = {
-  "zh-TW": { years: "拍攝年份", tags: "依標籤篩選" },
-  en: { years: "Year taken", tags: "Filter by tag" },
+  "zh-TW": { years: "拍攝年份", tags: "依標籤篩選", photos: "相片" },
+  en: { years: "Year taken", tags: "Filter by tag", photos: "Photos" },
 } as const;
 
 async function top(locator: Locator): Promise<number> {
@@ -31,15 +31,15 @@ async function drawnOnTop(locator: Locator): Promise<boolean> {
 
 for (const w of WIDTHS) {
   for (const lang of ["zh-TW", "en"] as const) {
-    test(`AC-8.70: ${w.name} width, ${lang}: header, tag bar and year row stay pinned while the wall scrolls`, async ({ page }) => {
+    test(`AC-8.70: ${w.name} width, ${lang}: header and filter row stay pinned while the wall scrolls`, async ({ page }) => {
       const text = TEXT[lang];
       await page.setViewportSize({ width: w.width, height: w.height });
       await openWall(page, "?year=all", lang);
       const header = page.getByRole("banner");
       const tags = page.getByRole("toolbar", { name: text.tags });
       const years = page.getByRole("toolbar", { name: text.years });
-      const countRow = page.getByTestId("count-row");
-      const before = { header: await top(header), tags: await top(tags), years: await top(years), count: await top(countRow) };
+      const area = page.getByRole("region", { name: text.photos });
+      const before = { header: await top(header), tags: await top(tags), years: await top(years), area: await top(area) };
 
       await page.evaluate(() => {
         window.scrollTo(0, 600);
@@ -50,7 +50,7 @@ for (const w of WIDTHS) {
       expect(Math.abs((await top(header)) - before.header)).toBeLessThanOrEqual(1);
       expect(Math.abs((await top(tags)) - before.tags)).toBeLessThanOrEqual(1);
       expect(Math.abs((await top(years)) - before.years)).toBeLessThanOrEqual(1);
-      expect(Math.abs((await top(countRow)) - (before.count - scrolled))).toBeLessThanOrEqual(1);
+      expect(Math.abs((await top(area)) - (before.area - scrolled))).toBeLessThanOrEqual(1);
       expect(await drawnOnTop(years.getByRole("button").first())).toBe(true);
       expect(await drawnOnTop(tags.getByRole("button").first())).toBe(true);
       const widths = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, inner: window.innerWidth }));

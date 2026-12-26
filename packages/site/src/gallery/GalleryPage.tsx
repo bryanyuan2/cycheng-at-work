@@ -7,10 +7,13 @@ import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
 import { applyFilters, clearFilters, defaultYear, hasActiveFilters, parseFilters, resolveYear, serializeFilters, urlFilters, yearOfDay, type Filters } from "./filters.ts";
 import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, wallPageSize } from "./loading.ts";
+import { FilterRow } from "./FilterRow.tsx";
 import { Masonry } from "./Masonry.tsx";
 import { CalendarChevron, PhotoCalendar } from "./PhotoCalendar.tsx";
+import { SortMenu } from "./SortMenu.tsx";
 import { TagBar } from "./TagBar.tsx";
 import { usePhone } from "./use-phone.ts";
+import { tagChoices } from "./year-tags.ts";
 import { YearBar } from "./YearBar.tsx";
 
 /** After "Load more" was pressed once: shows the next page when the end of the wall comes near (AC-8.72). */
@@ -79,6 +82,14 @@ export function GalleryPage() {
     () => (plan && !waitForAll ? applyFilters(shownPhotos(plan, { years }), filters) : []),
     [plan, waitForAll, years, filters],
   );
+  // The shown year's own tags, counted from the file the wall loads anyway (AC-8.78).
+  const { year } = filters;
+  const yearPhotos = year === undefined ? undefined : years.get(year);
+  const yearFailed = year !== undefined && snapshot.failed.has(year);
+  const choices = useMemo(
+    () => (index ? tagChoices(index, year, yearPhotos, yearFailed) : undefined),
+    [index, year, yearPhotos, yearFailed],
+  );
   const complete = plan ? planComplete(plan, years) : false;
   const next = plan?.mode === "progressive" ? nextYearToLoad(plan, years) : undefined;
   const failed = plan ? plan.years.filter((y) => snapshot.failed.has(y)) : [];
@@ -143,8 +154,8 @@ export function GalleryPage() {
     window.scrollTo(0, y);
   }, [location.key, result.length, complete]);
 
-  // The pinned rows' height, so the page keeps focused thumbnails clear of the pinned block
-  // (scroll-padding-top covers the header and these rows; AC-8.70).
+  // The pinned row's height, so the page keeps focused thumbnails clear of the pinned block
+  // (scroll-padding-top covers the header and this row; AC-8.70).
   const pinnedRef = useRef<HTMLDivElement>(null);
   const ready = index !== undefined && plan !== undefined;
   useLayoutEffect(() => {
@@ -174,7 +185,7 @@ export function GalleryPage() {
       />
     );
   }
-  if (!index || !plan) return <Loading />;
+  if (!index || !plan || !choices) return <Loading />;
 
   // With a filter: the result once complete; with none: the index.json total at once (AC-8.65).
   const active = hasActiveFilters(filters);
@@ -185,8 +196,9 @@ export function GalleryPage() {
       index={index}
       selected={filters.year}
       date={filters.date}
+      dateCount={complete ? result.length : undefined}
       onChange={(year) => {
-        // Any year chip or "All years" drops the day filter too (AC-8.58).
+        // Another year or "All years" drops the day filter too (AC-8.58).
         const next: Filters = { ...filters };
         delete next.date;
         if (year === undefined) delete next.year;
@@ -202,48 +214,58 @@ export function GalleryPage() {
   );
   return (
     <>
-      {/* The tag and year rows stay pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
+      {/* The filter row stays pinned under the pinned header (owner request, 2026-12-25, AC-8.70). */}
       <div ref={pinnedRef} data-testid="sticky-filters" className="sticky top-[var(--site-header-h,0px)] z-20 bg-background">
-        <div className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 py-2">
-          <TagBar
-            index={index}
-            selected={filters.tags}
-            onChange={(tags) => {
-              setFilters({ ...filters, tags });
-            }}
-          />
-          {/* Phones: one row of two menus, tags at the left and years at the right (AC-8.75). */}
-          {phone ? yearBar : null}
-        </div>
-        {phone ? null : (
-          <div className="mx-auto w-full max-w-screen-2xl px-4 pb-2">
-            <div data-testid="year-row" className="flex items-start gap-2">
-              {yearBar}
-            </div>
-          </div>
-        )}
-      </div>
-      {/* The count row (owner decision of 2026-12-25): the photo count on the left, the calendar button on the right. */}
-      <div data-testid="count-row" className="mx-auto flex w-full max-w-screen-2xl items-center gap-2 px-4 pb-2">
-        {count !== undefined ? (
-          <p role="status" className="min-w-0 text-sm text-muted-foreground">
-            {t("gallery.result", { count })}
-          </p>
-        ) : null}
-        <Button
-          size="sm"
-          aria-expanded={calendarOpen}
-          aria-controls={calendarId}
-          onClick={() => {
-            setCalendarOpen((o) => !o);
-          }}
-          // Phones get no calendar (AC-8.73, owner request of 2026-12-25).
-          className="ml-auto shrink-0 gap-1 rounded-full max-sm:hidden bg-calendar-toggle font-normal leading-5 whitespace-nowrap text-calendar-toggle-foreground hover:bg-calendar-toggle/85"
+        <FilterRow
+          roomy={filters.date !== undefined}
+          years={yearBar}
+          tags={
+            <TagBar
+              index={index}
+              choices={choices}
+              selected={filters.tags}
+              onChange={(tags, outside) => {
+                const next: Filters = { ...filters, tags };
+                if (outside) {
+                  // No photo of the shown year has it: show every year instead of an empty wall (AC-8.79).
+                  delete next.year;
+                  delete next.date;
+                }
+                setFilters(next);
+              }}
+            />
+          }
         >
-          <CalendarChevron up={calendarOpen} />
-          {t("gallery.calendar.toggle")}
-        </Button>
+          {/* Phones have the sort menu in the header (AC-8.14) and no calendar (AC-8.73). */}
+          {phone ? null : (
+            <SortMenu
+              className="ml-auto h-8 shrink-0 rounded-full"
+              value={filters.sort}
+              onChange={(sort) => {
+                setFilters({ ...filters, sort });
+              }}
+            />
+          )}
+          <Button
+            size="sm"
+            aria-expanded={calendarOpen}
+            aria-controls={calendarId}
+            onClick={() => {
+              setCalendarOpen((o) => !o);
+            }}
+            className="shrink-0 gap-1 rounded-full max-sm:hidden bg-calendar-toggle font-normal leading-5 whitespace-nowrap text-calendar-toggle-foreground hover:bg-calendar-toggle/85"
+          >
+            <CalendarChevron up={calendarOpen} />
+            {t("gallery.calendar.toggle")}
+          </Button>
+        </FilterRow>
       </div>
+      {/* From 640 px up the row's own counts say this, so the text is for screen readers only (AC-8.65). */}
+      {count !== undefined ? (
+        <p role="status" data-testid="photo-count" className="mx-auto w-full max-w-screen-2xl px-4 pb-2 text-sm text-muted-foreground sm:sr-only">
+          {t("gallery.result", { count })}
+        </p>
+      ) : null}
       <PhotoCalendar
         id={calendarId}
         open={calendarOpen}

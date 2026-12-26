@@ -1,4 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router";
 import { buildIndex, photoYearKey, type ConfigInput, type Photo, type YearKey } from "@gallery/shared";
 import { SiteApp } from "../src/App.tsx";
@@ -101,4 +102,15 @@ export function installIntersectionObserver() {
 /** Photo ids currently on the wall, in DOM order. */
 export function wallIds(): string[] {
   return [...document.querySelectorAll<HTMLElement>("[data-photo-id]")].map((el) => el.dataset.photoId ?? "");
+}
+
+/** The year toolbar's menu button (AC-8.52); its text is the shown year and its count. */
+export function yearButton(): HTMLElement {
+  return within(screen.getByTestId("year-bar")).getAllByRole("button")[0] as HTMLElement;
+}
+
+/** Opens the year menu and chooses the item whose text starts with `year` ("2024", "所有年份"). */
+export async function chooseYear(user: UserEvent, year: string) {
+  await user.click(yearButton());
+  await user.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^(✓)?${year} \\(`) }));
 }
