@@ -36,15 +36,21 @@
   "gallery": {
     "filter": {
       "label": "依標籤篩選",
-      "all": "全部",
-      "more": "更多",
-      "current": "依標籤篩選：{{tag}}"
+      "all": "全部標籤",
+      "current": "依標籤篩選：{{tag}}",
+      "others_other": "其他 {{count}} 個標籤",
+      "allYears": "{{tag}}（所有年份 {{count}}）"
     },
     "sort": {
       "label": "排序方式",
       "newest": "拍攝時間：由新到舊",
       "oldest": "拍攝時間：由舊到新",
-      "recentlyAdded": "最近新增"
+      "recentlyAdded": "最近新增",
+      "short": {
+        "newest": "由新到舊",
+        "oldest": "由舊到新",
+        "recentlyAdded": "最近新增"
+      }
     },
     "result_other": "共 {{count}} 張相片",
     "empty": {

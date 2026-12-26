@@ -19,7 +19,7 @@ test("AC-8.2: p95 screen update over 20 filter changes on 5000 photos is under 2
       [...document.querySelectorAll<HTMLButtonElement>('[role="toolbar"] button')].find((b) => b.textContent.startsWith(name));
     for (let i = 0; i < 20; i++) {
       const name = names[i % names.length] ?? "cat";
-      const btn = chip(name) ?? chip("全部");
+      const btn = chip(name) ?? chip("全部標籤");
       const t0 = performance.now();
       btn?.click();
       // The update is painted by the next frame after React commits.

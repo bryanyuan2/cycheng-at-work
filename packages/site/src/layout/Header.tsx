@@ -3,6 +3,7 @@ import { Link, useMatch, useSearchParams } from "react-router";
 import { AppHeader, cn } from "@gallery/ui";
 import { parseFilters, serializeFilters } from "../gallery/filters.ts";
 import { SortMenu } from "../gallery/SortMenu.tsx";
+import { usePhone } from "../gallery/use-phone.ts";
 import { ContactLinks } from "./ContactLinks.tsx";
 
 /**
@@ -11,7 +12,7 @@ import { ContactLinks } from "./ContactLinks.tsx";
  */
 const TITLE_FIT_CLASS = "min-w-0 shrink max-sm:leading-tight";
 
-/** CSS variable holding the pinned header's height, so the wall's tag and year rows pin right under it. */
+/** CSS variable holding the pinned header's height, so the wall's filter row pins right under it. */
 export const HEADER_HEIGHT_VAR = "--site-header-h";
 
 /** The wall's sort menu, reading and writing `sort` in the URL like the wall's other filters. */
@@ -31,12 +32,13 @@ function WallSortMenu() {
 /**
  * The shared app header. The app name (`app.name`) is the only link and leads home; there is
  * no navigation next to it (FR-8.1, W4.2); the owner's contact links sit at the right on every page,
- * on desktop only (owner request, 2026-12-25, AC-8.40). On the wall only, the sort menu sits left of the
- * language and theme menus (owner decision of 2026-12-25, AC-8.14). On the wall the header is
- * pinned to the top together with the tag and year rows (AC-8.70).
+ * on desktop only (owner request, 2026-12-25, AC-8.40). On the wall on phones, the sort menu sits left of the
+ * language and theme menus; wider screens have it in the filter row (W4.94, AC-8.14). On the wall the
+ * header is pinned to the top together with the filter row (AC-8.70).
  */
 export function Header() {
   const onWall = useMatch({ path: "/", end: true }) !== null;
+  const phone = usePhone();
   const ref = useRef<HTMLDivElement>(null);
   // On the wall the header is pinned to the top (owner request, 2026-12-25, AC-8.70); its height,
   // which changes when the title wraps on phones, is published for the rows pinned under it.
@@ -62,7 +64,7 @@ export function Header() {
         actions={
           <>
             <ContactLinks />
-            {onWall ? <WallSortMenu /> : null}
+            {onWall && phone ? <WallSortMenu /> : null}
           </>
         }
       />
