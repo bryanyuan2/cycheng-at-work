@@ -38,6 +38,7 @@ const photos = [
     const nn = String(n + 1).padStart(2, "0");
     return makePhoto({
       id: photoId(`busy-day-${n}`),
+      downloadable: true,
       takenAt: `2024-12-20T${String(8 + n).padStart(2, "0")}:00:00+08:00`,
       uploadedAt: "2025-01-01T00:00:00.000Z",
       tags: [`extra-${nn}a`, `extra-${nn}b`],

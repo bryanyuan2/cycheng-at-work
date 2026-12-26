@@ -80,9 +80,10 @@ describe("single photo page", () => {
     }
   });
 
-  it("AC-8.8: a pasted link shows the photo and its EXIF table, loading only index.json and that year", async () => {
+  it("AC-8.8: a pasted link shows the photo, its EXIF summary and the button for the table, loading only index.json and that year", async () => {
     const { source } = await openPhoto();
-    expect(screen.getByRole("table", { name: "EXIF 資訊" })).toBeInTheDocument();
+    expect(screen.getByTestId("exif-summary")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "完整拍攝資訊" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Morning 早晨 <b>" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Morning 早晨/ })).toHaveAttribute("src", `https://cdn.example.test/large/${ID}.webp`);
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2024.json"]);
@@ -323,7 +324,7 @@ function iconMarkup(icon: ReactElement): string {
 }
 
 describe("return button (W4.2)", () => {
-  it("AC-8.41: reads 回主頁 / Back to gallery with the left arrow icon, not the close icon", async () => {
+  it("AC-8.41: opened directly it reads 回主頁 / Back to gallery with the left arrow icon, not the close icon", async () => {
     const arrow = iconMarkup(<ArrowLeftIcon />);
     const close = iconMarkup(<CloseIcon />);
     for (const [lang, name] of [
@@ -351,7 +352,7 @@ describe("return button (W4.2)", () => {
     await user.click(link);
     await screen.findByTestId("photo-details");
     expect(location()).toBe(`/photo/${ID}`);
-    await user.click(screen.getByRole("button", { name: "回主頁" }));
+    await user.click(screen.getByRole("button", { name: "回到 2024 年相片" }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=cat&sort=oldest");
     });

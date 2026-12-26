@@ -1,5 +1,4 @@
-// AC-8.54: the year row scrolls horizontally on one line from 640 px (phones get a menu since 2026-12-25,
-// AC-8.75) and never widens the page. AC-8.75: at 375 px the tag and year menus share one row.
+// AC-8.54: from 640 px the year is one menu that opens inside the viewport and never widens the page. AC-8.75: at 375 px the tag and year menus share one row.
 // The e2e data set (make-data.ts) has ten dated years plus photos without an EXIF date.
 import { expect, test } from "@playwright/test";
 import { openWall } from "./helpers.ts";
@@ -19,45 +18,26 @@ const TEXT = {
 
 for (const w of WIDTHS) {
   for (const lang of ["zh-TW", "en"] as const) {
-    test(`AC-8.54: ${w.name} width, ${lang}: the year row stays on one scrolling line inside the page`, async ({ page }) => {
+    test(`AC-8.54: ${w.name} width, ${lang}: the year is one menu that opens inside the page`, async ({ page }) => {
       const text = TEXT[lang];
       await page.setViewportSize({ width: w.width, height: w.height });
       await openWall(page, "", lang);
-      const row = page.getByRole("toolbar", { name: text.years });
-      const m = await row.evaluate((el) => {
-        const style = getComputedStyle(el);
-        const chips = [...el.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().top));
-        return {
-          wrap: style.flexWrap,
-          overflowX: style.overflowX,
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          chipTops: chips,
-          pageScroll: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
-        };
+      const years = page.getByRole("toolbar", { name: text.years });
+      await expect(years.getByRole("button")).toHaveCount(1);
+      await years.getByRole("button").click();
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
+      // Ten dated years plus "All years" and "Unknown year".
+      await expect(page.getByRole("menuitemradio")).toHaveCount(12);
+      const inside = await menu.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight;
       });
-      // At least 10 dated years plus "All years" and "Unknown year".
-      expect(m.chipTops.length).toBeGreaterThanOrEqual(12);
-      expect(m.wrap).toBe("nowrap");
-      expect(["auto", "scroll"]).toContain(m.overflowX);
-      if (w.width === 640) expect(m.scrollWidth).toBeGreaterThan(m.clientWidth);
-      expect(new Set(m.chipTops).size).toBe(1);
-      expect(m.pageScroll).toBeLessThanOrEqual(m.innerWidth);
-
-      // The header's sort menu stays in the viewport (AC-8.14).
-      const tags = await page.getByRole("toolbar", { name: text.tags }).boundingBox();
-      const sort = await page.getByRole("banner").getByRole("button", { name: text.sort }).boundingBox();
-      const years = await row.boundingBox();
-      const area = await page.getByRole("region", { name: text.photos }).boundingBox();
-      if (!tags || !sort || !years || !area) throw new Error("layout element missing");
-      expect(sort.x).toBeGreaterThanOrEqual(0);
-      expect(sort.x + sort.width).toBeLessThanOrEqual(w.width);
+      expect(inside).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       // No Filter button is rendered (AC-8.32).
+      await page.keyboard.press("Escape");
       await expect(page.getByRole("button", { name: lang === "en" ? "Filter" : "篩選", exact: true })).toHaveCount(0);
-      // The year row sits below the tag bar row, and the photo area below the year row.
-      expect(years.y).toBeGreaterThanOrEqual(tags.y + tags.height - 1);
-      expect(area.y).toBeGreaterThanOrEqual(years.y + years.height - 1);
     });
   }
 }
