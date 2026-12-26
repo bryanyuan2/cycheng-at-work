@@ -28,4 +28,3 @@ This directory was exported from the Claude Doc spec (2026-12-21 version) and sp
 - [FR-14 Photo licenses (Creative Commons) (P0)](fr-14-license.md)
 - [FR-15 Incremental sync from state snapshots (P0)](fr-15-sync.md)
 - [FR-16 View count per photo (P1)](fr-16-view-count.md)
-- [FR-17 Statistics page (P1)](fr-17-stats-page.md)

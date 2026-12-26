@@ -26,7 +26,6 @@
 | 4.95 | `w4.95-photo-page` (after 4.94 is merged) | No | strong | strong | M5 |
 | 4.96 | `w4.96-phone` (after 4.95 is merged) | No | strong | strong | M5 |
 | 4.97 | `w4.97-counter-service`, `w4.97-view-count` (after 4.95 is merged) | Yes, up to 2 | strong for the service; medium for the photo page | strong | M5 |
-| 4.98 | `w4.98-stats` (after 4.97 is merged) | No | strong | strong | M5 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
 A follow-up wave inserted between two waves takes a one-step decimal number (for example 3.1 runs after 3 and before 4); its task files are named `w3.1-<name>.md` and declare `> Wave: 3.1`, and every wave script accepts it (`/wave-run 3.1`, `--wave 3.1`).
