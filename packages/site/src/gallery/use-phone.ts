@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { PHONE_QUERY } from "./phone-query.ts";
 
-/** Below Tailwind's `sm` width the tag bar and the year row are one row of two menus (AC-8.74, AC-8.75). */
-const PHONE_QUERY = "(max-width: 639.98px)";
 
 function subscribe(onChange: () => void): () => void {
   if (typeof window.matchMedia !== "function") return () => undefined;

@@ -171,6 +171,7 @@ the usage text with every option.
 | `npm run check:locales`, `npm run check:ac` | Locale key consistency, AC ownership |
 | `npm run verify -- --task <task>` | All of the above as one table |
 | `npm run e2e` | Playwright specs (Google Chrome, or `PW_CHANNEL=chromium`) |
+| `npm run lighthouse` | Lighthouse audit against the budgets in `docs/performance.md` |
 | `npm run dev`, `npm run build` | Site dev server and production build |
 | `npm run demo`, `npm run demo:admin` | Site and admin tool on synthetic data with placeholder images |
 | `npm run demo -- --from-admin` | Site demo on the admin demo's data: edits saved in `demo:admin` show after a reload (`npm run demo:admin -- --reset` restores the sample data) |

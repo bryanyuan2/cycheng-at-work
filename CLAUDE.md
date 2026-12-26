@@ -7,6 +7,7 @@ A self-hosted photo gallery that replaces Flickr. About 2000 photos, with 30 to 
 - Spec: `docs/spec/README.md` (one file per FR, with requirements and acceptance criteria, AC)
 - Development plan: `docs/plan.md`
 - Task list and execution rules: `docs/tasks/README.md`
+- Performance standard (Lighthouse budgets and loading rules for the site): `docs/performance.md` (`/lighthouse`)
 - Bug fixes: `docs/bugfix.md` (`/bug-fix`); a fix is not a wave and needs no task file
 - Feature changes (small changes to an existing feature's behavior): `docs/featurechange.md` (`/feature-change`); spec, ACs and code in one PR, no wave; its triage says when a follow-up wave is needed instead
 
@@ -23,7 +24,7 @@ Before any wave task, read only the FR files your task file lists, `docs/spec/da
 7. The admin tool's local API binds to 127.0.0.1 only and checks Host, Origin and a startup token.
 8. Development and tests never use real AWS: S3 and CloudFront are always mocked. Acceptance for M1 to M4 rests on mocks and configuration checks. The real bucket is used only in M5 (w5-verify): the test batch, the real-environment checks and the full upload.
 9. A task changes only the directories its task file lists. If the shared contract (`shared`) must change, stop and report; do not widen the scope yourself.
-10. When adding or changing UI, also check that the English layout does not break.
+10. When adding or changing UI, also check that the English layout does not break. A change to what the site loads or shows first must also keep the budgets and loading rules of `docs/performance.md`.
 11. Test naming: every `auto` AC has at least one test whose name starts with the AC id, for example `it("AC-3.2: skips files whose MD5 is already done", …)`. Test files are named `*.test.ts(x)` (unit and component) or `*.spec.ts` (Playwright, in `e2e/`). Checked with `node scripts/check-ac-coverage.mjs --task <task>` on a task branch and `--wave N` on `main`.
 12. CI is the merge gate: everything reaches `main` through a PR, and a PR merges only when CI is green (type check, lint, every unit and component test of every workspace, locale key consistency, AC ownership check). Never merge into `main` locally and never push to `main` directly.
 
@@ -42,6 +43,7 @@ Merging to `main` requires a PR with a green CI (job name `ci`).
 - `npm ci`: install dependencies; its `prepare` step also enables the versioned git hooks in `.githooks/` (`core.hooksPath`)
 - `npm test`: Vitest runs every unit and component test in `packages/*` and `locales` at once
 - `npm run e2e`: Playwright specs in `e2e/` (browser layout); not run by CI, run locally before finishing a task that has them (`npx playwright install chromium` once)
+- `npm run lighthouse`: Lighthouse audit of the built site against the budgets of `docs/performance.md` (local servers, about 2 minutes; `-- --url <live URL>` for the deployed site); not run by CI
 - `npm run lint`: ESLint (`typescript-eslint` strict-type-checked, `react-hooks`, `no-literal-string`)
 - `npm run typecheck`: `tsc --noEmit`
 - `npm run check:locales`: zh-TW and en locale key consistency
