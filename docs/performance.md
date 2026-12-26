@@ -39,7 +39,7 @@ npm run lighthouse -- --url https://<user>.github.io/<repo>/   # the deployed si
 3. **A hint must match the request.** The URL and `crossorigin` must be the same as in the real request, or the file loads twice: `crossorigin="anonymous"` for `fetch()`, none for a plain `<img>`.
 4. **The main image comes first.** The large image of a photo page is never `loading="lazy"`. Wall thumbnails outside the request range of AC-8.36 are not requested.
 5. **Reserve space** for everything that arrives late (images, map, comments), so CLS stays near 0.
-6. **Third parties** (Giscus, OpenStreetMap) load only where they are shown, never on the wall.
+6. **Third parties** (Giscus, OpenStreetMap, the view counter) load only where they are shown, never on the wall.
 7. **Accessibility** counts too: a control's accessible name contains its visible text.
 
 ## 4. When to run it
