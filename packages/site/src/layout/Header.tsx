@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { Link, useMatch, useSearchParams } from "react-router";
-import { AppHeader, cn } from "@gallery/ui";
+import { Link, NavLink, useMatch, useSearchParams } from "react-router";
+import { AppHeader, ChartIcon, cn, useTranslation } from "@gallery/ui";
 import { parseFilters, serializeFilters } from "../gallery/filters.ts";
 import { SortMenu } from "../gallery/SortMenu.tsx";
 import { usePhone } from "../gallery/use-phone.ts";
@@ -29,9 +29,26 @@ function WallSortMenu() {
   );
 }
 
+const STATS_PATH = "/stats";
+
+/** Link to the statistics page (AC-17.9): the icon alone on phones, with its word from the `sm` width up. */
+function StatsLink() {
+  const { t } = useTranslation();
+  return (
+    <NavLink
+      to={STATS_PATH}
+      aria-label={t("site.stats")}
+      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-border px-3 text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-[current=page]:bg-muted"
+    >
+      <ChartIcon />
+      <span className="hidden sm:inline">{t("site.stats")}</span>
+    </NavLink>
+  );
+}
+
 /**
- * The shared app header. The app name (`app.name`) is the only link and leads home; there is
- * no navigation next to it (FR-8.1, W4.2); the owner's contact links sit at the right on every page,
+ * The shared app header. The app name (`app.name`) leads home; there is no navigation next to it
+ * (FR-8.1, W4.2); at the right are the link to the statistics page and the owner's contact links,
  * on desktop only (owner request, 2026-12-25, AC-8.40). On the wall on phones, the sort menu sits left of the
  * language and theme menus; wider screens have it in the filter row (W4.94, AC-8.14). On the wall the
  * header is pinned to the top together with the filter row (AC-8.70).
@@ -64,6 +81,7 @@ export function Header() {
         actions={
           <>
             <ContactLinks />
+            <StatsLink />
             {onWall && phone ? <WallSortMenu /> : null}
           </>
         }

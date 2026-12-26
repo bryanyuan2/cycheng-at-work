@@ -12,6 +12,8 @@ const RESOLVED_CONFIG = `\0${VIRTUAL_CONFIG}`;
 export interface SiteDataPluginOptions {
   /** The repo's data/ directory. */
   dataDir: string;
+  /** Checkout of the branch `stats`; without it, or when it does not exist, there is no stats.json. */
+  statsDir?: string | undefined;
 }
 
 /**
@@ -20,7 +22,7 @@ export interface SiteDataPluginOptions {
  * - writes the allowlisted data files to `<outDir>/data/` and the 404.html redirect,
  * - serves the same data files in `vite dev`.
  */
-export function siteDataPlugin({ dataDir }: SiteDataPluginOptions): Plugin {
+export function siteDataPlugin({ dataDir, statsDir }: SiteDataPluginOptions): Plugin {
   let data: SiteData | undefined;
   let resolved: ResolvedConfig | undefined;
   return {
@@ -29,7 +31,7 @@ export function siteDataPlugin({ dataDir }: SiteDataPluginOptions): Plugin {
       resolved = config;
     },
     async buildStart() {
-      data = await prepareSiteData(dataDir);
+      data = await prepareSiteData(dataDir, statsDir);
     },
     resolveId(id) {
       return id === VIRTUAL_CONFIG ? RESOLVED_CONFIG : undefined;
@@ -48,7 +50,7 @@ export function siteDataPlugin({ dataDir }: SiteDataPluginOptions): Plugin {
           return;
         }
         const name = url.slice(base.length + "data/".length);
-        prepareSiteData(dataDir).then(
+        prepareSiteData(dataDir, statsDir).then(
           (fresh) => {
             const text = fresh.files.get(name);
             if (text === undefined) {

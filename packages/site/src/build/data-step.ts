@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  STATS_FILE,
   buildIndex,
   configDocument,
   configSchema,
@@ -13,6 +14,7 @@ import {
   photosDocumentFor,
   photosFileName,
   photoYearKey,
+  statsDocument,
   yearFromPhotosFileName,
   type Config,
   type GalleryIndex,
@@ -21,6 +23,7 @@ import {
 } from "@gallery/shared";
 import { readJsonFile, serializeDocument, writeFileAtomic } from "@gallery/shared/node";
 import type { SiteConfig } from "../data/source.ts";
+import { readStats } from "./stats.ts";
 
 export interface SiteData {
   index: GalleryIndex;
@@ -33,8 +36,11 @@ export class DataStepError extends Error {
   override name = "DataStepError";
 }
 
-/** Validates data/ and returns the files to publish. Throws when anything is invalid or index.json is stale. */
-export async function prepareSiteData(dataDir: string): Promise<SiteData> {
+/**
+ * Validates data/ and returns the files to publish, with stats.json when `statsDir` holds an export of
+ * the view counts (FR-17). Throws when anything is invalid or index.json is stale.
+ */
+export async function prepareSiteData(dataDir: string, statsDir?: string): Promise<SiteData> {
   if (!existsSync(join(dataDir, "index.json"))) throw new DataStepError(`no index.json in ${dataDir}`);
   const configPath = join(dataDir, "config.json");
   const config = existsSync(configPath) ? await readJsonFile(configPath, configDocument) : configSchema.parse({});
@@ -65,6 +71,8 @@ export async function prepareSiteData(dataDir: string): Promise<SiteData> {
     const records = visible.filter((p) => photoYearKey(p) === year);
     if (records.length > 0) files.set(photosFileName(year), serializeDocument(records, photosDocumentFor(year), photosFileName(year)));
   }
+  const stats = await readStats(statsDir, visible);
+  if (stats) files.set(STATS_FILE, serializeDocument(stats, statsDocument, STATS_FILE));
   return { index, config, files };
 }
 

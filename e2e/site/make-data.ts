@@ -1,7 +1,9 @@
 // Writes the synthetic data set the site e2e specs build against: 5000 public photos over
 // ten years, a few without an EXIF date, plus a few hidden ones. Run by the webServer entry of playwright.config.ts.
-import { rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdirSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { addDays, dailyViewsDocument, viewCountsDocument } from "@gallery/shared";
+import { writeJsonFile } from "@gallery/shared/node";
 import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "../../packages/site/test/fixtures.ts";
 
 const out = resolve(process.argv[2] ?? "e2e/site/.data");
@@ -46,4 +48,19 @@ const photos = [
   }),
 ];
 await writeDataDir(out, photos, { creatorName: "E2E Author", featuredLimit: 8 });
+
+// FR-17: an export of the view counts for the statistics page, 40 days of 60 photos with long numbers.
+const THROUGH = "2027-01-30";
+const seen = photos.filter((p) => !p.hidden).slice(0, 60);
+const days = Array.from({ length: 40 }, (_, i) => addDays(THROUGH, i - 39));
+const gain = (day: number, photo: number) => 1 + ((day * 37 + photo * 11) % 23) * (60 - photo);
+const daily = Object.fromEntries(days.map((day, d) => [day, Object.fromEntries(seen.map((p, n) => [p.id, gain(d, n)]))]));
+const people = Object.fromEntries(seen.map((p, n) => [p.id, days.reduce((sum, _, d) => sum + gain(d, n), 0)]));
+const statsDir = join(out, "stats");
+mkdirSync(statsDir);
+await writeJsonFile(join(statsDir, "counts.json"), { through: THROUGH, people }, viewCountsDocument);
+for (const year of ["2026", "2027"]) {
+  const inYear = Object.fromEntries(Object.entries(daily).filter(([day]) => day.startsWith(year)));
+  await writeJsonFile(join(statsDir, `daily-${year}.json`), inYear, dailyViewsDocument);
+}
 console.log(`wrote ${photos.length} photos to ${out}`);

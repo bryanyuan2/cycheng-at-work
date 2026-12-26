@@ -65,7 +65,8 @@ for (const w of [
     await page.setViewportSize({ width: w.width, height: w.height });
     await openWall(page, "", "en");
     await expect(page.getByTestId("contact-links")).toBeHidden();
-    await expect(page.getByRole("banner").getByRole("link")).toHaveCount(1);
+    // The app name and the statistics link (AC-17.9) are left.
+    await expect(page.getByRole("banner").getByRole("link")).toHaveCount(2);
   });
 }
 

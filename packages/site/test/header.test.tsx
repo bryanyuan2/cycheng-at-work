@@ -40,6 +40,8 @@ describe("site header", () => {
     const banner = live.cloneNode(true) as HTMLElement;
     // The contact links joined the header after the move (AC-8.40, 2026-12-25); the rest is unchanged.
     banner.querySelector("[data-testid='contact-links']")?.remove();
+    // So did the link to the statistics page (AC-17.9, W4.98).
+    banner.querySelector("a[href='/stats']")?.remove();
     const html = normalize(banner.outerHTML);
     expect(html).toBe(readFileSync(HEADER_SNAPSHOT, "utf8").trimEnd());
   });
@@ -114,7 +116,7 @@ describe("site header and tab title (W4.2)", () => {
     }
   });
 
-  it("AC-8.40: the header renders no <nav>; its links are the app name and the LinkedIn and portfolio contact links; the navigation keys are gone", async () => {
+  it("AC-8.40: the header renders no <nav>; its links are the app name, the LinkedIn and portfolio contact links and the statistics page; the navigation keys are gone", async () => {
     const photo = makePhoto();
     for (const url of ["/", `/photo/${photo.id}`]) {
       for (const lang of ["zh-TW", "en"] as const) {
@@ -124,12 +126,12 @@ describe("site header and tab title (W4.2)", () => {
         expect(banner.querySelector("nav")).toBeNull();
         expect(within(banner).queryByRole("navigation")).toBeNull();
         const links = within(banner).getAllByRole("link");
-        expect(links).toHaveLength(3);
+        expect(links).toHaveLength(4);
         expect(links[0]).toHaveTextContent(bundle.app.name);
         const group = within(banner).getByRole("group", { name: bundle.site.contact.label });
         const linkedin = within(group).getByRole("link", { name: bundle.site.contact.linkedin });
         const portfolio = within(group).getByRole("link", { name: bundle.site.contact.portfolio });
-        expect(links.slice(1)).toEqual([linkedin, portfolio]);
+        expect(links.slice(1)).toEqual([linkedin, portfolio, within(banner).getByRole("link", { name: bundle.site.stats })]);
         expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/bryanyuan2/");
         expect(portfolio).toHaveAttribute("href", "https://bryanyuan2.github.io/");
         for (const link of [linkedin, portfolio]) {

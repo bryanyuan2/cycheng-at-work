@@ -29,11 +29,34 @@ Merging to `main` does not deploy the service. After a change in this package is
 
 ## Export the counts
 
-The counts are not in git. Export them together with the comment backup, to a place outside the repo:
+The workflow `.github/workflows/stats.yml` exports the counts every day at 00:17 in Taipei to the branch `stats`, then deploys the site, whose page `/stats` shows them (`docs/spec/fr-17-stats-page.md`). The branch is also the backup of the counts. Never merge it into `main` and never delete it.
+
+Set it up once:
+
+1. In the Cloudflare dashboard, open My Profile > API Tokens > Create Token > Create Custom Token. Give it one permission, Account > D1 > Read, and under Account Resources include only your account. The token can read the databases of the account and change nothing.
+2. Find the account id with `npx wrangler whoami`.
+3. In the GitHub repository, under Settings > Secrets and variables > Actions > Secrets, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Both are secrets because anyone can read the logs of a public repository, and the logs show variables.
+4. Under Actions > Stats, choose "Run workflow" for `main`. The first run creates the branch `stats` and puts everything counted so far on its own day.
+
+If the token has an end date, the run fails after it; create a new token and replace the secret. GitHub switches the schedule off after 60 days without activity in the repository; the Stats page under Actions then has a button to switch it on again.
+
+For a full copy of the database outside the repo:
 
 ```sh
 npx wrangler d1 export DB --remote --output <backup folder>/gallery-counter.sql
 ```
+
+## Restore the counts
+
+While the database holds fewer than half of the photos of the last export, the daily export fails and leaves the branch `stats` as it is, so the backup stays. After the database is lost, create it again (First deployment, steps 2 to 5), then take the counts from the branch `stats`. A photo that has been counted again since then keeps the larger number:
+
+```sh
+git fetch origin stats
+git show FETCH_HEAD:counts.json | node -e 'const { people } = JSON.parse(require("node:fs").readFileSync(0, "utf8")); for (const [id, n] of Object.entries(people)) console.log(`INSERT INTO photo (id, people) VALUES (\x27${id}\x27, ${n}) ON CONFLICT(id) DO UPDATE SET people = max(people, excluded.people);`)' > restore.sql
+npx wrangler d1 execute DB --remote --file restore.sql
+```
+
+Delete `restore.sql` afterwards.
 
 ## Correct a count
 

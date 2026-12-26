@@ -165,6 +165,15 @@ export function BriefcaseIcon(props: IconProps) {
   );
 }
 
+/** Bar chart, for the site's statistics page (AC-17.9). */
+export function ChartIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 20v-6M12 20V4M19 20V10" />
+    </Svg>
+  );
+}
+
 export function EyeIcon(props: IconProps) {
   return (
     <Svg {...props}>

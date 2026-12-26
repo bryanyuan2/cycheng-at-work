@@ -124,11 +124,13 @@ function sources(dir: string): string[] {
 describe("one app shell", () => {
   it("AC-12.8: no file under packages/site/src or packages/admin/ui defines its own header, language menu, theme menu or icons", () => {
     const offenders: string[] = [];
+    // A chart draws its data as SVG; it is no icon (AC-17.7).
+    const charts = [join("site", "src", "stats", "TrendChart.tsx")];
     for (const file of [...sources(join(packagesDir, "site/src")), ...sources(join(packagesDir, "admin/ui"))]) {
       const text = readFileSync(file, "utf8");
       const name = relative(packagesDir, file);
       if (/<header[\s>]/.test(text)) offenders.push(`${name}: raw <header>`);
-      if (/<svg[\s>]/.test(text)) offenders.push(`${name}: inline <svg> icon`);
+      if (/<svg[\s>]/.test(text) && !charts.includes(name)) offenders.push(`${name}: inline <svg> icon`);
       if (/\bsetTheme\(|\bsetLanguage\(|\bLANGUAGES\b|\bTHEME_CHOICES\b/.test(text)) offenders.push(`${name}: builds a language or theme menu`);
       if (/(function|const|class)\s+\w*(LanguageMenu|ThemeMenu|Icon)\b/.test(text)) offenders.push(`${name}: defines a menu or an icon`);
       // The only header component an app may define is a thin wrapper around the shared one.
