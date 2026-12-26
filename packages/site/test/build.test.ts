@@ -136,15 +136,6 @@ describe("site build", () => {
     expect(relative(dist, holders[0] ?? "")).not.toBe(main);
   });
 
-  it("AC-17.11: the statistics page is in a chunk of its own, not in the main script", () => {
-    const html = readFileSync(join(dist, "index.html"), "utf8");
-    const main = /<script type="module"[^>]* src="\/gallery\/([^"]+)"/.exec(html)?.[1];
-    const holders = walk(join(dist, "assets")).filter((f) => f.endsWith(".js") && readFileSync(f, "utf8").includes("trend-chart"));
-    expect(holders).toHaveLength(1);
-    expect(relative(dist, holders[0] ?? "")).not.toBe(main);
-    expect(html).not.toContain(relative(dist, holders[0] ?? ""));
-  });
-
   it("AC-8.76: index.html hints the CDN, the locale chunk and index.json once each, and no year file or image", () => {
     const html = readFileSync(join(dist, "index.html"), "utf8");
     const head = html.slice(0, html.indexOf("</head>"));

@@ -85,20 +85,3 @@ export {
   type JsonDocument,
 } from "./canonical.ts";
 export { buildIndex, effectiveFeaturedTags } from "./build-index.ts";
-export {
-  daySchema,
-  viewCountsSchema,
-  dailyViewsSchema,
-  statsSchema,
-  VIEW_COUNTS_FILE,
-  STATS_FILE,
-  dailyViewsFileName,
-  isDailyViewsFileName,
-  addDays,
-  viewCountsDocument,
-  dailyViewsDocument,
-  statsDocument,
-  type ViewCounts,
-  type DailyViews,
-  type Stats,
-} from "./stats.ts";

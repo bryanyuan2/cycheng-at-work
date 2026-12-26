@@ -16,14 +16,12 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 //   VITE_CDN_BASE_URL  CloudFront origin for resized images, no trailing slash
 //   VITE_SITE_URL      site origin for share previews and the home canonical URL (Open Graph), for example https://user.github.io
 //   SITE_DATA_DIR      data directory to publish, default the repo's data/
-//   SITE_STATS_DIR     checkout of the branch `stats` (view counts); unset, the statistics page has no data
 const dataDir = process.env.SITE_DATA_DIR ? resolve(process.env.SITE_DATA_DIR) : resolve(here, "../../data");
-const statsDir = process.env.SITE_STATS_DIR ? resolve(process.env.SITE_STATS_DIR) : undefined;
 
 export default defineConfig({
   root: here,
   base: normalizeBase(process.env.VITE_BASE_PATH),
-  plugins: [react(), tailwindcss(), siteDataPlugin({ dataDir, statsDir }), homeMetaPlugin(), preloadPlugin(), sharePreviewPlugin({ dataDir })],
+  plugins: [react(), tailwindcss(), siteDataPlugin({ dataDir }), homeMetaPlugin(), preloadPlugin(), sharePreviewPlugin({ dataDir })],
   build: { outDir: "dist", emptyOutDir: true },
   preview: { port: 4173, strictPort: true },
 });

@@ -3,12 +3,6 @@ name: Deploy
 on:
   push:
     branches: [main]
-  # Run by stats.yml after the daily export of the view counts.
-  workflow_call:
-    inputs:
-      ref:
-        description: What to deploy; the commit of the run when empty
-        type: string
 
 permissions:
   pages: write
@@ -24,8 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
@@ -33,19 +25,9 @@ jobs:
       - run: npm ci
       - name: Validate data
         run: node scripts/validate-data.mjs
-      - name: Take in the branch stats, when there is one
-        run: |
-          code=0
-          git ls-remote --exit-code --heads origin refs/heads/stats || code=$?
-          case $code in
-            0) git fetch --depth=1 origin stats && git worktree add --detach .stats FETCH_HEAD ;;
-            2) echo "no branch stats yet; building without statistics" ;;
-            *) exit "$code" ;;
-          esac
       - name: Build site
         run: npm run build
         env:
-          SITE_STATS_DIR: ${{ github.workspace }}/.stats
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH }}
           VITE_CDN_BASE_URL: ${{ vars.VITE_CDN_BASE_URL }}
           VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}

@@ -490,8 +490,7 @@
       "lead": "Who is cycheng?",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "Personal site"
-    },
-    "stats": "Stats"
+    }
   },
   "download": {
     "button": "Download original",
@@ -499,28 +498,5 @@
   },
   "comments": {
     "loadError": "Couldn't load the comments. Please try again later."
-  },
-  "stats": {
-    "title": "Photo stats",
-    "through": "Updated daily, through {{date}}",
-    "notReady": "The numbers aren't ready yet. Please come back tomorrow.",
-    "empty": "No photo has been seen in this period yet.",
-    "trend": {
-      "title": "Daily views",
-      "note": "Last 30 days. One person who sees 10 photos counts as 10.",
-      "value_one": "{{people}} view",
-      "value_other": "{{people}} views"
-    },
-    "photos": {
-      "title": "Most seen photos",
-      "people_one": "{{people}} person",
-      "people_other": "{{people}} people"
-    },
-    "period": {
-      "label": "Period",
-      "week": "7 days",
-      "month": "30 days",
-      "all": "All time"
-    }
   }
 }

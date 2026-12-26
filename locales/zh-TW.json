@@ -453,8 +453,7 @@
       "lead": "誰是 cycheng?",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "個人頁面"
-    },
-    "stats": "統計"
+    }
   },
   "download": {
     "button": "下載原始檔",
@@ -462,26 +461,5 @@
   },
   "comments": {
     "loadError": "留言區載入失敗，請稍後再試。"
-  },
-  "stats": {
-    "title": "相片統計",
-    "through": "每天更新，資料到 {{date}}",
-    "notReady": "統計資料還沒準備好，請明天再來看。",
-    "empty": "這段期間還沒有人看過相片。",
-    "trend": {
-      "title": "每日新增人次",
-      "note": "最近 30 天，同一人看 10 張相片算 10 人次",
-      "value_other": "{{people}} 人次"
-    },
-    "photos": {
-      "title": "熱門相片",
-      "people_other": "{{people}} 人"
-    },
-    "period": {
-      "label": "期間",
-      "week": "7 天",
-      "month": "30 天",
-      "all": "累計"
-    }
   }
 }

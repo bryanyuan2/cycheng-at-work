@@ -95,21 +95,6 @@ Browser-safe. Use from cli, admin and site.
 | `JsonDocument` | `type JsonDocument = { schema: S; canonicalize: (value: output<S>) => output<S> }` | A JSON file type: its schema and how to put its arrays into canonical order. | src/canonical.ts |
 | `buildIndex` | `buildIndex(photos: readonly Photo[], config: Config \| ConfigInput = {}): GalleryIndex` | Builds index.json from all photo records. Hidden photos are excluded from photoYears and every count. Undated photos (no `year`, dateSource "file") are never c… | src/build-index.ts |
 | `effectiveFeaturedTags` | `effectiveFeaturedTags(index: Pick<GalleryIndex, "featuredTags" \| "featuredLimit" \| "tags">): string[]` | Tags to show in the tag bar: config.featuredTags in their order when set, otherwise the most used tags; at most featuredLimit either way. Tags with no visible … | src/build-index.ts |
-| `daySchema` | `daySchema: zod schema` | A calendar day `YYYY-MM-DD`. | src/stats.ts |
-| `viewCountsSchema` | `viewCountsSchema: zod schema` | `counts.json`: the people who have seen each photo, up to and including the day `through`. | src/stats.ts |
-| `dailyViewsSchema` | `dailyViewsSchema: zod schema` | `daily-YYYY.json`: day -> photo id -> people gained that day; a day without gains is an empty object. | src/stats.ts |
-| `statsSchema` | `statsSchema: zod schema` | `data/stats.json`, written by the site build for the statistics page. | src/stats.ts |
-| `VIEW_COUNTS_FILE` | `VIEW_COUNTS_FILE: "counts.json"` |  | src/stats.ts |
-| `STATS_FILE` | `STATS_FILE: "stats.json"` |  | src/stats.ts |
-| `dailyViewsFileName` | `dailyViewsFileName(day: string): string` | File name of one year's daily gains, for the year of `day`: daily-2027.json. | src/stats.ts |
-| `isDailyViewsFileName` | `isDailyViewsFileName(fileName: string): boolean` | Whether a file name is one of daily-YYYY.json. | src/stats.ts |
-| `addDays` | `addDays(day: string, n: number): string` | The day `n` days after `day` (before it when negative). | src/stats.ts |
-| `viewCountsDocument` | `viewCountsDocument: JsonDocument<typeof viewCountsSchema>` |  | src/stats.ts |
-| `dailyViewsDocument` | `dailyViewsDocument: JsonDocument<typeof dailyViewsSchema>` |  | src/stats.ts |
-| `statsDocument` | `statsDocument: JsonDocument<typeof statsSchema>` | The order of `daily` and of each rank is meaningful. | src/stats.ts |
-| `ViewCounts` | `type ViewCounts = z.infer<typeof viewCountsSchema>` |  | src/stats.ts |
-| `DailyViews` | `type DailyViews = z.infer<typeof dailyViewsSchema>` |  | src/stats.ts |
-| `Stats` | `type Stats = z.infer<typeof statsSchema>` |  | src/stats.ts |
 
 ## `@gallery/shared/node`
 

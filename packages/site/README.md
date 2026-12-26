@@ -26,7 +26,6 @@ All image and path settings come from environment variables at build time; `data
 | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | (none) | Giscus settings from https://giscus.app. All four are needed; when one is missing the comment area shows only its heading and sign-in hint. |
 | `VITE_COUNTER_URL` | (none) | Address of the counter service (`packages/counter`), no trailing slash. Unset, the photo page shows no view count and sends no request to it. |
 | `SITE_DATA_DIR` | `<repo>/data` | Data directory to publish (tests and e2e point it at synthetic data). |
-| `SITE_STATS_DIR` | (none) | Checkout of the branch `stats` with the daily export of the view counts (FR-17). The build turns it into `data/stats.json`; unset, or without a `counts.json`, `/stats` says that there are no numbers yet. |
 
 The deploy workflow (`.github/workflows/deploy.yml`) sets these from GitHub Actions repository variables (`vars.*`).
 

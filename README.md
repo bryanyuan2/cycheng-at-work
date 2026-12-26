@@ -100,12 +100,6 @@ passphrase in a password manager, apart from the archive.
    | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | from giscus.app |
    | `VITE_COUNTER_URL` | address of the counter service, no trailing slash (optional; without it the photo page shows no view count) |
 
-   The daily export for the statistics page (`.github/workflows/stats.yml`) needs two repository
-   secrets, on the Secrets tab of the same page: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-   Without them it does nothing and the page says there are no statistics yet. It keeps its data on the
-   branch `stats`, which is never merged into `main` and must not be deleted. Setup:
-   `packages/counter/README.md`.
-
 4. Branch protection on `main`: required check `ci`, branch up to date before merging, no direct or
    force pushes.
 

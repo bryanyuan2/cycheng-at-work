@@ -11,5 +11,3 @@ coverage/
 # temp files left by an interrupted atomic JSON write (shared json-io)
 data/.*.tmp
 test-results/
-# checkout of the branch stats (view counts)
-.stats/
