@@ -9,6 +9,7 @@ A self-hosted photo gallery that replaces Flickr. About 2000 photos, with 30 to 
 - Task list and execution rules: `docs/tasks/README.md`
 - Performance standard (Lighthouse budgets and loading rules for the site): `docs/performance.md` (`/lighthouse`)
 - Bug fixes: `docs/bugfix.md` (`/bug-fix`); a fix is not a wave and needs no task file
+- Which path a change takes (wave, feature change or bug fix) and each path end to end: `docs/workflows.md`
 - Feature changes (small changes to an existing feature's behavior): `docs/featurechange.md` (`/feature-change`); spec, ACs and code in one PR, no wave; its triage says when a follow-up wave is needed instead
 
 Before any wave task, read only the FR files your task file lists, `docs/spec/data-model.md` and this file. Do not read the whole spec.
