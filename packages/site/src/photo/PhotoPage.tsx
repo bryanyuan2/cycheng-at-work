@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { isMd5, type GalleryIndex, type Photo } from "@gallery/shared";
 import {
@@ -19,6 +19,7 @@ import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
+import { ViewCount } from "../features/views/ViewCount.tsx";
 import { parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { usePhone } from "../gallery/use-phone.ts";
 import { NotFound } from "../layout/NotFound.tsx";
@@ -157,11 +158,16 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
   const pageUrl = usePhotoUrl(photo.id);
   // Phones show the medium image (AC-8.77); structured data always names the large one.
   const src = imageUrl(phone ? "medium" : "large", photo);
+  // The frame has no load callback, so the page listens on the way down to the main image.
+  const [settledId, setSettledId] = useState<string>();
+  const onImageSettled = (e: SyntheticEvent) => {
+    if (e.target instanceof HTMLImageElement && e.target.getAttribute("src") === src) setSettledId(photo.id);
+  };
   const position = place.position && { position: formatNumber(place.position.at, lang), total: formatNumber(place.position.total, lang) };
   const jsonLd = imageObjectJsonLd({ name, contentUrl: imageUrl("large", photo), pageUrl, license: photo.license, lang, config });
 
   return (
-    <>
+    <div className="contents" onLoadCapture={onImageSettled} onErrorCapture={onImageSettled}>
       <PhotoFrame
         src={src}
         placeholderSrc={imageUrl("thumb", photo)}
@@ -215,7 +221,10 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
         below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
         details={
           <div data-testid="photo-details" className="flex flex-col gap-4">
-            <h1 className="text-xl font-semibold break-words">{name}</h1>
+            <div className="flex flex-col gap-1">
+              <h1 className="text-xl font-semibold break-words">{name}</h1>
+              <ViewCount photoId={photo.id} imageSettled={settledId === photo.id} />
+            </div>
             {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
             {photo.tags.length > 0 ? (
               <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">
@@ -246,6 +255,6 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
         <CommentsSlot photo={photo} />
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptSafeJson(jsonLd) }} />
-    </>
+    </div>
   );
 }

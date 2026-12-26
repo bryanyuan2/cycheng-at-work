@@ -152,7 +152,9 @@
       "label": "Same day",
       "count_one": "{{count}} photo",
       "count_other": "{{count}} photos"
-    }
+    },
+    "views_one": "Seen by {{people}} person",
+    "views_other": "Seen by {{people}} people"
   },
   "map": {
     "title": "Photo map",

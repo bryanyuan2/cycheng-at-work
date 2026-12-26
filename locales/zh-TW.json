@@ -146,7 +146,8 @@
     "sameDay": {
       "label": "同一天",
       "count_other": "{{count}} 張"
-    }
+    },
+    "views_other": "{{people}} 人看過"
   },
   "map": {
     "title": "相片地圖",

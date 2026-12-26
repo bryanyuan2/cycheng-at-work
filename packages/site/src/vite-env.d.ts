@@ -14,6 +14,8 @@ interface ImportMetaEnv {
   readonly VITE_GISCUS_REPO_ID?: string;
   readonly VITE_GISCUS_CATEGORY?: string;
   readonly VITE_GISCUS_CATEGORY_ID?: string;
+  /** Address of the counter service (packages/counter), no trailing slash; unset: no view count. */
+  readonly VITE_COUNTER_URL?: string;
 }
 
 declare module "virtual:site-config" {

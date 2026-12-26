@@ -98,6 +98,7 @@ passphrase in a password manager, apart from the archive.
    | `VITE_CDN_BASE_URL` | `https://<distribution-domain>` (needs the CloudFront distribution first) |
    | `VITE_SITE_URL` | `https://<user>.github.io` (origin only, no trailing slash) |
    | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | from giscus.app |
+   | `VITE_COUNTER_URL` | address of the counter service, no trailing slash (optional; without it the photo page shows no view count) |
 
 4. Branch protection on `main`: required check `ci`, branch up to date before merging, no direct or
    force pushes.
