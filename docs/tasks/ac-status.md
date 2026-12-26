@@ -53,29 +53,34 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-6.9 | After reprocessing one photo with --force and moving its date taken to another m | auto | w2-cli, w4.91-undated-file | auto-pass |
 | AC-6.10 | Simulating an interruption after the S3 upload succeeded but before the photo re | auto | w2-cli | auto-pass |
 | AC-7.1 | The service binds only to 127.0.0.1; other machines on the same network cannot c | auto | w2-admin-core | auto-pass |
-| AC-7.2 | With 5000 photos loaded, the DOM holds at most 200 elements matching [data-testi | manual | w3-admin-ui, w5-verify | todo |
+| AC-7.2 | With 5000 photos loaded, the DOM holds at most 200 elements matching [data-testi | manual | w3-admin-ui, w4.93-admin-redesign, w5-verify | todo |
 | AC-7.3 | After selecting 30 photos, adding a tag in a batch and saving, those 30 records  | auto | w2-admin-core, w4.2-admin | auto-pass |
-| AC-7.4 | The batch panel shows tag counts correctly, and clicking a tag adds it to or rem | auto | w2-admin-core, w3-admin-ui, w4.2-admin | auto-pass |
+| AC-7.4 | The batch panel shows tag counts correctly, and clicking a tag adds it to or rem | auto | w2-admin-core, w3-admin-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
 | AC-7.5 | Every batch operation can be undone and redone; after undo, the data is exactly  | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.6 | After renaming or merging a tag, every photo is updated and no old tag remains. | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.7 | Saving is atomic (write a temp file, then rename); before saving, a backup goes  | auto | w1-shared, w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.8 | With the network disconnected, the tool starts and editing and saving work. | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.9 | After deleting a photo in the tool, the ledger status of its MD5 is ignored and  | auto | w2-admin-core, w4.2-admin | auto-pass |
-| AC-7.10 | The diff preview before saving lists every changed field and matches the git dif | auto | w2-admin-core, w3-admin-ui, w4.2-admin | auto-pass |
+| AC-7.10 | The diff preview before saving lists every changed field (in its folded full dif | auto | w2-admin-core, w3-admin-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
 | AC-7.11 | Entering an alias tag (for example trip from the alias list) and saving writes t | auto | w2-admin-core, w4.2-admin | auto-pass |
 | AC-7.12 | A request to the local API from another page in the browser (not the tool's own  | auto | w2-admin-core, w4.2-admin | auto-pass |
-| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui, w4.2-admin, w4.3-exif-table | auto-pass |
-| AC-7.14 | The admin tag filter is a tag bar of TagChips with counts and a "More" dropdown; | auto | w3.1-ui, w4.2-admin, w4.7-admin-year-row, w4.92-filed-status | auto-pass |
+| AC-7.13 | The admin read-only EXIF section shows the EXIF summary (AC-8.4) and the shootin | auto | w3.1-ui, w4.2-admin, w4.3-exif-table, w4.93-admin-redesign | auto-pass |
+| AC-7.14 | The admin tag filter is the sidebar's tag section (rewritten, owner decision 202 | auto | w3.1-ui, w4.2-admin, w4.7-admin-year-row, w4.92-filed-status, w4.93-admin-redesign | auto-pass |
 | AC-7.15 | The admin header shows admin.title (「cycheng-at-work 工作相片管理」 in zh-TW, "cycheng- | auto | w4.2-admin | auto-pass |
-| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.17 | Adding a common tag through the add control (an existing tag, a new tag used by  | auto | w4.2-admin | auto-pass |
-| AC-7.18 | The single edit panel and the batch panel each offer, as chips, exactly the 10 m | auto | w4.2-admin | auto-pass |
-| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.20 | With data/common-tags.json holding two tags, the wall page with no photo selecte | auto | w4.2-admin, w4.7-admin-year-row | auto-pass |
-| AC-7.21 | Under the common tags row, a toolbar named admin.years.label holds, in this orde | auto | w4.7-admin-year-row, w4.91-undated-file, w4.92-filed-status | auto-pass |
-| AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file | auto-pass |
-| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file | auto-pass |
-| AC-7.24 | Filing status (W4.92). With fixture photos of which some have tags and some have | auto | w4.92-filed-status | auto-pass |
+| AC-7.16 | With data/common-tags.json holding tags of different counts, one tag with 0 phot | auto | w4.2-admin, w4.7-admin-year-row, w4.93-admin-redesign | auto-pass |
+| AC-7.17 | Adding a common tag through the add control of the tag management dialog (an exi | auto | w4.2-admin, w4.93-admin-redesign | auto-pass |
+| AC-7.18 | The single edit panel and the batch panel each have a section admin.tags.suggest | auto | w4.2-admin, w4.93-admin-redesign | auto-pass |
+| AC-7.19 | The single edit panel's visibility control is a checkbox labelled 公開 / Public th | auto | w4.2-admin, w4.7-admin-year-row, w4.93-admin-redesign | auto-pass |
+| AC-7.20 | With data/common-tags.json holding two tags, the page with no photo selected has | auto | w4.2-admin, w4.7-admin-year-row, w4.93-admin-redesign | auto-pass |
+| AC-7.21 | The sidebar (a navigation named admin.sidebar.label; rewritten, owner decision 2 | auto | w4.7-admin-year-row, w4.91-undated-file, w4.92-filed-status, w4.93-admin-redesign | auto-pass |
+| AC-7.22 | The admin tool reads photos-unknown.json with the year files: its photos are lis | auto | w4.91-undated-file, w4.93-admin-redesign | auto-pass |
+| AC-7.23 | Clearing the date taken field of a dated photo (owner decision 2026-12-24) and s | auto | w4.91-undated-file, w4.93-admin-redesign | auto-pass |
+| AC-7.24 | Filing status (W4.92). With fixture photos of which some have tags and some have | auto | w4.92-filed-status, w4.93-admin-redesign | auto-pass |
+| AC-7.25 | Wall grouping (W4.93). Photos of three days and undated ones are shown newest da | auto | w4.93-admin-redesign | todo |
+| AC-7.26 | Sidebar search and small screens (W4.93). Typing in the field admin.sidebar.sear | auto | w4.93-admin-redesign | todo |
+| AC-7.27 | Batch panel rows (W4.93). With selected photos of which some are public, some do | auto | w4.93-admin-redesign | todo |
+| AC-7.28 | Single edit panel (W4.93). The panel shows, in this order, the photo's preview i | auto | w4.93-admin-redesign | todo |
+| AC-7.29 | Save summary (W4.93). After adding one tag to 3 photos, hiding 2 photos and chan | auto | w4.93-admin-redesign | todo |
 | AC-8.1 | Since the owner decision of 2026-12-25 a wall URL without year means the default | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
@@ -167,12 +172,12 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.1 | Buttons, inputs, tag chips and other base components in admin and site come from | auto | w3-site, w3.1-ui, w4.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-12.2 | Changing one design token (for example the primary color) changes both apps: bot | auto | w3-site, w4.1-ui, w4.2-site, w4.3-exif-table, w4.5-photo-progressive, w4.8-photo-calendar, w4.9-not-found | auto-pass |
 | AC-12.3 | The light, dark and EVA themes are readable, with text contrast meeting WCAG AA. | auto | w2-ui-locales, w4.8-photo-calendar | auto-pass |
-| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
-| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui | auto-pass |
+| AC-12.4 | At phone (about 375 px wide), tablet and desktop widths, the thumbnail wall and  | auto | w3-admin-ui, w3-site, w3.1-ui, w4.93-admin-redesign | auto-pass |
+| AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui, w4.93-admin-redesign | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-12.7 | In both site and admin the header has a theme menu with system, light, dark and  | auto | w3.1-ui, w4.1-ui | auto-pass |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found | auto-pass |
-| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin | auto-pass |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found, w4.93-admin-redesign | auto-pass |
+| AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
 | AC-13.2 | On a first visit, an English browser shows English and anything else shows Tradi | auto | w2-ui-locales | auto-pass |
@@ -184,7 +189,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-13.8 | After switching the site language to English, the Giscus script element still ha | auto | w4-deploy-giscus-map | auto-pass |
 | AC-13.9 | In English at phone width (about 375 px), the tag bar, sort menu and buttons do  | auto | w3-site, w4.2-site, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-13.10 | Titles, descriptions and tags typed by the owner are shown as is in both languag | auto | w3-site | auto-pass |
-| AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui, w4.2-admin | auto-pass |
+| AC-13.11 | The main admin flows work fully in both languages: in zh-TW and in en, filter -> | auto | w3-admin-ui, w4.2-admin, w4.93-admin-redesign | auto-pass |
 | AC-13.12 | Text on screen can be changed by editing only the JSON files in locales, without | auto | w2-ui-locales | auto-pass |
 | AC-13.13 | Any change that adds or changes UI and adds user-visible strings must include th | auto | w0-bootstrap | auto-pass |
 | AC-14.1 | A newly uploaded photo's license is defaultLicense (default by-nc-sa); after cha | auto | w2-cli | auto-pass |
