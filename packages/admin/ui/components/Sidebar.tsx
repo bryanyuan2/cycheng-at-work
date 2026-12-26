@@ -64,9 +64,9 @@ function Group({ label, action, children }: { label: string; action?: ReactNode;
   return (
     <div role="group" aria-labelledby={id} className="flex flex-col gap-1">
       <div className="flex min-h-7 items-center justify-between gap-2 px-3">
-        <h3 id={id} className="text-xs font-semibold text-muted-foreground">
+        <h2 id={id} className="text-xs font-semibold text-muted-foreground">
           {label}
-        </h3>
+        </h2>
         {action}
       </div>
       {children}

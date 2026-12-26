@@ -4,13 +4,13 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { AdminProviders } from "./Providers.tsx";
-import { createApi } from "./api.ts";
+import { createApi, startLoad } from "./api.ts";
 import { readToken, readUiConfig } from "./boot.ts";
 import "./styles.css";
 
 const root = document.getElementById("root");
 if (root) {
-  const api = createApi({ token: readToken(document) });
+  const api = startLoad(createApi({ token: readToken(document) }));
   createRoot(root).render(
     <StrictMode>
       <AdminProviders>
