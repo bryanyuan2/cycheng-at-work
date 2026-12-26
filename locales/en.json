@@ -36,15 +36,22 @@
   "gallery": {
     "filter": {
       "label": "Filter by tag",
-      "all": "All",
-      "more": "More",
-      "current": "Filter by tag: {{tag}}"
+      "all": "All tags",
+      "current": "Filter by tag: {{tag}}",
+      "others_one": "{{count}} other tag",
+      "others_other": "{{count}} other tags",
+      "allYears": "{{tag}} ({{count}} in all years)"
     },
     "sort": {
       "label": "Sort by",
       "newest": "Date taken: newest first",
       "oldest": "Date taken: oldest first",
-      "recentlyAdded": "Recently added"
+      "recentlyAdded": "Recently added",
+      "short": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "recentlyAdded": "Recently added"
+      }
     },
     "result_one": "{{count}} photo",
     "result_other": "{{count}} photos",

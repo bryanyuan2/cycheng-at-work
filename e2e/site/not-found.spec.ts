@@ -1,4 +1,4 @@
-// AC-8.63: the not-found page keeps the wall's filter rows in shape, shows the pixel camera in
+// AC-8.63: the not-found page keeps the wall's filter row in shape, shows the pixel camera in
 // every theme and holds the carried filters in a box whose chips wrap inside it.
 import { expect, test } from "@playwright/test";
 import { stubImages } from "./helpers.ts";
@@ -44,7 +44,7 @@ for (const w of WIDTHS) {
         );
         expect(noScroll).toBe(true);
 
-        // Tag bar row: no sort menu on this page (AC-8.14), and the tag toolbar inside the viewport.
+        // Filter row: no sort menu on this page (AC-8.14), and the tag toolbar inside the viewport.
         const tagBar = page.getByRole("toolbar", { name: text.tags });
         await tagBar.waitFor();
         await expect(
@@ -55,21 +55,19 @@ for (const w of WIDTHS) {
         expect(tagBox.x).toBeGreaterThanOrEqual(0);
         expect(tagBox.x + tagBox.width).toBeLessThanOrEqual(w.width);
 
-        // Year row: every chip on one line (AC-8.52).
-        const yearBoxes = await page
+        // One year menu button, on the line of the tag toolbar's first button (AC-8.52, AC-8.75).
+        const year = page
           .getByRole("toolbar", { name: text.years })
-          .getByRole("button")
-          .evaluateAll((els) =>
-            els.map((el) => {
-              const r = el.getBoundingClientRect();
-              return r.y + r.height / 2;
-            }),
-          );
-        // Phones show the year menu (AC-8.75): one button.
-        if (w.width < 640) expect(yearBoxes.length).toBe(1);
-        else expect(yearBoxes.length).toBeGreaterThan(1);
-        for (const y of yearBoxes)
-          expect(Math.abs(y - (yearBoxes[0] ?? 0))).toBeLessThanOrEqual(2);
+          .getByRole("button");
+        await expect(year).toHaveCount(1);
+        const yearBox = await year.boundingBox();
+        const firstTag = await tagBar.getByRole("button").first().boundingBox();
+        if (!yearBox || !firstTag) throw new Error("layout element missing");
+        expect(
+          Math.abs(
+            yearBox.y + yearBox.height / 2 - (firstTag.y + firstTag.height / 2),
+          ),
+        ).toBeLessThanOrEqual(2);
 
         // The camera: wide enough, inside the viewport, drawn in real colors.
         const camera = await page.getByTestId("pixel-camera").boundingBox();

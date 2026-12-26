@@ -1,5 +1,4 @@
-// AC-8.59: the photo calendar's toggle sits at the right end of the count row (below the year
-// row, next to the photo count), the grid scrolls
+// AC-8.59: the photo calendar's toggle sits at the right end of the filter row, the grid scrolls
 // inside its box at tablet width (phones get no calendar since 2026-12-25, AC-8.73) (starting at the latest weeks) and fits at desktop width, the
 // colors are the theme's level tokens, and the chosen day has an outline.
 // The e2e data set (make-data.ts) has a day with 12 photos in its newest year (2024).
@@ -42,19 +41,15 @@ for (const w of WIDTHS) {
         await openWall(page, "", lang);
         expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
 
-        // The toggle: at the right end of the count row, below the year chips, on one line with the count.
+        // The toggle: at the right end of the filter row, on one line with the year menu.
         const toggle = page.getByRole("button", { name: text.toggle });
-        const countRow = page.getByTestId("count-row");
-        const row = await countRow.boundingBox();
+        const row = await page.getByTestId("filter-row").boundingBox();
         const button = await toggle.boundingBox();
-        const chip = await page.getByRole("toolbar", { name: text.years }).getByRole("button").first().boundingBox();
-        const count = await countRow.getByRole("status").boundingBox();
-        if (!row || !button || !chip || !count) throw new Error("layout element missing");
+        const year = await page.getByRole("toolbar", { name: text.years }).getByRole("button").first().boundingBox();
+        if (!row || !button || !year) throw new Error("layout element missing");
         expect(row.x + row.width - (button.x + button.width)).toBeLessThanOrEqual(16);
         expect(button.x + button.width).toBeLessThanOrEqual(w.width);
-        expect(button.y).toBeGreaterThanOrEqual(chip.y + chip.height - 1);
-        expect(Math.abs(count.y + count.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(4);
-        expect(count.x).toBeLessThan(button.x);
+        expect(Math.abs(year.y + year.height / 2 - (button.y + button.height / 2))).toBeLessThanOrEqual(2);
 
         await toggle.click();
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -131,7 +126,7 @@ for (const lang of ["zh-TW", "en"] as const) {
     await page.setViewportSize({ width: 375, height: 812 });
     await openWall(page, "", lang);
     const toggle = page.getByRole("button", { name: text.toggle });
-    await expect(page.getByTestId("count-row").getByRole("status")).toBeVisible();
+    await expect(page.getByTestId("photo-count")).toBeVisible();
     await expect(toggle).toBeHidden();
     await expect(page.getByTestId("photo-calendar")).toBeHidden();
     // A valid day filter still filters the wall, without the calendar box.

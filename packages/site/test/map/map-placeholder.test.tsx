@@ -7,11 +7,13 @@ import zh from "../../../../locales/zh-TW.json";
 import { MAP_BOX_CLASS } from "../../src/features/map/map-config.ts";
 import { makePhoto, photoId } from "../fixtures.ts";
 
-const chunk = vi.hoisted(() => ({ load: (): Promise<object> => Promise.resolve({}) }));
-vi.mock("../../src/features/map/LocationMap.tsx", () => chunk.load());
+const chunk = { load: (): Promise<object> => Promise.resolve({}) };
 
+// resetModules keeps what a mock's factory returned, so the mock is registered again: else the
+// second test could get the first one's map instead of the failed chunk.
 beforeEach(() => {
   vi.resetModules();
+  vi.doMock("../../src/features/map/LocationMap.tsx", () => chunk.load());
 });
 
 async function renderSlot() {
@@ -41,9 +43,13 @@ describe("location map while its chunk loads", () => {
   });
 
   it("AC-8.76: when the chunk cannot be loaded the empty box stays and the page does not break", async () => {
-    chunk.load = () => Promise.reject(new Error("gone after a redeploy"));
+    const load = vi.fn(() => Promise.reject(new Error("gone after a redeploy")));
+    chunk.load = load;
     await renderSlot();
     expect(await screen.findByTestId("map-placeholder")).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(load).toHaveBeenCalled();
+    });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50));
     });
