@@ -34,7 +34,7 @@ describe("deploy workflow (configuration half)", () => {
   });
 
   it("AC-9.2: build settings come from repository variables", () => {
-    for (const name of ["VITE_BASE_PATH", "VITE_CDN_BASE_URL", "VITE_SITE_URL", "VITE_GISCUS_REPO", "VITE_GISCUS_REPO_ID", "VITE_GISCUS_CATEGORY", "VITE_GISCUS_CATEGORY_ID"]) {
+    for (const name of ["VITE_BASE_PATH", "VITE_CDN_BASE_URL", "VITE_SITE_URL", "VITE_GISCUS_REPO", "VITE_GISCUS_REPO_ID", "VITE_GISCUS_CATEGORY", "VITE_GISCUS_CATEGORY_ID", "VITE_COUNTER_URL"]) {
       expect(workflow).toContain(`${name}: \${{ vars.${name} }}`);
     }
   });

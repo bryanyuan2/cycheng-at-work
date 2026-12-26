@@ -24,6 +24,7 @@ All image and path settings come from environment variables at build time; `data
 | `VITE_PLACEHOLDER_IMAGES` | (none) | `1` replaces every resized image URL with a https://placehold.co/ image of the same size, labelled with the title or short id. Honoured only when `import.meta.env.DEV` is true (the dev server), so a production build drops it; set only by `npm run demo`. Placeholder URLs send photo titles to placehold.co. |
 | `VITE_SITE_URL` | (none) | Site origin for share previews, for example `https://<user>.github.io`, no trailing slash. With `VITE_CDN_BASE_URL` also set, the build writes `dist/photo/<id>/index.html` for every public photo with Open Graph tags (absolute URLs, resized image only). Unset, no share pages are written. It is also the origin of the home page's `<link rel="canonical">` and `og:url`; unset, those two tags are left out (the rest of the home metadata stays). |
 | `VITE_GISCUS_REPO`, `VITE_GISCUS_REPO_ID`, `VITE_GISCUS_CATEGORY`, `VITE_GISCUS_CATEGORY_ID` | (none) | Giscus settings from https://giscus.app. All four are needed; when one is missing the comment area shows only its heading and sign-in hint. |
+| `VITE_COUNTER_URL` | (none) | Address of the counter service (`packages/counter`), no trailing slash. Unset, the photo page shows no view count and sends no request to it. |
 | `SITE_DATA_DIR` | `<repo>/data` | Data directory to publish (tests and e2e point it at synthetic data). |
 
 The deploy workflow (`.github/workflows/deploy.yml`) sets these from GitHub Actions repository variables (`vars.*`).
