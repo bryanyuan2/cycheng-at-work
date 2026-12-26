@@ -46,7 +46,7 @@ for (const lang of ["zh-TW", "en"] as const) {
   test(`AC-8.75: ${lang}: at 375 px the tag menu and the year menu share one row, tags at the left`, async ({ page }) => {
     const text = TEXT[lang];
     await page.setViewportSize({ width: 375, height: 812 });
-    await openWall(page, "?year=all", lang);
+    await openWall(page, "", lang);
     const tags = page.getByRole("toolbar", { name: text.tags });
     const years = page.getByRole("toolbar", { name: text.years });
     await expect(years.getByRole("button")).toHaveCount(1);
@@ -73,7 +73,7 @@ for (const lang of ["zh-TW", "en"] as const) {
     expect(inside).toBe(true);
     // Every item shows its count after its text.
     for (const label of await page.getByRole("menuitemradio").allTextContents()) expect(label).toMatch(/ \([\d,]+\)$/);
-    // The second year: the first is the default year, which writes no `year` (AC-8.68).
+    // The second year: every year chip writes `year`; "All years" writes none (AC-8.68).
     const option = page.getByRole("menuitemradio").nth(2);
     const year = ((await option.textContent()) ?? "").replace(/ \(.*\)$/, "");
     await option.click();

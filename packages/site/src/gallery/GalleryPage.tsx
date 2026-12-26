@@ -5,7 +5,7 @@ import { useGallery } from "../data/context.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
 import { EmptyState } from "./EmptyState.tsx";
-import { applyFilters, clearFilters, defaultYear, hasActiveFilters, parseFilters, resolveYear, serializeFilters, urlFilters, yearOfDay, type Filters } from "./filters.ts";
+import { applyFilters, clearFilters, hasActiveFilters, parseFilters, serializeFilters, yearOfDay, type Filters } from "./filters.ts";
 import { initialYears, loadPlan, nextYearToLoad, planComplete, shownPhotos, wallPageSize } from "./loading.ts";
 import { FilterRow } from "./FilterRow.tsx";
 import { Masonry } from "./Masonry.tsx";
@@ -58,9 +58,8 @@ export function GalleryPage() {
   const navigate = useNavigate();
   const { store, snapshot } = useGallery();
   const { index } = snapshot;
-  // A URL without `year` shows the default year, which stays out of the URL (AC-8.68).
-  const fallback = useMemo(() => (index ? defaultYear(index, new Date()) : undefined), [index]);
-  const filters = useMemo(() => resolveYear(parseFilters(params), fallback), [params, fallback]);
+  // A URL without `year` shows every year (owner decision of 2026-12-26, AC-8.68).
+  const filters = useMemo(() => parseFilters(params), [params]);
   const plan = useMemo(() => (index ? loadPlan(index, filters) : undefined), [index, filters]);
   // The photo calendar is collapsed on every page load, except when the URL holds a day (AC-8.55).
   const [calendarOpen, setCalendarOpen] = useState(() => filters.date !== undefined);
@@ -125,9 +124,9 @@ export function GalleryPage() {
 
   const setFilters = useCallback(
     (f: Filters) => {
-      setParams(serializeFilters(urlFilters(f, fallback), params), { replace: true });
+      setParams(serializeFilters(f, params), { replace: true });
     },
-    [params, setParams, fallback],
+    [params, setParams],
   );
 
   const openPhoto = useCallback(

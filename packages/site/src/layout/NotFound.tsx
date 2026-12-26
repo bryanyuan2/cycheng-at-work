@@ -11,11 +11,8 @@ import {
 import { useGallery } from "../data/context.tsx";
 import {
   DEFAULT_SORT,
-  defaultYear,
   parseFilters,
-  resolveYear,
   serializeFilters,
-  urlFilters,
   UNKNOWN_YEAR,
   type Filters,
 } from "../gallery/filters.ts";
@@ -97,8 +94,7 @@ export function FilterBox({
             className={YEAR_CHIP_CLASS}
             icon={<CheckIcon />}
             onClick={() => {
-              // Dropping the year means every year, not the default one (AC-8.68).
-              onChange({ ...without("year", "date"), allYears: true });
+              onChange(without("year", "date"));
             }}
           />
         )}
@@ -154,9 +150,6 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   const { index } = snapshot;
   const photo = variant === "photo";
   const filters = useCarriedFilters();
-  // The year menu shows the default year for a missing `year`, as on the wall (AC-8.68).
-  const fallback = useMemo(() => (index ? defaultYear(index, new Date()) : undefined), [index]);
-  const shown = resolveYear(filters, fallback);
   // Parameters that are not filters (such as `lang`) always come from the page's own URL.
   const go = (f: Filters) => {
     void navigate({
@@ -179,13 +172,12 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
   const yearBar = index ? (
     <YearBar
       index={index}
-      selected={shown.year}
-      date={shown.date}
+      selected={filters.year}
+      date={filters.date}
       onChange={(year) => {
         const next = without("date", "year");
-        delete next.allYears;
         if (year !== undefined) next.year = year;
-        go(urlFilters(next, fallback));
+        go(next);
       }}
       onClearDate={() => {
         go(without("date"));
@@ -196,7 +188,7 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
     <div data-testid="not-found">
       {index ? (
         <FilterRow
-          roomy={shown.date !== undefined}
+          roomy={filters.date !== undefined}
           years={yearBar}
           tags={
             <TagBar
@@ -205,7 +197,7 @@ export function NotFound({ variant }: { variant: "photo" | "page" }) {
               choices={{ own: index.tags, others: [], known: true }}
               selected={filters.tags}
               onChange={(tags) => {
-                go(tags.length > 0 ? { tags, sort: filters.sort, allYears: true } : { ...filters, tags });
+                go(tags.length > 0 ? { tags, sort: filters.sort } : { ...filters, tags });
               }}
             />
           }

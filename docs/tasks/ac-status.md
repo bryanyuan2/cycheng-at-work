@@ -81,7 +81,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.27 | Batch panel rows (W4.93). With selected photos of which some are public, some do | auto | w4.93-admin-redesign | todo |
 | AC-7.28 | Single edit panel (W4.93). The panel shows, in this order, the photo's preview i | auto | w4.93-admin-redesign | todo |
 | AC-7.29 | Save summary (W4.93). After adding one tag to 3 photos, hiding 2 photos and chan | auto | w4.93-admin-redesign | todo |
-| AC-8.1 | Since the owner decision of 2026-12-25 a wall URL without year means the default | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
+| AC-8.1 | A wall URL without year means every year (owner decision of 2026-12-26, AC-8.68; | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.4 | The EXIF summary (exifSummary from @gallery/ui, shown in the admin's read-only E | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
@@ -147,7 +147,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file, w4.95-photo-page | auto-pass |
 | AC-8.65 | The wall holds, before the photo area, one role="status" text with gallery.resul | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.66 | On the single photo page every tag chip of the tags section (photo.tags) has ari | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
-| AC-8.68 | Default year (owner decision of 2026-12-25), with the clock faked: with a dated  | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
+| AC-8.68 | Default filters (owner decision of 2026-12-26; a default year from 2026-12-25 un | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.69 | One-line fit of the tag chips (owner decision of 2026-12-26, W4.94). For given w | auto | w4.2-site, w4.94-home-filters | auto-pass |
 | AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |

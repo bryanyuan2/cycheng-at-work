@@ -131,7 +131,6 @@ export function Masonry({ photos, onOpen }: MasonryProps) {
   const width = useWidth(ref);
   const viewport = useViewport(ref);
   const columns = columnsForWidth(width);
-  const size = wallImageSize(columns);
   const { placements, height } = useMemo(
     () => layoutMasonry(photos.map((p) => p.sizes.thumb), width, columns, GAP),
     [photos, width, columns],
@@ -163,7 +162,7 @@ export function Masonry({ photos, onOpen }: MasonryProps) {
                 className="absolute"
                 style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height }}
               >
-                <Thumb photo={photo} size={size} requested={requested.has(photo.id)} onOpen={onOpen} />
+                <Thumb photo={photo} size={wallImageSize(columns, photo.sizes.thumb.width, pl.width)} requested={requested.has(photo.id)} onOpen={onOpen} />
               </div>
             );
           })
