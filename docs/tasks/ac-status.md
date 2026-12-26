@@ -120,7 +120,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui, w4.96-phone | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
-| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site, w4.96-phone | auto-pass |
+| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site, w4.96-phone, w4.98-stats | auto-pass |
 | AC-8.41 | The single photo page's return button has the ui package's left arrow icon (not  | auto | w4.2-site, w4.95-photo-page, w4.96-phone | auto-pass |
 | AC-8.42 | The default sort is date taken, newest first (owner decision of 2026-12-25; "rec | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
@@ -155,7 +155,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.74 | Phone tag row (owner decision of 2026-12-26, W4.96; one tag menu before). Below  | auto | w4.2-site, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide the toolbar nam | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
-| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone, w4.97-view-count | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone, w4.97-view-count, w4.98-stats | auto-pass |
 | AC-8.77 | Image size on phones (owner decision of 2026-12-26). Below 640 px wide the singl | auto | w4-deploy-giscus-map, w4.95-photo-page | auto-pass |
 | AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94; on phones too since | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters, w4.96-phone | todo |
@@ -187,7 +187,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-12.5 | With the keyboard alone one can open a photo, go to the previous and next photo, | auto | w3-admin-ui, w3-site, w3.1-ui, w4.93-admin-redesign, w4.95-photo-page | auto-pass |
 | AC-12.6 | The site's production CSS is at most 50 KB gzipped: after vite build of packages | auto | w3-site | auto-pass |
 | AC-12.7 | In both site and admin the header has a theme menu with system, light, dark and  | auto | w3.1-ui, w4.1-ui | auto-pass |
-| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found, w4.93-admin-redesign | auto-pass |
+| AC-12.8 | Site and admin render the same header component, language menu and theme menu fr | auto | w3.1-ui, w4.1-ui, w4.2-site, w4.9-not-found, w4.93-admin-redesign, w4.98-stats | auto-pass |
 | AC-12.9 | A selected TagChip has no underline class and has the check icon; selected and u | auto | w4.1-ui, w4.2-admin, w4.93-admin-redesign, w4.96-phone | auto-pass |
 | AC-12.10 | The i18n setup of @gallery/ui takes the locale key of the document title, defaul | auto | w4.1-ui | auto-pass |
 | AC-13.1 | Components in the source contain no hard-coded user-visible strings; a lint rule | auto | w0-bootstrap | auto-pass |
@@ -235,3 +235,15 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-16.8 | At 375, 768 and 1280 px, in zh-TW and en, the count stands on one line between t | auto | w4.97-view-count | todo |
 | AC-16.9 | On the deployed site a photo opened for the first time shows its count, a reload | manual | w5-verify | todo |
 | AC-16.10 | The wall and the not-found page (an unknown id or a hidden photo) send no reques | auto | w4.97-view-count | todo |
+| AC-17.1 | The export takes the counts and the day before the current day in Asia/Taipei: c | auto | w4.98-stats | todo |
+| AC-17.2 | An export whose day is already covered by counts.json changes no file. A count t | auto | w4.98-stats | todo |
+| AC-17.3 | When the Cloudflare API does not answer 200, reports an error or answers somethi | auto | w4.98-stats | todo |
+| AC-17.4 | The workflow stats.yml runs on a schedule at 00:17 Asia/Taipei and by hand, does | auto | w4.98-stats | todo |
+| AC-17.5 | The site build writes data/stats.json as described above from a valid export: wi | auto | w4.98-stats | todo |
+| AC-17.6 | /stats shows the heading stats.title, the last day covered, and the photos of th | auto | w4.98-stats | todo |
+| AC-17.7 | The trend is a line chart of daily with a zero baseline and round axis values. P | auto | w4.98-stats | todo |
+| AC-17.8 | Without stats.json (404) the page says stats.notReady; after another failure or  | auto | w4.98-stats | todo |
+| AC-17.9 | The header has the link site.stats to /stats on the wall, the photo page and the | auto | w4.98-stats | todo |
+| AC-17.10 | At 375, 768 and 1280 px, in zh-TW and en, the statistics page has no horizontal  | auto | w4.98-stats | todo |
+| AC-17.11 | The page's code is in a chunk of its own, not in the main script, and the wall a | auto | w4.98-stats | todo |
+| AC-17.12 | On GitHub, after the owner has set the token and the account id, a run by hand c | manual | w5-verify | todo |
