@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { normalizeBase } from "./src/base-path.ts";
 import { siteDataPlugin } from "./src/build/vite-plugin.ts";
+import { preloadPlugin } from "./src/features/preload/plugin.ts";
 import { homeMetaPlugin } from "./src/features/seo/plugin.ts";
 import { sharePreviewPlugin } from "./src/features/share-preview/plugin.ts";
 
@@ -20,7 +21,7 @@ const dataDir = process.env.SITE_DATA_DIR ? resolve(process.env.SITE_DATA_DIR) :
 export default defineConfig({
   root: here,
   base: normalizeBase(process.env.VITE_BASE_PATH),
-  plugins: [react(), tailwindcss(), siteDataPlugin({ dataDir }), homeMetaPlugin(), sharePreviewPlugin({ dataDir })],
+  plugins: [react(), tailwindcss(), siteDataPlugin({ dataDir }), homeMetaPlugin(), preloadPlugin(), sharePreviewPlugin({ dataDir })],
   build: { outDir: "dist", emptyOutDir: true },
   preview: { port: 4173, strictPort: true },
 });

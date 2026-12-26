@@ -49,7 +49,7 @@ Change the spec before the code, in the same branch:
 2. Change the code until they pass. Keep the change to the behavior asked for; no refactors, renames or "while I'm here" edits (note them in the PR as follow-ups).
 3. Tests of other ACs that now fail: if the AC itself is affected by the new behavior, it belongs in step 4 (rewrite it, tell the owner); otherwise the code is wrong, not the test.
 4. Rerun the touched packages: `npx vitest run packages/<pkg> --reporter=dot`.
-5. UI changes: strings only through `node scripts/locale-key.mjs add`, under the prefix the existing strings of that component use; a string that changes meaning gets its text changed in both locales in the same change. Check the English layout at phone, tablet and desktop widths (rule 10); run the matching `e2e/*.spec.ts` if one exists, and update it when the change is visible there.
+5. UI changes: strings only through `node scripts/locale-key.mjs add`, under the prefix the existing strings of that component use; a string that changes meaning gets its text changed in both locales in the same change. Check the English layout at phone, tablet and desktop widths (rule 10); run the matching `e2e/*.spec.ts` if one exists, and update it when the change is visible there. A site change that adds a dependency, a request, or anything shown before the first scroll also gets a `/lighthouse` run (`docs/performance.md`); put its table in the PR under "Tests".
 6. All other CLAUDE.md rules hold: mocks only, atomic JSON writes with fixed order, English everywhere but `locales/zh-TW.json`.
 
 ## 6. Check once, review, push

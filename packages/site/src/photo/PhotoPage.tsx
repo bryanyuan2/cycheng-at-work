@@ -19,6 +19,7 @@ import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
 import { applyFilters, defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
+import { usePhone } from "../gallery/use-phone.ts";
 import { NotFound } from "../layout/NotFound.tsx";
 import { isPhotoLocationState } from "../layout/scroll-memory.ts";
 import { Loading, LoadError } from "../layout/status.tsx";
@@ -79,6 +80,7 @@ function PhotoView({ photo }: { photo: Photo }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const config = useSiteConfig();
+  const phone = usePhone();
   const navigate = useNavigate();
   const location = useLocation();
   const { snapshot } = useGallery();
@@ -143,8 +145,9 @@ function PhotoView({ photo }: { photo: Photo }) {
   // An untitled photo is labelled with its full id (AC-8.49).
   const name = hasTitle ? photo.title : photo.id;
   const pageUrl = usePhotoUrl(photo.id);
-  const src = imageUrl("large", photo);
-  const jsonLd = imageObjectJsonLd({ name, contentUrl: src, pageUrl, license: photo.license, lang, config });
+  // Phones show the medium image (AC-8.77); structured data always names the large one.
+  const src = imageUrl(phone ? "medium" : "large", photo);
+  const jsonLd = imageObjectJsonLd({ name, contentUrl: imageUrl("large", photo), pageUrl, license: photo.license, lang, config });
 
   return (
     <>

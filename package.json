@@ -24,6 +24,7 @@
     "check:locales": "node locales/check-keys.mjs",
     "check:ac": "node scripts/check-ac-coverage.mjs",
     "verify": "node scripts/verify.mjs",
+    "lighthouse": "node scripts/lighthouse/run.mjs",
     "wave-check": "node scripts/wave-check.mjs"
   },
   "devDependencies": {

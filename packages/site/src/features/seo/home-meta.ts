@@ -2,7 +2,7 @@
 // canonical tags for the built index.html, plus a robots tag asking AI crawlers not to use the
 // pages. The home-only tags sit between markers so share pages can drop them. Node and browser safe.
 import { normalizeBase } from "../../base-path.ts";
-import { escapeAttr } from "../share-preview/preview.ts";
+import { escapeAttr } from "../escape-attr.ts";
 
 export const ROBOTS_META = '<meta name="robots" content="noai, noimageai" />';
 const START = "<!-- home-meta -->";
