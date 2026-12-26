@@ -100,7 +100,6 @@ You run the list below yourself; the agent only organizes the records. Every ite
 - AC-9.1 (deployed within 10 minutes), AC-9.2 (a failed build does not overwrite the live version)
 - AC-11.1, AC-11.8 (real GitHub sign-in and comments)
 - AC-16.9 (view count on the deployed site: first visit, reload, second browser, a newly published photo), after the owner has deployed the service and set `VITE_COUNTER_URL`
-- AC-17.12 (statistics page: the first run by hand, the branch `stats`, the numbers on `/stats`, the next scheduled run), after the owner has set the Cloudflare token and account id
 - Share preview pages on GitHub Pages: `/photo/<id>` redirects to `/photo/<id>/` and the photo page renders there; the copy link button still copies a working URL
 - EXIF table (AC-8.46 to 8.48) on a real phone (iOS Safari, Android Chrome) in both languages and both themes: readable, no horizontal scroll, values match the summary lines
 - Progressive photo loading (AC-8.50, AC-8.51) on a real phone and in desktop Chrome with Slow 4G throttling: opened from the wall and from a direct link, the blurred small image shows at once, then the sharp large image with no visible jump
