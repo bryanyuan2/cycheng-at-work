@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "node scripts/deploy.mjs",
-    "import": "node scripts/import.mjs"
+    "deploy": "node scripts/deploy.mjs"
   }
 }

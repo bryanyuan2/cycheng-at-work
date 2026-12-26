@@ -29,22 +29,15 @@ You need the AWS CLI, signed in with `<admin-profile>`; the profile the upload u
    curl -H "Origin: https://bryanyuan2.github.io" https://<id>.lambda-url.<region>.on.aws/<photo id>
    ```
 
-4. Copy the counts of the earlier Cloudflare service, if it was in use; see "Move from Cloudflare".
-5. In the GitHub repository, under Settings > Secrets and variables > Actions > Variables, set `VITE_COUNTER_URL` to the address from step 2, with no trailing slash. Then run the deploy workflow again, because the site reads the variable when it is built.
+4. In the GitHub repository, under Settings > Secrets and variables > Actions > Variables, set `VITE_COUNTER_URL` to the address from step 2, with no trailing slash. Then run the deploy workflow again, because the site reads the variable when it is built.
 
 If the gallery moves to another address, change `SITE_ORIGIN` and `INDEX_URL` in `template.json` and deploy again.
 
-## Move from Cloudflare
+## Remove the Cloudflare service
 
-Do this after step 3 and before step 5, while the site still uses the old service:
+The earlier service on Cloudflare is not used once the site is deployed with the new address. Its counts are not carried over: every photo starts again from 0. A browser that was counted by the old service keeps its mark and is not counted again.
 
-```sh
-npm run import -w @gallery/counter -- https://gallery-counter.<name>.workers.dev
-```
-
-It reads the count of every published photo from the old service and writes those above 0 to the table. A photo that already has a record in the table is left alone, so the command can be run again after an error. Views between this step and the new deployment of the site are counted only by the old service; do the two steps one right after the other. A visitor who was counted before is not counted again.
-
-Once the photo page shows the right numbers from the new address, the old service can go. This cannot be undone: `npx wrangler delete --name gallery-counter`, then `npx wrangler d1 delete cycheng-at-work-counter`.
+When the photo page works with the new address, remove the old service. This cannot be undone: `npx wrangler delete --name gallery-counter`, then `npx wrangler d1 delete cycheng-at-work-counter`.
 
 ## Later deployments
 
