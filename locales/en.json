@@ -486,10 +486,9 @@
     "contact": {
       "label": "Find me elsewhere",
       "linkedin": "LinkedIn (opens in a new tab)",
-      "portfolio": "Personal site (opens in a new tab)",
-      "lead": "Who is cycheng?",
+      "portfolio": "Portfolio (opens in a new tab)",
       "linkedinTip": "LinkedIn",
-      "portfolioTip": "Personal site"
+      "portfolioTip": "Portfolio"
     }
   },
   "download": {

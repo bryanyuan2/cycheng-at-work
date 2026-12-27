@@ -136,7 +136,9 @@ describe("site header and tab title (W4.2)", () => {
           expect(link).toHaveAttribute("target", "_blank");
           expect(link.getAttribute("rel")?.split(" ")).toEqual(expect.arrayContaining(["noopener", "noreferrer"]));
         }
-        expect(group).toHaveTextContent(bundle.site.contact.lead);
+        // No words before the icons, and "Portfolio" in both languages (owner decision, 2026-12-27).
+        expect(group.textContent).toBe("LinkedInPortfolio");
+        expect(portfolio).toHaveAccessibleName(/^Portfolio/);
         // Icons only (owner request, 2026-12-25): the names are for screen readers, not on screen.
         expect(linkedin).toHaveTextContent("");
         expect(portfolio).toHaveTextContent("");

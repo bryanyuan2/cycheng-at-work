@@ -141,27 +141,43 @@ export function ArrowLeftIcon(props: IconProps) {
   );
 }
 
-/** LinkedIn mark: "in" inside a rounded square (the site header's contact links, AC-8.40). */
-export function LinkedInIcon(props: IconProps) {
+/** LinkedIn's brand blue, the same on every theme. */
+const LINKEDIN_BLUE = "#0a66c2";
+
+function SolidSvg({ className, children }: IconProps & { children: ReactNode }) {
   return (
-    <Svg {...props}>
-      <rect x="3" y="3" width="18" height="18" rx="3" />
-      <path d="M8 11v6" />
-      <path d="M8 7.5v.01" />
-      <path d="M12 17v-6" />
-      <path d="M12 13.5a2.5 2.5 0 0 1 5 0V17" />
-    </Svg>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" className={className}>
+      {children}
+    </svg>
   );
 }
 
-/** Briefcase, for a portfolio link (the site header's contact links, AC-8.40). */
+/** The official LinkedIn logo: white "in" on the blue rounded square (the site header's contact links, AC-8.40). */
+export function LinkedInIcon(props: IconProps) {
+  return (
+    <SolidSvg {...props}>
+      <path
+        fill={LINKEDIN_BLUE}
+        d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+      />
+      <path
+        fill="#fff"
+        d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"
+      />
+    </SolidSvg>
+  );
+}
+
+/** Solid briefcase in the LinkedIn logo's blue, with nothing behind it, for the portfolio link (AC-8.40). */
 export function BriefcaseIcon(props: IconProps) {
   return (
-    <Svg {...props}>
-      <rect x="3" y="7" width="18" height="13" rx="2" />
-      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-      <path d="M3 13h18" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path
+        fill={LINKEDIN_BLUE}
+        fillRule="evenodd"
+        d="M6.5 5.5V3.8A2.8 2.8 0 0 1 9.3 1h5.4a2.8 2.8 0 0 1 2.8 2.8v1.7h4.3A2.2 2.2 0 0 1 24 7.7v13.1a2.2 2.2 0 0 1-2.2 2.2H2.2A2.2 2.2 0 0 1 0 20.8V7.7a2.2 2.2 0 0 1 2.2-2.2zm2.5 0h6v-2H9z"
+      />
+    </SolidSvg>
   );
 }
 
