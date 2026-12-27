@@ -5,6 +5,8 @@ import { normalizeBase } from "../../base-path.ts";
 import { escapeAttr } from "../escape-attr.ts";
 
 export const ROBOTS_META = '<meta name="robots" content="noai, noimageai" />';
+/** The home page's share image, in packages/site/public/ (copied to the root of dist/). Facebook caches it by URL: give a new picture a new name. */
+export const SHARE_IMAGE = { file: "share-home.jpg", type: "image/jpeg", width: 1200, height: 630 };
 const START = "<!-- home-meta -->";
 const END = "<!-- /home-meta -->";
 
@@ -16,7 +18,7 @@ export interface HomeMeta {
 }
 
 export interface HomeMetaOptions extends HomeMeta {
-  /** Site origin, no trailing slash; empty when unknown (no canonical, no og:url). */
+  /** Site origin, no trailing slash; empty when unknown (no canonical, no og:url, no og:image). */
   siteUrl: string;
   /** Site base path. */
   base: string;
@@ -38,9 +40,18 @@ function homeTags({ title, description, siteUrl, base }: HomeMetaOptions): strin
     ["og:description", description],
     ["og:locale", "zh_TW"],
   ];
-  if (url) og.push(["og:url", url]);
+  if (url) {
+    og.push(
+      ["og:url", url],
+      ["og:image", `${url}${SHARE_IMAGE.file}`],
+      ["og:image:type", SHARE_IMAGE.type],
+      ["og:image:width", String(SHARE_IMAGE.width)],
+      ["og:image:height", String(SHARE_IMAGE.height)],
+      ["og:image:alt", `${title}: ${description}`],
+    );
+  }
   for (const [property, content] of og) tags.push(`<meta property="${property}" content="${escapeAttr(content)}" />`);
-  tags.push('<meta name="twitter:card" content="summary" />');
+  tags.push(`<meta name="twitter:card" content="${url ? "summary_large_image" : "summary"}" />`);
   return tags;
 }
 
