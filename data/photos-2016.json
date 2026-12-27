@@ -4534,7 +4534,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2016-08-08T12:16:06",
     "title": "",
     "uploadedAt": "2026-12-23T14:31:05.204Z",
