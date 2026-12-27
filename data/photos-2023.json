@@ -5130,7 +5130,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "team building"
+    ],
     "takenAt": "2023-10-13T14:20:33+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T14:47:42.427Z",

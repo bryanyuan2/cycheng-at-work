@@ -3192,7 +3192,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2017-09-28T15:26:53",
     "title": "",
     "uploadedAt": "2026-12-23T14:41:11.511Z",
