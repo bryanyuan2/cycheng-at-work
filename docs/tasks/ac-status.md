@@ -163,6 +163,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.81 | Position (owner decision of 2026-12-26, W4.95), in zh-TW and en. The toolbar's d | auto | w4.95-photo-page | todo |
 | AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.97-view-count | todo |
 | AC-8.83 | Same-day strip (owner decision of 2026-12-26, W4.95), in zh-TW and en. When at l | auto | w4.95-photo-page | todo |
+| AC-8.84 | Site icon (owner decision of 2026-12-27). In the built site, index.html and a ph | auto | w4-deploy-giscus-map | auto-pass |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |

@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { COMMON_TAGS_FILE, buildIndex, commonTagsDocument, indexDocument } from "@gallery/shared";
 import { writeJsonFile } from "@gallery/shared/node";
 import { prepareSiteData, siteConfigOf } from "../src/build/data-step.ts";
+import { sharePageHtml } from "../src/features/share-preview/preview.ts";
 import { makePhoto, photoId, syntheticPhotos, writeDataDir } from "./fixtures.ts";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,6 +99,22 @@ describe("site build", () => {
     const published = JSON.parse(readFileSync(join(dist, "data/photos-2024.json"), "utf8")) as { hidden: boolean }[];
     expect(published.every((p) => !p.hidden)).toBe(true);
     expect(readFileSync(join(dist, "404.html"), "utf8")).toContain('"/gallery/"');
+  });
+
+  it("AC-8.84: every page links the site icon under the base path, and the icon files are in dist", () => {
+    const html = readFileSync(join(dist, "index.html"), "utf8");
+    const share = sharePageHtml(html, makePhoto({ id: photoId("icon") }), { siteUrl: "https://user.example.test", cdnUrl: "https://cdn.example.test", base: "/gallery/" });
+    for (const page of [html, share]) {
+      const links = page.match(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g) ?? [];
+      expect(links.map((link) => /href="([^"]*)"/.exec(link)?.[1])).toEqual(["/gallery/favicon.ico", "/gallery/favicon.svg", "/gallery/apple-touch-icon.png"]);
+    }
+    const ico = readFileSync(join(dist, "favicon.ico"));
+    expect([ico.readUInt16LE(0), ico.readUInt16LE(2)]).toEqual([0, 1]);
+    const widths = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico.readUInt8(6 + 16 * i));
+    expect(widths.sort((a, b) => a - b)).toEqual([16, 32, 48]);
+    const png = readFileSync(join(dist, "apple-touch-icon.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180]);
+    expect(readFileSync(join(dist, "favicon.svg"), "utf8")).toContain('viewBox="0 0 16 16"');
   });
 
   it("AC-8.64: the build copies photos-unknown.json like a year file, without hidden photos", () => {
