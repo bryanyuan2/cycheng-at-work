@@ -59,7 +59,7 @@ A bug fix that grows (more than about 3 bugs on the same files, or one fix over 
 
 ## 2. Wave
 
-A wave is a set of task files that run together. It is used for new features, anything that changes the `shared` contract or a data format, and any change too large for one session. A follow-up wave takes a decimal number (3.1, 4.1 … 4.96) and is inserted between existing waves; see "Order" in `docs/tasks/README.md`.
+A wave is a set of task files that run together. It is used for new features, anything that changes the `shared` contract or a data format, and any change too large for one session. A follow-up wave takes a decimal number (3.1, 4.1 … 4.97) and is inserted between existing waves; see "Order" in `docs/tasks/README.md`.
 
 ### 2.1 Before the wave: the spec PR
 
