@@ -101,6 +101,34 @@ for (const w of WIDTHS) {
   }
 }
 
+for (const w of WIDTHS) {
+  for (const lang of ["zh-TW", "en"] as const) {
+    test(`AC-8.55: ${w.name} width, ${lang}: pressing the calendar button on a scrolled wall goes to the top`, async ({ page }) => {
+      await page.setViewportSize({ width: w.width, height: w.height });
+      await openWall(page, "", lang);
+      const toggle = page.getByRole("button", { name: TEXT[lang].toggle });
+      for (const expanded of ["true", "false"]) {
+        await page.evaluate(() => {
+          window.scrollTo(0, 600);
+        });
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(400);
+        await toggle.click();
+        await expect(toggle).toHaveAttribute("aria-expanded", expanded);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+        if (expanded === "true") {
+          // The whole box is in view, below the pinned row, once its grid has loaded.
+          await expect(page.getByTestId("calendar-legend")).toBeInViewport({ ratio: 1 });
+          const pinned = await page.getByTestId("sticky-filters").boundingBox();
+          const box = await page.getByTestId("photo-calendar").boundingBox();
+          if (!pinned || !box) throw new Error("layout element missing");
+          expect(box.y).toBeGreaterThanOrEqual(pinned.y + pinned.height - 1);
+          expect(await page.evaluate(() => window.scrollY)).toBe(0);
+        }
+      }
+    });
+  }
+}
+
 // The ui Button turns pointer events off when disabled; a day without photos still needs its tooltip.
 test("regression: hovering a day without photos shows its tooltip, inside the calendar box", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });

@@ -251,6 +251,8 @@ export function GalleryPage() {
             aria-controls={calendarId}
             onClick={() => {
               setCalendarOpen((o) => !o);
+              // The button is pinned but the box is not: bring the box into view (AC-8.55).
+              window.scrollTo(0, 0);
             }}
             className="shrink-0 gap-1 rounded-full max-sm:hidden bg-calendar-toggle font-normal leading-5 whitespace-nowrap text-calendar-toggle-foreground hover:bg-calendar-toggle/85"
           >
