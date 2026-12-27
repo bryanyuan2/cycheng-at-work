@@ -108,10 +108,9 @@ describe("common tags in the sidebar", () => {
       await user.click(entry(tagGroup(lang), "street"));
       await user.clear(within(tagGroup(lang)).getByRole("searchbox"));
       expect(tagTexts(lang)).toEqual(["street5", "sea4", "cat2", "dog2", "zebra0"]);
-      // Two tags: photos having both.
+      // Another tag replaces it, so it is listed no more.
       await user.click(entry(tagGroup(lang), "sea"));
-      await waitFor(() => expect(thumbs()).toEqual([id(2), id(1), id(0)]));
-      await user.click(entry(tagGroup(lang), "street"));
+      await waitFor(() => expect(thumbs()).toHaveLength(4));
       expect(tagTexts(lang)).toEqual(["sea4", "cat2", "dog2", "zebra0"]);
     });
   }

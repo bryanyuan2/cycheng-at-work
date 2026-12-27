@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The filter sidebar (W4.93; AC-7.21 and AC-7.26): groups, counts, combining, years, tag search, and
+// The filter sidebar (W4.93; AC-7.21 and AC-7.26): groups, counts, single choice, years, tag search, and
 // the wall heading that names the filter.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -58,7 +58,7 @@ describe("admin sidebar", () => {
     expect(texts(sidebarGroup("en", "admin.sidebar.todo"))).toEqual([`${tr("en", "admin.filing.unfiled")}1`]);
   });
 
-  it("AC-7.21: one year at a time, Unknown year included; choosing it again clears it", async () => {
+  it("AC-7.21: one year at a time; Unknown year and a year turn each other off; choosing it again clears it", async () => {
     const { user } = await setup();
     await user.click(entry(sidebar("en"), "2024"));
     await waitFor(() => expect(thumbs()).toEqual([id(2), id(1), id(0)]));
@@ -73,30 +73,59 @@ describe("admin sidebar", () => {
     await waitFor(() => expect(thumbs()).toHaveLength(7));
   });
 
-  it("AC-7.21: entries combine, counts never change, All photos clears every filter, and the heading names them", async () => {
+  const pressed = () => entriesIn(sidebar("en")).filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.querySelector("span")?.textContent);
+  const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+
+  it("AC-7.21: one label at a time across the groups; choosing it again clears it", async () => {
     const { user } = await setup();
-    const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+    const labels: [string, number[]][] = [
+      ["2024", [2, 1, 0]],
+      ["x", [3, 1, 0, 6]],
+      [tr("en", "admin.filter.hidden"), [1, 6]],
+      ["y", [0]],
+      [tr("en", "admin.filing.filed"), [3, 1, 0, 6]],
+      ["2023", [4, 3]],
+    ];
+    for (const [label, ids] of labels) {
+      await user.click(entry(sidebar("en"), label));
+      await waitFor(() => expect([...thumbs()].sort()).toEqual(ids.map(id).sort()));
+      expect(pressed()).toEqual([label]);
+      expect(heading()).toBe(label);
+    }
+    await user.click(entry(sidebar("en"), "2023"));
+    expect(pressed()).toEqual([tr("en", "admin.sidebar.all")]);
+  });
+
+  it("AC-7.21: the To do entries combine with each other and with a label, counts never change, and All photos clears everything", async () => {
+    const { user } = await setup();
+    const [unfiled, unknown, hidden] = [tr("en", "admin.filing.unfiled"), tr("en", "admin.years.unknown"), tr("en", "admin.filter.hidden")];
     const before = texts(sidebar("en"));
     expect(heading()).toBe(tr("en", "admin.sidebar.all"));
     await user.click(en("admin.filing.unfiled"));
+    await user.click(en("admin.years.unknown"));
+    await waitFor(() => expect(thumbs()).toEqual([id(5)]));
+    expect(pressed()).toEqual([unfiled, unknown]);
+    expect(heading()).toBe(`${unfiled} · ${unknown}`);
+    expect(screen.getByText(tr("en", "admin.wall.count", { count: 1 }))).toBeInTheDocument();
+
+    // A year turns Unknown year off and keeps Unfiled.
     await user.click(entry(sidebar("en"), "2023"));
     await waitFor(() => expect(thumbs()).toEqual([id(4)]));
-    expect(heading()).toBe(`${tr("en", "admin.filing.unfiled")} · 2023`);
-    expect(screen.getByText(tr("en", "admin.wall.count", { count: 1 }))).toBeInTheDocument();
-    expect(en("admin.sidebar.all")).toHaveAttribute("aria-pressed", "false");
+    expect(pressed()).toEqual([unfiled, "2023"]);
+    // Unknown year turns the year off; a tag turns Unfiled off.
+    await user.click(en("admin.years.unknown"));
+    expect(pressed()).toEqual([unfiled, unknown]);
+    await user.click(entry(sidebar("en"), "x"));
+    await waitFor(() => expect(thumbs()).toEqual([id(6)]));
+    expect(pressed()).toEqual([unknown, "x"]);
+    await user.click(en("admin.filter.hidden"));
+    expect(pressed()).toEqual([unknown, hidden]);
+    expect(heading()).toBe(`${unknown} · ${hidden}`);
+    expect(texts(sidebar("en"))).toEqual(before);
 
     await user.click(en("admin.sidebar.all"));
     await waitFor(() => expect(thumbs()).toHaveLength(7));
-    expect(en("admin.sidebar.all")).toHaveAttribute("aria-pressed", "true");
-    expect(en("admin.filing.unfiled")).toHaveAttribute("aria-pressed", "false");
-
-    // A tag, Hidden and Unknown year together: photo 6 only.
-    await user.click(entry(sidebar("en"), "x"));
-    await user.click(en("admin.filter.hidden"));
-    await user.click(en("admin.years.unknown"));
-    await waitFor(() => expect(thumbs()).toEqual([id(6)]));
-    expect(heading()).toBe(`${tr("en", "admin.years.unknown")} · ${tr("en", "admin.filter.hidden")} · x`);
-    expect(texts(sidebar("en"))).toEqual(before);
+    expect(pressed()).toEqual([tr("en", "admin.sidebar.all")]);
   });
 
   it("AC-7.21: changing an entry clears the selection, and Manage opens tag management", async () => {

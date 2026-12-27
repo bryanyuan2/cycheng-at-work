@@ -1,12 +1,13 @@
 // The filter sidebar (W4.93, AC-7.21, AC-7.26): what is left to organize first, then photos, common
-// tags with a search over every tag, and years. Entries combine; counts are over all photos and do not
-// follow the filters. Below `lg` the sidebar is folded behind a button that names the current filter.
+// tags with a search over every tag, and years. One label is on at a time; only the
+// "To do" entries can be on together, with or without a label. Counts are over all photos and do not follow
+// the filters. Below `lg` the sidebar is folded behind a button that names the current filter.
 
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Button, Input, cn, useTranslation } from "@gallery/ui";
-import { hasFilters, NO_FILTERS } from "../filters.ts";
-import type { Filing, FilingCounts, Filters, YearCounts } from "../filters.ts";
+import { hasFilters, isLabel, NO_FILTERS, toggleLabel, toggleTodo } from "../filters.ts";
+import type { FilingCounts, Filters, Label, Todo, YearCounts } from "../filters.ts";
 
 /** Years listed before "Show all". */
 export const RECENT_YEARS = 4;
@@ -85,22 +86,21 @@ export function Sidebar(props: SidebarProps) {
   const [everyTag, setEveryTag] = useState(false);
   const [everyYear, setEveryYear] = useState(false);
 
-  const pickFiling = (value: Filing) => {
-    onChange({ ...filters, filing: filters.filing === value ? null : value });
+  const { label } = filters;
+  const tag = label?.kind === "tag" ? label.tag : null;
+  const pick = (value: Label) => {
+    onChange(toggleLabel(filters, value));
   };
-  const pickYear = (value: number | "unknown") => {
-    onChange({ ...filters, year: filters.year === value ? null : value });
-  };
-  const toggleTag = (tag: string) => {
-    onChange({ ...filters, tags: filters.tags.includes(tag) ? filters.tags.filter((s) => s !== tag) : [...filters.tags, tag] });
+  const toggle = (value: Todo) => {
+    onChange(toggleTodo(filters, value));
   };
 
   const term = search.trim().toLowerCase();
   const counts = new Map(allTags.map((x) => [x.name, x.count]));
   // A selected tag always stays in view, also when it is not a common tag.
-  const extra = filters.tags.filter((s) => !listedTags.some((x) => x.name === s)).map((name) => ({ name, count: counts.get(name) ?? 0 }));
+  const extra = tag === null || listedTags.some((x) => x.name === tag) ? [] : [{ name: tag, count: counts.get(tag) ?? 0 }];
   const tags = term !== "" ? allTags.filter((x) => x.name.toLowerCase().includes(term)) : everyTag ? allTags : [...extra, ...listedTags];
-  const shownYears = everyYear ? years.years : years.years.filter((y, i) => i < RECENT_YEARS || y.year === filters.year);
+  const shownYears = everyYear ? years.years : years.years.filter((y, i) => i < RECENT_YEARS || isLabel(filters, { kind: "year", year: y.year }));
 
   return (
     <nav
@@ -126,18 +126,18 @@ export function Sidebar(props: SidebarProps) {
             <Entry
               label={t("admin.filing.unfiled")}
               count={filing.unfiled}
-              selected={filters.filing === "unfiled"}
+              selected={filters.todo.includes("unfiled")}
               onClick={() => {
-                pickFiling("unfiled");
+                toggle("unfiled");
               }}
             />
             {years.unknown > 0 ? (
               <Entry
                 label={t("admin.years.unknown")}
                 count={years.unknown}
-                selected={filters.year === "unknown"}
+                selected={filters.todo.includes("unknownYear")}
                 onClick={() => {
-                  pickYear("unknown");
+                  toggle("unknownYear");
                 }}
               />
             ) : null}
@@ -157,17 +157,17 @@ export function Sidebar(props: SidebarProps) {
             <Entry
               label={t("admin.filing.filed")}
               count={filing.filed}
-              selected={filters.filing === "filed"}
+              selected={isLabel(filters, { kind: "filed" })}
               onClick={() => {
-                pickFiling("filed");
+                pick({ kind: "filed" });
               }}
             />
             <Entry
               label={t("admin.filter.hidden")}
               count={hiddenCount}
-              selected={filters.hidden}
+              selected={isLabel(filters, { kind: "hidden" })}
               onClick={() => {
-                onChange({ ...filters, hidden: !filters.hidden });
+                pick({ kind: "hidden" });
               }}
             />
           </ul>
@@ -198,9 +198,9 @@ export function Sidebar(props: SidebarProps) {
                 key={x.name}
                 label={x.name}
                 count={x.count}
-                selected={filters.tags.includes(x.name)}
+                selected={x.name === tag}
                 onClick={() => {
-                  toggleTag(x.name);
+                  pick({ kind: "tag", tag: x.name });
                 }}
               />
             ))}
@@ -231,9 +231,9 @@ export function Sidebar(props: SidebarProps) {
                 key={year}
                 label={String(year)}
                 count={count}
-                selected={filters.year === year}
+                selected={isLabel(filters, { kind: "year", year })}
                 onClick={() => {
-                  pickYear(year);
+                  pick({ kind: "year", year });
                 }}
               />
             ))}

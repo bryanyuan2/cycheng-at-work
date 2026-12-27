@@ -1,39 +1,78 @@
-// Thumbnail wall filters: tags, year, filing status, hidden. Pure functions.
+// Thumbnail wall filters: the "To do" entries, which combine, and one label. Pure functions.
 
 import type { Photo } from "@gallery/shared";
 
 /** A photo is filed when it has at least one tag; its year never counts (W4.92). */
-export type Filing = "unfiled" | "filed";
-
 export function isFiled(p: Photo): boolean {
   return p.tags.length > 0;
 }
 
+/** A sidebar entry outside "To do". */
+export type Label =
+  | { kind: "filed" }
+  | { kind: "hidden" }
+  | { kind: "tag"; tag: string }
+  /** Dated photos of this year only. */
+  | { kind: "year"; year: number };
+
+/** An entry of the "To do" group: photos with no tag, photos without an EXIF date. */
+export type Todo = "unfiled" | "unknownYear";
+
 export interface Filters {
-  /** Only this year (dated photos), "unknown" for photos without an EXIF date; null for every year. */
-  year: number | "unknown" | null;
-  /** Only photos carrying every one of these tags; empty for any tag. */
-  tags: readonly string[];
-  /** Only unfiled photos (no tag) or only filed ones (at least one tag); null for both (W4.92). */
-  filing: Filing | null;
-  /** Only hidden photos. */
-  hidden: boolean;
+  /** Several can be on at once; photos meet all of them. */
+  todo: readonly Todo[];
+  /** At most one label at a time (owner decision, 2026-12-27); it combines with `todo`. */
+  label: Label | null;
 }
 
-export const NO_FILTERS: Filters = { year: null, tags: [], filing: null, hidden: false };
+export const NO_FILTERS: Filters = { todo: [], label: null };
 
 export function hasFilters(f: Filters): boolean {
-  return f.year !== null || f.tags.length > 0 || f.filing !== null || f.hidden;
+  return f.todo.length > 0 || f.label !== null;
+}
+
+export function isLabel(f: Filters, label: Label): boolean {
+  const on = f.label;
+  if (on === null || on.kind !== label.kind) return false;
+  if (on.kind === "tag" && label.kind === "tag") return on.tag === label.tag;
+  if (on.kind === "year" && label.kind === "year") return on.year === label.year;
+  return true;
+}
+
+/** No photo can meet both: an unfiled photo has no tag, and an undated one no year. */
+function excludes(todo: Todo, label: Label): boolean {
+  return todo === "unfiled" ? label.kind === "tag" || label.kind === "filed" : label.kind === "year";
+}
+
+/** Chooses a label in place of the one before, or clears it when it was chosen already. */
+export function toggleLabel(f: Filters, label: Label): Filters {
+  if (isLabel(f, label)) return { ...f, label: null };
+  return { todo: f.todo.filter((x) => !excludes(x, label)), label };
+}
+
+/** Turns a "To do" entry on or off, keeping the others. */
+export function toggleTodo(f: Filters, todo: Todo): Filters {
+  if (f.todo.includes(todo)) return { ...f, todo: f.todo.filter((x) => x !== todo) };
+  return { todo: [...f.todo, todo], label: f.label !== null && excludes(todo, f.label) ? null : f.label };
+}
+
+function matchesLabel(p: Photo, label: Label): boolean {
+  switch (label.kind) {
+    case "filed":
+      return isFiled(p);
+    case "hidden":
+      return p.hidden;
+    case "tag":
+      return p.tags.includes(label.tag);
+    case "year":
+      return p.year === label.year && p.dateSource !== "file";
+  }
 }
 
 export function matchesFilters(p: Photo, f: Filters): boolean {
-  if (f.year === "unknown") {
-    if (p.dateSource !== "file") return false;
-  } else if (f.year !== null && (p.year !== f.year || p.dateSource === "file")) return false;
-  if (!f.tags.every((tag) => p.tags.includes(tag))) return false;
-  if (f.filing !== null && isFiled(p) !== (f.filing === "filed")) return false;
-  if (f.hidden && !p.hidden) return false;
-  return true;
+  if (f.todo.includes("unfiled") && isFiled(p)) return false;
+  if (f.todo.includes("unknownYear") && p.dateSource !== "file") return false;
+  return f.label === null || matchesLabel(p, f.label);
 }
 
 /** Photos that pass the filters, keeping the given (canonical) order. */

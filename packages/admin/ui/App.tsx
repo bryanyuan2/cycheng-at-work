@@ -24,7 +24,7 @@ import type { AdminApi } from "./api.ts";
 import type { UiConfig } from "./boot.ts";
 import { groupByDay } from "./days.ts";
 import { applyFilters, filingCountsOf, NO_FILTERS, yearCountsOf } from "./filters.ts";
-import type { Filters } from "./filters.ts";
+import type { Filters, Label } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
 import { addIds, clickSelect, EMPTY_SELECTION, orderedSelection, removeIds, selectAll, selectOnly, stepFrom } from "./selection.ts";
 import type { Selection } from "./selection.ts";
@@ -331,11 +331,22 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
     setFailedThumbs((prev) => (prev.has(id) ? prev : new Set([...prev, id])));
   };
   const pending = unsavedCount(saved, data);
+  const labelName = (label: Label): string => {
+    switch (label.kind) {
+      case "filed":
+        return t("admin.filing.filed");
+      case "hidden":
+        return t("admin.filter.hidden");
+      case "tag":
+        return label.tag;
+      case "year":
+        return String(label.year);
+    }
+  };
   const filterNames = [
-    ...(filters.filing === null ? [] : [t(`admin.filing.${filters.filing}`)]),
-    ...(filters.year === null ? [] : [filters.year === "unknown" ? t("admin.years.unknown") : String(filters.year)]),
-    ...(filters.hidden ? [t("admin.filter.hidden")] : []),
-    ...filters.tags,
+    ...(filters.todo.includes("unfiled") ? [t("admin.filing.unfiled")] : []),
+    ...(filters.todo.includes("unknownYear") ? [t("admin.years.unknown")] : []),
+    ...(filters.label === null ? [] : [labelName(filters.label)]),
   ];
   const filterText = filterNames.length === 0 ? t("admin.sidebar.all") : filterNames.join(FILTER_SEPARATOR);
   const single = selectedIds.length === 1 && data ? data.photos[selectedIds[0] as string] : undefined;
