@@ -23,7 +23,7 @@ import { ApiError } from "./api.ts";
 import type { AdminApi } from "./api.ts";
 import type { UiConfig } from "./boot.ts";
 import { groupByDay } from "./days.ts";
-import { applyFilters, filingCountsOf, NO_FILTERS, yearCountsOf } from "./filters.ts";
+import { applyFilters, filingCountsOf, INITIAL_FILTERS, yearCountsOf } from "./filters.ts";
 import type { Filters, Label } from "./filters.ts";
 import { downloadGpsCount } from "./gps.ts";
 import { addIds, clickSelect, EMPTY_SELECTION, orderedSelection, removeIds, selectAll, selectOnly, stepFrom } from "./selection.ts";
@@ -108,7 +108,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
     featuredTags: [],
     featuredLimit: DEFAULT_FEATURED_LIMIT,
   });
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS);
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [current, setCurrent] = useState<string | null>(null);
   const [failedThumbs, setFailedThumbs] = useState<ReadonlySet<string>>(new Set());

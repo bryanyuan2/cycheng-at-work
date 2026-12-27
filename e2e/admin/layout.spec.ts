@@ -44,6 +44,16 @@ test.afterAll(async () => {
   rmSync(root, { recursive: true, force: true });
 });
 
+/** The tool opens on Unfiled (AC-7.21); this shows every photo, opening the folded sidebar when there is one. */
+async function showAllPhotos(page: Page, lang: string) {
+  await page.locator('[data-testid="thumb"]').first().waitFor();
+  const toggle = page.locator("nav button[aria-expanded]");
+  const folded = await toggle.isVisible();
+  if (folded) await toggle.click();
+  await page.locator("nav").getByRole("button", { name: lang === "en" ? /^All photos/ : /^全部相片/ }).click();
+  if (folded) await toggle.click();
+}
+
 async function expectNoHorizontalOverflow(page: Page, width: number) {
   const sizes = await page.evaluate(() => ({
     doc: document.documentElement.scrollWidth,
@@ -72,6 +82,7 @@ for (const theme of ["light", "dark"] as const) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(`${admin.url}/?lang=${lang}`);
         expect(await page.evaluate(() => document.documentElement.classList.contains("dark"))).toBe(theme === "dark");
+        await showAllPhotos(page, lang);
         const thumbs = page.locator('[data-testid="thumb"]');
         await expect(thumbs.first()).toBeVisible();
         await expectNoHorizontalOverflow(page, vp.width);
@@ -176,10 +187,10 @@ for (const lang of ["zh-TW", "en"] as const) {
       const toggle = sidebar.locator("button[aria-expanded]");
       if (vp.width < 1024) {
         await expect(unfiled).toBeHidden();
-        await expect(toggle).toHaveText(lang === "en" ? "Showing: All photos" : "顯示：全部相片");
+        await expect(toggle).toHaveText(lang === "en" ? "Showing: Unfiled" : "顯示：未歸檔");
         await toggle.click();
         await unfiled.click();
-        await expect(toggle).toHaveText(lang === "en" ? "Showing: Unfiled" : "顯示：未歸檔");
+        await expect(toggle).toHaveText(lang === "en" ? "Showing: All photos" : "顯示：全部相片");
         await expectNoHorizontalOverflow(page, vp.width);
       } else {
         await expect(toggle).toBeHidden();

@@ -27,6 +27,9 @@ export interface Filters {
 
 export const NO_FILTERS: Filters = { todo: [], label: null };
 
+/** On when the tool opens: what is left to organize (owner decision, 2026-12-27). */
+export const INITIAL_FILTERS: Filters = { todo: ["unfiled"], label: null };
+
 export function hasFilters(f: Filters): boolean {
   return f.todo.length > 0 || f.label !== null;
 }
