@@ -131,6 +131,64 @@ describe("batch panel rows", () => {
   });
 });
 
+describe("batch date taken", () => {
+  const list = () => [
+    makePhoto({ id: id(0), takenAt: "2024-01-01T10:00:00" }),
+    makePhoto({ id: id(1), takenAt: "2024-01-03T10:20:30+08:00" }),
+    makePhoto({ id: id(2), takenAt: "2026-11-02T09:00:00+08:00", dateSource: "file" }),
+  ];
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-7.30: names the current days, applies a date with or without a time to all in one step, then empties the fields (${lang})`, async () => {
+      const { user, sent } = await setup(list(), lang);
+      const t = (key: string, vars = {}) => tr(lang, key, vars);
+      await user.click(screen.getByRole("button", { name: t("admin.selection.selectAllInFilter", { count: 3 }) }));
+      const form = within(panel()).getByRole("form", { name: t("admin.edit.takenAt") });
+      const dateField = within(form).getByLabelText(t("admin.edit.takenAt"), { selector: "input" });
+      const timeField = within(form).getByLabelText(t("admin.edit.time"));
+      const button = within(form).getByRole("button", { name: t("admin.batch.applyDate", { count: 3 }) });
+      const range = t("admin.batch.dateRange", { from: "2024-01-01", to: "2024-01-03" });
+      expect(form).toHaveTextContent(t("admin.batch.dateSomeUnknown", { range, count: 1 }));
+      expect(button).toBeDisabled();
+      expect(form.compareDocumentPosition(rows()[0] as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+      fireEvent.change(dateField, { target: { value: "2025-12-20" } });
+      await user.click(button);
+      expect(dateField).toHaveValue("");
+      expect(form).toHaveTextContent("2025-12-20");
+      const byId = async () => Object.fromEntries((await sent()).photos.map((p) => [p.id, p]));
+      const dated = await byId();
+      expect([0, 1, 2].map((n) => dated[id(n)]?.takenAt)).toEqual([
+        "2025-12-20T10:00:00",
+        "2025-12-20T10:20:30+08:00",
+        "2025-12-20T00:00:00+08:00",
+      ]);
+      expect(Object.values(dated).every((p) => p.dateSource === "manual" && p.year === 2025)).toBe(true);
+
+      fireEvent.change(dateField, { target: { value: "2025-12-21" } });
+      fireEvent.change(timeField, { target: { value: "18:30" } });
+      await user.click(button);
+      expect(timeField).toHaveValue("");
+      const timed = await byId();
+      expect([0, 1, 2].map((n) => timed[id(n)]?.takenAt)).toEqual([
+        "2025-12-21T18:30:00",
+        "2025-12-21T18:30:00+08:00",
+        "2025-12-21T18:30:00+08:00",
+      ]);
+
+      await user.click(screen.getByRole("button", { name: t("admin.history.undo") }));
+      expect(form).toHaveTextContent("2025-12-20");
+      await user.click(screen.getByRole("button", { name: t("admin.history.undo") }));
+      expect(form).toHaveTextContent(t("admin.batch.dateSomeUnknown", { range, count: 1 }));
+    });
+  }
+
+  it("AC-7.30: a selection without any date says so", async () => {
+    const { user } = await setup(list().map((p) => ({ ...p, dateSource: "file" as const, year: undefined })));
+    await user.click(screen.getByRole("button", { name: tr("en", "admin.selection.selectAllInFilter", { count: 3 }) }));
+    expect(within(panel()).getByRole("form")).toHaveTextContent(tr("en", "admin.batch.dateAllUnknown"));
+  });
+});
+
 describe("single edit panel", () => {
   const list = () => [
     makePhoto({ id: id(0), takenAt: "2024-01-01T10:00:00", tags: ["sea"] }),
