@@ -12,8 +12,8 @@ const WIDTHS = [
 ] as const;
 
 const TEXT = {
-  "zh-TW": { group: "我的其他連結", tips: ["LinkedIn", "個人頁面"] },
-  en: { group: "Find me elsewhere", tips: ["LinkedIn", "Personal site"] },
+  "zh-TW": { group: "我的其他連結", tips: ["LinkedIn", "Portfolio"] },
+  en: { group: "Find me elsewhere", tips: ["LinkedIn", "Portfolio"] },
 } as const;
 
 for (const w of WIDTHS) {
@@ -83,16 +83,22 @@ test("AC-8.40: after clicking one contact button, hovering the other shows only 
   await expect(tips.nth(0)).toBeHidden();
 });
 
-test("AC-8.40: in the EVA theme the contact buttons are the calendar toggle's neon green", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await openWall(page, "", "en");
-  await page.getByRole("banner").getByRole("button", { name: "Toggle theme" }).click();
-  await page.getByRole("menuitemradio", { name: "EVA" }).click();
-  await expect(page.locator("html")).toHaveClass(/\beva\b/);
-  const links = page.getByRole("group", { name: TEXT.en.group }).getByRole("link");
-  await expect(links).toHaveCount(2);
-  for (const i of [0, 1]) {
-    await expect(links.nth(i)).toHaveCSS("background-color", "rgb(139, 240, 60)");
-    await expect(links.nth(i)).toHaveCSS("color", "rgb(18, 15, 28)");
-  }
-});
+for (const theme of ["Light", "Dark", "EVA"] as const) {
+  test(`AC-8.40: ${theme} theme: the contact links have no fill, border or shadow; both icons are the same LinkedIn blue square`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openWall(page, "", "en");
+    await page.getByRole("banner").getByRole("button", { name: "Toggle theme" }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+    const links = page.getByRole("group", { name: TEXT.en.group }).getByRole("link");
+    await expect(links).toHaveCount(2);
+    for (const i of [0, 1]) {
+      await expect(links.nth(i)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(links.nth(i)).toHaveCSS("border-top-width", "0px");
+      await expect(links.nth(i)).toHaveCSS("box-shadow", "none");
+      await expect(links.nth(i).locator("svg > path").first()).toHaveCSS("fill", "rgb(10, 102, 194)");
+    }
+    const [a, b] = [await links.nth(0).locator("svg").boundingBox(), await links.nth(1).locator("svg").boundingBox()];
+    expect(b?.width).toBe(a?.width);
+    expect(b?.y).toBe(a?.y);
+  });
+}

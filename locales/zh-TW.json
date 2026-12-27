@@ -449,10 +449,9 @@
     "contact": {
       "label": "我的其他連結",
       "linkedin": "LinkedIn（另開新分頁）",
-      "portfolio": "個人頁面（另開新分頁）",
-      "lead": "誰是 cycheng?",
+      "portfolio": "Portfolio（另開新分頁）",
       "linkedinTip": "LinkedIn",
-      "portfolioTip": "個人頁面"
+      "portfolioTip": "Portfolio"
     }
   },
   "download": {

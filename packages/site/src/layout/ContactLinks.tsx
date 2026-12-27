@@ -2,18 +2,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BriefcaseIcon, LinkedInIcon, cn } from "@gallery/ui";
 
-/** The owner's LinkedIn profile and personal site (owner request, 2026-12-25, AC-8.40). */
+/** The owner's LinkedIn profile and portfolio (owner request, 2026-12-25, AC-8.40). */
 export const CONTACT_LINKS = {
   linkedin: "https://www.linkedin.com/in/bryanyuan2/",
   portfolio: "https://bryanyuan2.github.io/",
 } as const;
 
-/**
- * Dark pill with light text (owner request, 2026-12-25), so it stands out as an invitation; on the
- * dark theme a light outline keeps it apart from the page, and the EVA theme fills it neon green.
- */
+/** The icon alone, with no fill behind it (owner decision, 2026-12-27); the link stays larger than the icon to be easy to hit. */
 const LINK_CLASS =
-  "inline-flex shrink-0 items-center justify-center rounded-full border border-contact-link-border bg-contact-link text-contact-link-foreground shadow-sm transition-colors hover:bg-contact-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "inline-flex shrink-0 items-center justify-center rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 /** Hover and keyboard-focus tooltip, styled like the photo calendar's day tooltip (owner request, 2026-12-25). */
 const TIP_CLASS =
@@ -29,9 +26,8 @@ function keyboardFocus(el: Element): boolean {
 }
 
 /**
- * "Who is cycheng?" followed by the LinkedIn and personal site links: round, filled icon buttons
- * (owner request, 2026-12-25: icons only, eye-catching), each named for screen readers and opening
- * in a new tab. Desktop only (owner request, 2026-12-25): hidden below the `lg` width.
+ * The LinkedIn logo and a matching portfolio icon (owner decision, 2026-12-27: icons only, no words
+ * before them), each named for screen readers and opening in a new tab. Desktop only (owner request, 2026-12-25): hidden below the `lg` width.
  */
 export function ContactLinks() {
   const { t } = useTranslation();
@@ -41,19 +37,16 @@ export function ContactLinks() {
     setActive((cur) => (cur === key ? null : cur));
   };
   const items = [
-    { key: "linkedin", href: CONTACT_LINKS.linkedin, label: t("site.contact.linkedin"), tip: t("site.contact.linkedinTip"), icon: <LinkedInIcon className="size-5" /> },
-    { key: "portfolio", href: CONTACT_LINKS.portfolio, label: t("site.contact.portfolio"), tip: t("site.contact.portfolioTip"), icon: <BriefcaseIcon className="size-5" /> },
+    { key: "linkedin", href: CONTACT_LINKS.linkedin, label: t("site.contact.linkedin"), tip: t("site.contact.linkedinTip"), icon: <LinkedInIcon className="size-7" /> },
+    { key: "portfolio", href: CONTACT_LINKS.portfolio, label: t("site.contact.portfolio"), tip: t("site.contact.portfolioTip"), icon: <BriefcaseIcon className="size-7" /> },
   ];
   return (
     <div
       role="group"
       aria-label={t("site.contact.label")}
       data-testid="contact-links"
-      className="hidden shrink-0 items-center gap-2 lg:flex"
+      className="hidden shrink-0 items-center gap-1 lg:flex"
     >
-      <span aria-hidden="true" className="text-sm font-semibold text-foreground">
-        {t("site.contact.lead")}
-      </span>
       {items.map((item) => (
         <span
           key={item.key}
