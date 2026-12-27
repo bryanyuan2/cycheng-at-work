@@ -73,28 +73,31 @@ describe("admin filing status", () => {
       await waitFor(() => expect(sorted(thumbs())).toEqual(sorted(UNFILED)));
       expect(filingEntry(lang, "unfiled")).toHaveAttribute("aria-pressed", "true");
 
-      // At most one at a time: Filed replaces Unfiled.
+      // Filed and Unfiled turn each other off.
       await user.click(filingEntry(lang, "filed"));
       await waitFor(() => expect(sorted(thumbs())).toEqual(sorted(FILED)));
       expect(filingEntry(lang, "filed")).toHaveAttribute("aria-pressed", "true");
       expect(filingEntry(lang, "unfiled")).toHaveAttribute("aria-pressed", "false");
 
-      // Combined with year, Hidden and a tag; counts never change.
+      // A label replaces Filed; Unfiled stays on with a year or Hidden, not with a tag; counts never change.
       const before = entryTexts(lang);
       await user.click(entry(sidebar(lang), "2024"));
       await waitFor(() => expect(sorted(thumbs())).toEqual(sorted([id(0), id(1)])));
-      await user.click(entry(sidebar(lang), tr(lang, "admin.filter.hidden")));
-      await waitFor(() => expect(thumbs()).toEqual([id(1)]));
-      await user.click(entry(sidebar(lang), "cat"));
-      await waitFor(() => expect(thumbs()).toEqual([id(1)]));
-      await user.click(entry(sidebar(lang), "2024"));
+      expect(filingEntry(lang, "filed")).toHaveAttribute("aria-pressed", "false");
       await user.click(filingEntry(lang, "unfiled"));
-      await waitFor(() => expect(thumbs()).toEqual([]));
+      await user.click(entry(sidebar(lang), "2023"));
+      await waitFor(() => expect(sorted(thumbs())).toEqual(sorted([id(3), id(4)])));
+      await user.click(entry(sidebar(lang), tr(lang, "admin.filter.hidden")));
+      await waitFor(() => expect(thumbs()).toEqual([id(4)]));
+      expect(filingEntry(lang, "unfiled")).toHaveAttribute("aria-pressed", "true");
+      await user.click(entry(sidebar(lang), "cat"));
+      await waitFor(() => expect(sorted(thumbs())).toEqual(sorted([id(1), id(2)])));
+      expect(filingEntry(lang, "unfiled")).toHaveAttribute("aria-pressed", "false");
       expect(entryTexts(lang)).toEqual(before);
 
-      // Choosing the selected chip again clears it.
-      await user.click(entry(sidebar(lang), "cat"));
-      await user.click(entry(sidebar(lang), tr(lang, "admin.filter.hidden")));
+      // Choosing the selected entry again clears it.
+      await user.click(filingEntry(lang, "unfiled"));
+      await waitFor(() => expect(sorted(thumbs())).toEqual(sorted(UNFILED)));
       await user.click(filingEntry(lang, "unfiled"));
       await waitFor(() => expect(thumbs()).toHaveLength(7));
       expect(filingEntry(lang, "unfiled")).toHaveAttribute("aria-pressed", "false");

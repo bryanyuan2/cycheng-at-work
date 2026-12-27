@@ -11,6 +11,7 @@ import {
   stepFrom,
 } from "../selection.ts";
 import { applyFilters, NO_FILTERS, yearCountsOf } from "../filters.ts";
+import type { Filters, Label } from "../filters.ts";
 import { makePhoto } from "../../test/fixtures.ts";
 
 const order = ["a", "b", "c", "d", "e", "f"];
@@ -93,16 +94,16 @@ describe("filters", () => {
   ];
   const ids = (f: Parameters<typeof applyFilters>[1]) => applyFilters(photos, f).map((p) => p.id[0]);
 
-  it("filters by year, tag, filing status and hidden, and combines them", () => {
+  it("filters by one label, by the To do entries, and by both", () => {
+    const label = (l: Label): Filters => ({ ...NO_FILTERS, label: l });
     expect(ids(NO_FILTERS)).toEqual(["0", "1", "2"]);
-    expect(ids({ ...NO_FILTERS, year: 2024 })).toEqual(["1", "2"]);
-    expect(ids({ ...NO_FILTERS, tags: ["cat"] })).toEqual(["0", "2"]);
-    expect(ids({ ...NO_FILTERS, filing: "unfiled" })).toEqual(["1"]);
-    expect(ids({ ...NO_FILTERS, filing: "filed" })).toEqual(["0", "2"]);
-    expect(ids({ ...NO_FILTERS, filing: "filed", hidden: true })).toEqual(["2"]);
-    expect(ids({ ...NO_FILTERS, hidden: true })).toEqual(["2"]);
-    expect(ids({ ...NO_FILTERS, year: 2024, tags: ["cat"] })).toEqual(["2"]);
-    expect(ids({ ...NO_FILTERS, tags: ["cat", "dog"] })).toEqual(["2"]);
+    expect(ids(label({ kind: "year", year: 2024 }))).toEqual(["1", "2"]);
+    expect(ids(label({ kind: "tag", tag: "cat" }))).toEqual(["0", "2"]);
+    expect(ids(label({ kind: "filed" }))).toEqual(["0", "2"]);
+    expect(ids(label({ kind: "hidden" }))).toEqual(["2"]);
+    expect(ids({ ...NO_FILTERS, todo: ["unfiled"] })).toEqual(["1"]);
+    expect(ids({ ...NO_FILTERS, todo: ["unfiled", "unknownYear"] })).toEqual([]);
+    expect(ids({ todo: ["unfiled"], label: { kind: "year", year: 2024 } })).toEqual(["1"]);
     expect(yearCountsOf(photos)).toEqual({ years: [{ year: 2024, count: 2 }, { year: 2023, count: 1 }], unknown: 0 });
   });
 });

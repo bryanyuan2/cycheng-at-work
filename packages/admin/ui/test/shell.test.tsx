@@ -25,7 +25,7 @@ function taggedPhotos(): Photo[] {
 }
 
 describe("admin tag filter", () => {
-  it("AC-7.14: the sidebar lists tags with counts; two tags show exactly the photos having both", async () => {
+  it("AC-7.14: the sidebar lists tags with counts; a second tag replaces the first", async () => {
     const photos = taggedPhotos();
     const { user } = await renderApp({ api: fakeApi(photos), lang: "en" });
     await waitFor(() => expect(thumbs()).toHaveLength(20));
@@ -37,10 +37,10 @@ describe("admin tag filter", () => {
 
     await user.click(entry(tags, "a"));
     await user.click(entry(tags, "b"));
-    expect(entry(tags, "a")).toHaveAttribute("aria-pressed", "true");
+    expect(entry(tags, "a")).toHaveAttribute("aria-pressed", "false");
     expect(entry(tags, "b")).toHaveAttribute("aria-pressed", "true");
-    const both = photos.filter((p) => p.tags.includes("a") && p.tags.includes("b")).map((p) => p.id);
-    await waitFor(() => expect(thumbs().sort()).toEqual([...both].sort()));
+    const withB = photos.filter((p) => p.tags.includes("b")).map((p) => p.id);
+    await waitFor(() => expect(thumbs().sort()).toEqual([...withB].sort()));
   });
 
   it("AC-7.14: there is no Filter button or panel, and changing filters clears the selection", async () => {
