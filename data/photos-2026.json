@@ -5436,6 +5436,144 @@
     "description": "",
     "downloadable": true,
     "exif": {
+      "camera": "Canon EOS R6m2",
+      "exposureBias": 0,
+      "exposureTime": 0.00625,
+      "fNumber": 5.6,
+      "focalLength": 31,
+      "iso": 640,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "97c177d8dd9c054d2fd35ce74b290308",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1665199,
+      "ext": "jpg",
+      "key": "originals/2026/12/97c177d8dd9c054d2fd35ce74b290308.jpg",
+      "mime": "image/jpeg",
+      "name": "07Yahoo20261218_0020.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T16:21:25+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:37.240Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R5",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 4,
+      "focalLength": 96,
+      "iso": 1600,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "7b5dde5a0a05bca8448bcb722e9d7ed5",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1713123,
+      "ext": "jpg",
+      "key": "originals/2026/12/7b5dde5a0a05bca8448bcb722e9d7ed5.jpg",
+      "mime": "image/jpeg",
+      "name": "33Yahoo20261218_0106.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T16:31:03+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:40.210Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R6m2",
+      "exposureBias": 0,
+      "exposureTime": 0.025,
+      "fNumber": 4,
+      "focalLength": 65,
+      "iso": 160,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "7324e17709fa70ea15537563044c5fec",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1415820,
+      "ext": "jpg",
+      "key": "originals/2026/12/7324e17709fa70ea15537563044c5fec.jpg",
+      "mime": "image/jpeg",
+      "name": "09Yahoo20261218_0121.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T16:32:09+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:39.031Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
       "camera": "Apple iPhone 16 Pro",
       "exposureBias": 0,
       "exposureTime": 0.008333333333333333,
@@ -5640,6 +5778,98 @@
     "description": "",
     "downloadable": true,
     "exif": {
+      "camera": "Canon EOS R5",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 4,
+      "focalLength": 40,
+      "iso": 1250,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "c529d150c6d7ea5c846a8d18f06dab70",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1676378,
+      "ext": "jpg",
+      "key": "originals/2026/12/c529d150c6d7ea5c846a8d18f06dab70.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_0961.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T18:34:09+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:49.804Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R5",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 4,
+      "focalLength": 37,
+      "iso": 1250,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "08616a078b0372350f52dcd33fac3f0d",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1625221,
+      "ext": "jpg",
+      "key": "originals/2026/12/08616a078b0372350f52dcd33fac3f0d.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_0976.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T18:36:06+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:51.113Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
       "camera": "Apple iPhone 16 Pro",
       "exposureBias": 0,
       "exposureTime": 0.05,
@@ -5742,6 +5972,52 @@
     "description": "",
     "downloadable": true,
     "exif": {
+      "camera": "Canon EOS R5",
+      "exposureBias": 0,
+      "exposureTime": 0.005,
+      "fNumber": 4,
+      "focalLength": 35,
+      "iso": 4000,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "8ddb103d5ea152b77e83fb2ea33c0241",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1510307,
+      "ext": "jpg",
+      "key": "originals/2026/12/8ddb103d5ea152b77e83fb2ea33c0241.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_3920.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T20:51:04+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:52.402Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
       "camera": "Apple iPhone 16 Pro",
       "exposureBias": 0,
       "exposureTime": 0.008264462809917356,
@@ -5837,6 +6113,144 @@
     "title": "",
     "uploadedAt": "2026-12-25T07:21:45.659Z",
     "width": 4284,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R6m2",
+      "exposureBias": 0,
+      "exposureTime": 0.00625,
+      "fNumber": 5.6,
+      "focalLength": 31,
+      "iso": 1000,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "c2853598a4c8f41060e52318e0baf36b",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1774785,
+      "ext": "jpg",
+      "key": "originals/2026/12/c2853598a4c8f41060e52318e0baf36b.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_3983.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T20:57:11+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:53.765Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R6m2",
+      "exposureBias": 0,
+      "exposureTime": 0.00625,
+      "fNumber": 5.6,
+      "focalLength": 24,
+      "iso": 1000,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "dfb8c33fbe63dbf490ccc04d451e90a7",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1730623,
+      "ext": "jpg",
+      "key": "originals/2026/12/dfb8c33fbe63dbf490ccc04d451e90a7.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_4013.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T21:01:26+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:55.058Z",
+    "width": 2500,
+    "year": 2026
+  },
+  {
+    "dateSource": "exif",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "Canon EOS R6m2",
+      "exposureBias": 0,
+      "exposureTime": 0.00625,
+      "fNumber": 5.6,
+      "focalLength": 26,
+      "iso": 1000,
+      "lens": "RF24-105mm F4 L IS USM"
+    },
+    "height": 1667,
+    "hidden": false,
+    "id": "8ffa7705874ffaf05ec6b7ed43745ad3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1754454,
+      "ext": "jpg",
+      "key": "originals/2026/12/8ffa7705874ffaf05ec6b7ed43745ad3.jpg",
+      "mime": "image/jpeg",
+      "name": "Yahoo20261218_4023.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1366,
+        "width": 2048
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [],
+    "takenAt": "2026-12-18T21:03:04+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:56.375Z",
+    "width": 2500,
     "year": 2026
   },
   {
