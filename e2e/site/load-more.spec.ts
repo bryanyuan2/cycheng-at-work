@@ -13,7 +13,7 @@ for (const w of WIDTHS) {
   for (const [lang, label] of [["zh-TW", "載入更多"], ["en", "Load more"]] as const) {
     test(`AC-8.72: ${w.name} width, ${lang}: the Load more button is centered in the footer and gone after one press`, async ({ page }) => {
       await page.setViewportSize({ width: w.width, height: w.height });
-      await page.goto(`./?year=all&lang=${lang}`);
+      await page.goto(`./?lang=${lang}`);
       const button = page.getByRole("button", { name: label, exact: true });
       await button.waitFor();
       const measure = () =>

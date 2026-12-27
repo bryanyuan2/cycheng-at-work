@@ -65,7 +65,7 @@ describe("tag chips one-line fit", () => {
       installIntersectionObserver();
       const user = userEvent.setup();
       const list = photos();
-      await renderSite(list, { lang, url: "/?year=all", source: fakeSource(list, { featuredTags: ["tag-k"], featuredLimit: 2 }) });
+      await renderSite(list, { lang, url: "/", source: fakeSource(list, { featuredTags: ["tag-k"], featuredLimit: 2 }) });
       await waitFor(() => {
         expect(wallIds()).toHaveLength(12);
       });
@@ -76,7 +76,7 @@ describe("tag chips one-line fit", () => {
 
       await user.click(screen.getByRole("menuitemradio", { name: "tag-i (4)" }));
       await waitFor(() => {
-        expect(location()).toBe("/?tag=tag-i&year=all");
+        expect(location()).toBe("/?tag=tag-i");
       });
       await waitFor(() => {
         expect(items()).toEqual([ALL[lang], "tag-a", "tag-b", "tag-c", "tag-d", "tag-e", "tag-i", others(6, lang)]);
@@ -97,7 +97,7 @@ describe("tag chips one-line fit", () => {
     stubWidths(true);
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=tag-l&year=all" });
+    await renderSite(photos(), { url: "/?tag=tag-l" });
     await waitFor(() => {
       expect(items()).toEqual(["全部標籤", "tag-a", "tag-b", "tag-c", "tag-d", "tag-l", others(7)]);
     });
@@ -113,7 +113,7 @@ describe("tag chips one-line fit", () => {
     stubWidths();
     installIntersectionObserver();
     const user = userEvent.setup();
-    await renderSite(photos(), { url: "/?tag=nowhere&year=all" });
+    await renderSite(photos(), { url: "/?tag=nowhere" });
     await waitFor(() => {
       expect(items()).toEqual(["全部標籤", "tag-a", "tag-b", "tag-c", "tag-d", "tag-e", "nowhere", others(7)]);
     });
@@ -124,7 +124,7 @@ describe("tag chips one-line fit", () => {
     await user.keyboard("{Escape}");
     await user.click(chip);
     await waitFor(() => {
-      expect(location()).toBe("/?year=all");
+      expect(location()).toBe("/");
     });
     await waitFor(() => {
       expect(items()).toEqual(["全部標籤", "tag-a", "tag-b", "tag-c", "tag-d", "tag-e", "tag-f", others(6)]);
@@ -153,7 +153,7 @@ describe("phone tag row", () => {
       stubPhone(true);
       installIntersectionObserver();
       const user = userEvent.setup();
-      await renderSite(photos(), { lang, url: "/?year=all&sort=oldest" });
+      await renderSite(photos(), { lang, url: "/?sort=oldest" });
       await waitFor(() => {
         expect(wallIds()).toHaveLength(12);
       });
@@ -162,10 +162,10 @@ describe("phone tag row", () => {
       expect(chips[1]).toHaveTextContent(/^tag-a12$/);
       for (const chip of chips) expect(chip).toHaveClass("h-11");
       await user.click(within(bar()).getByRole("button", { name: /^tag-i/ }));
-      expect(location()).toBe("/?tag=tag-i&sort=oldest&year=all");
+      expect(location()).toBe("/?tag=tag-i&sort=oldest");
       expect(within(bar()).getByRole("button", { name: /^tag-i/ })).toHaveAttribute("aria-pressed", "true");
       await user.click(within(bar()).getByRole("button", { name: ALL[lang] }));
-      expect(location()).toBe("/?sort=oldest&year=all");
+      expect(location()).toBe("/?sort=oldest");
     });
   }
 
@@ -173,7 +173,7 @@ describe("phone tag row", () => {
     stubPhone(false);
     stubWidths();
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     await waitFor(() => {
       expect(items()).toEqual(["全部標籤", "tag-a", "tag-b", "tag-c", "tag-d", "tag-e", "tag-f", others(6)]);
     });
@@ -346,7 +346,7 @@ describe("tags of the shown year", () => {
       await moreOptions(user, lang);
       await user.click(screen.getByRole("menuitemradio", { name: allYears("team", 2) }));
       await waitFor(() => {
-        expect(location()).toBe("/?tag=team&sort=oldest&year=all");
+        expect(location()).toBe("/?tag=team&sort=oldest");
       });
       await waitFor(() => {
         expect(wallIds()).toHaveLength(2);
@@ -374,7 +374,7 @@ describe("tags of the shown year", () => {
     expect(options).toHaveLength(3);
     await user.click(screen.getByRole("menuitemradio", { name: "food（所有年份 1）" }));
     await waitFor(() => {
-      expect(location()).toBe("/?tag=food&year=all");
+      expect(location()).toBe("/?tag=food");
     });
   });
 });

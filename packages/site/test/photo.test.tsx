@@ -352,7 +352,7 @@ describe("return button (W4.2)", () => {
     await user.click(link);
     await screen.findByTestId("photo-details");
     expect(location()).toBe(`/photo/${ID}`);
-    await user.click(screen.getByRole("button", { name: "回到 2024 年相片" }));
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=cat&sort=oldest");
     });
@@ -401,7 +401,7 @@ describe("default sort on the photo page (W4.2)", () => {
     for (const [wallUrl, expected] of [
       ["/?sort=oldest", "/?tag=cat&sort=oldest"],
       // Tags and the year are independent: the wall's year stays (AC-8.68, 2026-12-25).
-      ["/?sort=added&year=all", "/?tag=cat&sort=added&year=all"],
+      ["/?sort=added", "/?tag=cat&sort=added"],
       ["/?sort=added", "/?tag=cat&sort=added"],
       ["/", "/?tag=cat"],
     ] as const) {

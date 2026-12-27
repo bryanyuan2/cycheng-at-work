@@ -46,7 +46,7 @@ describe("panels", () => {
   it("tag management renames, merges, deletes and edits aliases through the core operations", async () => {
     const api = fakeApi(photos(), { travel: ["journey"] });
     const { user } = await renderApp({ api, lang: "en" });
-    await user.click(screen.getByRole("button", { name: tr("en", "admin.sidebar.manage") }));
+    await user.click(await screen.findByRole("button", { name: tr("en", "admin.sidebar.manage") }));
     const dialog = await screen.findByRole("dialog", { name: tr("en", "admin.tags.manage") });
     const d = within(dialog);
     await user.click(d.getByRole("button", { name: /^trip/ }));

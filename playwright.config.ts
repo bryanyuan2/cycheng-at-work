@@ -24,6 +24,8 @@ export default defineConfig({
         SITE_DATA_DIR: resolve("e2e/site/.data"),
         VITE_BASE_PATH: SITE_BASE,
         VITE_CDN_BASE_URL: `http://127.0.0.1:${SITE_PORT}/cdn`,
+        // No service runs here; the view count spec answers these requests itself.
+        VITE_COUNTER_URL: `http://127.0.0.1:${SITE_PORT}/counter`,
       },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

@@ -111,10 +111,10 @@ describe("position and return button", () => {
   it("AC-8.81 AC-8.41: opened from the wall both follow its filters", async () => {
     const tagged = await openFromWall(list, "/?tag=cat");
     expect(screen.getByText("第 2 張，共 2 張")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "回到 2024 年相片" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "回主頁" })).toBeInTheDocument();
     tagged.unmount();
     // Nothing is counted from files that are not there yet; the last loaded photo brings the next file.
-    const { source, user } = await openFromWall(list, "/?year=all");
+    const { source, user } = await openFromWall(list, "/");
     expect(screen.getByText("第 2 張，共 4 張")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "回主頁" })).toBeInTheDocument();
     const { calls } = source as ReturnType<typeof fakeSource>;
@@ -145,7 +145,7 @@ describe("next photo in a file that failed to load", () => {
       },
     };
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const { user } = await openFromWall(list, "/?year=all", ID, source);
+    const { user } = await openFromWall(list, "/", ID, source);
     await waitFor(() => {
       expect(tries).toBe(1);
     });
@@ -207,7 +207,7 @@ describe("same-day strip", () => {
     await waitFor(() => {
       expect(location()).toBe(`/photo/${photoId("late")}`);
     });
-    await user.click(screen.getByRole("button", { name: "回到 2024 年相片" }));
+    await user.click(screen.getByRole("button", { name: "回主頁" }));
     await waitFor(() => {
       expect(location()).toBe("/?tag=party&sort=oldest");
     });

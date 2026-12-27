@@ -15,6 +15,6 @@ export { PhotoFrame, type PhotoFrameProps } from "./components/photo-frame.tsx";
 export { Showcase } from "./showcase/Showcase.tsx";
 export { AppHeader, LanguageMenu, ThemeMenu, THEME_CHOICES, isThemeChoice, HEADER_NAV_LINK_CLASS, type AppHeaderProps } from "./shell/AppHeader.tsx";
 export { PhoneHeader, ShellMenu, type PhoneHeaderProps, type ShellMenuProps } from "./shell/PhoneHeader.tsx";
-export { CheckIcon, SortIcon, FilterIcon, GlobeIcon, SunIcon, MoonIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, DownloadIcon, MoreIcon, CloseIcon, LinkIcon, ArrowLeftIcon, LinkedInIcon, BriefcaseIcon } from "./shell/icons.tsx";
+export { CheckIcon, SortIcon, FilterIcon, GlobeIcon, SunIcon, MoonIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, DownloadIcon, MoreIcon, CloseIcon, LinkIcon, ArrowLeftIcon, LinkedInIcon, BriefcaseIcon, EyeIcon } from "./shell/icons.tsx";
 export { exifSummary, shootingSummary, focalLengthText, apertureText, shutterText, isoText, biasText, EXIF_SEPARATOR, type ExifSummaryInput, type ShootingSummaryInput } from "./photo/exif.ts";
 export { resizedImageUrl, placeholderLabel, type PlaceholderImage } from "./lib/image-url.ts";

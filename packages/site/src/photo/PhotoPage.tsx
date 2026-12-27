@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { isMd5, type GalleryIndex, type Photo } from "@gallery/shared";
 import {
@@ -19,7 +19,8 @@ import { imageUrl } from "../env.ts";
 import { CommentsSlot } from "../features/comments/CommentsSlot.tsx";
 import { DownloadSlot } from "../features/download/DownloadSlot.tsx";
 import { MapSlot } from "../features/map/MapSlot.tsx";
-import { defaultYear, parseFilters, resolveYear, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
+import { ViewCount } from "../features/views/ViewCount.tsx";
+import { parseFilters, serializeFilters, DEFAULT_FILTERS } from "../gallery/filters.ts";
 import { usePhone } from "../gallery/use-phone.ts";
 import { PhoneMenu } from "../layout/PhoneMenu.tsx";
 import { NotFound } from "../layout/NotFound.tsx";
@@ -98,8 +99,7 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
 
   // Previous and next follow the wall's filters and order; a pasted link uses the default order.
   const wallFilters = useMemo(() => (fromWall ? parseFilters(fromWall.search) : DEFAULT_FILTERS), [fromWall]);
-  // The wall showed the default year for a missing `year`; stay inside it (AC-8.68).
-  const shown = useMemo(() => (fromWall ? resolveYear(wallFilters, defaultYear(index, new Date())) : undefined), [fromWall, wallFilters, index]);
+  const shown = fromWall ? wallFilters : undefined;
   const place = useMemo(() => photoPlace(photo, shown, index, snapshot), [photo, shown, index, snapshot]);
   const sameDay = useMemo(() => sameDayPhotos(photo, wallFilters.sort, snapshot), [photo, wallFilters.sort, snapshot]);
 
@@ -159,99 +159,105 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
   const pageUrl = usePhotoUrl(photo.id);
   // Phones show the medium image (AC-8.77); structured data always names the large one.
   const src = imageUrl(phone ? "medium" : "large", photo);
+  // The frame has no load callback, so the page listens on the way down to the main image.
+  const [settledId, setSettledId] = useState<string>();
+  const onImageSettled = (e: SyntheticEvent) => {
+    if (e.target instanceof HTMLImageElement && e.target.getAttribute("src") === src) setSettledId(photo.id);
+  };
   const position = place.position && { position: formatNumber(place.position.at, lang), total: formatNumber(place.position.total, lang) };
   const jsonLd = imageObjectJsonLd({ name, contentUrl: imageUrl("large", photo), pageUrl, license: photo.license, lang, config });
 
   return (
-    <>
-      {/* On phones the toolbar lies over the app header's place (AC-8.86). */}
-      <div className={phone ? "-mt-14" : undefined}>
-        <PhotoFrame
-          src={src}
-          placeholderSrc={imageUrl("thumb", photo)}
-          alt={photoAlt(photo, t, lang)}
-          width={photo.sizes.large.width}
-          height={photo.sizes.large.height}
-          controls={
-            <>
-              <Button variant="ghost" className={cn(TOOL_BUTTON_CLASS, "-ml-3 font-semibold sm:px-3")} onClick={back}>
-                <ArrowLeftIcon />
-                <span className="max-sm:sr-only">{typeof shown?.year === "number" ? t("photo.closeYear", { year: shown.year }) : t("photo.close")}</span>
-              </Button>
-              {position ? (
-                <p data-testid="photo-position" className="text-sm whitespace-nowrap text-muted-foreground">
-                  <span className="max-sm:sr-only">{t("photo.position", position)}</span>
-                  <span aria-hidden="true" className="sm:hidden">
-                    {t("photo.positionShort", position)}
-                  </span>
-                </p>
-              ) : null}
-              <div data-phone-header={phone ? "" : undefined} className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
-                <CopyLinkButton id={photo.id} />
-                <DownloadSlot photo={photo} />
-                {phone ? <PhoneMenu /> : null}
-              </div>
-            </>
-          }
-          previous={
-            <Button
-              size="icon"
-              className={SIDE_BUTTON_CLASS}
-              aria-label={t("photo.prev")}
-              disabled={!place.prev}
-              onClick={() => {
-                go(place.prev);
-              }}
-            >
-              <ChevronLeftIcon className="size-6" />
+    // On phones the toolbar lies over the app header's place (AC-8.86).
+    <div className={phone ? "-mt-14" : "contents"} onLoadCapture={onImageSettled} onErrorCapture={onImageSettled}>
+      <PhotoFrame
+        src={src}
+        placeholderSrc={imageUrl("thumb", photo)}
+        alt={photoAlt(photo, t, lang)}
+        width={photo.sizes.large.width}
+        height={photo.sizes.large.height}
+        controls={
+          <>
+            <Button variant="ghost" className={cn(TOOL_BUTTON_CLASS, "-ml-3 font-semibold sm:px-3")} onClick={back}>
+              <ArrowLeftIcon />
+              <span className="max-sm:sr-only">{typeof shown?.year === "number" ? t("photo.closeYear", { year: shown.year }) : t("photo.close")}</span>
             </Button>
-          }
-          next={
-            <Button
-              size="icon"
-              className={SIDE_BUTTON_CLASS}
-              aria-label={t("photo.next")}
-              disabled={!place.next && !failed}
-              onClick={goNext}
-            >
-              <ChevronRightIcon className="size-6" />
-            </Button>
-          }
-          below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
-          details={
-            <div data-testid="photo-details" className="flex flex-col gap-4">
-              <h1 className="text-xl font-semibold break-words">{name}</h1>
-              {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
-              {photo.tags.length > 0 ? (
-                <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">
-                  {photo.tags.map((tag) => (
-                    <TagChip
-                      key={tag}
-                      label={tag}
-                      // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
-                      selected
-                      icon={<CheckIcon />}
-                      onClick={() => {
-                        // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
-                        // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
-                        const search = serializeFilters({ ...wallFilters, tags: [tag] }).toString();
-                        void navigate({ pathname: "/", search: `?${search}` });
-                      }}
-                    />
-                  ))}
-                </section>
-              ) : null}
-              <ExifSection photo={photo} />
-              <LicenseInfo license={photo.license} config={config} />
-              <MapSlot photo={photo} />
+            {position ? (
+              <p data-testid="photo-position" className="text-sm whitespace-nowrap text-muted-foreground">
+                <span className="max-sm:sr-only">{t("photo.position", position)}</span>
+                <span aria-hidden="true" className="sm:hidden">
+                  {t("photo.positionShort", position)}
+                </span>
+              </p>
+            ) : null}
+            <div data-phone-header={phone ? "" : undefined} className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
+              <CopyLinkButton id={photo.id} />
+              <DownloadSlot photo={photo} />
+              {phone ? <PhoneMenu /> : null}
             </div>
-          }
-        />
-      </div>
+          </>
+        }
+        previous={
+          <Button
+            size="icon"
+            className={SIDE_BUTTON_CLASS}
+            aria-label={t("photo.prev")}
+            disabled={!place.prev}
+            onClick={() => {
+              go(place.prev);
+            }}
+          >
+            <ChevronLeftIcon className="size-6" />
+          </Button>
+        }
+        next={
+          <Button
+            size="icon"
+            className={SIDE_BUTTON_CLASS}
+            aria-label={t("photo.next")}
+            disabled={!place.next && !failed}
+            onClick={goNext}
+          >
+            <ChevronRightIcon className="size-6" />
+          </Button>
+        }
+        below={sameDay.length > 1 ? <SameDayStrip photos={sameDay} currentId={photo.id} state={state} /> : null}
+        details={
+          <div data-testid="photo-details" className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-xl font-semibold break-words">{name}</h1>
+              <ViewCount photoId={photo.id} imageSettled={settledId === photo.id} />
+            </div>
+            {photo.description.trim() !== "" ? <p className="whitespace-pre-line break-words">{photo.description}</p> : null}
+            {photo.tags.length > 0 ? (
+              <section aria-label={t("photo.tags")} className="flex flex-wrap gap-2">
+                {photo.tags.map((tag) => (
+                  <TagChip
+                    key={tag}
+                    label={tag}
+                    // The photo carries this tag: shown as the tag bar's selected chip (AC-8.66).
+                    selected
+                    icon={<CheckIcon />}
+                    onClick={() => {
+                      // Back to the wall with this tag, in the sort, year and date the wall had (the defaults when
+                      // opened directly): tags and the year are independent (AC-8.42, 2026-12-25).
+                      const search = serializeFilters({ ...wallFilters, tags: [tag] }).toString();
+                      void navigate({ pathname: "/", search: `?${search}` });
+                    }}
+                  />
+                ))}
+              </section>
+            ) : null}
+            <ExifSection photo={photo} />
+            <LicenseInfo license={photo.license} config={config} />
+            <MapSlot photo={photo} />
+          </div>
+        }
+      />
       <div className="mx-auto w-full max-w-screen-2xl px-4">
         <CommentsSlot photo={photo} />
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptSafeJson(jsonLd) }} />
-    </>
+    </div>
   );
 }

@@ -7,8 +7,10 @@ export type SortKey = (typeof SORTS)[number];
 /** The `year` value meaning "photos without an EXIF date" (`dateSource` "file"). */
 export const UNKNOWN_YEAR = "unknown";
 export type YearFilter = number | typeof UNKNOWN_YEAR;
-/** The `year` value meaning every year; a URL without `year` means the default year (AC-8.68). */
-export const ALL_YEARS = "all";
+/*
+ * A URL without `year` means every year (owner decision of 2026-12-26, AC-8.68); `year=all`, written
+ * while the wall had a default year (2026-12-25), is an unknown value and so also means every year.
+ */
 
 /** The wall's filter state; it lives in the URL so it can be shared and survives a reload. */
 export interface Filters {
@@ -18,8 +20,6 @@ export interface Filters {
   year?: YearFilter;
   /** A day taken (`YYYY-MM-DD`) chosen in the photo calendar (W4.8); `year` then always holds its year. */
   date?: string;
-  /** `year=all`: every year, instead of the default year (owner decision of 2026-12-25). */
-  allYears?: true;
 }
 
 /**
@@ -63,13 +63,11 @@ export function parseFilters(search: string | URLSearchParams): Filters {
   const f: Filters = { tags, sort: isSort(sort) ? sort : DEFAULT_SORT };
   if (year !== null && /^\d{4}$/.test(year)) f.year = Number(year);
   else if (year === UNKNOWN_YEAR) f.year = UNKNOWN_YEAR;
-  else if (year === ALL_YEARS) f.allYears = true;
   // A valid day brings its own year, replacing a missing, different or "unknown" one (AC-8.58).
   const date = params.get(P.date);
   if (isCalendarDay(date)) {
     f.date = date;
     f.year = yearOfDay(date);
-    delete f.allYears;
   }
   return f;
 }
@@ -81,35 +79,7 @@ export function serializeFilters(f: Filters, keep: URLSearchParams = new URLSear
   for (const t of [...new Set(f.tags)].sort()) out.append(P.tag, t);
   if (f.sort !== DEFAULT_SORT) out.set(P.sort, f.sort);
   if (f.year !== undefined) out.set(P.year, String(f.year));
-  else if (f.allYears) out.set(P.year, ALL_YEARS);
   if (f.date !== undefined) out.set(P.date, f.date);
-  return out;
-}
-
-/**
- * The year a wall URL without `year` shows (AC-8.68, owner decision of 2026-12-25): the current
- * local year when it has a dated public photo, else the newest year that has one, else none.
- */
-export function defaultYear(index: { years: readonly { year: number; count: number }[] }, today: Date): number | undefined {
-  const years = index.years.filter((y) => y.count > 0).map((y) => y.year);
-  const current = today.getFullYear();
-  if (years.includes(current)) return current;
-  return years.length > 0 ? Math.max(...years) : undefined;
-}
-
-/** The filters the wall shows: a missing `year` (not `year=all`, not a day) becomes the default year. */
-export function resolveYear(f: Filters, fallback: number | undefined): Filters {
-  if (f.year !== undefined || f.allYears || fallback === undefined) return f;
-  return { ...f, year: fallback };
-}
-
-/** The filters to write for a shown state: the default year is left out, no year is `year=all`. */
-export function urlFilters(f: Filters, fallback: number | undefined): Filters {
-  const out: Filters = { ...f };
-  delete out.allYears;
-  if (out.year === undefined) {
-    if (fallback !== undefined) out.allYears = true;
-  } else if (out.year === fallback && out.date === undefined) delete out.year;
   return out;
 }
 

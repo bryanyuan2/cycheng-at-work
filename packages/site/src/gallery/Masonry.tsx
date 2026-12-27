@@ -153,7 +153,6 @@ export function Masonry({ photos, oneYear = false, onOpen }: MasonryProps) {
   const width = useWidth(ref);
   const viewport = useViewport(ref);
   const columns = columnsForWidth(width);
-  const size = wallImageSize(columns);
   const captioned = columns === 1;
   const caption = captioned ? CAPTION_HEIGHT : 0;
   const { placements, height } = useMemo(
@@ -187,7 +186,14 @@ export function Masonry({ photos, oneYear = false, onOpen }: MasonryProps) {
                 className="absolute"
                 style={{ left: pl.left, top: pl.top, width: pl.width, height: pl.height + caption }}
               >
-                <Thumb photo={photo} size={size} requested={requested.has(photo.id)} captioned={captioned} oneYear={oneYear} onOpen={onOpen} />
+                <Thumb
+                  photo={photo}
+                  size={wallImageSize(columns, photo.sizes.thumb.width, pl.width)}
+                  requested={requested.has(photo.id)}
+                  captioned={captioned}
+                  oneYear={oneYear}
+                  onOpen={onOpen}
+                />
               </div>
             );
           })

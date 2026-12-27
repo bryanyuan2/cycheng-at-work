@@ -97,7 +97,7 @@ describe("loading years", () => {
 
   it("AC-8.1: oldest first loads only index.json and the oldest year", async () => {
     installIntersectionObserver();
-    const { source } = await renderSite(photos(), { url: "/?sort=oldest&year=all" });
+    const { source } = await renderSite(photos(), { url: "/?sort=oldest" });
     await screen.findAllByRole("link", { name: /2021/ });
     expect((source as ReturnType<typeof fakeSource>).calls).toEqual(["index.json", "photos-2021.json"]);
   });
@@ -106,7 +106,7 @@ describe("loading years", () => {
     installIntersectionObserver();
     tallViewport();
     const user = userEvent.setup();
-    const { source } = await renderSite(photos(), { url: "/?sort=newest&year=all" });
+    const { source } = await renderSite(photos(), { url: "/?sort=newest" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
       expect(shownCount()).toBe(3);
@@ -126,7 +126,7 @@ describe("loading years", () => {
   it("AC-8.1: a tag filter loads every year in parallel, one request each, with progress shown", async () => {
     installIntersectionObserver();
     const source = deferredSource(photos());
-    await renderSite(photos(), { url: "/?tag=cat&year=all", source });
+    await renderSite(photos(), { url: "/?tag=cat", source });
     await waitFor(() => {
       expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });
@@ -143,7 +143,7 @@ describe("loading years", () => {
   it("AC-8.1: the recently added sort (sort=added) loads every year in parallel with progress", async () => {
     installIntersectionObserver();
     const source = deferredSource(photos());
-    await renderSite(photos(), { url: "/?sort=added&year=all", source });
+    await renderSite(photos(), { url: "/?sort=added", source });
     await waitFor(() => {
       expect(source.calls.slice(1).sort()).toEqual(["photos-2021.json", "photos-2022.json", "photos-2023.json", "photos-2024.json"]);
     });
@@ -163,7 +163,7 @@ describe("loading years", () => {
 
   it("AC-8.1: with every year shown, tag counts come from index.json even when one year is loaded", async () => {
     installIntersectionObserver();
-    await renderSite(photos(), { url: "/?year=all" });
+    await renderSite(photos(), { url: "/" });
     const chip = await screen.findByRole("button", { name: /cat/ });
     expect(chip).toHaveTextContent("6");
     expect(screen.getByRole("button", { name: /sea/ })).toHaveTextContent("6");
@@ -232,13 +232,13 @@ describe("load more", () => {
     });
   }
 
-  it("AC-8.72: phone: year=all newest first loads the next year files only after the press, until the page is full", async () => {
+  it("AC-8.72: phone: every year, newest first, loads the next year files only after the press, until the page is full", async () => {
     const io = installIntersectionObserver();
     tallViewport();
     setWidth(375);
     const user = userEvent.setup();
     const list = [...yearPhotos(2024, 20), ...yearPhotos(2023, 25), ...yearPhotos(2022, 40)];
-    const { source } = await renderSite(list, { url: "/?year=all" });
+    const { source } = await renderSite(list, { url: "/" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
       expect(shownCount()).toBe(20);
@@ -348,13 +348,13 @@ describe("load more page size", () => {
     expect(wallPageSize(1280)).toBe(60);
   });
 
-  it("AC-8.72: desktop: year=all loads the next years after the press until 120 are shown", async () => {
+  it("AC-8.72: desktop: every year loads the next years after the press until 120 are shown", async () => {
     const io = installIntersectionObserver();
     tallViewport();
     setWidth(1280);
     const user = userEvent.setup();
     const list = [...yearPhotos(2024, 40), ...yearPhotos(2023, 50), ...yearPhotos(2022, 80)];
-    const { source } = await renderSite(list, { url: "/?year=all" });
+    const { source } = await renderSite(list, { url: "/" });
     const calls = (source as ReturnType<typeof fakeSource>).calls;
     await waitFor(() => {
       expect(shownCount()).toBe(40);

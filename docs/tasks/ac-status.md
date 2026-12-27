@@ -81,7 +81,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.27 | Batch panel rows (W4.93). With selected photos of which some are public, some do | auto | w4.93-admin-redesign | todo |
 | AC-7.28 | Single edit panel (W4.93). The panel shows, in this order, the photo's preview i | auto | w4.93-admin-redesign | todo |
 | AC-7.29 | Save summary (W4.93). After adding one tag to 3 photos, hiding 2 photos and chan | auto | w4.93-admin-redesign | todo |
-| AC-8.1 | Since the owner decision of 2026-12-25 a wall URL without year means the default | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
+| AC-8.1 | A wall URL without year means every year (owner decision of 2026-12-26, AC-8.68; | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
 | AC-8.4 | The EXIF summary (exifSummary from @gallery/ui, shown in the admin's read-only E | auto | w3-site, w3.1-ui, w4.3-exif-table | auto-pass |
@@ -147,7 +147,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.64 | Undated photos (W4.91; dateSource file, no year, in photos-unknown.json): with s | auto | w4.91-undated-file, w4.95-photo-page | auto-pass |
 | AC-8.65 | The wall holds, before the photo area, one role="status" text with gallery.resul | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.66 | On the single photo page every tag chip of the tags section (photo.tags) has ari | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
-| AC-8.68 | Default year (owner decision of 2026-12-25), with the clock faked: with a dated  | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
+| AC-8.68 | Default filters (owner decision of 2026-12-26; a default year from 2026-12-25 un | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.69 | One-line fit of the tag chips (owner decision of 2026-12-26, W4.94). For given w | auto | w4.2-site, w4.94-home-filters | auto-pass |
 | AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |
@@ -155,13 +155,13 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.74 | Phone tag row (owner decision of 2026-12-26, W4.96; one tag menu before). Below  | auto | w4.2-site, w4.94-home-filters, w4.96-phone | auto-pass |
 | AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide the toolbar nam | auto | w4.6-year-row, w4.94-home-filters, w4.96-phone | auto-pass |
-| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.96-phone, w4.97-view-count | auto-pass |
 | AC-8.77 | Image size on phones (owner decision of 2026-12-26). Below 640 px wide the singl | auto | w4-deploy-giscus-map, w4.95-photo-page | auto-pass |
 | AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94; on phones too since | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters, w4.96-phone | todo |
 | AC-8.80 | EXIF summary and folded table (owner decision of 2026-12-26, W4.95), in zh-TW an | auto | w4.95-photo-page | todo |
 | AC-8.81 | Position (owner decision of 2026-12-26, W4.95), in zh-TW and en. The toolbar's d | auto | w4.95-photo-page | todo |
-| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.96-phone | todo |
+| AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.96-phone, w4.97-view-count | todo |
 | AC-8.83 | Same-day strip (owner decision of 2026-12-26, W4.95), in zh-TW and en. When at l | auto | w4.95-photo-page | todo |
 | AC-8.84 | Phone header (owner decision of 2026-12-26, W4.96), in zh-TW and en. Below 640 p | auto | w4.96-phone | todo |
 | AC-8.85 | Captions under the photos (owner decision of 2026-12-26, W4.96), in zh-TW and en | auto | w4.96-phone | todo |
@@ -225,3 +225,13 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-15.10 | After unhiding a hidden, downloadable photo and syncing, its download copy is re | auto | w4-sync | auto-pass |
 | AC-15.11 | After deleting 3 photos (ignored), saving and running sync, it lists the origina | auto | w4-sync | auto-pass |
 | AC-15.12 | After an interruption during deletion (the S3 client fails on the Nth delete), a | auto | w4-sync | auto-pass |
+| AC-16.1 | POST /<id> of a photo with a record adds exactly one and answers the new count;  | auto | w4.97-counter-service | auto-pass |
+| AC-16.2 | Automatic setup: POST of an id without a record requests the configured index.js | auto | w4.97-counter-service | todo |
+| AC-16.3 | The service answers 403 to a request whose Origin is missing or is not the confi | auto | w4.97-counter-service | auto-pass |
+| AC-16.4 | GET /<id> answers the current count, 0 for an id without a record, and changes n | auto | w4.97-counter-service | todo |
+| AC-16.5 | The records of the one table have exactly two attributes, the photo id and the c | auto | w4.97-counter-service | auto-pass |
+| AC-16.6 | On a photo page shown for one second in a visible tab, a browser without the mar | auto | w4.97-view-count | todo |
+| AC-16.7 | The count shows under the photo's h1 as photo.views with the number through form | auto | w4.97-view-count | todo |
+| AC-16.8 | At 375, 768 and 1280 px, in zh-TW and en, the count stands on one line between t | auto | w4.97-view-count | todo |
+| AC-16.9 | On the deployed site a photo opened for the first time shows its count, a reload | manual | w5-verify | todo |
+| AC-16.10 | The wall and the not-found page (an unknown id or a hidden photo) send no reques | auto | w4.97-view-count | todo |

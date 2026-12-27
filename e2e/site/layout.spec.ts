@@ -67,7 +67,7 @@ for (const w of WIDTHS) {
     for (const lang of ["zh-TW", "en"] as const) {
       const n = NAMES[lang];
       // No tag; "extra-12b", the least used tag, always in the menu until chosen (AC-8.69); a chosen day.
-      for (const query of ["?year=all", "", "?tag=extra-12b&year=all", "?tag=extra-12b&date=2024-12-20"]) {
+      for (const query of ["", "?tag=extra-12b", "?tag=extra-12b&date=2024-12-20"]) {
         await openWall(page, query, lang);
         const banner = page.getByRole("banner");
         const header = await banner.boundingBox();
@@ -227,7 +227,8 @@ for (const w of WIDTHS) {
   test(`AC-13.9 AC-8.41: ${w.name} width: the app name header and the photo page's back button fit in both languages`, async ({ page }) => {
     await page.setViewportSize({ width: w.width, height: w.height });
     for (const lang of ["zh-TW", "en"] as const) {
-      await openWall(page, "", lang);
+      await openWall(page, "?year=2024", lang);
+      // A year on the wall gives the back button its longest label (AC-8.41).
       const banner = page.getByRole("banner");
       // The other header links are the owner's contact links (AC-8.40, 2026-12-25); the app name comes first.
       const name = banner.getByRole("link").first();
@@ -273,7 +274,7 @@ for (const width of [320, 640]) {
   test(`AC-8.41 AC-8.82: at ${String(width)} px the photo page's toolbar stays on one line`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     for (const lang of ["zh-TW", "en"] as const) {
-      await openWall(page, "", lang);
+      await openWall(page, "?year=2024", lang);
       await page.locator("[data-photo-id] a").first().click();
       const back = page.getByRole("button", { name: lang === "en" ? "Back to 2024 photos" : "回到 2024 年相片" });
       const share = page.getByRole("button", { name: lang === "en" ? "Share" : "分享" });
@@ -299,7 +300,7 @@ for (const width of [640, 1280]) {
       await route.continue();
     });
     await stubImages(page);
-    await page.goto("./?lang=en");
+    await page.goto("./?year=2024&lang=en");
     const tags = page.getByTestId("tag-bar").getByRole("button");
     await expect(tags).toHaveText(["All tags"]);
     const top = () => page.getByRole("region", { name: "Photos" }).evaluate((el) => el.getBoundingClientRect().top);
