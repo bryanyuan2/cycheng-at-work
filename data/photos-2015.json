@@ -18095,7 +18095,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo! hackday"
+    ],
     "takenAt": "2015-11-18T18:35:30",
     "title": "",
     "uploadedAt": "2026-12-25T07:56:25.184Z",

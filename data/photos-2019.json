@@ -4717,7 +4717,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2019-08-30T16:18:53+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T14:56:27.235Z",

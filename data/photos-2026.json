@@ -3382,7 +3382,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2026-08-17T16:59:18+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:35:33.717Z",
@@ -4122,7 +4124,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "路上遇到系列"
+    ],
     "takenAt": "2026-12-07T18:50:25+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:34:42.173Z",
@@ -4173,7 +4177,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "路上遇到系列"
+    ],
     "takenAt": "2026-12-07T18:51:13+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:34:46.181Z",
@@ -4224,7 +4230,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "路上遇到系列"
+    ],
     "takenAt": "2026-12-07T18:56:09+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:34:52.484Z",
@@ -4275,7 +4283,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "路上遇到系列"
+    ],
     "takenAt": "2026-12-07T21:18:33+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:34:56.230Z",
@@ -4326,7 +4336,9 @@
       }
     },
     "source": "heic-convert",
-    "tags": [],
+    "tags": [
+      "路上遇到系列"
+    ],
     "takenAt": "2026-12-07T22:35:36+08:00",
     "title": "",
     "uploadedAt": "2026-12-25T07:34:58.593Z",
@@ -4808,6 +4820,670 @@
     "title": "",
     "uploadedAt": "2026-12-25T07:35:29.513Z",
     "width": 4032,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 3089,
+    "hidden": false,
+    "id": "206f490fbd95a83e8f479a8383a16734",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3287821,
+      "ext": "jpg",
+      "key": "originals/2026/12/206f490fbd95a83e8f479a8383a16734.jpg",
+      "mime": "image/jpeg",
+      "name": "0017_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1358
+      },
+      "medium": {
+        "height": 1024,
+        "width": 679
+      },
+      "thumb": {
+        "height": 320,
+        "width": 212
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:11.863Z",
+    "width": 2048,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 2252,
+    "hidden": false,
+    "id": "246013b76a9fdf3fef8548c3f76337ac",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 12053988,
+      "ext": "png",
+      "key": "originals/2026/12/246013b76a9fdf3fef8548c3f76337ac.png",
+      "mime": "image/png",
+      "name": "IMG_0227.PNG"
+    },
+    "sizes": {
+      "large": {
+        "height": 1537,
+        "width": 2048
+      },
+      "medium": {
+        "height": 769,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 240,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-25T07:20:43.851Z",
+    "width": 3000,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 3089,
+    "hidden": false,
+    "id": "2aa865e5550fbcbdaa4fc70de537462c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3111709,
+      "ext": "jpg",
+      "key": "originals/2026/12/2aa865e5550fbcbdaa4fc70de537462c.jpg",
+      "mime": "image/jpeg",
+      "name": "0013_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1358
+      },
+      "medium": {
+        "height": 1024,
+        "width": 679
+      },
+      "thumb": {
+        "height": 320,
+        "width": 212
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:59.610Z",
+    "width": 2048,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "2f1ea5f41281275e4bdf54ae3f627fb1",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 4059048,
+      "ext": "jpg",
+      "key": "originals/2026/12/2f1ea5f41281275e4bdf54ae3f627fb1.jpg",
+      "mime": "image/jpeg",
+      "name": "0006_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:49.836Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "4178d53a57503293e03829470211591a",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3518163,
+      "ext": "jpg",
+      "key": "originals/2026/12/4178d53a57503293e03829470211591a.jpg",
+      "mime": "image/jpeg",
+      "name": "0016_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:09.378Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "472e00aa00a28aeb3a1699a365548a42",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3868792,
+      "ext": "jpg",
+      "key": "originals/2026/12/472e00aa00a28aeb3a1699a365548a42.jpg",
+      "mime": "image/jpeg",
+      "name": "0014_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:02.665Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "4c7d91ae0ba3f1a2efe706260be00ce8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 4268131,
+      "ext": "jpg",
+      "key": "originals/2026/12/4c7d91ae0ba3f1a2efe706260be00ce8.jpg",
+      "mime": "image/jpeg",
+      "name": "0004_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:46.909Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "7f36988816abf3bf987ca858a883bbe0",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3687159,
+      "ext": "jpg",
+      "key": "originals/2026/12/7f36988816abf3bf987ca858a883bbe0.jpg",
+      "mime": "image/jpeg",
+      "name": "0018_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:14.578Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 1024,
+    "hidden": false,
+    "id": "85cbfeb0b0444c9239780cd587e983f4",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2352231,
+      "ext": "png",
+      "key": "originals/2026/12/85cbfeb0b0444c9239780cd587e983f4.png",
+      "mime": "image/png",
+      "name": "chatgpt-edit.png"
+    },
+    "sizes": {
+      "large": {
+        "height": 1024,
+        "width": 1536
+      },
+      "medium": {
+        "height": 683,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 213,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:59.302Z",
+    "width": 1536,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 3089,
+    "hidden": false,
+    "id": "8b8cc5b3f6f3b9464df6c35cbed8829a",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2757468,
+      "ext": "jpg",
+      "key": "originals/2026/12/8b8cc5b3f6f3b9464df6c35cbed8829a.jpg",
+      "mime": "image/jpeg",
+      "name": "0019_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1358
+      },
+      "medium": {
+        "height": 1024,
+        "width": 679
+      },
+      "thumb": {
+        "height": 320,
+        "width": 212
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:17.215Z",
+    "width": 2048,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "90eece1a76f1f485df0bdd84b8cb1246",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3905857,
+      "ext": "jpg",
+      "key": "originals/2026/12/90eece1a76f1f485df0bdd84b8cb1246.jpg",
+      "mime": "image/jpeg",
+      "name": "0012_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:57.113Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 2048,
+    "hidden": false,
+    "id": "9b0c66513c4ce66cc2aa8ce0b6439171",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3581264,
+      "ext": "jpg",
+      "key": "originals/2026/12/9b0c66513c4ce66cc2aa8ce0b6439171.jpg",
+      "mime": "image/jpeg",
+      "name": "0015_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 1358,
+        "width": 2048
+      },
+      "medium": {
+        "height": 679,
+        "width": 1024
+      },
+      "thumb": {
+        "height": 212,
+        "width": 320
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:15:06.183Z",
+    "width": 3089,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 3089,
+    "hidden": false,
+    "id": "ae4fe1c8b4c7fd06c7b3857ce0f7dff3",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3218898,
+      "ext": "jpg",
+      "key": "originals/2026/12/ae4fe1c8b4c7fd06c7b3857ce0f7dff3.jpg",
+      "mime": "image/jpeg",
+      "name": "0007_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1358
+      },
+      "medium": {
+        "height": 1024,
+        "width": 679
+      },
+      "thumb": {
+        "height": 320,
+        "width": 212
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:53.158Z",
+    "width": 2048,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 5712,
+    "hidden": false,
+    "id": "d4b0b5cc3e4d000e87ad420e814541cd",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 1647573,
+      "ext": "heic",
+      "key": "originals/2026/12/d4b0b5cc3e4d000e87ad420e814541cd.heic",
+      "mime": "image/heic",
+      "name": "IMG_5667.heic"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1152
+      },
+      "medium": {
+        "height": 1024,
+        "width": 576
+      },
+      "thumb": {
+        "height": 320,
+        "width": 180
+      }
+    },
+    "source": "heic-convert",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:43.770Z",
+    "width": 3213,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {
+      "camera": "NORITSU KOKI EZ Controller"
+    },
+    "height": 3089,
+    "hidden": false,
+    "id": "de376720b1a03beb67f2ede99402ebf8",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 3492214,
+      "ext": "jpg",
+      "key": "originals/2026/12/de376720b1a03beb67f2ede99402ebf8.jpg",
+      "mime": "image/jpeg",
+      "name": "0003_###.jpg"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1358
+      },
+      "medium": {
+        "height": 1024,
+        "width": 679
+      },
+      "thumb": {
+        "height": 320,
+        "width": 212
+      }
+    },
+    "source": "direct",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:14:42.537Z",
+    "width": 2048,
+    "year": 2026
+  },
+  {
+    "dateSource": "manual",
+    "description": "",
+    "downloadable": true,
+    "exif": {},
+    "height": 5712,
+    "hidden": false,
+    "id": "f1a80e4e7fd9dd442b0f888ceefa3d4c",
+    "license": "by-nc-sa",
+    "original": {
+      "bytes": 2170451,
+      "ext": "heic",
+      "key": "originals/2026/12/f1a80e4e7fd9dd442b0f888ceefa3d4c.heic",
+      "mime": "image/heic",
+      "name": "IMG_5668.heic"
+    },
+    "sizes": {
+      "large": {
+        "height": 2048,
+        "width": 1152
+      },
+      "medium": {
+        "height": 1024,
+        "width": 576
+      },
+      "thumb": {
+        "height": 320,
+        "width": 180
+      }
+    },
+    "source": "heic-convert",
+    "tags": [
+      "year end party"
+    ],
+    "takenAt": "2026-12-18T00:00:00+08:00",
+    "title": "",
+    "uploadedAt": "2026-12-27T07:07:48.452Z",
+    "width": 3213,
     "year": 2026
   },
   {

@@ -1096,7 +1096,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2013-11-14T18:48:12",
     "title": "",
     "uploadedAt": "2026-12-23T14:27:43.773Z",
