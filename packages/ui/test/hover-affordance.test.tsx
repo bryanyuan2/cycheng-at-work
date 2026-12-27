@@ -52,12 +52,29 @@ describe("hover affordance", () => {
     expect(cls).toContain("hover:bg-muted");
   });
 
-  it("regression: a ThumbnailCard outlines itself in gray on hover", () => {
+  it("regression: a ThumbnailCard outlines itself on hover with the thumbnail hover token", () => {
     render(<ThumbnailCard alt="p" width={4} height={3} onClick={() => undefined} />);
     const cls = screen.getByRole("button").className;
     expect(cls).toContain("cursor-pointer");
     expect(cls).toContain("hover:ring-2");
-    expect(cls).toContain("hover:ring-zinc-400");
+    expect(cls).toContain("hover:ring-thumbnail-hover");
     expect(cls).not.toContain("hover:ring-primary");
+  });
+
+  it("AC-12.11: a ThumbnailCard's hover outline is grey in light and dark and neon green in EVA", () => {
+    render(<ThumbnailCard alt="p" width={4} height={3} href="/p" />);
+    const cls = screen.getByRole("link").className;
+    expect(cls).toContain("hover:ring-thumbnail-hover");
+    expect(cls).not.toContain("hover:ring-zinc-400");
+    const css = readFileSync(join(root, "src/styles/tokens.css"), "utf8");
+    const block = (selector: string): string => {
+      const start = css.indexOf(`\n${selector} {`);
+      expect(start).toBeGreaterThanOrEqual(0);
+      return css.slice(start, css.indexOf("\n}", start));
+    };
+    expect(block(":root")).toMatch(/--thumbnail-hover: #a1a1aa;/);
+    expect(block(".dark")).toMatch(/--thumbnail-hover: #a1a1aa;/);
+    expect(block(".eva")).toMatch(/--thumbnail-hover: #8bf03c;/);
+    expect(css).toMatch(/--color-thumbnail-hover: var\(--thumbnail-hover\);/);
   });
 });
