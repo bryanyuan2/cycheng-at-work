@@ -33,6 +33,10 @@ The deploy workflow (`.github/workflows/deploy.yml`) sets these from GitHub Acti
 
 `src/features/seo/` adds to the built `index.html` a static `<title>`, a meta description and Open Graph tags from the zh-TW `app.name` and `app.tagline` in `locales/zh-TW.json` (AC-8.71), and `<meta name="robots" content="noai, noimageai" />`, which every share page keeps. The home page's share image is `public/share-home.jpg` (1200 x 630); apps cache it by URL, so a new picture needs a new file name, set in `SHARE_IMAGE` of `home-meta.ts`. The home-only tags sit between `<!-- home-meta -->` markers and share pages drop them. The site is a project page, so a `robots.txt` here would be ignored: crawlers read only the domain root's.
 
+## Site icon
+
+`public/favicon.svg` is the drawing (16 x 16 grid); `public/favicon.ico` (16, 32, 48 px) and `public/apple-touch-icon.png` (180 px, opaque) are the same pixels enlarged, so change all three together (AC-8.84).
+
 ## Data step
 
 The Vite plugin in `src/build/vite-plugin.ts` runs the data step (`src/build/data-step.ts`) before bundling:

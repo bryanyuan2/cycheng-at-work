@@ -93,7 +93,7 @@ The photo page fails on mobile because of its image: the real 2048 px file was 3
 | --- | --- |
 | Photo page, "Improve image delivery" | Fixed on phones (AC-8.77). Open on desktop (about 240 KB in the local run): the 2048 px image is kept there for detail, by spec. |
 | Photo page, no meta description (SEO 91) | Open, owner decision: AC-8.71 says share pages have none. |
-| `favicon.ico` 404 in the console (Best Practices 96) | Open: the site declares no icon, so the browser asks the domain root, which has none (confirmed on the deployed site). An icon needs a design from the owner. |
+| `favicon.ico` 404 in the console (Best Practices 96) | Fixed: the site has an icon of its own (AC-8.84). |
 | Accessible name without the visible text: the language button, and the phone tag and year buttons with their counts | Open: the names are fixed by the spec (AC-8.74, AC-8.75), so this is a feature change. |
 | Cache lifetime of 10 minutes on scripts and data | Cannot be changed on GitHub Pages. The images on CloudFront are cached for a year. |
 | "Reduce unused JavaScript" (about 97 KB) | Accepted: mostly react-dom, zod (rule 1 of `CLAUDE.md`) and i18next, all used after the first paint. |

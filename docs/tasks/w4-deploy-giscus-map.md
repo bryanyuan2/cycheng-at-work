@@ -47,6 +47,7 @@ Every AC below has a matching automated test that passes:
 - AC-8.71 (feature change feat/home-seo)
 - AC-8.76 (feature change, Lighthouse audit of 2026-12-26)
 - AC-8.77 (feature change, Lighthouse audit of 2026-12-26)
+- AC-8.84 (feature change, site icon of 2026-12-27)
 
 ## Out of scope
 
