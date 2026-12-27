@@ -1,7 +1,7 @@
 // Batch edit panel (W4.93, AC-7.27): tag counts (12/30) that toggle on click, one field that adds tags,
-// suggested tags, then folded rows with the current value for everything else.
+// suggested tags, the date taken (AC-7.30), then folded rows with the current value for everything else.
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Button, CheckIcon, Dropdown, Input, TagChip, useTranslation } from "@gallery/ui";
 import { LICENSES } from "@gallery/shared";
 import type { License } from "@gallery/shared";
@@ -10,6 +10,7 @@ import {
   batchTagCounts,
   removeTags,
   replaceTags,
+  setDateTaken,
   setGeoOverride,
   setHidden,
   setLicense,
@@ -17,6 +18,7 @@ import {
 } from "../../core/index.ts";
 import type { Edit, EditorData } from "../../core/index.ts";
 import { LICENSE_SHORT_NAMES, LicenseText, licenseLabel } from "../license.tsx";
+import { fullTime, splitTakenAt } from "../date-fields.ts";
 import { FoldedRow } from "./FoldedRow.tsx";
 import { PlaceEditor } from "./PlaceEditor.tsx";
 import { SELECTION_TAG_INPUT_ID, TagInput } from "./TagInput.tsx";
@@ -51,6 +53,10 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
   const suggestedId = useId();
   const otherTagsId = useId();
   const otherHintId = useId();
+  const dateHeadingId = useId();
+  const dateHintId = useId();
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const counts = batchTagCounts(data, ids);
   const present = new Set(counts.map((c) => c.tag));
   const suggested = topTags.filter((tag) => !present.has(tag));
@@ -70,6 +76,21 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
   const [onlyLicense] = licenses.size === 1 ? [...licenses] : [undefined];
   const places = new Set(photos.map((p) => (p.geoOverride ? `${p.geoOverride.lat}, ${p.geoOverride.lng}` : "")));
   const [onlyPlace] = places.size === 1 ? [...places] : [undefined];
+
+  const days = photos
+    .filter((p) => p.dateSource !== "file")
+    .map((p) => splitTakenAt(p.takenAt).date)
+    .sort();
+  const firstDay = days[0];
+  const lastDay = days.at(-1);
+  const range = firstDay === lastDay ? firstDay : t("admin.batch.dateRange", { from: firstDay, to: lastDay });
+  const undated = total - days.length;
+  const dateValue =
+    days.length === 0
+      ? t("admin.batch.dateAllUnknown")
+      : undated === 0
+        ? range
+        : t("admin.batch.dateSomeUnknown", { range, count: undated });
 
   const publicValue =
     hidden === 0
@@ -157,6 +178,53 @@ export function BatchPanel({ data, ids, tagSuggestions, topTags, apply, onSetDow
           </ul>
         </section>
       ) : null}
+
+      {/* A form, so that the browser refuses a half-typed or out-of-range date or time. */}
+      <form
+        aria-labelledby={dateHeadingId}
+        className={sectionClass}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (date === "" || !apply(setDateTaken(ids, date, fullTime(time)))) return;
+          setDate("");
+          setTime("");
+        }}
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 id={dateHeadingId} className={headingClass}>
+            {t("admin.edit.takenAt")}
+          </h3>
+          <span className="text-xs text-muted-foreground">{dateValue}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Input
+            type="date"
+            min="0001-01-01"
+            max="9999-12-31"
+            aria-label={t("admin.edit.takenAt")}
+            value={date}
+            onChange={(e) => {
+              setDate(e.currentTarget.value);
+            }}
+          />
+          <Input
+            type="time"
+            step={1}
+            aria-label={t("admin.edit.time")}
+            aria-describedby={dateHintId}
+            value={time}
+            onChange={(e) => {
+              setTime(e.currentTarget.value);
+            }}
+          />
+        </div>
+        <p id={dateHintId} className="text-xs text-muted-foreground">
+          {t("admin.batch.dateHint")}
+        </p>
+        <Button type="submit" variant="outline" disabled={date === ""}>
+          {t("admin.batch.applyDate", { count: total })}
+        </Button>
+      </form>
 
       <div>
         <FoldedRow label={t("admin.batch.otherTags")}>

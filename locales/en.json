@@ -225,7 +225,14 @@
       "noDownload": "None allowed",
       "someDownload": "{{on}} of {{total}} allowed",
       "varies": "Varies",
-      "noPlace": "Not corrected"
+      "noPlace": "Not corrected",
+      "dateRange": "{{from}} to {{to}}",
+      "dateAllUnknown": "No dates known",
+      "dateHint": "The time is optional. Without it, dated photos keep their own time and undated photos get 00:00.",
+      "dateSomeUnknown_one": "{{range}}, {{count}} without a date",
+      "dateSomeUnknown_other": "{{range}}, {{count}} without a date",
+      "applyDate_one": "Apply to {{count}} photo",
+      "applyDate_other": "Apply to {{count}} photos"
     },
     "tags": {
       "manage": "Manage tags",

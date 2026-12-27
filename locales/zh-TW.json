@@ -215,7 +215,12 @@
       "noDownload": "全部不開放",
       "someDownload": "{{on}} / {{total}} 開放",
       "varies": "各張不同",
-      "noPlace": "未修正"
+      "noPlace": "未修正",
+      "dateRange": "{{from}} 至 {{to}}",
+      "dateAllUnknown": "全部日期不明",
+      "dateHint": "時間可以不填：有日期的相片保留原本的時間，日期不明的相片設為 00:00。",
+      "dateSomeUnknown_other": "{{range}}，{{count}} 張日期不明",
+      "applyDate_other": "套用到 {{count}} 張"
     },
     "tags": {
       "manage": "標籤管理",

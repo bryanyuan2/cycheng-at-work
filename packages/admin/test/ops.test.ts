@@ -17,6 +17,7 @@ import {
   renameTag,
   replaceTags,
   setAliases,
+  setDateTaken,
   setDescription,
   setDownloadable,
   setGeoOverride,
@@ -79,6 +80,7 @@ describe("undo and redo", () => {
       ["download on", setDownloadable(sel, true)],
       ["license", setLicense(sel, "cc0")],
       ["date taken", setTakenAt(sel, "2019-07-01T08:00:00+08:00")],
+      ["batch date taken", setDateTaken(sel, "2019-07-01")],
       ["place", setGeoOverride(sel, { lat: 25.03312, lng: 121.56541 })],
       ["clear place", setGeoOverride(sel, null), placed],
       ["title", setTitle(sel, "Batch title")],
@@ -199,6 +201,15 @@ describe("single edits", () => {
     expect(() => setTakenAt([id], "yesterday")(data)).toThrow(EditError);
     expect(() => setGeoOverride([id], { lat: 120, lng: 0 })(data)).toThrow(EditError);
     expect(() => setTitle(["0".repeat(32)], "x")(data)).toThrow(EditError);
+  });
+
+  it("AC-7.30: a dated photo already on that date and time keeps its record; an invalid date is refused", () => {
+    const { data, ids } = sample();
+    const p = data.photos[ids[0] as string];
+    if (!p) throw new Error("no photo");
+    expect(p.dateSource).not.toBe("file");
+    expect(setDateTaken([p.id], p.takenAt.slice(0, 10))(data)).toBe(data);
+    expect(() => setDateTaken([p.id], "2024-02-31")(data)).toThrow(EditError);
   });
 
   it("date taken becomes manual and follows the new year; place correction leaves EXIF geo alone", () => {

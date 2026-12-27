@@ -23,6 +23,9 @@ function samePhoto(a: Photo, b: Photo): boolean {
   return a === b || stableStringify(a) === stableStringify(b);
 }
 
+/** Length of the YYYY-MM-DD part of a `takenAt`. */
+const DATE_LENGTH = 10;
+
 /** Applies `fn` to the given photos; photos it leaves equal keep their identity. */
 function updatePhotos(data: EditorData, ids: readonly string[], fn: (p: Photo) => Photo): EditorData {
   let photos: Record<string, Photo> | undefined;
@@ -165,6 +168,23 @@ export const setTakenAt =
     if (!isTakenAt(takenAt)) throw new EditError("invalid-taken-at", `invalid takenAt ${takenAt}`);
     return updatePhotos(data, ids, (p) => withDerivedYear({ ...p, takenAt, dateSource: "manual" }));
   };
+
+/**
+ * Batch date taken (AC-7.30): `date` is YYYY-MM-DD, `time` HH:MM:SS or empty. Without a time a dated
+ * photo keeps its own and an undated one gets midnight. Every photo keeps its UTC offset.
+ */
+export const setDateTaken =
+  (ids: readonly string[], date: string, time = ""): Edit =>
+  (data) =>
+    updatePhotos(data, ids, (p) => {
+      const undated = p.dateSource === "file";
+      const offset = /(?:Z|[+-]\d{2}:\d{2})$/.exec(p.takenAt.slice(DATE_LENGTH))?.[0] ?? "";
+      const rest = time === "" && !undated ? p.takenAt.slice(DATE_LENGTH) : `T${time === "" ? "00:00:00" : time}${offset}`;
+      const takenAt = `${date}${rest}`;
+      if (!isTakenAt(takenAt)) throw new EditError("invalid-taken-at", `invalid takenAt ${takenAt}`);
+      if (!undated && takenAt === p.takenAt) return p;
+      return withDerivedYear({ ...p, takenAt, dateSource: "manual" });
+    });
 
 /**
  * Clears the date taken (AC-7.23): the photo becomes undated again (`dateSource` "file", no
