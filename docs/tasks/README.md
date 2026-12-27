@@ -24,7 +24,6 @@
 | 4.93 | `w4.93-admin-redesign` (after 4.92 is merged) | No | strong | strong | M5 |
 | 4.94 | `w4.94-home-filters` (after 4.93 is merged) | No | strong | strong | M5 |
 | 4.95 | `w4.95-photo-page` (after 4.94 is merged) | No | strong | strong | M5 |
-| 4.96 | `w4.96-phone` (after 4.95 is merged) | No | strong | strong | M5 |
 | 4.97 | `w4.97-counter-service`, `w4.97-view-count` (after 4.95 is merged) | Yes, up to 2 | strong for the service; medium for the photo page | strong | M5 |
 | 5 | `w5-verify` | No | strong plus your own checks | your own review | M5 |
 
