@@ -172,6 +172,24 @@ describe("calendar toggle", () => {
     expect(box()).not.toBeVisible();
   });
 
+  it("AC-8.55: every press of the button scrolls the page to the top", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    await renderSite(photos(), { url: "/?tag=cat" });
+    await wallCount(3);
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    try {
+      await user.click(toggle());
+      expect(toggle()).toHaveAttribute("aria-expanded", "true");
+      expect(scrollTo.mock.calls).toEqual([[0, 0]]);
+      await user.keyboard("{Enter}");
+      expect(toggle()).toHaveAttribute("aria-expanded", "false");
+      expect(scrollTo.mock.calls).toEqual([[0, 0], [0, 0]]);
+    } finally {
+      scrollTo.mockRestore();
+    }
+  });
+
   it("AC-8.55: a URL with a valid date starts open; an invalid one starts collapsed", async () => {
     installIntersectionObserver();
     const first = await renderSite(photos(), { url: "/?date=2025-03-04" });
