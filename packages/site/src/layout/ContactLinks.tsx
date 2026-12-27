@@ -26,7 +26,7 @@ function keyboardFocus(el: Element): boolean {
 }
 
 /**
- * The LinkedIn logo and a matching portfolio icon (owner decision, 2026-12-27: icons only, no words
+ * The LinkedIn logo and a solid briefcase in its blue (owner decision, 2026-12-27: icons only, no words
  * before them), each named for screen readers and opening in a new tab. Desktop only (owner request, 2026-12-25): hidden below the `lg` width.
  */
 export function ContactLinks() {

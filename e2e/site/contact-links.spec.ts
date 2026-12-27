@@ -84,7 +84,7 @@ test("AC-8.40: after clicking one contact button, hovering the other shows only 
 });
 
 for (const theme of ["Light", "Dark", "EVA"] as const) {
-  test(`AC-8.40: ${theme} theme: the contact links have no fill, border or shadow; both icons are the same LinkedIn blue square`, async ({ page }) => {
+  test(`AC-8.40: ${theme} theme: the contact links have no fill, border or shadow; the logo and the solid briefcase are LinkedIn blue`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openWall(page, "", "en");
     await page.getByRole("banner").getByRole("button", { name: "Toggle theme" }).click();
@@ -97,6 +97,9 @@ for (const theme of ["Light", "Dark", "EVA"] as const) {
       await expect(links.nth(i)).toHaveCSS("box-shadow", "none");
       await expect(links.nth(i).locator("svg > path").first()).toHaveCSS("fill", "rgb(10, 102, 194)");
     }
+    // The briefcase stands alone: every shape in it is the blue, with no square or white mark.
+    const fills = await links.nth(1).locator("svg > *").evaluateAll((shapes) => shapes.map((el) => getComputedStyle(el).fill));
+    expect(new Set(fills)).toEqual(new Set(["rgb(10, 102, 194)"]));
     const [a, b] = [await links.nth(0).locator("svg").boundingBox(), await links.nth(1).locator("svg").boundingBox()];
     expect(b?.width).toBe(a?.width);
     expect(b?.y).toBe(a?.y);

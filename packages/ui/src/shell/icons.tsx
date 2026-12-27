@@ -141,43 +141,43 @@ export function ArrowLeftIcon(props: IconProps) {
   );
 }
 
-/** The rounded square of the official LinkedIn logo, in its brand blue on every theme; `children` is the white mark. */
-function LinkedInTile({ className, children }: IconProps & { children: ReactNode }) {
+/** LinkedIn's brand blue, the same on every theme. */
+const LINKEDIN_BLUE = "#0a66c2";
+
+function SolidSvg({ className, children }: IconProps & { children: ReactNode }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" className={className}>
-      <path
-        fill="#0a66c2"
-        d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-      />
       {children}
     </svg>
   );
 }
 
-/** The official LinkedIn logo (the site header's contact links, AC-8.40). */
+/** The official LinkedIn logo: white "in" on the blue rounded square (the site header's contact links, AC-8.40). */
 export function LinkedInIcon(props: IconProps) {
   return (
-    <LinkedInTile {...props}>
+    <SolidSvg {...props}>
+      <path
+        fill={LINKEDIN_BLUE}
+        d="M22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+      />
       <path
         fill="#fff"
         d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"
       />
-    </LinkedInTile>
+    </SolidSvg>
   );
 }
 
-/** White briefcase on the LinkedIn logo's square, so the portfolio link matches it (AC-8.40). */
+/** Solid briefcase in the LinkedIn logo's blue, with nothing behind it, for the portfolio link (AC-8.40). */
 export function BriefcaseIcon(props: IconProps) {
   return (
-    <LinkedInTile {...props}>
-      {/* Lid with its handle, then the lower half with a notch for the clasp. */}
+    <SolidSvg {...props}>
       <path
-        fill="#fff"
+        fill={LINKEDIN_BLUE}
         fillRule="evenodd"
-        d="M8 7V5.6A2.1 2.1 0 0 1 10.1 3.5h3.8A2.1 2.1 0 0 1 16 5.6V7h2.9a1.6 1.6 0 0 1 1.6 1.6v3.6h-17V8.6A1.6 1.6 0 0 1 5.1 7zm2 0h4V5.5h-4z"
+        d="M6.5 5.5V3.8A2.8 2.8 0 0 1 9.3 1h5.4a2.8 2.8 0 0 1 2.8 2.8v1.7h4.3A2.2 2.2 0 0 1 24 7.7v13.1a2.2 2.2 0 0 1-2.2 2.2H2.2A2.2 2.2 0 0 1 0 20.8V7.7a2.2 2.2 0 0 1 2.2-2.2zm2.5 0h6v-2H9z"
       />
-      <path fill="#fff" d="M3.5 13.7h6.7v1.8h3.6v-1.8h6.7v4.7a1.6 1.6 0 0 1-1.6 1.6H5.1a1.6 1.6 0 0 1-1.6-1.6z" />
-    </LinkedInTile>
+    </SolidSvg>
   );
 }
 
