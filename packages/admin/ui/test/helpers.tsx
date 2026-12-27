@@ -24,9 +24,18 @@ export interface RenderOptions {
   config?: UiConfig;
   cdnBase?: string;
   placeholder?: boolean;
+  /** Keep the filter the tool opens with (Unfiled, AC-7.21). By default the test starts on All photos. */
+  initialFilter?: boolean;
 }
 
-export async function renderApp({ api, lang = "zh-TW", config = { creatorNameSet: true }, cdnBase, placeholder }: RenderOptions) {
+export async function renderApp({
+  api,
+  lang = "zh-TW",
+  config = { creatorNameSet: true },
+  cdnBase,
+  placeholder,
+  initialFilter = false,
+}: RenderOptions) {
   window.history.replaceState(null, "", `/?lang=${lang}`);
   const user = userEvent.setup();
   const utils = render(
@@ -35,6 +44,10 @@ export async function renderApp({ api, lang = "zh-TW", config = { creatorNameSet
     </AdminProviders>,
   );
   await screen.findByRole("toolbar", { name: tr(lang, "admin.toolbar.label") });
+  if (!initialFilter) {
+    await screen.findByRole("navigation", { name: tr(lang, "admin.sidebar.label") });
+    await user.click(entry(sidebar(lang), tr(lang, "admin.sidebar.all")));
+  }
   return { user, ...utils };
 }
 

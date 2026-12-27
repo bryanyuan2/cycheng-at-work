@@ -53,6 +53,19 @@ describe("admin sidebar", () => {
     });
   }
 
+  for (const lang of LANGS) {
+    it(`AC-7.21: opens with Unfiled alone, showing exactly the photos with no tag; All photos shows the rest (${lang})`, async () => {
+      const { user } = await renderApp({ api: fakeApi(photos()), lang, initialFilter: true });
+      await waitFor(() => expect(thumbs()).toEqual([id(2), id(4), id(5)]));
+      const on = entriesIn(sidebar(lang)).filter((b) => b.getAttribute("aria-pressed") === "true");
+      expect(on).toEqual([entry(sidebar(lang), tr(lang, "admin.filing.unfiled"))]);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(tr(lang, "admin.filing.unfiled"));
+      expect(selected()).toHaveLength(0);
+      await user.click(entry(sidebar(lang), tr(lang, "admin.sidebar.all")));
+      await waitFor(() => expect(thumbs()).toHaveLength(7));
+    });
+  }
+
   it("AC-7.21: Unknown year is absent without file-dated photos", async () => {
     await setup([makePhoto({ id: id(0) })]);
     expect(texts(sidebarGroup("en", "admin.sidebar.todo"))).toEqual([`${tr("en", "admin.filing.unfiled")}1`]);
