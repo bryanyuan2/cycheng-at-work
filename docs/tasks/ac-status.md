@@ -95,7 +95,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.11 | The copy link button copies a complete working URL (including the site's base pa | auto | w3-site, w4.95-photo-page | auto-pass |
 | AC-8.12 | Pasting a photo link into common messaging apps shows a preview with the photo's | manual | w5-verify | todo |
 | AC-8.13 | Header, filter row and photo area are stacked top to bottom, with no other title | auto | w3-site, w4.94-home-filters | auto-pass |
-| AC-8.14 | From 640 px up the filter row (data-testid="filter-row", owner decision of 2026- | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.94-home-filters | auto-pass |
+| AC-8.14 | From 640 px up the filter row (data-testid="filter-row", owner decision of 2026- | auto | w3-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.94-home-filters, w4.98-stats-page | auto-pass |
 | AC-8.15 | Selecting one tag shows only photos with that tag, and (once the needed years ar | auto | w3-site, w4.94-home-filters | auto-pass |
 | AC-8.16 | Clicking "All tags" clears every tag filter. | auto | w3-site, w4.94-home-filters | auto-pass |
 | AC-8.17 | After changing the sort, photo i of the first 8 goes into the column with the sm | auto | w3-site | auto-pass |
@@ -117,11 +117,11 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.33 | When setting a batch downloadable and some selected photos have GPS, the admin t | auto | w3-admin-ui, w4.2-admin | auto-pass |
 | AC-8.34 | After changing a photo's date taken so that its year changes, the old single pho | auto | w3-site, w4.91-undated-file | auto-pass |
 | AC-8.35 | The shooting summary (shootingSummary from @gallery/ui, shown in the admin's rea | auto | w3.1-ui, w4.3-exif-table | auto-pass |
-| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui | auto-pass |
+| AC-8.36 | With 5000 synthetic photos at a 1280×800 desktop viewport, the thumbnail request | auto | w3.1-ui, w4.98-stats-page | auto-pass |
 | AC-8.37 | A photo whose thumbnail has not loaded yet already has its final size and positi | auto | w3.1-ui | auto-pass |
 | AC-8.38 | With the placeholder setting on, the image URL of a resized image is https://pla | auto | w3.1-ui, w4.3-exif-table, w4.5-photo-progressive | auto-pass |
 | AC-8.39 | The site header shows the app name from app.name (「cycheng-at-work 工作相片記錄」 in zh | auto | w4.2-site, w4.9-not-found | auto-pass |
-| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site | auto-pass |
+| AC-8.40 | The site header renders no <nav> element; since the owner request of 2026-12-25  | auto | w4.2-site, w4.98-stats-page | auto-pass |
 | AC-8.41 | The single photo page's return button has the ui package's left arrow icon (not  | auto | w4.2-site, w4.95-photo-page | auto-pass |
 | AC-8.42 | The default sort is date taken, newest first (owner decision of 2026-12-25; "rec | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.43 | In the dark theme the map container carries the dark map style (the tile pane ha | auto | w4.2-site | auto-pass |
@@ -136,11 +136,11 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.52 | From 640 px up the filter row starts with a toolbar named gallery.years.label (「 | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.9-not-found, w4.91-undated-file, w4.94-home-filters | auto-pass |
 | AC-8.53 | With year=<YYYY> the wall shows exactly the public photos with that year whose d | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.54 | At 640 px and 1280 px, in zh-TW and en, with an index of at least 10 years: the  | auto | w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.94-home-filters | auto-pass |
-| AC-8.55 | The filter row's last element, after the sort menu, is a button named gallery.ca | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
-| AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
-| AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
-| AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar, w4.94-home-filters, w4.95-photo-page | auto-pass |
-| AC-8.59 | At 768 px (375 px before the owner request of 2026-12-25 that phones get no cale | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
+| AC-8.55 | The filter row's last element, after the sort menu, is a button named gallery.ca | auto | w4.8-photo-calendar, w4.94-home-filters, w4.98-stats-page | auto-pass |
+| AC-8.56 | For a fixture year whose 1 January is not a Sunday, the open grid has one column | auto | w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters, w4.98-stats-page | auto-pass |
+| AC-8.57 | With the calendar open, the shown year is the date year when set, else year=<YYY | auto | w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters, w4.98-stats-page | auto-pass |
+| AC-8.58 | Choosing a day with count n > 0 writes date=<YYYY-MM-DD> and year=<YYYY> to the  | auto | w4.8-photo-calendar, w4.94-home-filters, w4.95-photo-page, w4.98-stats-page | auto-pass |
+| AC-8.59 | At 768 px (375 px before the owner request of 2026-12-25 that phones get no cale | auto | w4.8-photo-calendar, w4.94-home-filters, w4.98-stats-page | auto-pass |
 | AC-8.60 | On the not-found page (the page variant at an unknown path and the photo variant | auto | w4.9-not-found, w4.94-home-filters | auto-pass |
 | AC-8.61 | Below the description, when the carried filters hold any tag, a year, a date or  | auto | w4.9-not-found, w4.94-home-filters | auto-pass |
 | AC-8.62 | The not-found page shows a pixel camera with a cracked lens: a container data-te | auto | w4.9-not-found | auto-pass |
@@ -149,14 +149,14 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.65 | The wall holds, before the photo area, one role="status" text with gallery.resul | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
 | AC-8.66 | On the single photo page every tag chip of the tags section (photo.tags) has ari | auto | w4.2-site, w4.94-home-filters, w4.95-photo-page | auto-pass |
 | AC-8.68 | Default filters (owner decision of 2026-12-26; a default year from 2026-12-25 un | auto | w4.6-year-row, w4.94-home-filters, w4.95-photo-page | auto-pass |
-| AC-8.69 | One-line fit of the tag chips (owner decision of 2026-12-26, W4.94). For given w | auto | w4.2-site, w4.94-home-filters | auto-pass |
-| AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters | auto-pass |
+| AC-8.69 | One-line fit of the tag chips (owner decision of 2026-12-26, W4.94). For given w | auto | w4.2-site, w4.94-home-filters, w4.98-stats-page | auto-pass |
+| AC-8.70 | Sticky top (owner request, 2026-12-25): at 375 px and 1280 px, in zh-TW and en,  | auto | w4.6-year-row, w4.94-home-filters, w4.98-stats-page | auto-pass |
 | AC-8.71 | Home page metadata (owner decision of 2026-12-25): transforming an index.html wh | auto | w4-deploy-giscus-map | auto-pass |
-| AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en. Page size (owner decisio | auto | w3-site, w4.94-home-filters | auto-pass |
+| AC-8.72 | Load more (owner request, 2026-12-25), in zh-TW and en. Page size (owner decisio | auto | w3-site, w4.94-home-filters, w4.98-stats-page | auto-pass |
 | AC-8.73 | No calendar on phones (owner request of 2026-12-25): at 375 px, in zh-TW and en, | auto | w4.8-photo-calendar, w4.94-home-filters | auto-pass |
 | AC-8.74 | Phone tag menu (owner request of 2026-12-25). Below 640 px wide, the toolbar nam | auto | w4.2-site, w4.94-home-filters | auto-pass |
 | AC-8.75 | Phone year menu (owner request of 2026-12-25). Below 640 px wide, the toolbar na | auto | w4.6-year-row, w4.94-home-filters | auto-pass |
-| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.97-view-count | auto-pass |
+| AC-8.76 | Load order (owner request of 2026-12-26, Lighthouse audit; targets in docs/perfo | auto | w4-deploy-giscus-map, w4.94-home-filters, w4.95-photo-page, w4.97-view-count, w4.98-stats-page | auto-pass |
 | AC-8.77 | Image size on phones (owner decision of 2026-12-26). Below 640 px wide the singl | auto | w4-deploy-giscus-map, w4.95-photo-page | auto-pass |
 | AC-8.78 | Tags of the shown year (owner decision of 2026-12-26, W4.94). From 640 px up, wi | auto | w4.94-home-filters | todo |
 | AC-8.79 | Tags outside the shown year (owner decision of 2026-12-26, W4.94). The menu gall | auto | w4.94-home-filters | todo |
@@ -165,6 +165,10 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-8.82 | Photo page layout (owner decision of 2026-12-26, W4.95), at 375, 768 and 1280 px | auto | w4.95-photo-page, w4.97-view-count | todo |
 | AC-8.83 | Same-day strip (owner decision of 2026-12-26, W4.95), in zh-TW and en. When at l | auto | w4.95-photo-page | todo |
 | AC-8.84 | Site icon (owner decision of 2026-12-27). In the built site, index.html and a ph | auto | w4-deploy-giscus-map | auto-pass |
+| AC-8.85 | Photo statistics page (owner request of 2026-12-28, W4.98). At /stats, in zh-TW  | auto | w4.98-stats-page | todo |
+| AC-8.86 | Days on the statistics page (W4.98). Choosing a day with photos goes to /?year=< | auto | w4.98-stats-page | todo |
+| AC-8.87 | Side menu (owner decision of 2026-12-28, W4.98). On / and /stats there is one na | auto | w4.98-stats-page | todo |
+| AC-8.88 | Side menu layout (W4.98), in zh-TW and en. At 1024 px, 1280 px and 1920 px, on / | auto | w4.98-stats-page | todo |
 | AC-9.1 | After a push the site updates automatically, within 10 minutes. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.2 | When the build or data validation fails, the live version is not overwritten. | manual | w4-deploy-giscus-map, w5-verify | manual-pass |
 | AC-9.3 | CI runs on pull_request and on pushes to main, and its steps include the type ch | auto | w0-bootstrap | auto-pass |
