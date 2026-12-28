@@ -309,3 +309,23 @@ test("AC-8.86: the side menu's links open their page at the top; back from the w
   await expect(page.getByTestId("calendar-grid")).toHaveCount(YEARS);
   await expect.poll(async () => Math.abs((await scrollY(page)) - 1100)).toBeLessThanOrEqual(2);
 });
+
+test("AC-8.86 AC-8.72: back to the wall left through the side menu shows as many photos as before, at the same place", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openWall(page);
+  await page.getByRole("button", { name: "載入更多" }).click();
+  await expect(page.getByTestId("load-more")).toHaveCount(0);
+  // Below the first page of 60 photos, which is where one page alone would end.
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  await expect.poll(height).toBeGreaterThan(6000);
+  await scrollTo(page, 5000);
+  const before = await height();
+  await page.getByRole("navigation").getByRole("link", { name: TEXT["zh-TW"].stats }).click();
+  await expect(page.getByTestId("calendar-grid")).toHaveCount(YEARS);
+  expect(await scrollY(page)).toBe(0);
+  await page.goBack();
+  await page.locator("[data-photo-id]").first().waitFor();
+  await expect.poll(async () => Math.abs((await scrollY(page)) - 5000)).toBeLessThanOrEqual(2);
+  await expect(page.getByTestId("load-more")).toHaveCount(0);
+  expect(await height()).toBeGreaterThanOrEqual(before - 2);
+});

@@ -143,6 +143,38 @@ for (const w of WIDTHS) {
   });
 }
 
+for (const lang of ["zh-TW", "en"] as const) {
+  test(`AC-8.14: ${lang}: next to the side menu a chosen day and a long tag never wrap the tag chips`, async ({ page }) => {
+    // As long as the longest tag of the real data (19 characters), in place of the rarest one.
+    const tag = "when i was an intern";
+    await stubImages(page);
+    await page.route(/\/(index|photos-2024)[^/]*\.json/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replaceAll("extra-12b", tag) });
+    });
+    for (const width of [1024, 1100, 1170, 1279, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`./?tag=${encodeURIComponent(tag)}&date=2024-12-20&lang=${lang}`);
+      await page.locator("[data-photo-id]").first().waitFor();
+      const chips = page.getByTestId("tag-bar").getByRole("button");
+      await expect(chips.filter({ hasText: tag })).toHaveAttribute("aria-pressed", "true");
+      const centers = await page.getByTestId("filter-row").evaluate((row) => {
+        const bar = row.querySelector('[data-testid="tag-bar"]');
+        const middle = (b: Element) => {
+          const r = b.getBoundingClientRect();
+          return r.top + r.height / 2;
+        };
+        const buttons = [...row.querySelectorAll("button")].filter((b) => !b.closest("[inert]"));
+        return { tags: buttons.filter((b) => bar?.contains(b)).map(middle), others: buttons.filter((b) => !bar?.contains(b)).map(middle) };
+      });
+      for (const line of [centers.tags, centers.others]) {
+        expect(Math.max(...line) - Math.min(...line), `${String(width)} px`).toBeLessThanOrEqual(2);
+      }
+      await noHorizontalScroll(page);
+    }
+  });
+}
+
 test("AC-13.9: in English at 375 px the tag bar, sort menu and buttons are not cut off", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openWall(page, "?tag=sunset", "en");

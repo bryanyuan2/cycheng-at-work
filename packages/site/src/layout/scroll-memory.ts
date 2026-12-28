@@ -1,26 +1,28 @@
-// Scroll position of each wall history entry, saved right before a photo opens, so going back
-// lands where the visitor was (AC-8.7). Keyed by the router location key. The number of photos
-// shown ("Load more", AC-8.72) is kept with it, so the wall is as long as before when it scrolls.
+// Scroll position of each history entry of the wall and the statistics page, recorded as the page
+// scrolls, so going back lands where the visitor was however the page was left (AC-8.7, AC-8.86).
+// Keyed by the router location key. The number of photos the wall shows ("Load more", AC-8.72) is
+// kept with it, so the wall is as long as before when it scrolls.
 const positions = new Map<string, number>();
 const shownCounts = new Map<string, number>();
 
 export const scrollMemory = {
-  save(key: string, y: number, shown?: number): void {
+  save(key: string, y: number): void {
     positions.set(key, y);
-    if (shown !== undefined) shownCounts.set(key, shown);
   },
-  /** How many photos the wall showed when the entry was left; dropped together with the position by `take`. */
+  saveShown(key: string, shown: number): void {
+    shownCounts.set(key, shown);
+  },
+  /** How many photos the wall showed when the entry was left; undefined before "Load more" was pressed. */
   peekShown(key: string): number | undefined {
     return shownCounts.get(key);
   },
-  take(key: string): number | undefined {
-    const y = positions.get(key);
-    positions.delete(key);
-    shownCounts.delete(key);
-    return y;
-  },
   peek(key: string): number | undefined {
     return positions.get(key);
+  },
+  /** Forgets every entry, as a page load does (for tests, which share this module). */
+  clear(): void {
+    positions.clear();
+    shownCounts.clear();
   },
 };
 

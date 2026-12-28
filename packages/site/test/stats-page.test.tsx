@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { buildIndex, photoYearKey, type Photo, type YearKey } from "@gallery/shared";
@@ -6,7 +6,9 @@ import { formatDate } from "@gallery/ui";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
 import { makePhoto, photoId } from "./fixtures.ts";
-import { installIntersectionObserver, location, renderSite, wallIds, type FakeSource } from "./render.tsx";
+import { MemoryRouter, useNavigate } from "react-router";
+import { SiteApp } from "../src/App.tsx";
+import { fakeSource, installIntersectionObserver, location, LocationProbe, renderSite, wallIds, type FakeSource } from "./render.tsx";
 
 const LANGS = ["zh-TW", "en"] as const;
 const bundle = (lang: (typeof LANGS)[number]) => (lang === "en" ? en : zh);
@@ -243,6 +245,102 @@ describe("statistics page", () => {
     } finally {
       scrollTo.mockRestore();
     }
+  });
+});
+
+describe("the wall next to the statistics page", () => {
+  const link = (name: string) => within(screen.getByRole("navigation")).getByRole("link", { name });
+
+  /** The browser's back button. */
+  function Back() {
+    const navigate = useNavigate();
+    return (
+      <button type="button" data-testid="browser-back" onClick={() => void navigate(-1)} />
+    );
+  }
+
+  it("AC-8.72: leaving through the side menu and going back shows as many photos as before, at the same place", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const list = Array.from({ length: 150 }, (_, i) =>
+      makePhoto({ id: photoId(`many-${String(i)}`), takenAt: `2025-03-04T10:${String(i % 60).padStart(2, "0")}:00+08:00` }),
+    );
+    window.localStorage.setItem("gallery.lang", "zh-TW");
+    const viewport = window.innerHeight;
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    Object.defineProperty(window, "innerHeight", { value: 100_000, configurable: true });
+    try {
+      render(
+        <MemoryRouter initialEntries={["/?year=2025"]}>
+          <SiteApp source={fakeSource(list)} config={{}} />
+          <LocationProbe />
+          <Back />
+        </MemoryRouter>,
+      );
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(60);
+      });
+      Object.defineProperty(window, "scrollY", { value: 2400, configurable: true });
+      fireEvent.scroll(window);
+      // The last growth of the wall comes without another scroll.
+      await user.click(screen.getByRole("button", { name: zh.gallery.loadMore }));
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(120);
+      });
+      // Twice: what was saved is still there after it was restored once. The second time the wall is
+      // left for another wall, so the page stays mounted.
+      for (const [name, url] of [[zh.site.nav.stats, "/stats"], [zh.site.nav.gallery, "/"]] as const) {
+        await user.click(link(name));
+        await waitFor(() => {
+          expect(location()).toBe(url);
+        });
+        scrollTo.mockClear();
+        await user.click(screen.getByTestId("browser-back"));
+        await waitFor(() => {
+          expect(wallIds()).toHaveLength(120);
+        });
+        expect(location()).toBe("/?year=2025");
+        expect(scrollTo.mock.calls).toEqual([[0, 2400]]);
+      }
+    } finally {
+      scrollTo.mockRestore();
+      Object.defineProperty(window, "innerHeight", { value: viewport, configurable: true });
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    }
+  });
+
+  it("AC-8.72: a year that failed on the statistics page is no error on the wall, which asks for it again when it needs it", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const list = photos().filter((p) => !p.hidden);
+    const base = fakeSource(list);
+    let failures = 0;
+    const source: FakeSource = {
+      ...base,
+      loadYear: (year) => {
+        if (year !== 2023 || failures >= 2) return base.loadYear(year);
+        failures += 1;
+        return Promise.reject(new Error("boom"));
+      },
+    };
+    await renderSite([], { url: "/stats", source });
+    await screen.findByRole("alert");
+    await user.click(link(zh.site.nav.gallery));
+    const more = await screen.findByRole("button", { name: zh.gallery.loadMore });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(failures).toBe(1);
+
+    // The press needs 2023: it is asked for again, and this failure is the wall's own.
+    await user.click(more);
+    const alert = await screen.findByRole("alert");
+    expect(failures).toBe(2);
+    await user.click(within(alert).getByRole("button", { name: zh.common.retry }));
+    await waitFor(() => {
+      expect(wallIds()).toHaveLength(list.length);
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+    quiet.mockRestore();
   });
 });
 

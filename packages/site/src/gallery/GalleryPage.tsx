@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import type { YearKey } from "@gallery/shared";
 import { Button, useTranslation } from "@gallery/ui";
 import { useGallery } from "../data/context.tsx";
 import { scrollMemory, type PhotoLocationState } from "../layout/scroll-memory.ts";
@@ -51,6 +52,10 @@ function usePageSize(): number {
   return size;
 }
 
+function addYears(years: ReadonlySet<YearKey>, more: readonly YearKey[]): ReadonlySet<YearKey> {
+  return more.every((y) => years.has(y)) ? years : new Set([...years, ...more]);
+}
+
 export function GalleryPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -66,16 +71,27 @@ export function GalleryPage() {
   const calendarId = useId();
   const phone = usePhone();
 
+  // The years this wall asked for: a year that failed for the statistics page or the calendar only is
+  // not the wall's error, and is asked for again once the wall needs it.
+  const [requested, addRequested] = useReducer(addYears, new Set<YearKey>());
+  const requestYears = useCallback(
+    (wanted: readonly YearKey[]) => {
+      addRequested(wanted);
+      void store.ensureYears(wanted);
+    },
+    [store],
+  );
+  const hasFailed = (y: YearKey) => requested.has(y) && snapshot.failed.has(y);
+
   useEffect(() => {
-    if (!plan) return;
-    void store.ensureYears(initialYears(plan));
-  }, [plan, store]);
+    if (plan) requestYears(initialYears(plan));
+  }, [plan, requestYears]);
 
   const years = snapshot.years;
   // "all" mode (a tag filter or the default "recently added" sort) waits until every year has
   // answered, so the wall never reshuffles as years arrive and no thumbnail is requested for a
   // place a photo is about to leave; the progress bar shows meanwhile.
-  const settled = plan ? plan.years.every((y) => years.has(y) || snapshot.failed.has(y)) : false;
+  const settled = plan ? plan.years.every((y) => years.has(y) || hasFailed(y)) : false;
   const waitForAll = plan?.mode === "all" && !settled;
   const result = useMemo(
     () => (plan && !waitForAll ? applyFilters(shownPhotos(plan, { years }), filters) : []),
@@ -84,28 +100,28 @@ export function GalleryPage() {
   // The shown year's own tags, counted from the file the wall loads anyway (AC-8.78).
   const { year } = filters;
   const yearPhotos = year === undefined ? undefined : years.get(year);
-  const yearFailed = year !== undefined && snapshot.failed.has(year);
+  const yearFailed = year !== undefined && hasFailed(year);
   const choices = useMemo(
     () => (index ? tagChoices(index, year, yearPhotos, yearFailed) : undefined),
     [index, year, yearPhotos, yearFailed],
   );
   const complete = plan ? planComplete(plan, years) : false;
   const next = plan?.mode === "progressive" ? nextYearToLoad(plan, years) : undefined;
-  const failed = plan ? plan.years.filter((y) => snapshot.failed.has(y)) : [];
+  const failed = plan ? plan.years.filter(hasFailed) : [];
   const loadingAll = plan?.mode === "all" && !complete && failed.length === 0;
   const loadedCount = plan ? plan.years.filter((y) => years.has(y)).length : 0;
 
   // "Load more" (AC-8.72): before the press the wall shows one page (30 on phones, 60 from tablet
   // width up); the press adds a page, and from then on the wall grows a page at a time as it
   // scrolls. A new filter or sort in the URL starts again from one page (the language does not);
-  // going back from a photo restores the count saved when it opened. `limit` null: not pressed.
+  // going back to an entry of the wall restores the count it had. `limit` null: not pressed.
   const pageSize = usePageSize();
   const filterKey = JSON.stringify(parseFilters(params));
   const [paging, setPaging] = useState<{ filterKey: string; limit: number | null }>(() => ({
     filterKey,
     limit: scrollMemory.peekShown(location.key) ?? null,
   }));
-  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: null });
+  if (paging.filterKey !== filterKey) setPaging({ filterKey, limit: scrollMemory.peekShown(location.key) ?? null });
   const autoMore = paging.limit !== null;
   const limit = paging.limit ?? pageSize;
   const shown = useMemo(() => result.slice(0, limit), [result, limit]);
@@ -114,8 +130,8 @@ export function GalleryPage() {
   // one at a time, until the page is full or none is left. The first page never does.
   const yearToFill = autoMore && result.length < limit && failed.length === 0 ? next : undefined;
   useEffect(() => {
-    if (yearToFill !== undefined) void store.ensureYears([yearToFill]);
-  }, [yearToFill, store]);
+    if (yearToFill !== undefined) requestYears([yearToFill]);
+  }, [yearToFill, requestYears]);
   const showMore = useCallback(() => {
     setPaging((p) => ({ ...p, limit: (p.limit ?? pageSize) + pageSize }));
   }, [pageSize]);
@@ -131,14 +147,14 @@ export function GalleryPage() {
 
   const openPhoto = useCallback(
     (id: string) => {
-      scrollMemory.save(location.key, window.scrollY, paging.limit ?? undefined);
+      scrollMemory.save(location.key, window.scrollY);
       const state: PhotoLocationState = { fromWall: true, search: location.search };
       void navigate(`/photo/${id}`, { state });
     },
-    [location.key, location.search, navigate, paging.limit],
+    [location.key, location.search, navigate],
   );
 
-  // Going back to this entry: restore the scroll position saved before the photo opened.
+  // Going back to this entry: restore the scroll position it was left at.
   const restored = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (restored.current === location.key) return;
@@ -149,9 +165,23 @@ export function GalleryPage() {
     }
     if (result.length === 0 && !complete) return; // wait until photos are there to scroll to
     restored.current = location.key;
-    scrollMemory.take(location.key);
     window.scrollTo(0, y);
   }, [location.key, result.length, complete]);
+
+  // The position and the count are recorded as they change, so any way of leaving the wall counts
+  // (AC-8.72, AC-8.86); not while a saved position still waits for its photos.
+  useLayoutEffect(() => {
+    if (paging.limit !== null) scrollMemory.saveShown(location.key, paging.limit);
+  }, [location.key, paging.limit]);
+  useLayoutEffect(() => {
+    const record = () => {
+      if (restored.current === location.key) scrollMemory.save(location.key, window.scrollY);
+    };
+    window.addEventListener("scroll", record, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", record);
+    };
+  }, [location.key]);
 
   // The pinned row's height, so the page keeps focused thumbnails clear of the pinned block
   // (scroll-padding-top covers the header and this row; AC-8.70).
