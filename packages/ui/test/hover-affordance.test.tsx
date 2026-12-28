@@ -42,7 +42,7 @@ describe("hover affordance", () => {
 
   it("regression: a selected TagChip still answers hover", () => {
     render(<TagChip label="b" selected />);
-    expect(screen.getByRole("button").className).toContain("hover:bg-primary/85");
+    expect(screen.getByRole("button").className).toContain("hover:bg-primary-fill/85");
   });
 
   it("regression: the Dropdown trigger has a pointer and a hover background", () => {

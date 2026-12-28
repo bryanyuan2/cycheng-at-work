@@ -124,7 +124,7 @@ describe("calendar toggle", () => {
       expect(button).toHaveAttribute("aria-expanded", "false");
       // Filled with a calendar green so it stands out (owner decision of 2026-12-25).
       expect(button).toHaveClass("bg-calendar-toggle", "text-calendar-toggle-foreground");
-      expect(button).not.toHaveClass("bg-primary");
+      expect(button).not.toHaveClass("bg-primary-fill");
       expect(button).not.toHaveClass("bg-background");
       expect(box(lang)).not.toBeVisible();
       expect(within(box(lang)).queryByRole("heading")).toBeNull();

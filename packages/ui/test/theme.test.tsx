@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ThemeProvider, useTheme } from "../src/index.ts";
+import { TagChip, ThemeProvider, useTheme } from "../src/index.ts";
 
 type Listener = () => void;
 
@@ -63,8 +63,9 @@ const PAIRS: [string, string][] = [
   ["card-foreground", "card"],
   ["muted-foreground", "background"],
   ["muted-foreground", "muted"],
-  ["primary-foreground", "primary"],
+  ["primary-foreground", "primary-fill"],
   ["destructive-foreground", "destructive"],
+  ["calendar-toggle-foreground", "calendar-toggle"],
   ["primary", "background"],
   ["foreground", "muted"],
 ];
@@ -78,6 +79,19 @@ describe("themes", () => {
         expect(ratio, `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  it("AC-12.3: the dark theme's green and blue fills carry white text", () => {
+    const dark = tokens("\\.dark");
+    expect(dark["primary-fill"]).toBe("#2563eb");
+    expect(dark["primary-foreground"]).toBe("#ffffff");
+    expect(dark["calendar-toggle"]).toBe("#238636");
+    expect(dark["calendar-toggle-foreground"]).toBe("#ffffff");
+    render(<TagChip label="Taipei" count={3} selected />);
+    const chip = screen.getByRole("button", { name: /Taipei/ });
+    expect(chip).toHaveClass("bg-primary-fill", "text-primary-foreground");
+    // The count is as white as the label, not dimmed.
+    expect(chip.querySelector(".opacity-80")).toBeNull();
   });
 
   it("AC-12.3: follows the system by default, toggles the dark class and exposes the resolved theme", () => {
