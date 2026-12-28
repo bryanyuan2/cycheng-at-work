@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import type { GalleryIndex } from "@gallery/shared";
 import { CheckIcon, Dropdown, FilterIcon, TagChip, formatNumber, useLanguage, useTranslation } from "@gallery/ui";
 import { fitTagBar, type FitResult } from "./tag-fit.ts";
@@ -71,7 +72,12 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
     measure();
     const row = ref.current;
     if (!row || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
+    // The observer runs before paint: commit at once, or one frame shows the chips on a second line.
+    const ro = new ResizeObserver(() => {
+      flushSync(() => {
+        measure();
+      });
+    });
     ro.observe(row);
     return () => {
       ro.disconnect();
@@ -82,6 +88,10 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
   const pick = (names: readonly string[]) => names.map((n) => byName.get(n)).filter((x) => x !== undefined);
   const shown = fit ? pick(fit.shown) : tags;
   const more = fit ? pick(fit.more) : [];
+  // With a chip besides the chosen one the fit holds, so the row must not wrap while it narrows:
+  // Chromium counts a wrapped layout as a shift even when it is refitted before the paint.
+  // With none, even "All tags", the chosen chip and the menu may be too wide for one line.
+  const oneLine = shown.some((x) => x.name !== selectedTag);
 
   const isOutside = (tag: string) => choices.others.some((x) => x.name === tag);
   const toggle = (tag: string) => {
@@ -184,7 +194,7 @@ export function TagBar({ index, choices, selected, onChange }: TagBarProps) {
         aria-label={t("gallery.filter.label")}
         data-testid="tag-bar"
         onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-wrap items-center gap-2 py-1"
+        className={`flex min-w-0 items-center gap-2 py-1 ${oneLine ? "flex-nowrap" : "flex-wrap"}`}
       >
         {allChip}
         {shown.map(chip)}

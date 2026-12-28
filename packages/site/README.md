@@ -1,6 +1,6 @@
 # @gallery/site
 
-The public gallery: thumbnail wall, tag bar, year row, sort menu and single photo pages.
+The public gallery: thumbnail wall, tag bar, year row, sort menu, single photo pages and photo statistics (`/stats`).
 React, React Router and Tailwind CSS, built with Vite as a static site for GitHub Pages.
 
 ## Commands

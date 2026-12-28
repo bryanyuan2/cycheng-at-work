@@ -457,6 +457,14 @@
       "portfolio": "Portfolio（另開新分頁）",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "Portfolio"
+    },
+    "nav": {
+      "label": "主選單",
+      "gallery": "相簿",
+      "stats": "相片統計"
+    },
+    "stats": {
+      "title": "相片統計"
     }
   },
   "download": {
