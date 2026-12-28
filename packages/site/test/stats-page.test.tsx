@@ -104,6 +104,7 @@ describe("statistics page", () => {
       await renderSite([], { url: "/stats", lang, source });
       await allYears(lang);
       expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([lang === "en" ? "Statistics" : "相片統計"]);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveClass("sr-only");
       expect(document.title).toBe(text.app.name);
       expect(boxes()).toHaveLength(3);
       expect(screen.queryByRole("button", { name: text.gallery.calendar.year })).toBeNull();

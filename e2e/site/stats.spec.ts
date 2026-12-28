@@ -61,7 +61,7 @@ function measure(page: Page) {
       })),
       content: [
         main?.querySelector('[data-testid="filter-row"] button'),
-        main?.querySelector("h1"),
+        main?.querySelector("h2"),
         ...(main?.querySelectorAll('[data-photo-id], [data-testid="calendar-grid"]') ?? []),
       ].flatMap((el) => {
         const b = box(el);

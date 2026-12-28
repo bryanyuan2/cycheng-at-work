@@ -67,8 +67,9 @@ export function StatsPage() {
   if (!index) return <Loading />;
 
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-4 pt-2 pb-8">
-      <h1 className="text-xl font-semibold">{t("site.stats.title")}</h1>
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-4 pt-3.5 pb-8">
+      {/* For screen readers only (owner request of 2026-12-28): the side menu names the page. */}
+      <h1 className="sr-only">{t("site.stats.title")}</h1>
       {yearChoices(index).years.map(({ year, count }) => (
         <YearCalendar
           key={year}
