@@ -341,3 +341,34 @@ for (const width of [640, 1280]) {
     expect(await top()).toBe(before);
   });
 }
+
+// The page's scrollbar narrows the row by 15 px; the chips must be refitted before that frame is painted.
+test("AC-8.14: narrowing the row never paints the tag chips on a second line", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await openWall(page);
+  const chips = page.getByTestId("tag-bar").getByRole("button");
+  await expect(chips.last()).toHaveText(/^其他 \d+ 個標籤$/);
+  const before = await chips.count();
+  // 16 steps of 15 px: the chips drop out twice, and the photo grid keeps its four columns.
+  const shifts = await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const values: number[] = [];
+    await document.fonts.ready;
+    await frame();
+    await frame();
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) values.push((entry as PerformanceEntry & { value: number }).value);
+    });
+    observer.observe({ type: "layout-shift" });
+    for (let step = 1; step <= 16; step++) {
+      document.body.style.paddingRight = `${String(step * 15)}px`;
+      await frame();
+      await frame();
+    }
+    await frame();
+    observer.disconnect();
+    return values;
+  });
+  expect(await chips.count()).toBeLessThan(before);
+  expect(Math.max(0, ...shifts)).toBeLessThan(0.05);
+});
