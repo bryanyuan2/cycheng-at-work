@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { downloadKey, type Photo } from "@gallery/shared";
-import { Button, DownloadIcon, useLanguage, useTranslation, type Language } from "@gallery/ui";
+import { Button, cn, DownloadIcon, useLanguage, useTranslation, type Language } from "@gallery/ui";
 import { cdnBaseUrl } from "../../env.ts";
 import { TOOL_BUTTON_CLASS } from "../../photo/toolbar.ts";
 
@@ -33,6 +33,7 @@ export function downloadUrl(photo: Pick<Photo, "original">): string {
  * The "Download original" button of the single photo page (FR-8.2): only for downloadable photos
  * that are not hidden. The link points at the public download copy, which the server sends as an
  * attachment; the `download` attribute asks same-origin browsers to save instead of preview.
+ * Filled with the calendar button's green so it stands out (AC-8.24).
  */
 export const DownloadSlot: (props: DownloadSlotProps) => ReactNode = ({ photo }) => {
   const { t } = useTranslation();
@@ -40,11 +41,14 @@ export const DownloadSlot: (props: DownloadSlotProps) => ReactNode = ({ photo })
   if (!photo.downloadable || photo.hidden) return null;
   const details = t("download.details", { format: downloadFormat(photo), size: downloadSize(photo.original.bytes, lang) });
   return (
-    <Button asChild variant="outline" className={TOOL_BUTTON_CLASS}>
+    <Button
+      asChild
+      className={cn(TOOL_BUTTON_CLASS, "bg-calendar-toggle text-calendar-toggle-foreground hover:bg-calendar-toggle/85")}
+    >
       <a href={downloadUrl(photo)} download={photo.original.name}>
         <DownloadIcon />
         <span className="max-sm:sr-only">{t("download.button")}</span>
-        <span className="text-muted-foreground max-md:sr-only">{details}</span>
+        <span className="max-md:sr-only">{details}</span>
       </a>
     </Button>
   );

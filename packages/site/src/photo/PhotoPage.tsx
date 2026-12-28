@@ -188,7 +188,8 @@ function PhotoView({ photo, index }: { photo: Photo; index: GalleryIndex }) {
                 </span>
               </p>
             ) : null}
-            <div className="ml-auto flex items-center max-sm:-mr-3 sm:gap-2">
+            {/* On phones a borderless last icon lines up with the photo's edge; the filled download button does so by its own box. */}
+            <div className="ml-auto flex items-center max-sm:-mr-3 max-sm:has-[a]:mr-0 sm:gap-2">
               <CopyLinkButton id={photo.id} />
               <DownloadSlot photo={photo} />
             </div>

@@ -68,6 +68,14 @@ describe("download slot", () => {
     }
   });
 
+  it("AC-8.24: the button is filled with the calendar green, its details in the same text color", async () => {
+    await renderSlot(downloadable());
+    const link = await screen.findByRole("link");
+    expect(link).toHaveClass("bg-calendar-toggle", "text-calendar-toggle-foreground");
+    expect(link).not.toHaveClass("bg-background");
+    expect(link.querySelector(".text-muted-foreground")).toBeNull();
+  });
+
   it("AC-8.24: size is original.bytes in MB with one decimal and the format follows original.ext", async () => {
     const photo = downloadable({ original: { name: "a.heic", ext: "heic", mime: "image/heic", bytes: 12_345_678, key: `originals/2024/05/${photoId("dl")}.heic` } });
     await renderSlot(photo, "en");

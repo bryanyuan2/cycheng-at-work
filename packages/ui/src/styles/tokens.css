@@ -68,7 +68,8 @@
   /* Level 4: ten photos or more. */
   --calendar-level-4: #116329;
 
-  /* Calendar view toggle (owner decision of 2026-12-25): filled with a calendar green so it stands out. */
+  /* Calendar view toggle (owner decision of 2026-12-25): filled with a calendar green so it stands out.
+     The photo page's download button uses the same fill (owner decision of 2026-12-28). */
   /* Button fill: the calendar's dark green. */
   --calendar-toggle: #1a7f37;
   /* Button text and chevron. */
