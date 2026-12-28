@@ -6,6 +6,7 @@ import { formatDate } from "@gallery/ui";
 import en from "../../../locales/en.json";
 import zh from "../../../locales/zh-TW.json";
 import { makePhoto, photoId } from "./fixtures.ts";
+import { StrictMode } from "react";
 import { MemoryRouter, useNavigate } from "react-router";
 import { SiteApp } from "../src/App.tsx";
 import { fakeSource, installIntersectionObserver, location, LocationProbe, renderSite, wallIds, type FakeSource } from "./render.tsx";
@@ -381,6 +382,107 @@ describe("the wall next to the statistics page", () => {
       scrollTo.mockRestore();
       Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
     }
+  });
+
+  /**
+   * The app as main.tsx renders it, under StrictMode, in a window that really scrolls: `scrollTo`
+   * moves `scrollY` at once and the scroll event comes later, as in a browser.
+   */
+  async function inStrictMode(run: (tools: { scroll: (y: number) => void; back: () => Promise<void> }) => Promise<void>) {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    window.localStorage.setItem("gallery.lang", "zh-TW");
+    const moveTo = (y: number) => {
+      Object.defineProperty(window, "scrollY", { value: y, configurable: true });
+    };
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((...args: unknown[]) => {
+      moveTo(args[1] as number);
+      setTimeout(() => fireEvent.scroll(window));
+    });
+    try {
+      render(
+        <StrictMode>
+          <MemoryRouter initialEntries={["/?year=2025"]}>
+            <SiteApp source={fakeSource(photos())} config={{}} />
+            <LocationProbe />
+            <Back />
+          </MemoryRouter>
+        </StrictMode>,
+      );
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(13);
+      });
+      await run({
+        scroll: (y) => {
+          moveTo(y);
+          fireEvent.scroll(window);
+        },
+        back: () => user.click(screen.getByTestId("browser-back")),
+      });
+    } finally {
+      scrollTo.mockRestore();
+      moveTo(0);
+    }
+  }
+
+  /** Lets the pending scroll events arrive. */
+  const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve)));
+
+  it("AC-8.86: under StrictMode the Statistics link opens its page at the top", async () => {
+    const user = userEvent.setup();
+    await inStrictMode(async ({ scroll }) => {
+      scroll(700);
+      await user.click(link(zh.site.nav.stats));
+      await allYears();
+      await settle();
+      expect(window.scrollY).toBe(0);
+    });
+  });
+
+  for (const via of ["the Gallery link", "the site name"] as const) {
+    it(`AC-8.86: under StrictMode ${via} opens the wall at its top from a scrolled statistics page`, async () => {
+      const user = userEvent.setup();
+      await inStrictMode(async ({ scroll }) => {
+        await user.click(link(zh.site.nav.stats));
+        await allYears();
+        await settle();
+        scroll(900);
+        await user.click(via === "the site name" ? within(screen.getByRole("banner")).getByRole("link", { name: zh.app.name }) : link(zh.site.nav.gallery));
+        await waitFor(() => {
+          expect(location()).toBe("/");
+          expect(wallIds().length).toBeGreaterThan(0);
+        });
+        await settle();
+        expect(window.scrollY).toBe(0);
+      });
+    });
+  }
+
+  it("AC-8.86: under StrictMode going back still restores the place on the wall and on the statistics page", async () => {
+    const user = userEvent.setup();
+    await inStrictMode(async ({ scroll, back }) => {
+      scroll(700);
+      await user.click(link(zh.site.nav.stats));
+      await allYears();
+      await settle();
+      scroll(900);
+      await user.click(link(zh.site.nav.gallery));
+      await waitFor(() => {
+        expect(location()).toBe("/");
+      });
+      await settle();
+      await back();
+      await allYears();
+      await settle();
+      expect(window.scrollY).toBe(900);
+      await back();
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(13);
+      });
+      await settle();
+      expect(location()).toBe("/?year=2025");
+      expect(window.scrollY).toBe(700);
+    });
   });
 
   it("AC-8.72: a year that failed on the statistics page is no error on the wall, which asks for it again when it needs it", async () => {

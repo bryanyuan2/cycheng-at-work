@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { NavigationType, useLocation, useNavigate, useNavigationType } from "react-router";
 import { useTranslation } from "@gallery/ui";
 import { useGallery } from "../data/context.tsx";
 import { OPEN_AT_TOP } from "../layout/main-pages.ts";
@@ -18,14 +18,17 @@ export function StatsPage() {
   const { store, snapshot } = useGallery();
   const { index } = snapshot;
   const { key } = useLocation();
+  const navigationType = useNavigationType();
   const navigate = useNavigate();
   const ready = index !== undefined;
 
   // Every calendar has its full height at once, so going back can restore the scroll position right
   // away (AC-8.86). The position is recorded as it changes, so any way of leaving the page counts.
+  // Only going back restores: StrictMode runs the effect twice, and after a link the second run
+  // would find the position of the page before.
   useLayoutEffect(() => {
     if (!ready) return;
-    const y = scrollMemory.peek(key);
+    const y = navigationType === NavigationType.Pop ? scrollMemory.peek(key) : undefined;
     if (y !== undefined) window.scrollTo(0, y);
     const record = () => {
       scrollMemory.save(key, window.scrollY);
@@ -35,7 +38,7 @@ export function StatsPage() {
     return () => {
       window.removeEventListener("scroll", record);
     };
-  }, [ready, key]);
+  }, [ready, key, navigationType]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
