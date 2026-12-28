@@ -316,13 +316,13 @@ describe("default filters", () => {
     today("2026-12-25T12:00:00");
     installIntersectionObserver();
     const first = await renderSite(photos(), { url: "/" });
-    // Newest first: undated photos lead, then 2026; nothing else is loaded before "Load more".
-    const shown = visible().filter((p) => p.dateSource === "file" || p.year === 2026);
+    // Newest first: 2026 leads and undated photos come last; nothing else is loaded before "Load more".
+    const shown = visible().filter((p) => p.year === 2026 && p.dateSource !== "file");
     await wallCount(shown.length);
     expect(wallIds().sort()).toEqual(ids(shown));
     expect(yearButton()).toHaveTextContent(/^所有年份10/);
     expect(allTags()).toHaveAttribute("aria-pressed", "true");
-    expect([...calls(first.source)].sort()).toEqual(["index.json", "photos-2026.json", "photos-unknown.json"]);
+    expect([...calls(first.source)].sort()).toEqual(["index.json", "photos-2026.json"]);
     expect(location()).toBe("/");
     first.unmount();
 
@@ -402,12 +402,18 @@ describe("default filters", () => {
     installIntersectionObserver();
     const user = userEvent.setup();
     await renderSite(photos(), { url: "/" });
-    await wallCount(visible().filter((p) => p.dateSource === "file" || p.year === 2026).length);
+    await wallCount(visible().filter((p) => p.year === 2026 && p.dateSource !== "file").length);
     const link = document.querySelector<HTMLAnchorElement>(`[data-photo-id="${photoId("26-exif")}"] a`);
     if (!link) throw new Error("no link");
     await user.click(link);
     await screen.findByTestId("photo-details");
-    // Undated photos come first in newest first, so 2026's only dated photo has one before it.
+    // 2026's only dated photo leads newest first; the next one is in an older year's file, loaded for it.
+    expect(screen.queryByRole("button", { name: "上一張" })?.hasAttribute("disabled") ?? true).toBe(true);
+    await user.click(screen.getByRole("button", { name: "下一張" }));
+    await waitFor(() => {
+      expect(location()).toContain("/photo/");
+      expect(location()).not.toContain(photoId("26-exif"));
+    });
     expect(screen.getByRole("button", { name: "上一張" })).toBeEnabled();
   });
 });

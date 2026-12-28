@@ -1,4 +1,4 @@
-// Undated photos (W4.91, AC-8.64): first in both date sorts, never shown with a day, loaded from
+// Undated photos (W4.91, AC-8.64): last in both date sorts, never shown with a day, loaded from
 // photos-unknown.json.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -38,32 +38,34 @@ const [tieFirst, tieSecond] = [id("u2"), id("u3")].sort();
 describe("undated photos: order and load plan (unit)", () => {
   const visible = photos().filter((p) => !p.hidden);
 
-  it("AC-8.64: newest first puts every undated photo first, newest takenAt first then id, then the dated ones as before", () => {
-    expect(ids(applyFilters(visible, parseFilters("sort=newest")))).toEqual([tieFirst, tieSecond, id("u1"), id("d24-b"), id("d24-a"), id("d22-a")]);
+  it("AC-8.64: newest first puts every undated photo after the dated ones, newest takenAt first then id", () => {
+    expect(ids(applyFilters(visible, parseFilters("sort=newest")))).toEqual([id("d24-b"), id("d24-a"), id("d22-a"), tieFirst, tieSecond, id("u1")]);
   });
 
-  it("AC-8.64: oldest first also puts every undated photo first, oldest takenAt first then id", () => {
-    expect(ids(applyFilters(visible, parseFilters("sort=oldest")))).toEqual([id("u1"), tieFirst, tieSecond, id("d22-a"), id("d24-a"), id("d24-b")]);
+  it("AC-8.64: oldest first also puts every undated photo last, oldest takenAt first then id", () => {
+    expect(ids(applyFilters(visible, parseFilters("sort=oldest")))).toEqual([id("d22-a"), id("d24-a"), id("d24-b"), id("u1"), tieFirst, tieSecond]);
   });
 
   it("AC-8.64: recently added keeps its order (uploadedAt, then takenAt newest, then id)", () => {
     const list = visible.map((p, i) => ({ ...p, uploadedAt: `2026-12-0${String(1 + (i % 2))}T00:00:00.000Z` }));
-    const added = ids(applyFilters(list, parseFilters("")));
+    const added = ids(applyFilters(list, parseFilters("sort=added")));
     const expected = [...list]
       .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt) || b.takenAt.replace(/[+-]\d{2}:\d{2}$/, "").localeCompare(a.takenAt.replace(/[+-]\d{2}:\d{2}$/, "")) || a.id.localeCompare(b.id))
       .map((p) => p.id);
     expect(added).toEqual(expected);
   });
 
-  it("AC-8.1 AC-8.64: a date sort loads photos-unknown.json first, together with the first year file; all-years loading includes it", () => {
+  it("AC-8.1 AC-8.64: a date sort loads the first year file only, photos-unknown.json after the last year; all-years loading includes it", () => {
     const index = indexOf(photos());
     const newest = loadPlan(index, parseFilters("sort=newest"));
-    expect(newest).toEqual({ mode: "progressive", years: ["unknown", 2024, 2022] });
-    expect(initialYears(newest)).toEqual(["unknown", 2024]);
+    expect(newest).toEqual({ mode: "progressive", years: [2024, 2022, "unknown"] });
+    expect(initialYears(newest)).toEqual([2024]);
     const oldest = loadPlan(index, parseFilters("sort=oldest"));
-    expect(initialYears(oldest)).toEqual(["unknown", 2022]);
-    expect(loadPlan(index, parseFilters("")).years).toEqual(["unknown", 2024, 2022]);
-    expect(loadPlan(index, parseFilters("tag=cat&sort=newest"))).toEqual({ mode: "all", years: ["unknown", 2024, 2022] });
+    expect(initialYears(oldest)).toEqual([2022]);
+    expect(loadPlan(index, parseFilters("")).years).toEqual([2024, 2022, "unknown"]);
+    expect(loadPlan(index, parseFilters("tag=cat&sort=newest"))).toEqual({ mode: "all", years: [2024, 2022, "unknown"] });
+    // Only undated photos: their file is the first one.
+    expect(initialYears(loadPlan(indexOf(photos().filter((p) => p.dateSource === "file")), parseFilters("")))).toEqual(["unknown"]);
     // Without undated public photos nothing changes.
     const dated = indexOf(photos().filter((p) => p.dateSource !== "file"));
     expect(initialYears(loadPlan(dated, parseFilters("sort=newest")))).toEqual([2024]);
@@ -79,15 +81,18 @@ describe("undated photos: order and load plan (unit)", () => {
 
 describe("undated photos on the wall and the photo page", () => {
   for (const lang of ["zh-TW", "en"] as const) {
-    it(`AC-8.64: newest first requests index.json, photos-unknown.json and the newest year; undated cards come first and read Unknown (${lang})`, async () => {
+    it(`AC-8.64: newest first requests index.json and the newest year; "Load more" ends with the undated cards, which read Unknown (${lang})`, async () => {
       installIntersectionObserver();
       const r = await renderSite(photos(), { url: "/?sort=newest", lang });
       await waitFor(() => {
-        expect(wallIds()).toHaveLength(5);
+        expect(wallIds()).toEqual([id("d24-b"), id("d24-a")]);
       });
-      expect(calls(r.source)[0]).toBe("index.json");
-      expect(calls(r.source).slice(1).sort()).toEqual(["photos-2024.json", "photos-unknown.json"]);
-      expect(wallIds()).toEqual([tieFirst, tieSecond, id("u1"), id("d24-b"), id("d24-a")]);
+      expect(calls(r.source)).toEqual(["index.json", "photos-2024.json"]);
+      await userEvent.click(screen.getByRole("button", { name: (lang === "en" ? en : zh).gallery.loadMore }));
+      await waitFor(() => {
+        expect(wallIds()).toEqual([id("d24-b"), id("d24-a"), id("d22-a"), tieFirst, tieSecond, id("u1")]);
+      });
+      expect(calls(r.source)).toEqual(["index.json", "photos-2024.json", "photos-2022.json", "photos-unknown.json"]);
       const card = document.querySelector<HTMLElement>(`[data-photo-id="${id("u1")}"]`);
       expect(card?.textContent).toContain(UNKNOWN[lang]);
       expect(card?.textContent).not.toContain(formatDate("2026-11-01T09:00:00", lang));
