@@ -137,15 +137,15 @@ function compareWall(a: Photo, b: Photo): number {
 
 const byTakenAtNewest = (a: Photo, b: Photo) => compareWall(b, a) || cmp(a.id, b.id);
 
-/** Undated photos (`dateSource` "file") lead both date sorts (W4.91, AC-8.64). */
-function undatedFirst(a: Photo, b: Photo): number {
+/** Undated photos (`dateSource` "file") end both date sorts (owner decision of 2026-12-29, AC-8.64). */
+function undatedLast(a: Photo, b: Photo): number {
   const ua = a.dateSource === "file";
   const ub = b.dateSource === "file";
-  return ua === ub ? 0 : ua ? -1 : 1;
+  return ua === ub ? 0 : ua ? 1 : -1;
 }
 
-const newest = (a: Photo, b: Photo) => undatedFirst(a, b) || byTakenAtNewest(a, b);
-const oldest = (a: Photo, b: Photo) => undatedFirst(a, b) || compareWall(a, b) || cmp(a.id, b.id);
+const newest = (a: Photo, b: Photo) => undatedLast(a, b) || byTakenAtNewest(a, b);
+const oldest = (a: Photo, b: Photo) => undatedLast(a, b) || compareWall(a, b) || cmp(a.id, b.id);
 
 /** Milliseconds of uploadedAt, or undefined when missing or invalid (such records sort last). */
 function uploadedMs(p: Photo): number | undefined {

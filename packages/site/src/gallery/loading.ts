@@ -49,7 +49,7 @@ export function wallPageSize(viewportWidth: number): number {
 export interface LoadPlan {
   /** "all": every needed year at once, in parallel; "progressive": one year at a time on scroll. */
   mode: "all" | "progressive";
-  /** Needed year files in display order; "unknown" (photos-unknown.json) comes first. */
+  /** Needed year files in display order; "unknown" (photos-unknown.json) comes last. */
   years: YearKey[];
 }
 
@@ -58,7 +58,7 @@ export interface LoadPlan {
  * year, and none when the year has no dated public photo; "unknown" needs only
  * photos-unknown.json, and nothing when undatedCount is 0. A tag filter or the "recently
  * added" sort needs every year file. Otherwise the files load one by one in the sort direction,
- * photos-unknown.json first because undated photos lead both date sorts (see `initialYears`).
+ * photos-unknown.json last because undated photos end both date sorts.
  * A day filter (W4.8) is treated like its year.
  */
 export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
@@ -71,17 +71,15 @@ export function loadPlan(index: YearIndex, f: Filters): LoadPlan {
     return { mode: "all", years: order.filter((y) => y === year && dated.has(y)) };
   }
   const needsAll = f.tags.length > 0 || f.sort === "added";
-  return { mode: needsAll ? "all" : "progressive", years: [...undated, ...order] };
+  return { mode: needsAll ? "all" : "progressive", years: [...order, ...undated] };
 }
 
 /**
  * The files to request on the first load: every file of an "all" plan; for a progressive plan
- * photos-unknown.json (when needed) together with the first year file, in parallel (AC-8.1).
+ * only the first one (AC-8.1).
  */
 export function initialYears(plan: LoadPlan): YearKey[] {
-  if (plan.mode === "all") return plan.years;
-  const firstYear = plan.years.findIndex((y) => y !== UNKNOWN_YEAR);
-  return plan.years.slice(0, firstYear === -1 ? plan.years.length : firstYear + 1);
+  return plan.mode === "all" ? plan.years : plan.years.slice(0, 1);
 }
 
 /** In progressive mode: the first needed year not loaded yet, which "Load more" loads next when it needs more photos. */
