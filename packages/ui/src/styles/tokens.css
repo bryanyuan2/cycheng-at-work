@@ -39,6 +39,8 @@
   --muted: #f4f4f5;
   --muted-foreground: #52525b;
   --primary: #1d4ed8;
+  /* Fill behind --primary-foreground text; --primary itself colors links and accents. */
+  --primary-fill: #1d4ed8;
   --primary-foreground: #ffffff;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
@@ -92,7 +94,9 @@
   --muted: #27272a;
   --muted-foreground: #a1a1aa;
   --primary: #60a5fa;
-  --primary-foreground: #0a0a0b;
+  /* Darker than --primary so white text is readable on it (owner decision of 2026-12-28). */
+  --primary-fill: #2563eb;
+  --primary-foreground: #ffffff;
   --destructive: #f87171;
   --destructive-foreground: #0a0a0b;
   --border: #3f3f46;
@@ -122,11 +126,11 @@
   /* Level 4: ten photos or more. */
   --calendar-level-4: #56d364;
 
-  /* Calendar view toggle for the dark theme: the calendar's level-3 green with near-black text. */
+  /* Calendar view toggle for the dark theme: a green dark enough for white text (owner decision of 2026-12-28). */
   /* Button fill. */
-  --calendar-toggle: #2ea043;
+  --calendar-toggle: #238636;
   /* Button text and chevron. */
-  --calendar-toggle-foreground: #0a0a0b;
+  --calendar-toggle-foreground: #ffffff;
 
   /* Day tooltip inverted for the dark theme: light grey with near-black text. */
   /* Tooltip fill. */
@@ -152,6 +156,7 @@
   --muted-foreground: #c4b0f0;
   /* Neon green accent. */
   --primary: #8bf03c;
+  --primary-fill: #8bf03c;
   --primary-foreground: #120f1c;
   /* Warning orange. */
   --destructive: #ff7a1a;
@@ -204,6 +209,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-fill: var(--primary-fill);
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
