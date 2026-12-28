@@ -189,3 +189,21 @@ export function EyeIcon(props: IconProps) {
     </Svg>
   );
 }
+
+/** Four squares: the photo wall (site side menu). */
+export function GridIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+    </Svg>
+  );
+}
+
+/** Three bars on a base line: statistics (site side menu). */
+export function BarChartIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 20V11M10 20V4M16 20v-7M21 20H3" />
+    </Svg>
+  );
+}

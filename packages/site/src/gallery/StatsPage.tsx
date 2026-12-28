@@ -1,0 +1,79 @@
+import { useCallback, useLayoutEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { useTranslation } from "@gallery/ui";
+import { useGallery } from "../data/context.tsx";
+import { OPEN_AT_TOP } from "../layout/main-pages.ts";
+import { scrollMemory } from "../layout/scroll-memory.ts";
+import { Loading, LoadError } from "../layout/status.tsx";
+import { yearOfDay } from "./filters.ts";
+import { yearChoices } from "./loading.ts";
+import { YearCalendar } from "./YearCalendar.tsx";
+
+/** Room kept above a focused day: the pinned header, and the day's tooltip under it. */
+const SCROLL_PADDING = "calc(var(--site-header-h, 0px) + 2.5rem)";
+
+/** The photo statistics page (FR-8, AC-8.85): one calendar per year with dated photos, newest first. */
+export function StatsPage() {
+  const { t } = useTranslation();
+  const { store, snapshot } = useGallery();
+  const { index } = snapshot;
+  const { key } = useLocation();
+  const navigate = useNavigate();
+  const ready = index !== undefined;
+
+  // Every calendar has its full height at once, so going back can restore the scroll position right
+  // away (AC-8.86). The position is recorded as it changes, so any way of leaving the page counts.
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const y = scrollMemory.peek(key);
+    if (y !== undefined) window.scrollTo(0, y);
+    const record = () => {
+      scrollMemory.save(key, window.scrollY);
+    };
+    window.addEventListener("scroll", record, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", record);
+    };
+  }, [ready, key]);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.scrollPaddingTop = SCROLL_PADDING;
+    return () => {
+      root.style.removeProperty("scroll-padding-top");
+    };
+  }, []);
+
+  const openDay = useCallback(
+    (date: string) => {
+      void navigate(`/?year=${String(yearOfDay(date))}&date=${date}`, { state: OPEN_AT_TOP });
+    },
+    [navigate],
+  );
+
+  if (snapshot.indexStatus === "error") {
+    return (
+      <LoadError
+        onRetry={() => {
+          void store.loadIndex();
+        }}
+      />
+    );
+  }
+  if (!index) return <Loading />;
+
+  return (
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-4 pt-2 pb-8">
+      <h1 className="text-xl font-semibold">{t("site.stats.title")}</h1>
+      {yearChoices(index).years.map(({ year, count }) => (
+        <YearCalendar
+          key={year}
+          year={year}
+          count={count}
+          reserveSpace
+          onSelectDate={openDay}
+        />
+      ))}
+    </div>
+  );
+}

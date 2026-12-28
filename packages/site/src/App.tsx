@@ -5,8 +5,10 @@ import { GalleryProvider } from "./data/context.tsx";
 import type { DataSource, SiteConfig } from "./data/source.ts";
 import { GalleryStore } from "./data/store.ts";
 import { GalleryPage } from "./gallery/GalleryPage.tsx";
+import { StatsPage } from "./gallery/StatsPage.tsx";
 import { Layout } from "./layout/Layout.tsx";
 import { NotFound } from "./layout/NotFound.tsx";
+import { STATS_PATH } from "./layout/main-pages.ts";
 import { PhotoPage } from "./photo/PhotoPage.tsx";
 
 /** Single photo route; the URL holds only the photo id, never the year. */
@@ -17,6 +19,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<GalleryPage />} />
+        <Route path={STATS_PATH} element={<StatsPage />} />
         <Route path={PHOTO_ROUTE} element={<PhotoPage />} />
         <Route path="*" element={<NotFound variant="page" />} />
       </Route>

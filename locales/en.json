@@ -496,6 +496,14 @@
       "portfolio": "Portfolio (opens in a new tab)",
       "linkedinTip": "LinkedIn",
       "portfolioTip": "Portfolio"
+    },
+    "nav": {
+      "label": "Main menu",
+      "gallery": "Gallery",
+      "stats": "Statistics"
+    },
+    "stats": {
+      "title": "Statistics"
     }
   },
   "download": {
