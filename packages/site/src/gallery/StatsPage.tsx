@@ -31,6 +31,7 @@ export function StatsPage() {
       scrollMemory.save(key, window.scrollY);
     };
     window.addEventListener("scroll", record, { passive: true });
+    record();
     return () => {
       window.removeEventListener("scroll", record);
     };

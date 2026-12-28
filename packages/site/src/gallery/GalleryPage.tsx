@@ -178,6 +178,7 @@ export function GalleryPage() {
       if (restored.current === location.key) scrollMemory.save(location.key, window.scrollY);
     };
     window.addEventListener("scroll", record, { passive: true });
+    record();
     return () => {
       window.removeEventListener("scroll", record);
     };

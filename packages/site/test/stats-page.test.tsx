@@ -309,6 +309,80 @@ describe("the wall next to the statistics page", () => {
     }
   });
 
+  it("AC-8.86: a new sort order without a scroll keeps the place for the way back", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    window.localStorage.setItem("gallery.lang", "zh-TW");
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    try {
+      render(
+        <MemoryRouter initialEntries={["/?year=2025"]}>
+          <SiteApp source={fakeSource(photos())} config={{}} />
+          <LocationProbe />
+          <Back />
+        </MemoryRouter>,
+      );
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(13);
+      });
+      Object.defineProperty(window, "scrollY", { value: 700, configurable: true });
+      fireEvent.scroll(window);
+      // The new order replaces the history entry and nothing scrolls.
+      await user.click(screen.getByRole("button", { name: /排序/ }));
+      await user.click(screen.getByRole("menuitemradio", { name: zh.gallery.sort.oldest }));
+      await waitFor(() => {
+        expect(location()).toContain("sort=oldest");
+      });
+      const sorted = location();
+      await user.click(link(zh.site.nav.stats));
+      await waitFor(() => {
+        expect(location()).toBe("/stats");
+      });
+      scrollTo.mockClear();
+      await user.click(screen.getByTestId("browser-back"));
+      await waitFor(() => {
+        expect(scrollTo.mock.calls).toEqual([[0, 700]]);
+      });
+      expect(location()).toBe(sorted);
+    } finally {
+      scrollTo.mockRestore();
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    }
+  });
+
+  it("AC-8.86: going back to a wall that was never scrolled shows its top, not the statistics page's place", async () => {
+    installIntersectionObserver();
+    const user = userEvent.setup();
+    window.localStorage.setItem("gallery.lang", "zh-TW");
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    try {
+      render(
+        <MemoryRouter initialEntries={["/?year=2025"]}>
+          <SiteApp source={fakeSource(photos())} config={{}} />
+          <LocationProbe />
+          <Back />
+        </MemoryRouter>,
+      );
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(13);
+      });
+      await user.click(link(zh.site.nav.stats));
+      await allYears();
+      Object.defineProperty(window, "scrollY", { value: 900, configurable: true });
+      fireEvent.scroll(window);
+      scrollTo.mockClear();
+      await user.click(screen.getByTestId("browser-back"));
+      await waitFor(() => {
+        expect(wallIds()).toHaveLength(13);
+      });
+      expect(location()).toBe("/?year=2025");
+      expect(scrollTo.mock.calls).toEqual([[0, 0]]);
+    } finally {
+      scrollTo.mockRestore();
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+    }
+  });
+
   it("AC-8.72: a year that failed on the statistics page is no error on the wall, which asks for it again when it needs it", async () => {
     installIntersectionObserver();
     const user = userEvent.setup();
