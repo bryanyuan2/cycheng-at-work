@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The edit panels' W4.93 layout: folded batch rows with their values (AC-7.27), and the single panel's
-// order, previous and next buttons and date pickers (AC-7.28).
+// order, previous and next buttons and date pickers (AC-7.28), and its link to the published site (AC-7.31).
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Photo } from "@gallery/shared";
@@ -236,6 +236,42 @@ describe("single edit panel", () => {
       expect(valueOf(t("admin.edit.readonlyExif"))).toBe("Fujifilm X-T5");
     });
   }
+
+  for (const lang of ["zh-TW", "en"] as const) {
+    it(`AC-7.31: the preview links to the photo's page on the published site and follows the selection (${lang})`, async () => {
+      const { user } = await setup(list(), lang);
+      const link = () => within(panel()).queryByRole("link", { name: tr(lang, "admin.panel.viewOnSite") });
+      await user.click(thumbButton(id(2)));
+      expect(link()).toHaveAttribute("href", `https://bryanyuan2.github.io/cycheng-at-work/photo/${id(2)}/`);
+      expect(link()).toHaveAttribute("target", "_blank");
+      expect(link()).toContainElement(panel().querySelector("[data-panel-preview]"));
+      await user.click(within(panel()).getByRole("button", { name: tr(lang, "admin.panel.next") }));
+      expect(link()).toHaveAttribute("href", `https://bryanyuan2.github.io/cycheng-at-work/photo/${id(1)}/`);
+      await user.click(screen.getByRole("button", { name: tr(lang, "admin.selection.selectAllInFilter", { count: 4 }) }));
+      expect(link()).toBeNull();
+    });
+  }
+
+  it("AC-7.31: a photo saved as hidden has no link; an unsaved change of the public checkbox changes nothing", async () => {
+    const { user } = await setup([
+      makePhoto({ id: id(0), takenAt: "2024-01-02T10:00:00", hidden: true }),
+      makePhoto({ id: id(1), takenAt: "2024-01-01T10:00:00" }),
+    ]);
+    const link = () => within(panel()).queryByRole("link");
+    const toggle = async () => {
+      unfold();
+      await user.click(within(panel()).getByRole("checkbox", { name: tr("en", "admin.edit.public") }));
+    };
+    await user.click(thumbButton(id(0)));
+    expect(panel().querySelector("[data-panel-preview]")).toBeInTheDocument();
+    expect(link()).toBeNull();
+    await toggle();
+    expect(link()).toBeNull();
+    await user.click(thumbButton(id(1)));
+    expect(link()).toBeInTheDocument();
+    await toggle();
+    expect(link()).toBeInTheDocument();
+  });
 
   it("AC-7.28: previous and next follow the display order, stop at the ends, and keep opened rows open", async () => {
     const { user } = await setup(list());

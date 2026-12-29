@@ -299,7 +299,8 @@
       "downloadOn": "可下載",
       "downloadOff": "不開放下載",
       "placeCorrected": "已修正",
-      "placeExif": "來自 GPS"
+      "placeExif": "來自 GPS",
+      "viewOnSite": "在網站上檢視"
     },
     "exif": {
       "camera": "相機",

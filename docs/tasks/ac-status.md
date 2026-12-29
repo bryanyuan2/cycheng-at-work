@@ -82,6 +82,7 @@ Status values: todo, auto-pass, manual-pass, waived.
 | AC-7.28 | Single edit panel (W4.93). The panel shows, in this order, the photo's preview i | auto | w4.93-admin-redesign | auto-pass |
 | AC-7.29 | Save summary (W4.93). After adding one tag to 3 photos, hiding 2 photos and chan | auto | w4.93-admin-redesign | auto-pass |
 | AC-7.30 | Batch date taken (owner decision of 2026-12-27). Between the suggested tags and  | auto | w4.93-admin-redesign | auto-pass |
+| AC-7.31 | Link to the published site (owner decision of 2026-12-29). In the single edit pa | auto | w4.93-admin-redesign | auto-pass |
 | AC-8.1 | A wall URL without year means every year (owner decision of 2026-12-26, AC-8.68; | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar, w4.91-undated-file, w4.94-home-filters | auto-pass |
 | AC-8.2 | With 5000 photos, over 20 consecutive filter changes in desktop Chrome, the p95  | auto | w3-site, w5-verify | auto-pass |
 | AC-8.3 | A URL with filter conditions can be shared, and the state {tags, sort, year} is  | auto | w3-site, w4.2-site, w4.6-year-row, w4.7-site-no-panel, w4.8-photo-calendar | auto-pass |
