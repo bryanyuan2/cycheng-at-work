@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import en from "../../../locales/en.json";
@@ -107,7 +107,10 @@ describe("app header", () => {
     expect(subtitle).toContainElement(mascot);
     expect(mascot).toHaveAttribute("aria-hidden", "true");
     expect(mascot).toHaveAttribute("title", en.app.mascot);
-    expect(mascot.querySelectorAll("svg rect").length).toBeGreaterThan(0);
+    // The pixels are drawn in an effect, which can run after findBy has already resolved.
+    await waitFor(() => {
+      expect(mascot.querySelectorAll("svg rect").length).toBeGreaterThan(0);
+    });
   });
 });
 
