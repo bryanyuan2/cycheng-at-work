@@ -137,7 +137,7 @@ adds nothing) or save a change in the admin tool to recompute `index.json`.
 4. **Organize** in the admin tool: `npm run admin` (opens the browser). Use the 「未歸檔」 / "Unfiled"
    filter for new photos (a photo is filed once it has a tag); edit titles, tags, dates, places, licenses, hidden and "original download"; save
    (`Ctrl+S`). Saving writes the JSON atomically and keeps backups in `data/.backup/`. Deleting a photo
-   only marks it ignored; S3 is untouched until sync.
+   only marks it ignored; S3 is untouched until sync (see [Deleting photos](#deleting-photos)).
 5. **Sync to S3** after every upload (new photos are downloadable by default, so their download copies
    are created here) and whenever downloads, hidden state or deletions changed:
    `npm run sync -- --dry-run`, then `npm run sync` (deletes are confirmed with y/N per batch; `--yes`
@@ -145,6 +145,25 @@ adds nothing) or save a change in the admin tool to recompute `index.json`.
    license and place changes need no sync.
 6. **Publish**: commit `data/` on a branch, open a PR, merge after CI is green. The deploy workflow
    validates `data/`, builds the site and publishes it to GitHub Pages (within about 10 minutes).
+
+### Deleting photos
+
+A photo deleted in the admin tool is deleted everywhere (owner decision 2026-12-29). Deleting it and
+saving is the confirmation; whoever runs these steps, a person or an agent, does not ask again.
+
+1. **List** the photos to delete: the MD5s whose latest entry in `data/ledger.jsonl` has the status
+   `ignored`. A hidden photo is not deleted, in S3 or locally.
+2. **S3**: run `npm run sync -- --dry-run` and check that every key under "Would remove" belongs to one
+   of those photos, then `npm run sync -- --yes`. If the list holds anything else (for example the
+   download copy of a photo that was hidden or made not downloadable), ask the owner first.
+   `node scripts/photos/state.mjs --s3` must then show only PASS.
+3. **Local source files**: find them in the owner's photo folder by MD5, never by file name alone, and
+   move them to the Trash, so a mistake can still be undone. Report a photo whose file is not found.
+4. **Publish** `data/`, including `data/.sync-state.json`. The ledger keeps the `ignored` entry, so the
+   photo is not uploaded again.
+
+CloudFront can serve a cached image for a while after the S3 file is gone. To remove it at once, create
+an invalidation in the CloudFront console.
 
 ### One command per batch
 

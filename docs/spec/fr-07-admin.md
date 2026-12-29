@@ -32,6 +32,7 @@
 - Editing experience: Undo and Redo, unsaved changes warning, diff preview before saving, keyboard shortcuts (T for tags, left and right to switch, Ctrl+S, Ctrl+Z).
 - Look and layout follow the public site (FR-12): the same header (app name 「cycheng-at-work 工作相片管理」 / "cycheng-at-work admin", locale key `admin.title`, also shown as the browser tab title; app name on the left; language menu and theme menu on the right), the same tag chips, thumbnail cards, side panel and spacing. Filing progress, Undo, Redo and save sit in a toolbar inside the header, before the language menu (owner decision 2026-12-26, W4.93; formerly a row under it). With unsaved photos the save button names their number (for example 「儲存 22 張的變更」). Tag management opens from the sidebar.
 - Deleting a photo marks it ignored in the ledger. The admin tool never touches S3; S3 files are deleted only by the sync command, after the owner confirms (FR-15).
+- A photo deleted in the admin tool is deleted everywhere (owner decision 2026-12-29): its S3 files (original, resized images, download copy) with the next sync, and its source file on the owner's computer. Deleting it in the admin tool and saving is the owner's confirmation for both. The steps are in the README, "Deleting photos". Hiding a photo never deletes its original, its resized images or its source file.
 - Editable and read-only fields are kept apart, so re-extracting EXIF never overwrites manual edits.
 
 **Acceptance criteria**
