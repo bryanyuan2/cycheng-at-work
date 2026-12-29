@@ -2611,7 +2611,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2017-08-10T12:44:10",
     "title": "",
     "uploadedAt": "2026-12-23T14:41:12.951Z",

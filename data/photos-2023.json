@@ -3133,7 +3133,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "thanksgiving party"
+    ],
     "takenAt": "2023-04-21T14:47:59+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T14:42:28.432Z",
@@ -3343,7 +3345,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "scrum 101"
+    ],
     "takenAt": "2023-05-12T11:09:04+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T14:41:16.581Z",

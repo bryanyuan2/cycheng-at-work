@@ -1845,7 +1845,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "team building"
+    ],
     "takenAt": "2018-02-01T20:31:33",
     "title": "",
     "uploadedAt": "2026-12-23T14:58:20.509Z",
@@ -5593,7 +5595,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "team building"
+    ],
     "takenAt": "2018-10-03T21:22:54",
     "title": "",
     "uploadedAt": "2026-12-23T14:49:30.892Z",

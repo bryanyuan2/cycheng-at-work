@@ -4666,7 +4666,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "team building"
+    ],
     "takenAt": "2019-08-29T21:11:11",
     "title": "",
     "uploadedAt": "2026-12-23T15:21:05.151Z",
