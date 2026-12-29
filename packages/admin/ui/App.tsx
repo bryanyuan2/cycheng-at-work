@@ -32,6 +32,7 @@ import { fallbackThumbUrl, localThumbUrl } from "./thumbs.ts";
 import { BatchPanel } from "./components/BatchPanel.tsx";
 import { ConfirmDialog } from "./components/ConfirmDialog.tsx";
 import { EditPanel } from "./components/EditPanel.tsx";
+import { PanelPreview } from "./components/PanelPreview.tsx";
 import { SaveDialog } from "./components/SaveDialog.tsx";
 import type { SaveErrorKind } from "./components/SaveDialog.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
@@ -461,15 +462,7 @@ export function App({ api, config, cdnBase, placeholder }: AppProps) {
             >
               {single ? (
                 <>
-                  <img
-                    src={thumbSrc(single)}
-                    alt=""
-                    data-panel-preview=""
-                    width={single.sizes.thumb.width}
-                    height={single.sizes.thumb.height}
-                    className="mb-3 h-auto max-h-64 w-full rounded-md bg-muted object-contain"
-                    onError={() => onThumbError(single.id)}
-                  />
+                  <PanelPreview photo={single} src={thumbSrc(single)} onSite={saved?.photos[single.id]?.hidden === false} onError={onThumbError} />
                   <div className="mb-4 flex items-start gap-2">
                     <div className="mr-auto min-w-0">
                       <h2 className="break-words text-base font-semibold">

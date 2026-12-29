@@ -316,7 +316,8 @@
       "downloadOn": "Downloads on",
       "downloadOff": "Downloads off",
       "placeCorrected": "Corrected",
-      "placeExif": "From GPS"
+      "placeExif": "From GPS",
+      "viewOnSite": "View on site"
     },
     "exif": {
       "camera": "Camera",
