@@ -4,56 +4,6 @@
     "description": "",
     "downloadable": true,
     "exif": {
-      "camera": "Apple iPhone 5c",
-      "exposureTime": 0.016666666666666666,
-      "fNumber": 2.4,
-      "focalLength": 4.1,
-      "focalLength35": 33,
-      "iso": 64,
-      "lens": "iPhone 5c back camera 4.12mm f/2.4"
-    },
-    "geo": {
-      "lat": 25.01,
-      "lng": 121.532
-    },
-    "height": 2448,
-    "hidden": false,
-    "id": "c82b2f8648ce03a29c7e486e7a29e5b6",
-    "license": "by-nc-sa",
-    "original": {
-      "bytes": 2450935,
-      "ext": "jpg",
-      "key": "originals/2014/01/c82b2f8648ce03a29c7e486e7a29e5b6.jpg",
-      "mime": "image/jpeg",
-      "name": "16951817486_52745ffdf6_o_54242289631_o.jpg"
-    },
-    "sizes": {
-      "large": {
-        "height": 1536,
-        "width": 2048
-      },
-      "medium": {
-        "height": 768,
-        "width": 1024
-      },
-      "thumb": {
-        "height": 240,
-        "width": 320
-      }
-    },
-    "source": "direct",
-    "tags": [],
-    "takenAt": "2014-01-26T16:32:27",
-    "title": "",
-    "uploadedAt": "2026-12-23T14:23:36.995Z",
-    "width": 3264,
-    "year": 2014
-  },
-  {
-    "dateSource": "exif",
-    "description": "",
-    "downloadable": true,
-    "exif": {
       "exposureTime": 0.004098360655737705,
       "fNumber": 2.4,
       "focalLength": 4.1,

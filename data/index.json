@@ -5,7 +5,7 @@
       "name": "Apple iPhone 7 Plus"
     },
     {
-      "count": 271,
+      "count": 270,
       "name": "Apple iPhone 5c"
     },
     {
@@ -137,7 +137,7 @@
       "name": "iPhone 7 Plus back dual camera 3.99mm f/1.8"
     },
     {
-      "count": 287,
+      "count": 286,
       "name": "iPhone 5c back camera 4.12mm f/2.4"
     },
     {
@@ -1444,7 +1444,6 @@
     "737528f15e0abe77eafcec43c8b7a361": 2018,
     "7375f10ac64cc96d13d69c2b84b25f54": 2018,
     "73b1b7b8bc270ee98076aed3ddb8af81": 2015,
-    "73b5ac8723b9b14f73b7244cc1eab8b2": "unknown",
     "73baf49d84d0d31a7142e9ecf7f95ba1": 2019,
     "73dbc94639beb271135b361d9d5b04ac": "unknown",
     "73e3b72ef78813de4c04823985c0fa9c": "unknown",
@@ -1482,7 +1481,6 @@
     "77bb52c810b9a43c09daa77eb862dfa8": 2018,
     "77ca5490b45571babd6f489c803f880a": 2015,
     "77f018e6e716cb155640e2b1bb220feb": 2019,
-    "784cf8e9b0a3a969df7fd5c62d4f88e0": "unknown",
     "785346d55e756b4b4d5703318128ad8b": 2025,
     "78594c065ae09b30980dc603e0b8bc7c": 2019,
     "78771a1c583cdf4a21cc10945150a6cc": 2025,
@@ -1600,7 +1598,6 @@
     "81d737c52523e0bfd5d082d29188da98": 2022,
     "81f7e8a7a24d6dc4f6d393d11605fb8f": 2015,
     "8204d14e6ffe89820ee574786b8cde48": 2018,
-    "824ff74fc1781e7d39c35c7877b204aa": "unknown",
     "82572942353e50590e5dd0e63d5f6df0": 2018,
     "827aac7a30f1d2eba7b86e7a87215a3b": "unknown",
     "82a6fdf94e877e07fb26e69532ab3c93": "unknown",
@@ -1806,7 +1803,6 @@
     "970555ff12d978a7729cba5ab0978987": 2018,
     "973d7faacc3dbb3eb93be32e2005b03c": 2016,
     "9756b15a3f55265926329ad4846c8ed4": 2013,
-    "9786cf512ecb42f0f8d4ff4e298e5200": "unknown",
     "9797dd3b2bc7af9c22d8a68dd655aa0c": 2015,
     "97ac67b451b11fd5e336fcd1ad3ff555": "unknown",
     "97c177d8dd9c054d2fd35ce74b290308": 2026,
@@ -2294,7 +2290,6 @@
     "c7e711e6d85326f53071ba75b37f847c": "unknown",
     "c7f30ce57591c0fe3a0f0b8008f5c5ec": 2013,
     "c7fd88f598e21825546c0b437fd962ef": 2025,
-    "c82b2f8648ce03a29c7e486e7a29e5b6": 2014,
     "c85e84419c78fe7eb2a7aee576e73331": "unknown",
     "c861660ce2618d5123ef75e14fb829f9": 2015,
     "c8ba21d79f620e03b96d5ba77e1e681e": 2023,
@@ -2850,7 +2845,6 @@
     "feda8eda67850940e0c91af29eae4f9a": 2015,
     "fee8f3e4864d8060efc8289f53eb3fcc": "unknown",
     "ff1891d056d403620b435b2ce5370186": "unknown",
-    "ff4381450b332065dfd5c008e2241847": "unknown",
     "ff7b3e87d9d2e0058bafc7adf5a8a0e2": 2021,
     "ff82e4992a8d19e5d1f3243b5b6b7625": "unknown",
     "ff8e6de5a437219f37209969d091dd3c": 2021,
@@ -2859,72 +2853,72 @@
   },
   "tags": [
     {
-      "count": 552,
+      "count": 559,
       "name": "snv trip"
     },
     {
-      "count": 438,
+      "count": 469,
       "name": "yahoo office"
     },
     {
-      "count": 290,
+      "count": 299,
       "name": "year end party"
     },
     {
-      "count": 257,
+      "count": 277,
       "name": "team building"
     },
     {
-      "count": 141,
-      "name": "summer party"
-    },
-    {
-      "count": 126,
+      "count": 149,
       "name": "路上遇到系列"
     },
     {
-      "count": 99,
+      "count": 146,
+      "name": "summer party"
+    },
+    {
+      "count": 105,
       "name": "when i was an intern"
     },
     {
-      "count": 97,
+      "count": 104,
       "name": "yahoo! hackday"
     },
     {
-      "count": 51,
+      "count": 52,
       "name": "sports day"
     },
     {
-      "count": 46,
+      "count": 49,
       "name": "thanksgiving party"
     },
     {
-      "count": 37,
+      "count": 49,
       "name": "一日福委終生服務"
+    },
+    {
+      "count": 39,
+      "name": "wedding"
     },
     {
       "count": 35,
       "name": "tech pulse"
     },
     {
-      "count": 35,
-      "name": "wedding"
+      "count": 30,
+      "name": "summer intern"
     },
     {
       "count": 27,
       "name": "yahoo ny office"
     },
     {
-      "count": 25,
-      "name": "summer intern"
+      "count": 21,
+      "name": "scrum 101"
     },
     {
       "count": 19,
       "name": "graduation"
-    },
-    {
-      "count": 19,
-      "name": "scrum 101"
     },
     {
       "count": 19,
@@ -2935,12 +2929,16 @@
       "name": "avatar"
     },
     {
-      "count": 10,
+      "count": 12,
       "name": "work from home"
     },
     {
       "count": 8,
       "name": "online meeting"
+    },
+    {
+      "count": 8,
+      "name": "yahoo for good"
     },
     {
       "count": 8,
@@ -2955,15 +2953,11 @@
       "name": "13f 回顧"
     },
     {
-      "count": 6,
-      "name": "yahoo for good"
-    },
-    {
       "count": 4,
       "name": "back to yahoo"
     }
   ],
-  "undatedCount": 579,
+  "undatedCount": 574,
   "years": [
     {
       "count": 138,
@@ -3014,7 +3008,7 @@
       "year": 2015
     },
     {
-      "count": 13,
+      "count": 12,
       "year": 2014
     },
     {

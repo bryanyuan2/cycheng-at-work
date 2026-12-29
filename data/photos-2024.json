@@ -1203,7 +1203,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo for good"
+    ],
     "takenAt": "2024-09-26T09:30:00+08:00",
     "title": "",
     "uploadedAt": "2026-12-23T15:08:53.554Z",
