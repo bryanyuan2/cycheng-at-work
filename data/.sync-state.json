@@ -4446,9 +4446,9 @@
       "ignored": false
     },
     "5a98db8dd67eac0d9cdfa08b9fa02a0d": {
-      "downloadable": true,
+      "downloadable": false,
       "hidden": false,
-      "ignored": false
+      "ignored": true
     },
     "5a9cd86c53a2447f86bfde4d5150c358": {
       "downloadable": true,

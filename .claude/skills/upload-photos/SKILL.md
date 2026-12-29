@@ -34,7 +34,8 @@ node scripts/photos/batch.mjs <folder> [--tags a,b]       # upload, sync, state,
   per photo) and wait for the completion notification; do not poll. Progress lines come every 100.
 - The sync step never deletes (no `--yes`). If it reports deletes not confirmed, something else is
   pending (hidden, deleted or download changes from the admin tool): tell the owner what and ask
-  before `npm run sync -- --yes`.
+  before `npm run sync -- --yes`. Photos deleted in the admin tool need no question: follow
+  "Deleting photos" in `README.md` (S3 files and local source files).
 - Failures: rerun `node scripts/photos/upload-run.mjs <folder> --retry-failed`, then
   `node scripts/photos/state.mjs --s3`. A file that fails twice: report its name and reason.
 
@@ -68,5 +69,6 @@ ask. After hidden, delete or download changes, run `npm run sync -- --dry-run` a
 ## Never
 
 - Commit `.env`, `.cache/` or anything from the photo folder; paste unredacted output into a PR.
-- Use `--force`, `--regen-thumbs` or `sync --yes` without the owner asking for that change.
+- Use `--force`, `--regen-thumbs` or `sync --yes` without the owner asking for that change
+  (a photo deleted in the admin tool counts as asked: `README.md`, "Deleting photos").
 - Merge with a red or pending CI.
