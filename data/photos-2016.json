@@ -8066,7 +8066,9 @@
       }
     },
     "source": "direct",
-    "tags": [],
+    "tags": [
+      "yahoo office"
+    ],
     "takenAt": "2016-12-28T18:34:25",
     "title": "",
     "uploadedAt": "2026-12-23T15:22:16.730Z",
