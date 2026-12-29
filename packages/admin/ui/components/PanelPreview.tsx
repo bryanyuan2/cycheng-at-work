@@ -1,4 +1,4 @@
-import { useTranslation } from "@gallery/ui";
+import { ExternalLinkIcon, useTranslation } from "@gallery/ui";
 import type { Photo } from "@gallery/shared";
 import { livePhotoUrl } from "../site-link.ts";
 
@@ -32,10 +32,14 @@ export function PanelPreview({ photo, src, onSite, onError }: PanelPreviewProps)
       href={livePhotoUrl(photo.id)}
       target="_blank"
       rel="noopener noreferrer"
-      className="mb-3 block rounded-md text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group relative mb-3 block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       {image}
-      <span className="mt-2 block underline underline-offset-2">{t("admin.panel.viewOnSite")}</span>
+      {/* Same look as the wall's "Unfiled" badge (owner decision, 2026-12-29). */}
+      <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-background/85 px-2 py-1 text-xs text-foreground shadow-sm transition-colors group-hover:bg-background [&_svg]:size-3">
+        {t("admin.panel.viewOnSite")}
+        <ExternalLinkIcon />
+      </span>
     </a>
   );
 }
